@@ -7,7 +7,7 @@ const D=window.DT,{$,h,de,store,norm,toast,S,CATS}=D;
 const DAY=86400000,RET=0.9;
 
 /* ---------------- model ---------------- */
-function migrate(x){const INT=[0,1,2,4,8,16,32];const s=Math.max(0.4,INT[x.box||0]||0.4);let last=Date.now()-DAY;if(x.due){const due=new Date(x.due+'T08:00').getTime();last=Math.min(Date.now(),due-s*DAY)}return{s,d:5,last,reps:x.box||0,lapses:0,used:0,misused:0}}
+function migrate(x){const INT=[0,1,2,4,8,16,32];const s=Math.max(0.4,INT[x.box||0]||0.4);let last=Date.now()-DAY;if(x.due){let due=new Date(x.due+'T08:00').getTime();if(x.due<=D.today())due=Math.min(due,Date.now());last=Math.min(Date.now(),due-s*DAY)}return{s,d:5,last,reps:x.box||0,lapses:0,used:0,misused:0}}
 const M=x=>x.mem||migrate(x);
 const R=(m,t=Date.now())=>Math.pow(1+Math.max(0,(t-m.last)/DAY)/(9*m.s),-1);         // probability of recall now
 const dueAt=m=>m.last+9*m.s*(1/RET-1)*DAY;                                               // when recall drops to 90%

@@ -1,6 +1,8 @@
 /* core.js — shared utilities, data, Gemini calls, speech, progress tracking. Exposes window.DT */
 (()=>{
 'use strict';
+/* DOM helpers never render null/false children as text */
+for(const P of [Element.prototype,DocumentFragment.prototype])for(const m of ['append','prepend','replaceChildren']){const o=P[m];P[m]=function(...a){return o.apply(this,a.filter(x=>x!=null&&x!==false))}}
 const $=s=>document.querySelector(s);
 const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
 const de=(tag,text,cls='')=>h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr',text});
@@ -56,7 +58,7 @@ const GOALS=[
  {id:'study',t:'الدراسة أو التدريب المهني',d:'الجامعة أو Ausbildung',topics:['uni','praesentation','meinung'],rel:['cert','work'],de:'studieren oder eine Ausbildung machen'},
  {id:'speak',t:'النطق والطلاقة',d:'نطق أوضح وكلام أكثر انسياباً',topics:['frei','freizeit'],rel:['social','daily'],de:'Aussprache und Sprechfluss verbessern'}
 ];
-const CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkusativ / Dativ',verb:'الأفعال والأزمنة',wortstellung:'ترتيب الكلمات',praeposition:'حروف الجر',wortschatz:'المفردات',rechtschreibung:'الإملاء',andere:'أخطاء أخرى'};
+const CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkusativ / Dativ',verb:'الأفعال والأزمنة',wortstellung:'ترتيب الكلمات',praeposition:'حروف الجر',wortschatz:'المفردات',rechtschreibung:'الإملاء',woertlich:'ترجمة حرفية من العربية',andere:'أخطاء أخرى'};
 const SKILLS={speak:'التحدّث',listen:'الاستماع',read:'القراءة',write:'الكتابة'};
 const CTX={unit:null,step:null,grammar:''};
 const focusText=()=>CTX.grammar?` Grammatischer Schwerpunkt dieser Lerneinheit: ${CTX.grammar}. Baue Fragen und Texte so, dass sie diese Struktur oft hört und selbst benutzen muss.`:'';
@@ -279,14 +281,14 @@ function fixCard(r,{pron=true}={}){
   if(!cs.length){card=h('div',{class:'fix good'},h('h3',{text:bb?'جملتكِ صحيحة ✓ ويمكن قولها بشكل أجمل:':'أحسنتِ! جملتكِ صحيحة'}),r.praise_ar?h('p',{class:'why',text:r.praise_ar}):null,bb)}
   else{
     card=h('div',{class:'fix'},h('h3',{text:cs.length===1?'تصحيح واحد':`${cs.length} تصحيحات`}));
-    for(const c of cs)card.append(h('div',{class:'pair'},de('del',c.wrong),h('span',{class:'arrow',text:'←'}),de('ins',c.right)),h('p',{class:'why',text:c.explain_ar||''},' ',h('button',{class:'mini',type:'button',text:'اشرحي أكثر',onclick:()=>DT.explainMistake({wrong:c.wrong,right:c.right,explain:c.explain_ar,cat:c.category})})));
+    for(const c of cs)card.append(h('div',{class:'pair'},de('del',c.wrong),h('span',{class:'arrow',text:'←'}),de('ins',c.right)),h('p',{class:'why',text:c.explain_ar||''},' ',h('button',{class:'mini',type:'button',text:'اشرحي أكثر',onclick:()=>DT.explainMistake({wrong:c.wrong,right:c.right,explain:c.explain_ar,cat:c.category})})),c.bridge_ar?h('p',{class:'bridge-note'},h('b',{text:'جسر اللغات: '}),c.bridge_ar,' ',DT.bridgeCompare?h('button',{class:'mini',type:'button',text:'قارني',onclick:()=>DT.bridgeCompare(c.wrong)}):null):null);
     if(r.corrected)card.append(h('div',{class:'full'},h('div',{class:'why',text:'كرّري الجملة الصحيحة بصوت عالٍ:',style:'margin:0 0 2px'}),de('div',r.corrected),h('div',{class:'acts'},sayBtn(r.corrected),pron?h('button',{class:'mini',type:'button',text:'تدرّبي على النطق',onclick:()=>DT.pron(r.corrected)}):null)));
     if(bb)card.append(bb);
     if(r.praise_ar)card.append(h('p',{class:'why',text:'ما أحسنتِ فيه: '+r.praise_ar,style:'margin:8px 0 0'}));
   }
   return{card,cs};
 }
-const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|andere"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
+const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|woertlich|andere","bridge_ar":"nur bei woertlich (wörtlich aus dem Arabischen gedacht: arabische Struktur, Lehnübersetzung, arabische Redewendung): warum man das auf Deutsch anders denkt, 1 Satz Arabisch; sonst leer"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
 const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
 
 /* ---------- backup ---------- */

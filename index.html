@@ -34,6 +34,8 @@
   <button role="tab" data-v="live" aria-selected="false">مكالمة صوتية</button>
   <button role="tab" data-v="skills" aria-selected="false">مهارات</button>
   <button role="tab" data-v="pron" aria-selected="false">النطق</button>
+  <button role="tab" data-v="stories" aria-selected="false">قصص</button>
+  <button role="tab" data-v="bridge" aria-selected="false">جسر اللغات</button>
   <button role="tab" data-v="graph" aria-selected="false">خريطتي</button>
   <button role="tab" data-v="exam" aria-selected="false">امتحان DTZ</button>
   <button role="tab" data-v="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
@@ -95,6 +97,21 @@
 <!-- ================= LEARN FROM ANYTHING ================= -->
 <section id="v-learn" hidden>
   <div id="ln-area" class="s-area"></div>
+</section>
+
+<!-- ================= STORIES ================= -->
+<section id="v-stories" hidden>
+  <div id="st-area" class="s-area"></div>
+</section>
+
+<!-- ================= BRIDGE ================= -->
+<section id="v-bridge" hidden>
+  <div class="subtabs">
+    <button class="mini" data-b="compare" aria-pressed="true">قارني تعبيراً</button>
+    <button class="mini" data-b="lib" aria-pressed="false">لا تُترجم حرفياً</button>
+    <button class="mini" data-b="think" aria-pressed="false">فكّري بالألمانية</button>
+  </div>
+  <div id="br-area" class="s-area"></div>
 </section>
 
 <!-- ================= PROGRESS ================= -->
@@ -364,6 +381,9 @@
 <script src="js/memory.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/competency.js"></script>
+<script src="js/bridge-data.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/stories.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

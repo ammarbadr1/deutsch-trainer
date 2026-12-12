@@ -41,8 +41,9 @@ D.onScore((skill,score,extra)=>{
   const lvl=extra&&extra.lvl;
   if(skill==='listen')practice('listen',score,lvl);
   else if(skill==='read')practice('read',score,lvl,extra.lesson?.5:1);
-  else if(skill==='write')practice('write',score,lvl);
-  else if(skill==='speak'&&!(extra&&extra.pron)){practice('speak',score,lvl,extra&&extra.live?1.3:1);if(extra&&(extra.live||extra.exam==='dtz3'))practice('adapt',score,lvl,.7)}
+  else if(skill==='write')practice('write',score,lvl,extra&&extra.story?.6:1);
+  if(extra&&extra.story&&(skill==='write'||skill==='speak'))practice('adapt',score,lvl,.6);
+  if(skill==='speak'&&!(extra&&extra.pron)){practice('speak',score,lvl,extra&&extra.live?1.3:1);if(extra&&(extra.live||extra.exam==='dtz3'))practice('adapt',score,lvl,.7)}
 });
 function check(dim,theta,details){const c=load();const d=c.dims[dim];const prior=d.checks.length||!d.seed?d.theta:theta;push(c,dim,d.checks.length?0.3*prior+0.7*theta:0.15*prior+0.85*theta);d.checks.push({t:Date.now(),theta:+theta.toFixed(2),details});d.seed=false;if(d.checks.length>30)d.checks=d.checks.slice(-30);save(c);D.addScore(dim==='adapt'?'speak':dim,Math.round(Math.min(100,theta/6*100)),{comp:true,dim});D.gainXP(25)}
 const thetaFrom=(level,sub)=>{const i=Math.max(0,LV.indexOf(String(level).slice(0,2)));const s=Math.max(1,Math.min(3,+sub||+(String(level).split('.')[1])||2));return i+(s-.5)/3};

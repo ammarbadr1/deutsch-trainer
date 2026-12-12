@@ -16,7 +16,7 @@ D.GRAMMAR_ALL=Object.values(GRAMMAR).flat();
 const CEFR_AR={A1:'تفهمين وتستخدمين عبارات يومية بسيطة جداً، وتعرّفين بنفسكِ.',A2:'تتواصلين في مواقف يومية روتينية بجمل بسيطة.',B1:'تتدبّرين معظم المواقف اليومية وتتحدّثين عن تجاربكِ وآرائكِ.',B2:'تتحدّثين بطلاقة نسبية وتفهمين نصوصاً معقّدة في مواضيع مألوفة.',C1:'تعبّرين بدقّة ومرونة وتفهمين نصوصاً طويلة وصعبة.',C2:'تفهمين تقريباً كل ما تسمعينه أو تقرئينه، وتعبّرين بدقّة عن الفروق الدقيقة.'};
 const STEPS=['lesson','chat','listen','read','write','test'];
 const STEP_AR={lesson:'الدرس',chat:'محادثة',listen:'استماع',read:'قراءة',write:'كتابة',test:'اختبار الوحدة'};
-const CATDE={artikel:'Artikel (der, die, das) und Genus',kasus:'Akkusativ und Dativ',verb:'Verbkonjugation und Zeitformen',wortstellung:'Wortstellung (Verb an Position 2, Verb am Ende im Nebensatz)',praeposition:'Präpositionen und ihre Kasus',wortschatz:'passende Wörter und Wendungen',rechtschreibung:'Rechtschreibung und Großschreibung',andere:'häufige Fehler'};
+const CATDE={artikel:'Artikel (der, die, das) und Genus',kasus:'Akkusativ und Dativ',verb:'Verbkonjugation und Zeitformen',wortstellung:'Wortstellung (Verb an Position 2, Verb am Ende im Nebensatz)',praeposition:'Präpositionen und ihre Kasus',wortschatz:'passende Wörter und Wendungen',rechtschreibung:'Rechtschreibung und Großschreibung',woertlich:'Denken auf Deutsch statt wörtlich aus dem Arabischen übersetzen (typische Lehnübersetzungen und ihre natürlichen deutschen Entsprechungen)',andere:'häufige Fehler'};
 
 /* =================== path state =================== */
 const loadPath=()=>store.get('dt_path_v1',null);
