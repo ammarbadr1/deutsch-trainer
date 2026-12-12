@@ -1,0 +1,313 @@
+/* core.js — shared utilities, data, Gemini calls, speech, progress tracking. Exposes window.DT */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+const de=(tag,text,cls='')=>h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr',text});
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const today=(d=new Date())=>d.toLocaleDateString('sv');
+const addDays=(n,from=new Date())=>{const d=new Date(from);d.setDate(d.getDate()+n);return today(d)};
+const norm=s=>String(s||'').toLowerCase().replace(/[.,!?;:"'„“»«()\-–]/g,' ').replace(/\s+/g,' ').trim();
+const hid=s=>{let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let toastT;
+const NF={jumla:['جملة واحدة','جملتان','جمل','جملة'],yawm:['يوم واحد','يومان','أيام','يوماً'],tamrin:['تمرين واحد','تمرينان','تمارين','تمريناً'],kalima:['كلمة واحدة','كلمتان','كلمات','كلمة'],khata:['خطأ واحد','خطآن','أخطاء','خطأً'],daqiqa:['دقيقة واحدة','دقيقتان','دقائق','دقيقة'],bitaqa:['بطاقة واحدة','بطاقتان','بطاقات','بطاقة'],marra:['مرة واحدة','مرتان','مرات','مرة'],wahda:['وحدة واحدة','وحدتان','وحدات','وحدة'],nuqta:['نقطة واحدة','نقطتان','نقاط','نقطة']};
+const n=(x,k)=>{const f=NF[k];x=Math.round(x);if(x===1)return f[0];if(x===2)return f[1];const m=x%100;return x+' '+(m>=3&&m<=10?f[2]:f[3])};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)};
+
+/* ---------- content ---------- */
+const LEVELS={A1:['A1 — مبتدئة','sehr einfache, kurze Sätze, nur Präsens, häufige Alltagswörter'],A2:['A2 — أساسي','einfache Sätze, Präsens und Perfekt, Alltagswortschatz'],B1:['B1 — متوسط','normale Alltagssprache, auch Nebensätze mit weil/dass/wenn'],B2:['B2 — فوق المتوسط','natürliche Sprache mit Nebensätzen und Redewendungen'],C1:['C1 — متقدّم','komplexe, präzise Sprache, Nominalstil, idiomatische Wendungen, anspruchsvolle Themen'],C2:['C2 — متمكّن','muttersprachnahe, nuancierte Sprache mit feinen Stil- und Registerunterschieden']};
+const LV=['A1','A2','B1','B2','C1','C2'];
+const TOPICS={
+ alltag:['الحياة اليومية والعائلة','Alltag und Familie'],
+ einkaufen:['التسوّق','Einkaufen im Supermarkt oder auf dem Markt (du spielst den Verkäufer)'],
+ nachbarn:['مع الجيران','Small Talk mit der Nachbarin (du spielst die Nachbarin)'],
+ freizeit:['الهوايات ووقت الفراغ','Gespräch über Hobbys, Wochenende und Freizeit'],
+ verkehr:['المواصلات والسفر','Mit Bus und Bahn unterwegs, Fahrkarten, Verspätungen (du spielst die Mitarbeiterin am Schalter)'],
+ arzt:['عند الطبيب','Beim Arzt: Beschwerden beschreiben (du spielst die Ärztin)'],
+ apotheke:['في الصيدلية','In der Apotheke (du spielst die Apothekerin)'],
+ termin:['حجز موعد بالهاتف','Termin am Telefon vereinbaren, verschieben oder absagen (du spielst die Praxis)'],
+ amt:['في الدائرة الحكومية','Auf dem Amt, z. B. Bürgeramt oder Ausländerbehörde (du spielst die Sachbearbeiterin)'],
+ brief:['فهم رسالة رسمية','Einen offiziellen Brief verstehen: beschreibe kurz einen typischen Brief (z. B. vom Jobcenter oder Vermieter) und frage sie, was sie jetzt tun muss'],
+ wohnung:['السكن والمؤجّر','Wohnung suchen oder ein Problem mit dem Vermieter klären (du spielst den Vermieter)'],
+ kita:['الروضة والمدرسة','Gespräch mit der Erzieherin des Kindes in der Kita (du spielst die Erzieherin)'],
+ elternabend:['حديث مع معلّمة الطفل','Elterngespräch in der Schule über die Entwicklung des Kindes (du spielst die Lehrerin)'],
+ bewerbung:['مقابلة عمل','Vorstellungsgespräch (du spielst die Personalerin)'],
+ arbeit:['في العمل مع الزملاء','Gespräche am Arbeitsplatz mit Kolleginnen und der Chefin'],
+ beruf:['حديث مهني في تخصّصي','Fachgespräch im Beruf der Lernerin ({prof}): typische Situationen und Fachwortschatz'],
+ anerkennung:['الاعتراف بالشهادات','Beratungsgespräch zur Anerkennung ausländischer Berufsabschlüsse (du spielst die Beraterin)'],
+ praesentation:['عرض موضوع (B1)','Sie präsentiert ein Alltagsthema (z. B. Handy im Alltag, Sport, Ernährung) wie in einer B1-Prüfung; du hörst zu und stellst danach Fragen'],
+ meinung:['التعبير عن الرأي والنقاش','Diskussion: Meinungen zu einem Alltagsthema austauschen, begründen, zustimmen und widersprechen'],
+ uni:['الدراسة والتدريب المهني','Gespräch in der Studienberatung oder über eine Ausbildung (du spielst die Beraterin)'],
+ frei:['حديث حرّ','Freies Gespräch über ihre Interessen']
+};
+const GOALS=[
+ {id:'dtz',t:'اجتياز امتحان DTZ',d:'امتحان دورة الاندماج (A2–B1)',topics:['amt','arzt','wohnung','kita'],rel:['citizen','office'],de:'den Deutsch-Test für Zuwanderer (DTZ, A2–B1) bestehen'},
+ {id:'cert',t:'شهادة B1 أو B2',d:'Goethe أو telc',topics:['praesentation','meinung','alltag'],rel:['work','study'],de:'ein B1/B2-Zertifikat (Goethe oder telc) bestehen'},
+ {id:'citizen',t:'الإقامة الدائمة أو الجنسية',d:'غالباً تحتاج إثبات مستوى لغة: تحقّقي من المطلوب لدى الجهة المختصة',topics:['amt','brief','meinung'],rel:['dtz','cert'],de:'das nötige Sprachniveau für Aufenthalt oder Einbürgerung erreichen'},
+ {id:'work',t:'إيجاد عمل',d:'مقابلات العمل والتواصل مع الزملاء',topics:['bewerbung','arbeit','termin'],rel:['prof','cert'],de:'eine Arbeit finden und im Beruf kommunizieren'},
+ {id:'prof',t:'العمل في تخصّصي',d:'لغة مهنتكِ والاعتراف بشهادتكِ',topics:['beruf','anerkennung','bewerbung'],rel:['work','cert'],de:'im eigenen Beruf arbeiten (Fachsprache)'},
+ {id:'kids',t:'التواصل مع روضة ومدرسة الأطفال',d:'المعلّمة، الاجتماعات، الرسائل',topics:['kita','elternabend','termin'],rel:['daily','office'],de:'mit Kita und Schule der Kinder sprechen'},
+ {id:'health',t:'الطبيب والصيدلية',d:'وصف الأعراض وحجز المواعيد',topics:['arzt','apotheke','termin'],rel:['daily','office'],de:'beim Arzt und in der Apotheke zurechtkommen'},
+ {id:'office',t:'الدوائر والرسائل الرسمية',d:'Bürgeramt وJobcenter والمؤجّر',topics:['amt','brief','wohnung'],rel:['dtz','health'],de:'Behördengänge und offizielle Briefe verstehen'},
+ {id:'daily',t:'الحياة اليومية',d:'التسوّق والجيران والمواصلات',topics:['einkaufen','nachbarn','verkehr'],rel:['social','health'],de:'den Alltag sicher auf Deutsch bewältigen'},
+ {id:'social',t:'صداقات وثقة في الكلام',d:'الحديث مع الناس بلا خوف',topics:['freizeit','nachbarn','meinung'],rel:['daily','speak'],de:'Freundschaften schließen und selbstbewusst sprechen'},
+ {id:'study',t:'الدراسة أو التدريب المهني',d:'الجامعة أو Ausbildung',topics:['uni','praesentation','meinung'],rel:['cert','work'],de:'studieren oder eine Ausbildung machen'},
+ {id:'speak',t:'النطق والطلاقة',d:'نطق أوضح وكلام أكثر انسياباً',topics:['frei','freizeit'],rel:['social','daily'],de:'Aussprache und Sprechfluss verbessern'}
+];
+const CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkusativ / Dativ',verb:'الأفعال والأزمنة',wortstellung:'ترتيب الكلمات',praeposition:'حروف الجر',wortschatz:'المفردات',rechtschreibung:'الإملاء',andere:'أخطاء أخرى'};
+const SKILLS={speak:'التحدّث',listen:'الاستماع',read:'القراءة',write:'الكتابة'};
+const CTX={unit:null,step:null,grammar:''};
+const focusText=()=>CTX.grammar?` Grammatischer Schwerpunkt dieser Lerneinheit: ${CTX.grammar}. Baue Fragen und Texte so, dass sie diese Struktur oft hört und selbst benutzen muss.`:'';
+
+/* ---------- state ---------- */
+const S={key:store.get('dt_key',''),model:store.get('dt_model_v2',''),liveModel:store.get('dt_livemodel_v1',''),
+  profile:store.get('dt_profile_v1',null),prefs:store.get('dt_prefs_v1',{}),
+  mistakes:new Map(),words:new Map(),days:store.get('dt_days_v1',{}),scores:store.get('dt_scores_v1',[]),xp:store.get('dt_xp_v1',0)};
+for(const m of store.get('dt_mistakes_v1',[]))if(m&&m.id)S.mistakes.set(m.id,{box:0,due:today(),...m});
+for(const w of store.get('dt_words_v1',[]))if(w&&w.id)S.words.set(w.id,w);
+const savePrefs=p=>{S.prefs={...S.prefs,...p};store.set('dt_prefs_v1',S.prefs)};
+const saveProfile=p=>{S.profile=p;store.set('dt_profile_v1',p);emit()};
+
+/* ---------- listeners for re-render ---------- */
+const subs=[];const on=f=>subs.push(f);const emit=()=>{for(const f of subs)try{f()}catch(e){console.error(e)}};
+
+/* ---------- mistakes / words ---------- */
+const persistM=()=>{store.set('dt_mistakes_v1',[...S.mistakes.values()]);emit()};
+const persistW=()=>{store.set('dt_words_v1',[...S.words.values()]);emit()};
+function addMistake(c){
+  if(!c||!c.wrong||!c.right||norm(c.wrong)===norm(c.right))return null;
+  const id='m'+hid(norm(c.wrong)+'>'+norm(c.right)),now=Date.now(),old=S.mistakes.get(id);
+  const m=old?{...old,count:(old.count||1)+1,streak:0,mastered:false,box:0,due:today(),last:now}:{id,wrong:String(c.wrong),right:String(c.right),explain:String(c.explain_ar||''),cat:CATS[c.category]?c.category:'andere',count:1,streak:0,mastered:false,box:0,due:today(),created:now,last:now};
+  S.mistakes.set(id,m);persistM();return m;
+}
+const updateMistake=m=>{const o=S.mistakes.get(m.id);if(m.mastered&&!(o&&o.mastered))m={...m,masteredAt:Date.now()};S.mistakes.set(m.id,m);persistM()};
+const removeMistake=id=>{S.mistakes.delete(id);persistM()};
+function addWord(w,kind='w'){
+  if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
+  const x={id,de:String(w.de).trim(),ar:String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};S.words.set(id,x);persistW();gainXP(1);return x;
+}
+const updateWord=w=>{S.words.set(w.id,w);persistW()};
+const removeWord=id=>{S.words.delete(id);persistW()};
+const openMistakes=()=>[...S.mistakes.values()].filter(m=>!m.mastered).sort((a,b)=>(b.count-a.count)||(a.streak-b.streak)||(b.last-a.last));
+
+/* ---------- activity, xp, badges ---------- */
+let lastTick=0;
+function act(field,n=1){
+  const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0,listen:0,read:0,write:0,exam:0,live:0});
+  d[field]=(d[field]||0)+n;
+  const now=Date.now();if(field!=='mins'&&now-lastTick<180000)d.mins+=(now-lastTick)/60000;lastTick=now;
+  store.set('dt_days_v1',S.days);emit();
+}
+const addMinutes=m=>{const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});d.mins=(d.mins||0)+m;store.set('dt_days_v1',S.days);emit()};
+const activeDay=d=>d&&((d.sent||0)+(d.cards||0)+(d.pron||0)+(d.listen||0)+(d.read||0)+(d.write||0)+(d.exam||0)+(d.live||0))>0;
+function streak(){let n=0,i=activeDay(S.days[today()])?0:1;while(activeDay(S.days[addDays(-i)])){n++;i++}return n}
+function gainXP(n,kind){
+  const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});
+  if(kind==='cards'){const cap=20-(d.xpCards||0);n=Math.max(0,Math.min(n,cap));d.xpCards=(d.xpCards||0)+n}
+  n=Math.round(n);if(!n)return 0;S.xp=Math.max(0,S.xp+n);d.xp=(d.xp||0)+n;store.set('dt_xp_v1',S.xp);store.set('dt_days_v1',S.days);return n}
+const RANKS=[[0,'مبتدئة'],[100,'متعلّمة نشيطة'],[300,'متحدّثة واثقة'],[700,'محترفة المحادثة'],[1500,'خبيرة الألمانية'],[3000,'أستاذة']];
+const rank=()=>{let r=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(S.xp>=RANKS[i][0]){r=RANKS[i];next=RANKS[i+1]||null}}return{name:r[1],from:r[0],next}};
+const scoreHooks=[];const onScore=f=>scoreHooks.push(f);
+function skillLevel(skill){const p=P();return(p.skillLv&&p.skillLv[skill])||p.level||'A2'}
+function adapt(skill){
+  if(!S.profile)return null;const lv=skillLevel(skill);const xs=S.scores.filter(s=>s.skill===skill&&s.lvl===lv&&!s.pron).slice(-3);
+  if(xs.length<3)return null;const i=LV.indexOf(lv);let to=null;
+  if(xs.every(s=>s.score>=85)&&i<LV.length-1)to=LV[i+1];
+  else if(xs.every(s=>s.score<45)&&i>0)to=LV[i-1];
+  if(!to)return null;
+  const p=P();S.profile={...p,skillLv:{...(p.skillLv||{}),[skill]:to}};store.set('dt_profile_v1',S.profile);
+  return{skill,from:lv,to,up:LV.indexOf(to)>i};
+}
+function addScore(skill,score,extra={}){
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  S.scores.push({skill,score,date:today(),t:Date.now(),lvl:extra.lvl||skillLevel(skill),...extra});if(S.scores.length>800)S.scores=S.scores.slice(-800);store.set('dt_scores_v1',S.scores);
+  gainXP(3+Math.round(score/10));
+  const a=skill in SKILLS?adapt(skill):null;
+  if(a)setTimeout(()=>toast(a.up?`أحسنتِ! رفعنا صعوبة ${SKILLS[skill]} إلى ${a.to}`:`خفّفنا صعوبة ${SKILLS[skill]} إلى ${a.to} حتى تتقدّمي بثقة`),400);
+  for(const f of scoreHooks)try{f(skill,score,extra)}catch(e){console.error(e)}
+  emit();return a;
+}
+const skillAvg=skill=>{const xs=S.scores.filter(s=>s.skill===skill&&!s.pron).slice(-5);return xs.length?Math.round(xs.reduce((a,b)=>a+b.score,0)/xs.length):null};
+const sum=f=>Object.values(S.days).reduce((a,d)=>a+(d[f]||0),0);
+const BADGES=[
+ ['first','أول جملة',()=>sum('sent')>=1],['s100','100 جملة',()=>sum('sent')>=100],['s500','500 جملة',()=>sum('sent')>=500],
+ ['st3','3 أيام متتالية',()=>streak()>=3],['st7','أسبوع كامل',()=>streak()>=7],['st30','شهر كامل',()=>streak()>=30],
+ ['m10','10 أخطاء أتقنتِها',()=>[...S.mistakes.values()].filter(m=>m.mastered).length>=10],
+ ['w50','50 كلمة',()=>S.words.size>=50],['live','أول مكالمة',()=>sum('live')>=1],
+ ['exam','أول امتحان',()=>sum('exam')>=1],['all4','المهارات الأربع',()=>['listen','read','write'].every(k=>sum(k)>=1)&&sum('sent')>=1],
+ ['perfect','علامة كاملة',()=>S.scores.some(s=>s.score>=100)],
+ ['unit1','أول وحدة',()=>(store.get('dt_path_v1',{units:[]}).units||[]).some(u=>u.complete)||(store.get('dt_units_done_v1',0)>=1)],['unit5','5 وحدات',()=>store.get('dt_units_done_v1',0)>=5],['place','عرفتُ مستواي',()=>S.scores.some(s=>s.skill==='placement')],['chal7','7 تحديات يومية',()=>Object.keys(store.get('dt_claimed_v1',{})).filter(k=>k.startsWith('d:')).length>=7]
+];
+
+/* ---------- profile helpers ---------- */
+const P=()=>S.profile||{name:'',goals:[],other:'',prof:'',level:'A2',goal:10,needs:[]};
+const profGoals=()=>P().goals.map(id=>GOALS.find(g=>g.id===id)).filter(Boolean);
+function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.topics)if(!t.includes(x))t.push(x);return t}
+const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
+function persona(){
+  const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
+  return `Die Lernerin heißt ${p.name||'(Name unbekannt)'}, Muttersprache Arabisch, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich sie ab und zu mit ihrem Namen an. Arabische Texte richtest du an eine Frau (أنتِ) in einfachem Hocharabisch.`;
+}
+function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
+function fillTopics(sel,{exam=false}={}){
+  const mine=goalTopics();sel.replaceChildren();
+  if(mine.length)sel.append(h('optgroup',{label:'حسب أهدافكِ'},mine.map(id=>h('option',{value:id,text:TOPICS[id][0]}))));
+  sel.append(h('optgroup',{label:'كل المواضيع'},Object.keys(TOPICS).filter(id=>!mine.includes(id)).map(id=>h('option',{value:id,text:TOPICS[id][0]}))));
+  if(exam)sel.append(h('optgroup',{label:'امتحان DTZ الشفهي'},EXAM.map(x=>h('option',{value:x.id,text:x.ar}))));
+}
+
+/* ---------- DTZ exam parts ---------- */
+const EXAM=[
+ {id:'dtz1',n:1,ar:'DTZ — الجزء 1: التعريف بالنفس',d:'تتحدّثين عن نفسكِ (الاسم، البلد، السكن، العائلة، العمل، اللغات)، ثم يسألكِ الممتحِن أسئلة إضافية.',mins:3,
+  make:()=>({task_ar:'عرّفي بنفسكِ: الاسم، من أين أنتِ، أين تسكنين، عائلتكِ، عملكِ أو دراستكِ، اللغات التي تتكلّمينها.',points:['Name','Herkunft','Wohnort','Familie','Arbeit / Beruf','Sprachen'],
+   de:'DTZ Sprechen Teil 1. Teil 1A „Über sich sprechen“: bitte sie, sich vorzustellen (Name, Herkunft, Wohnort, Familie, Arbeit/Beruf, Sprachen). Unterbrich nicht. Teil 1B „Auf Nachfragen reagieren“: stelle danach 2–3 Nachfragen zu dem, was sie gesagt hat.'})},
+ {id:'dtz2',n:2,ar:'DTZ — الجزء 2: الحديث عن تجربة',d:'تصفين صورة ثم تتحدّثين عن تجربتكِ مع الموضوع، ثم أسئلة إضافية.',mins:4,
+  make:()=>{const x=pick([['عائلة تشتري الخضار والفواكه من سوق أسبوعي','Eine Familie kauft auf dem Wochenmarkt Obst und Gemüse ein','Einkaufen'],['امرأة تجلس في غرفة انتظار عند الطبيب','Eine Frau sitzt im Wartezimmer einer Arztpraxis','Arztbesuch'],['أطفال يلعبون في ملعب والأهل يجلسون على مقعد','Kinder spielen auf einem Spielplatz, die Eltern sitzen auf einer Bank','Freizeit mit Kindern'],['زملاء عمل يتناولون الغداء معاً في المطعم','Kolleginnen und Kollegen machen zusammen Mittagspause in der Kantine','Arbeit'],['امرأة تذهب إلى العمل بالدراجة','Eine Frau fährt mit dem Fahrrad zur Arbeit','Verkehrsmittel'],['أشخاص ينتظرون الحافلة تحت المطر','Leute warten bei Regen an einer Bushaltestelle','öffentliche Verkehrsmittel'],['عائلة تحتفل بعيد ميلاد في البيت','Eine Familie feiert zu Hause einen Geburtstag','Feste feiern']]);
+   return{task_ar:'صورتكِ تُظهر: '+x[0]+'. صفي ما ترينه بالألمانية، ثم تحدّثي عن تجربتكِ مع هذا الموضوع.',points:['Was sehen Sie?','Wie ist das bei Ihnen?','Was machen Sie gern / nicht gern?'],
+   de:`DTZ Sprechen Teil 2. Teil 2A „Über Erfahrungen sprechen“ mit Bildimpuls. Ihr Foto zeigt: ${x[1]}. Thema: ${x[2]}. Bitte sie zuerst zu sagen, was sie auf dem Foto sieht, und dann über eigene Erfahrungen mit dem Thema zu sprechen. Teil 2B: stelle danach 2–3 Nachfragen.`}}},
+ {id:'dtz3',n:3,ar:'DTZ — الجزء 3: التخطيط معاً',d:'تخطّطين مع شريك لشيء مشترك وتتّفقان على التفاصيل.',mins:5,
+  make:()=>{const x=pick([['حفلة وداع لزميلة في دورة اللغة','ein Abschiedsfest für eine Kursteilnehmerin'],['رحلة مع دورة اللغة','einen Ausflug mit dem Deutschkurs'],['زيارة زميلة مريضة في المستشفى','einen Besuch bei einer kranken Kollegin im Krankenhaus'],['مساعدة صديقة في الانتقال إلى بيت جديد','einer Freundin beim Umzug helfen'],['حفلة صيفية في روضة الأطفال','ein Sommerfest im Kindergarten']]);
+   return{task_ar:'خطّطي مع شريككِ: '+x[0]+'. اقترحي، وتجاوبي مع اقتراحاته، واتّفقا على كل نقطة.',points:['Wann? Wo?','Essen / Getränke?','Was brauchen wir noch?','Wer bezahlt?','Wer macht was?'],
+   de:`DTZ Sprechen Teil 3 „Gemeinsam etwas planen“. Du bist ihre Gesprächspartnerin (eine andere Kursteilnehmerin). Aufgabe: ihr plant zusammen ${x[1]}. Leitpunkte: Wann/Wo? Essen/Getränke? Was braucht ihr noch? Wer bezahlt? Wer macht was? Mach eigene Vorschläge, reagiere auf ihre Vorschläge, lehne auch mal freundlich ab und einigt euch.`}}},
+ {id:'place',n:0,ar:'تحديد المستوى بالمحادثة',d:'حوار قصير بأسئلة متدرّجة الصعوبة يكمّل اختبار تحديد المستوى.',mins:4,
+  make:()=>({task_ar:'أجيبي عن أسئلة المدرّب بقدر ما تستطيعين. الأسئلة تصبح أصعب تدريجياً.',points:[],
+   de:'Einstufungsgespräch: Stelle nacheinander 6 Fragen mit steigender Schwierigkeit (A1 → B2), jeweils eine Frage pro Antwort. Passe dich nicht nach unten an.'})}
+];
+
+/* ---------- Gemini ---------- */
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
+const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
+async function ask(prompt,{json=true,temp=.7}={}){
+  if(!S.key)throw{code:'no_key'};
+  const model=S.model||'gemini-flash-lite-latest';
+  const known=store.get('dt_think_v1',{});let res,j;
+  for(let i=known[model]||0;i<THINK.length;i++){
+    const gc={temperature:temp,maxOutputTokens:4096};if(json)gc.responseMimeType='application/json';if(THINK[i])gc.thinkingConfig=THINK[i];
+    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})})}
+    catch{throw{code:'network'}}
+    j=await res.json().catch(()=>({}));
+    if(res.status===400&&THINK[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
+    if(res.ok&&known[model]!==i){known[model]=i;store.set('dt_think_v1',known)}
+    break;
+  }
+  if(!res.ok)throw{code:res.status===429?'rate_limited':[400,401,403,404].includes(res.status)?'bad_key':'http',message:j.error&&j.error.message};
+  const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+  const text=parts.filter(p=>!p.thought).map(p=>p.text||'').join('');
+  if(!text)throw{code:'empty'};
+  return json?parseJSON(text):text;
+}
+function failMsg(e){
+  const c=e&&e.code;
+  if(c==='no_key')return'أضيفي مفتاح Gemini أولاً من تبويب «الإعدادات».';
+  if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
+  if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
+  if(c==='network')return'لا يوجد اتصال بالإنترنت أو تعذّر الوصول إلى Google.';
+  return'تعذّر الحصول على ردّ الآن. حاولي مرة أخرى.';
+}
+const BAD=/(image|tts|audio|live|embed|robotics|computer|native|veo|imagen|learnlm|gemma|aqa)/i;
+async function loadModels(){
+  const res=await fetch(API+'models?pageSize=300&key='+encodeURIComponent(S.key));
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw{code:'bad_key',message:j.error&&j.error.message};
+  const all=j.models||[];
+  const text=all.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!BAD.test(m.name));
+  const rank=n=>(/flash/i.test(n)?0:4)+(/lite/i.test(n)?0:1)+(/preview|exp/i.test(n)?2:0)+(/latest/i.test(n)?-0.5:0);
+  text.sort((a,b)=>rank(a.name)-rank(b.name));
+  const live=all.filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent'));
+  const lrank=n=>(/native-audio/i.test(n)?0:2)+(/flash/i.test(n)?0:1);
+  live.sort((a,b)=>lrank(a.name)-lrank(b.name));
+  const strip=n=>n.replace(/^models\//,'');
+  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)}))};
+}
+
+/* ---------- speech out ---------- */
+const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
+function speak(text,{rate,voice}={}){
+  return new Promise(res=>{
+    if(!text||!('speechSynthesis'in window))return res();
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);
+      const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
+      u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
+  });
+}
+const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}};
+const sayBtn=(text,label='استمعي')=>h('button',{class:'mini',type:'button',text:label,onclick:()=>speak(text)});
+
+/* ---------- speech in: stays on through pauses until stop() ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function makeListener({onText,onInterim,onState,onDenied}){
+  let rec=null,wanted=false,listening=false,base='',endWait=null;
+  const lc=t=>t.toLowerCase();
+  const join=results=>{let acc='';for(let i=0;i<results.length;i++){const r=results[i];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;if(!acc)acc=t;else if(lc(t).startsWith(lc(acc)))acc=t;else if(!lc(acc).endsWith(lc(t)))acc+=' '+t}return acc};
+  const set=v=>{listening=v;onState&&onState(v)};
+  function startRec(b){
+    base=b;rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    rec.onstart=()=>set(true);
+    rec.onresult=e=>{const fin=join(e.results);let interim='';for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal)interim+=e.results[i][0].transcript;base&&fin;onText((base+' '+fin).trim(),!!fin);onInterim&&onInterim(interim)};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wanted=false;onDenied&&onDenied()}};
+    rec.onend=()=>{onInterim&&onInterim('');if(wanted){setTimeout(()=>{if(wanted){try{startRec(api.current())}catch{wanted=false;set(false)}}},150);return}set(false);if(endWait){endWait();endWait=null}};
+    rec.start();
+  }
+  const api={
+    supported:!!SR,current:()=>'',
+    get active(){return wanted||listening},
+    start(b=''){if(!SR)return;stopSpeak();wanted=true;try{startRec(b)}catch{wanted=false;set(false)}},
+    stop(){if(!rec||(!wanted&&!listening))return Promise.resolve();wanted=false;return new Promise(res=>{endWait=res;try{rec.stop()}catch{res()}setTimeout(()=>{if(endWait){endWait=null;set(false);res()}},1500)})}
+  };
+  return api;
+}
+
+/* ---------- shared renderers ---------- */
+function betterBox(list){
+  const b=(list||[]).filter(x=>x&&x.suggestion&&norm(x.suggestion)!==norm(x.original));
+  if(!b.length)return null;
+  const box=h('div',{class:'better'},h('h4',{text:'اقتراح أفضل'}));
+  for(const x of b){box.append(de('div',x.suggestion),x.why_ar?h('p',{class:'why',text:x.why_ar,style:'margin:2px 0 4px'}):null,
+    h('div',{class:'acts'},sayBtn(x.suggestion),h('button',{class:'mini',type:'button',text:'تدرّبي على نطقها',onclick:()=>DT.pron(x.suggestion)}),
+      h('button',{class:'mini',type:'button',text:'أضيفيها للبطاقات',onclick:e=>{addWord({de:x.suggestion,ar:x.why_ar||x.original},'p');e.currentTarget.disabled=true;e.currentTarget.textContent='أُضيفت ✓'}})))}
+  return box;
+}
+function fixCard(r,{pron=true}={}){
+  const cs=(r.corrections||[]).filter(c=>c&&c.wrong&&c.right&&norm(c.wrong)!==norm(c.right));
+  const bb=betterBox(r.better);
+  let card;
+  if(!cs.length){card=h('div',{class:'fix good'},h('h3',{text:bb?'جملتكِ صحيحة ✓ ويمكن قولها بشكل أجمل:':'أحسنتِ! جملتكِ صحيحة'}),r.praise_ar?h('p',{class:'why',text:r.praise_ar}):null,bb)}
+  else{
+    card=h('div',{class:'fix'},h('h3',{text:cs.length===1?'تصحيح واحد':`${cs.length} تصحيحات`}));
+    for(const c of cs)card.append(h('div',{class:'pair'},de('del',c.wrong),h('span',{class:'arrow',text:'←'}),de('ins',c.right)),h('p',{class:'why',text:c.explain_ar||''},' ',h('button',{class:'mini',type:'button',text:'اشرحي أكثر',onclick:()=>DT.explainMistake({wrong:c.wrong,right:c.right,explain:c.explain_ar,cat:c.category})})));
+    if(r.corrected)card.append(h('div',{class:'full'},h('div',{class:'why',text:'كرّري الجملة الصحيحة بصوت عالٍ:',style:'margin:0 0 2px'}),de('div',r.corrected),h('div',{class:'acts'},sayBtn(r.corrected),pron?h('button',{class:'mini',type:'button',text:'تدرّبي على النطق',onclick:()=>DT.pron(r.corrected)}):null)));
+    if(bb)card.append(bb);
+    if(r.praise_ar)card.append(h('p',{class:'why',text:'ما أحسنتِ فيه: '+r.praise_ar,style:'margin:8px 0 0'}));
+  }
+  return{card,cs};
+}
+const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|andere"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
+const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
+
+/* ---------- backup ---------- */
+function exportAll(){
+  const data={v:3,profile:S.profile,prefs:S.prefs,mistakes:[...S.mistakes.values()],words:[...S.words.values()],days:S.days,scores:S.scores,xp:S.xp};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=h('a',{href:URL.createObjectURL(blob),download:'deutsch-trainer-'+today()+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importAll(obj){
+  let n=0;
+  const arr=Array.isArray(obj)?{mistakes:obj}:obj;
+  for(const m of arr.mistakes||[])if(m&&m.id&&m.wrong&&m.right){const o=S.mistakes.get(m.id);if(!o||(m.last||0)>(o.last||0)){S.mistakes.set(m.id,{box:0,due:today(),...m});n++}}
+  for(const w of arr.words||[])if(w&&w.id&&!S.words.has(w.id)){S.words.set(w.id,w);n++}
+  if(arr.days)for(const[k,d]of Object.entries(arr.days)){const o=S.days[k]||{};const x={...o};for(const[f,v]of Object.entries(d))x[f]=Math.max(o[f]||0,v||0);S.days[k]=x}
+  if(Array.isArray(arr.scores)){const seen=new Set(S.scores.map(s=>s.t));for(const s of arr.scores)if(!seen.has(s.t))S.scores.push(s);S.scores.sort((a,b)=>a.t-b.t)}
+  if(arr.xp>S.xp)S.xp=arr.xp;
+  if(arr.profile&&!S.profile)S.profile=arr.profile;
+  store.set('dt_mistakes_v1',[...S.mistakes.values()]);store.set('dt_words_v1',[...S.words.values()]);store.set('dt_days_v1',S.days);store.set('dt_scores_v1',S.scores);store.set('dt_xp_v1',S.xp);store.set('dt_profile_v1',S.profile);
+  emit();return n;
+}
+
+window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
+  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,skillAvg,sum,BADGES,
+  P,profGoals,goalTopics,topicText,persona,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  pron:()=>{}};
+})();

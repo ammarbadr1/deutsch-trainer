@@ -1,0 +1,169 @@
+/* skills.js — Hören, Lesen, Schreiben with scoring and tracking */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,de,store,norm,toast,LEVELS,TOPICS,S}=D;
+const KINDS={
+  listen:[['dialog','حوار بين شخصين'],['announce','إعلان أو رسالة صوتية'],['story','قصة قصيرة'],['diktat','إملاء']],
+  read:[['email','رسالة أو إيميل'],['ads','إعلانات قصيرة'],['info','نص معلومات'],['story','قصة قصيرة']],
+  write:[['email','رسالة رسمية أو نصف رسمية (مثل DTZ)'],['sms','رسالة قصيرة لصديقة أو جارة'],['describe','وصف يومي أو تجربة'],['opinion','رأيي في موضوع (B1+)']]
+};
+let cur='listen',busy=false,ex=null;
+
+function fill(){D.fillLevel($('#s-level'),cur);D.fillTopics($('#s-topic'));const k=$('#s-kind');k.replaceChildren(...KINDS[cur].map(([v,t])=>h('option',{value:v,text:t})));const last=S.prefs['skind_'+cur];if(last&&KINDS[cur].some(x=>x[0]===last))k.value=last}
+function stat(){
+  const xs=S.scores.filter(s=>s.skill===cur);const avg=D.skillAvg(cur);const best=xs.length?Math.max(...xs.map(s=>s.score)):null;const t=xs.filter(s=>s.date===D.today()).length;
+  $('#s-stat').replaceChildren(h('span',{},'تمارين: ',h('b',{text:xs.length})),h('span',{},'متوسط آخر 5: ',h('b',{text:avg==null?'—':avg+'%'})),h('span',{},'أفضل نتيجة: ',h('b',{text:best==null?'—':best+'%'})),h('span',{},'اليوم: ',h('b',{text:t})));
+}
+D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
+  if(opt&&opt.topic&&$('#s-topic').querySelector(`option[value="${opt.topic}"]`))$('#s-topic').value=opt.topic;
+  if(opt&&opt.kind&&$('#s-kind').querySelector(`option[value="${opt.kind}"]`))$('#s-kind').value=opt.kind;
+  stat();if(!ex||ex.skill!==cur||opt)intro();if(opt&&opt.go)gen()};
+for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{if(busy)return;D.speak&&D.stopSpeak();cur=b.dataset.s;ex=null;D.skillsShow()});
+$('#s-kind').addEventListener('change',()=>D.savePrefs({['skind_'+cur]:$('#s-kind').value}));
+D.on(()=>{if(!$('#v-skills').hidden)stat()});
+
+function intro(){
+  const a=$('#s-area');a.replaceChildren();
+  const t={listen:['تمرين استماع','تسمعين نصاً بصوت ألماني دون أن تريه، ثم تجيبين عن أسئلة. بعدها يظهر النص مع الترجمة، وتُحفظ الكلمات الجديدة.'],
+    read:['تمرين قراءة','نص قصير بمستواكِ من مواقف حقيقية (رسائل، إعلانات، معلومات). اضغطي على أي كلمة لترجمتها، ثم أجيبي عن الأسئلة.'],
+    write:['تمرين كتابة','مهمة كتابة بنقاط محدّدة مثل الامتحان. تكتبين، ثم تحصلين على تصحيح مفصّل وتقييم ونموذج إجابة.']}[cur];
+  a.append(h('div',{class:'note'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'})));
+}
+const spin=t=>{const a=$('#s-area');a.replaceChildren(h('div',{class:'typing',text:t}))};
+async function gen(){
+  if(busy)return;busy=true;$('#s-go').disabled=true;D.stopSpeak();
+  if(D.CTX.step!==cur){D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar=''}
+  const lvl=$('#s-level').value,topic=D.topicText($('#s-topic').value)+D.focusText(),kind=$('#s-kind').value;
+  spin('يجهّز تمريناً جديداً…');
+  try{
+    if(cur==='listen')await genListen(lvl,topic,kind);
+    if(cur==='read')await genRead(lvl,topic,kind);
+    if(cur==='write')await genWrite(lvl,topic,kind);
+  }catch(e){$('#s-area').replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
+  busy=false;$('#s-go').disabled=false;
+}
+$('#s-go').addEventListener('click',gen);
+
+/* ---------- shared: questions ---------- */
+function questions(qs,onDone){
+  const wrap=h('div',{class:'s-area'});const sel=qs.map(()=>null);
+  qs.forEach((q,i)=>{
+    const opts=q.type==='tf'?['richtig — صحيح','falsch — خطأ']:q.options_ar||q.options||[];
+    const box=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}));
+    const ob=h('div',{class:'opts2'});
+    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
+    box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
+  });
+  const btn=h('button',{class:'btn',type:'button',text:'تحقّقي من إجاباتي',onclick:()=>{
+    if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أولاً');return}
+    wrap.dataset.done='1';btn.hidden=true;let ok=0;
+    qs.forEach((q,i)=>{const ans=q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;const right=sel[i]===ans;if(right)ok++;
+      [...q._ob.children].forEach((c,k)=>{if(k===ans)c.classList.add('right');else if(k===sel[i])c.classList.add('wrong')});
+      if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
+    onDone(Math.round(ok/qs.length*100),ok);
+  }});
+  wrap.append(btn);return wrap;
+}
+function result(score,label,extra){
+  const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
+  return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
+    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
+}
+function finish(skill,score,meta){D.addScore(skill,score,{...meta,lvl:$('#s-level').value});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
+function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
+  return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
+
+/* ---------- listening ---------- */
+async function readLines(lines,rate){
+  const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));
+  const spk={};let n=0;
+  for(const l of lines){if(ex&&ex.stop)return;const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(n++)%vs.length].name:'';await D.speak(l.de,{rate,voice:spk[s]});await new Promise(r=>setTimeout(r,350))}
+}
+async function genListen(lvl,topic,kind){
+  if(kind==='diktat'){
+    const r=await D.ask(`${D.persona()} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter). Gib NUR JSON: {"title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
+    return renderDiktat(r);
+  }
+  const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen (A und B), 8–12 kurze Beiträge',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
+  const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
+Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
+  ex={skill:'listen',r,plays:0};
+  const a=$('#s-area');a.replaceChildren();
+  let slow=S.prefs.slow!==false;
+  const playBtn=h('button',{class:'btn',type:'button',text:'▶ استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await readLines(r.lines,slow?.8:1);playBtn.disabled=false;playBtn.textContent='▶ استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
+  const plays=h('span',{text:'',style:'font-size:14px;opacity:.8'});
+  a.append(h('h3',{text:r.title_ar||'استمعي',style:'margin:0'}),
+    h('div',{class:'player'},playBtn,h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء',onclick:e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',String(slow))}}),h('button',{class:'mini',type:'button',text:'إيقاف',onclick:()=>{ex.stop=true;D.stopSpeak()}}),plays),
+    h('p',{class:'why',text:'النص مخفي. استمعي مرة أو مرتين، ثم أجيبي.'}));
+  a.append(questions(r.questions||[],(score,ok)=>{
+    D.stopSpeak();ex.stop=true;
+    const txt=h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?h('span',{class:'spk',text:l.speaker+': '}):null,l.de)));
+    a.append(result(score,`${ok} من ${(r.questions||[]).length} صحيحة · استمعتِ ${D.n(ex.plays,'marra')}`),
+      h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
+    finish('listen',score,{kind});
+  }));
+}
+function renderDiktat(r){
+  ex={skill:'listen',r};const a=$('#s-area');a.replaceChildren(h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}));
+  const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
+    a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini',type:'button',text:'▶ استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
+  const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
+    btn.hidden=true;let tot=0,ok=0;
+    (r.sentences||[]).forEach((s,i)=>{const tw=s.de.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean),hw=inputs[i].value.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean);
+      const marks=tw.map((w,k)=>{tot++;const good=hw[k]===w;if(good)ok++;return h('span',{class:'w '+(good?'ok':'no'),text:w})});
+      inputs[i].disabled=true;inputs[i].parentNode.append(h('div',{class:'target de',style:'font-size:18px'},marks.flatMap((m,k)=>[k?' ':'',m])),h('p',{class:'ex',text:s.ar}))});
+    const score=tot?Math.round(ok/tot*100):0;
+    a.append(result(score,`${ok} من ${tot} كلمة كُتبت تماماً (مع الحروف الكبيرة في الأسماء)`),wordsChips(r.words));finish('listen',score,{kind:'diktat'});
+  }});
+  a.append(btn);
+}
+
+/* ---------- reading ---------- */
+async function genRead(lvl,topic,kind){
+  const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
+  const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland. Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
+Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`);
+  ex={skill:'read',r};const a=$('#s-area');a.replaceChildren();
+  const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
+  a.append(de('h3',r.title_de||'',''),h('div',{class:'text de'},r.text_de||''),
+    h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),D.sayBtn(r.text_de||'','استمعي للنص')),gl,
+    h('p',{class:'hint',text:'اضغطي على أي كلمة في النص لترين ترجمتها وتضيفيها إلى كلماتكِ.'}));
+  a.append(questions(r.questions||[],(score,ok)=>{
+    a.append(result(score,`${ok} من ${(r.questions||[]).length} صحيحة`),h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.glossary));
+    finish('read',score,{kind});
+  }));
+}
+
+/* ---------- writing ---------- */
+async function genWrite(lvl,topic,kind){
+  const shape={email:'eine halbformelle oder formelle Mitteilung wie im DTZ Schreiben (z. B. an Vermieter, Lehrerin, Arztpraxis, Kollegin) mit 4 Leitpunkten',sms:'eine kurze private Nachricht (SMS/WhatsApp) an eine Freundin oder Nachbarin mit 3 Leitpunkten',describe:'einen kurzen Text über einen Tag oder eine Erfahrung mit 3–4 Leitfragen',opinion:'einen Meinungstext zu einer Frage mit 3 Leitpunkten (Meinung, Gründe, Beispiel)'}[kind];
+  const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
+  const r=await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe auf Niveau ${lvl}: ${shape}. Thema: ${topic}. Gib NUR JSON: {"situation_ar":"Situation auf Arabisch (2 Sätze)","situation_de":"Aufgabe auf Deutsch","points_de":["Leitpunkt 1","..."],"useful":[{"de":"nützliche Redewendung","ar":""}]}`);
+  ex={skill:'write',r,lvl,len};const a=$('#s-area');a.replaceChildren();
+  const key='dt_draft_'+D.hid(r.situation_de||'');
+  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:'Schreiben Sie hier …','aria-label':'نصّكِ'});
+  ta.value=store.get(key,'');
+  const wc=h('div',{class:'wc'});const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} كلمة · المطلوب تقريباً ${len[0]}–${len[1]}`;store.set(key,ta.value)};ta.addEventListener('input',upd);upd();
+  a.append(h('div',{class:'task-card'},h('h3',{text:'المهمة'}),h('p',{text:r.situation_ar||'',style:'margin:0 0 6px'}),de('p',r.situation_de||'','why'),h('ul',{},(r.points_de||[]).map(p=>de('li',p)))),
+    (r.useful||[]).length?h('details',{},h('summary',{text:'عبارات مفيدة'}),h('div',{class:'gloss'},r.useful.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})))):null,
+    h('div',{class:'writer'},ta,wc));
+  const btn=h('button',{class:'btn',type:'button',text:'صحّحي نصّي',onclick:async()=>{
+    const txt=ta.value.trim();if(txt.split(/\s+/).length<Math.min(10,len[0])){toast('اكتبي أكثر قليلاً أولاً');return}
+    btn.disabled=true;btn.textContent='يصحّح…';
+    try{
+      const c=await D.ask(`Du bist Prüferin für Schreiben (Niveau ${lvl}). ${D.persona()} Aufgabe: ${r.situation_de} Leitpunkte: ${(r.points_de||[]).join('; ')}. Text der Lernerin:\n"""${txt}"""\nBewerte fair und ermutigend. Gib NUR JSON: {"score":0-100,"criteria":[{"name_ar":"تنفيذ المهمة","score":0-5,"comment_ar":""},{"name_ar":"التنظيم والترابط","score":0-5,"comment_ar":""},{"name_ar":"المفردات","score":0-5,"comment_ar":""},{"name_ar":"القواعد","score":0-5,"comment_ar":""}],"praise_ar":"","tips_ar":["bis zu 3"],"corrected_text":"ihr Text vollständig korrigiert, so nah wie möglich am Original","model_answer":"Musterlösung auf Niveau ${lvl}",${D.CORR_SCHEMA}}
+corrections: bis zu 8 wichtigste Fehler. better: bis zu 3 bessere Formulierungen für richtige, aber einfache Sätze.`);
+      btn.hidden=true;ta.disabled=true;
+      const crit=h('div',{class:'crit'},(c.criteria||[]).map(x=>h('div',{class:'crow'},h('b',{text:x.name_ar}),h('div',{class:'bar'},h('i',{style:`width:${(x.score||0)/5*100}%`})),h('span',{text:`${x.score}/5`}),x.comment_ar?h('p',{text:x.comment_ar}):null)));
+      const{card,cs}=D.fixCard({corrections:c.corrections,better:c.better,praise_ar:c.praise_ar});
+      for(const m of cs)D.addMistake(m);
+      a.append(result(Math.round(c.score||0),c.praise_ar,crit),(c.tips_ar||[]).length?h('ul',{},c.tips_ar.map(t=>h('li',{text:t}))):null,card,
+        h('h3',{text:'نصّكِ بعد التصحيح',style:'margin:0'}),h('div',{class:'text de'},c.corrected_text||''),
+        h('details',{},h('summary',{text:'نموذج إجابة'}),h('div',{class:'text de'},c.model_answer||''),D.sayBtn(c.model_answer||'','استمعي للنموذج')));
+      for(const w of r.useful||[])D.addWord(w,'p');
+      finish('write',Math.round(c.score||0),{kind});store.set(key,'');
+    }catch(e){btn.disabled=false;btn.textContent='صحّحي نصّي';toast(D.failMsg(e))}
+  }});
+  a.append(btn);
+}
+})();

@@ -1,0 +1,598 @@
+/* app.js — navigation, today, onboarding, chat + exam, pronunciation, review, notebook, dictionary, settings */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
+
+/* =================== navigation =================== */
+const VIEWS=['today','path','chat','live','skills','exam','review','book','progress','settings'];
+function show(v,sub){
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
+  if(v==='today')renderToday();
+  if(v==='review')reviewTab(sub||S.prefs.rtab||'cards');
+  if(v==='book')bookTab(sub||'mistakes');
+  if(v==='settings')renderSettings();
+  if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
+  if(v==='path'&&D.pathShow)D.pathShow();
+  if(v==='progress'&&D.progressShow)D.progressShow(sub);
+  try{history.replaceState(null,'','#'+v)}catch{}
+  window.scrollTo({top:0});
+}
+D.show=show;
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
+
+/* =================== today =================== */
+const DAYN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+function renderToday(){
+  const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
+  $('#t-hello').textContent=p.name?`أهلاً ${p.name}!`:'أهلاً!';
+  const st=D.streak();$('#t-streak').textContent=st;$('#t-streak-l').textContent=st===1?'يوم تدريب':st===2?'يوما تدريب متتاليان':st>=3&&st<=10?'أيام تدريب متتالية':'يوم تدريب متتالٍ';
+  $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
+  $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
+  const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;$('#t-mins').textContent=Math.round(d.mins||0);
+  // tip
+  const tip=$('#t-tip');tip.replaceChildren();
+  const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
+  if(!S.key)tip.append('ابدئي بإضافة مفتاح Gemini المجاني.',tipBtn('الإعدادات',()=>show('settings')));
+  else if(D.pathNext&&D.pathNext()&&sent<goal){const n=D.pathNext();tip.append('خطوتكِ التالية: '+n.label+'.',tipBtn('هيّا',n.go))}
+  else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
+  else if(sent<goal){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
+  else{const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
+  // plan + challenges
+  renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
+  // skills
+  const sb=$('#t-skills');sb.replaceChildren();
+  for(const[k,name]of Object.entries(SKILLS)){const a=D.skillAvg(k),n=S.scores.filter(s=>s.skill===k).length;
+    sb.append(h('div',{class:'sk'},h('div',{class:'top'},name,h('span',{text:a==null?'لم تبدئي بعد':`${a}% · ${n} تمرين`})),h('div',{class:'bar'},h('i',{style:`width:${a||0}%`}))))}
+  // xp
+  const r=D.rank();$('#t-xp').textContent=S.xp;$('#t-rank').textContent=r.name;
+  $('#t-xpbar').style.width=r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%';
+  $('#t-xpnext').textContent=r.next?`${r.next[0]-S.xp} نقطة حتى «${r.next[1]}»`:'وصلتِ إلى أعلى رتبة!';
+  // badges
+  $('#t-badges').replaceChildren(...D.BADGES.map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
+  // week
+  const wk=$('#t-week');wk.replaceChildren();let max=goal;
+  const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.sent||0}});
+  for(const x of days){const dt=new Date(x.k+'T12:00');wk.append(h('div',{class:'day'},h('small',{text:x.v?Math.round(x.v):''}),h('i',{class:x.s>=goal?'goal':x.v?'on':'',style:`height:${Math.max(3,x.v/max*100)}%`}),h('span',{text:x.k===today()?'اليوم':DAYN[dt.getDay()]})))}
+}
+function suggestTopic(){const t=D.goalTopics();const pool=t.length?t:['alltag','einkaufen','arzt','freizeit'];return pool[(new Date().getDate())%pool.length]}
+function weakestSkill(){let best='listen',v=999;for(const k of['listen','read','write','speak']){const a=D.skillAvg(k);const x=a==null?-1:a;if(x<v){v=x;best=k}}return best==='speak'?'listen':best}
+function renderPlan(){
+  const p=D.P(),box=$('#t-plan');const gs=D.profGoals();
+  if(!gs.length){box.hidden=true;return}
+  box.hidden=false;box.replaceChildren(h('h3',{text:'خطّتكِ حسب أهدافكِ'}));
+  const ul=h('ul');
+  ul.append(h('li',{text:`كل يوم: ${D.n(p.goal||10,'jumla')} في المحادثة + مراجعة البطاقات المستحقّة.`}));
+  const tps=D.goalTopics().slice(0,4).map(id=>TOPICS[id][0]);if(tps.length)ul.append(h('li',{text:'مواضيعكِ الأهم: '+tps.join('، ')+'.'}));
+  if(gs.some(g=>['dtz','cert','citizen'].includes(g.id)))ul.append(h('li',{text:'مرتين في الأسبوع: جزء من محاكاة امتحان DTZ، وتمرين كتابة رسالة.'}));
+  if(gs.some(g=>['speak','social'].includes(g.id)))ul.append(h('li',{text:'يومياً: مكالمة صوتية قصيرة وتدريب نطق على جملة واحدة على الأقل.'}));
+  if(gs.some(g=>['office','kids','health'].includes(g.id)))ul.append(h('li',{text:'مرتين في الأسبوع: تمرين قراءة لرسالة أو إعلان من الحياة اليومية.'}));
+  ul.append(h('li',{text:'مرة في الأسبوع: تمرين استماع وتمرين كتابة لتوازن المهارات.'}));
+  box.append(ul);
+}
+D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
+
+/* =================== onboarding =================== */
+const onb={step:0,data:null};const N_ONB=5;
+function openOnboarding(){onb.step=0;onb.data={name:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};$('#onb').hidden=false;renderOnb()}
+D.openOnboarding=openOnboarding;
+function renderOnb(){
+  const x=onb.data,body=$('#onb-body');body.replaceChildren();
+  const N=5;$('#onb-dots').replaceChildren(...[...Array(N)].map((_,i)=>h('i',{class:i<=onb.step?'on':''})));
+  $('#onb-back').hidden=onb.step===0;$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
+  if(onb.step===0){
+    body.append(h('h2',{text:'أهلاً بكِ! ما اسمكِ؟'}),h('p',{class:'why',text:'سيناديكِ المدرّب باسمكِ أثناء التدريب.'}),
+      h('input',{type:'text',id:'o-name',value:x.name,placeholder:'اسمكِ',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}));
+    setTimeout(()=>$('#o-name')&&$('#o-name').focus(),50);
+  }
+  if(onb.step===1){
+    body.append(h('h2',{text:`${x.name?x.name+'، ':''}ما هدفكِ من تعلّم الألمانية؟`}),h('p',{class:'why',text:'اختاري كل ما يناسبكِ. سيتكيّف التطبيق مع أهدافكِ.'}));
+    const grid=h('div',{class:'goals'});
+    for(const g of GOALS)grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.goals.includes(g.id)),onclick:()=>{x.goals=x.goals.includes(g.id)?x.goals.filter(i=>i!==g.id):[...x.goals,g.id];renderOnb()}},h('b',{text:g.t}),h('span',{text:g.d})));
+    body.append(grid);
+    const rel=[];for(const id of x.goals){const g=GOALS.find(y=>y.id===id);for(const r of g.rel)if(!x.goals.includes(r)&&!rel.includes(r))rel.push(r)}
+    if(rel.length){const sg=h('div',{class:'sugg'},h('p',{text:'أهداف مرتبطة باختياركِ قد تفيدكِ أيضاً:'}));
+      const row=h('div',{class:'acts'});for(const id of rel.slice(0,4)){const g=GOALS.find(y=>y.id===id);row.append(h('button',{class:'mini',type:'button',text:'+ '+g.t,onclick:()=>{x.goals.push(id);renderOnb()}}))}
+      sg.append(row);body.append(sg)}
+    body.append(h('input',{type:'text',value:x.other,placeholder:'هدف آخر؟ اكتبيه هنا (اختياري)',oninput:e=>x.other=e.target.value.trim()}));
+    if(x.goals.includes('prof')||x.goals.includes('work'))body.append(h('input',{type:'text',value:x.prof,placeholder:'ما مهنتكِ أو تخصّصكِ؟ (مثلاً: ممرّضة، مهندسة، معلّمة)',oninput:e=>x.prof=e.target.value.trim()}));
+  }
+  if(onb.step===2){
+    body.append(h('h2',{text:'ما الذي تحتاجين إليه أكثر؟'}),h('p',{class:'why',text:'اختاري ما يهمّكِ، وسنعطيه وزناً أكبر في مساركِ.'}));
+    const NEEDS=[['Sprechen','التحدّث بثقة'],['Hören','فهم ما أسمعه'],['Lesen','قراءة الرسائل والنصوص'],['Schreiben','كتابة الرسائل'],['Grammatik','القواعد'],['Wortschatz','المفردات'],['Aussprache','النطق']];
+    x.needs=x.needs||[];const grid=h('div',{class:'goals'});
+    for(const[v,t]of NEEDS)grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.needs.includes(v)),onclick:()=>{x.needs=x.needs.includes(v)?x.needs.filter(i=>i!==v):[...x.needs,v];renderOnb()}},h('b',{text:t}),h('span',{class:'de',text:v})));
+    body.append(grid,h('h2',{text:'كم دقيقة يمكنكِ التدرّب يومياً؟',style:'font-size:20px;margin-top:16px'}));
+    const row=h('div',{class:'acts'});for(const n of[10,15,20,30,45])row.append(h('button',{class:'mini',type:'button','aria-pressed':String(+x.mins===n),text:n+' دقيقة',onclick:()=>{x.mins=n;renderOnb()}}));
+    body.append(row,h('p',{class:'why',text:'حتى 10 دقائق يومياً تصنع فرقاً كبيراً إذا كانت كل يوم.',style:'margin-top:8px'}));
+  }
+  if(onb.step===3){
+    body.append(h('h2',{text:'ما مستواكِ الحالي تقريباً؟'}));
+    const grid=h('div',{class:'goals'});
+    const desc={A1:'أعرف كلمات وجملاً بسيطة جداً',A2:'أتكلّم عن أمور يومية بجمل بسيطة',B1:'أتدبّر معظم المواقف اليومية',B2:'أتكلّم بطلاقة نسبية في مواضيع كثيرة',C1:'أفهم نصوصاً صعبة وأعبّر بدقّة',C2:'قريبة من مستوى اللغة الأم'};
+    for(const[v,[t]]of Object.entries(LEVELS))grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.level===v),onclick:()=>{x.level=v;x.place=false;renderOnb()}},h('b',{text:t}),h('span',{text:desc[v]})));
+    grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(!!x.place),onclick:()=>{x.place=!x.place;renderOnb()}},h('b',{text:'لا أعرف / اختبريني'}),h('span',{text:'اختبار قصير يتكيّف مع إجاباتكِ ويحدّد مستواكِ من A1 إلى C2'})));
+    body.append(grid,h('h2',{text:'كم جملة تريدين أن تتكلّمي يومياً؟',style:'font-size:20px;margin-top:16px'}));
+    const row=h('div',{class:'acts'});for(const n of[5,10,15,20,30])row.append(h('button',{class:'mini',type:'button','aria-pressed':String(+x.goal===n),text:n+(n===10?' (مقترح)':''),onclick:()=>{x.goal=n;renderOnb()}}));
+    body.append(row,h('p',{class:'why',text:'الاستمرار اليومي أهم من الكمية: 10 جمل يومياً أفضل من 70 جملة مرة في الأسبوع.',style:'margin-top:8px'}));
+  }
+  if(onb.step===4){
+    const gs=x.goals.map(id=>GOALS.find(g=>g.id===id).t);
+    body.append(h('h2',{text:`جاهزة يا ${x.name||'صديقتي'}!`}),
+      h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
+      h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}${x.mins?' · '+D.n(x.mins,'daqiqa')+' يومياً':''}.`}));
+    if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'خذيه من aistudio.google.com/apikey والصقيه هنا (يُحفظ في جهازكِ فقط):'}),
+      h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza…',autocomplete:'off',spellcheck:'false'})));
+  }
+}
+$('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);renderOnb()});
+$('#onb-next').addEventListener('click',async()=>{
+  const x=onb.data;
+  if(onb.step===0&&!x.name){toast('اكتبي اسمكِ أولاً');return}
+  if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
+  const k=$('#o-key')&&$('#o-key').value.trim();
+  const place=!!x.place;delete x.place;
+  D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
+  $('#onb').hidden=true;
+  if(k){S.key=k;store.set('dt_key',k);refreshModels(true)}
+  applyProfile();renderToday();
+  if(place&&S.key&&D.startPlacement){show('path');D.startPlacement()}
+  else if(place)toast('أضيفي المفتاح ثم ابدئي اختبار المستوى من «مساري»');
+});
+function applyProfile(){D.fillLevel($('#level'),'speak');D.fillLevel($('#l-level'),'speak');if(D.skillsShow&&!$('#v-skills').hidden)D.skillsShow();D.fillTopics($('#topic'));D.fillTopics($('#l-topic'),{exam:true});if(S.prefs.topic&&$('#topic').querySelector(`option[value="${S.prefs.topic}"]`))$('#topic').value=S.prefs.topic;D.emit()}
+D.applyProfile=applyProfile;
+
+/* =================== chat (+ exam) =================== */
+const C={turns:[],busy:false,active:false,voice:false,session:[],exam:null,timer:null};
+const log=$('#log');
+const scrollEnd=el=>{const last=(el||log).lastElementChild;if(last)last.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const note=(title,text,el=log)=>{el.append(h('div',{class:'note'},h('h3',{text:title}),text?h('p',{text,style:'margin:0'}):null));scrollEnd(el)};
+D.note=note;
+{const p=S.prefs;for(const k of['auto','slow','showar'])if(k in p)$('#'+k).checked=p[k]}
+for(const id of['auto','slow','showar'])$('#'+id).addEventListener('change',()=>{D.savePrefs({[id]:$('#'+id).checked});if(id==='showar')for(const a of document.querySelectorAll('.coach .ar'))a.hidden=!$('#showar').checked});
+$('#topic').addEventListener('change',()=>D.savePrefs({topic:$('#topic').value}));
+$('#level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,skillLv:{...(p.skillLv||{}),speak:$('#level').value}})});
+
+function coachPrompt(userText){
+  const lvl=$('#level').value;
+  const open=D.openMistakes().slice(0,6).map(m=>`- "${m.wrong}" → richtig: "${m.right}"`).join('\n');
+  const hist=C.turns.slice(-10).map(t=>(t.role==='coach'?'Trainer: ':'Lernerin: ')+t.de).join('\n');
+  return `Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#topic').value)}.${D.focusText()}
+Regeln:
+- reply_de: Deutsch, passend zum Niveau, höchstens 2–3 kurze Sätze, natürlich und freundlich. Ende fast immer mit genau einer Frage. Im Rollenspiel bleibst du in deiner Rolle.
+- ${userText==null?'Beginne jetzt das Gespräch: kurze Begrüßung (mit ihrem Namen) und eine erste einfache Frage. corrections und better bleiben leer.':`Korrigiere ihre letzte Nachricht: höchstens 2 Fehler, nur die wichtigsten. ${C.voice?'Der Text kam per Spracherkennung: ignoriere Rechtschreibung, Groß-/Kleinschreibung und Zeichensetzung.':'Ignoriere Zeichensetzung und kleine Tippfehler.'} Benutzt sie ein arabisches oder englisches Wort, gib das deutsche Wort als Korrektur (Kategorie wortschatz). Keine Korrektur, wenn der Satz richtig ist.`}
+- ${D.BETTER_RULE}
+- new_words: 0–2 nützliche Wörter aus reply_de, die für ihr Niveau neu sein könnten (Nomen mit Artikel), mit arabischer Bedeutung.
+- explain_ar, why_ar, praise_ar: einfaches Arabisch, je ein kurzer Satz.
+${open?`- Etwa in jeder dritten Antwort, wenn es natürlich passt, stelle eine Frage, deren Antwort eine dieser früheren Fehlerstellen braucht:\n${open}`:''}
+Bisheriges Gespräch:
+${hist||'(noch nichts)'}
+${userText==null?'':`Letzte Nachricht der Lernerin: """${userText}"""`}
+Gib NUR JSON zurück: {${D.CORR_SCHEMA},"corrected":"ihr ganzer Satz korrigiert, leer wenn keine Fehler","praise_ar":"","reply_de":"","reply_ar":"arabische Übersetzung","new_words":[{"de":"der Termin","ar":"موعد"}]}`;
+}
+function examPrompt(userText){
+  const x=C.exam,lvl=$('#level').value;
+  const hist=C.turns.slice(-16).map(t=>(t.role==='coach'?'Prüfer: ':'Teilnehmerin: ')+t.de).join('\n');
+  return `Du bist Prüfer in einer mündlichen Deutschprüfung. ${D.persona()} ${x.de}
+Regeln: Sprich natürlich und prüfungsgerecht, 1–3 Sätze pro Beitrag, auf Niveau A2–B1. Korrigiere NICHT während der Prüfung. Setze "done": true, wenn dieser Prüfungsteil vollständig ist (meist nach 5–8 Beiträgen der Teilnehmerin), und verabschiede dich dann kurz.
+Bisher:
+${hist||'(Beginn)'}
+${userText==null?'Beginne jetzt mit der Begrüßung und der ersten Aufgabe.':`Letzter Beitrag der Teilnehmerin: """${userText}"""`}
+Gib NUR JSON zurück: {"reply_de":"","reply_ar":"arabische Übersetzung","done":false}`;
+}
+function coachMsg(r,el=log){
+  const ar=h('div',{class:'ar',text:r.reply_ar||''});ar.hidden=!$('#showar').checked;
+  const words=(r.new_words||[]).filter(w=>w&&w.de&&w.ar);
+  for(const w of words)D.addWord(w);
+  el.append(h('div',{class:'msg coach'},h('div',{class:'who',text:C.exam?'الممتحِن':'المدرّب'}),de('div',r.reply_de),ar,
+    words.length?h('div',{class:'words'},words.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))):null,
+    h('div',{class:'acts'},D.sayBtn(r.reply_de),h('button',{class:'mini',type:'button',text:'الترجمة',onclick:()=>{ar.hidden=!ar.hidden}}))));
+  scrollEnd(el);
+  if($('#auto').checked)D.speak(r.reply_de);
+}
+const meMsg=(text,el=log)=>{el.append(h('div',{class:'msg me'},h('div',{class:'who',text:'أنتِ'}),de('div',text)));scrollEnd(el)};
+const typing=(el=log)=>{const t=h('div',{class:'typing',text:'يكتب …'});el.append(t);scrollEnd(el);return t};
+function setBusy(b){C.busy=b;$('#send').disabled=b||!C.active;$('#input').disabled=!C.active;$('#start').disabled=b;$('#end').disabled=b||!C.active||C.turns.length<2;$('#helpers').hidden=!C.active||!!C.exam;$('#h-idea').disabled=b;$('#h-how').disabled=b}
+
+async function startChat(){
+  if(C.busy)return;
+  if(C.active&&C.turns.length>2&&!C.exam)await summary();
+  stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam=null;$('#end').textContent='إنهاء وملخّص';
+  log.append(h('div',{class:'note'},h('h3',{text:'محادثة جديدة: '+$('#topic').selectedOptions[0].textContent+' — المستوى '+$('#level').value})));
+  setBusy(true);const t=typing();
+  try{const r=await D.ask(coachPrompt(null));t.remove();C.turns.push({role:'coach',de:r.reply_de});coachMsg(r);$('#start').textContent='محادثة جديدة'}
+  catch(e){t.remove();C.active=false;note('لم تبدأ المحادثة',D.failMsg(e))}
+  setBusy(false);if(C.active)$('#input').focus();
+}
+$('#start').addEventListener('click',()=>{D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';startChat()});
+D.startChat=startChat;
+
+async function startExam(id){
+  const part=EXAM.find(x=>x.id===id);if(!part)return;
+  if($('#exLive').checked&&id!=='place'&&D.liveStart){show('live');D.liveStart({exam:part});return}
+  show('chat');
+  stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam={...part,...part.make(),t0:Date.now()};
+  $('#end').textContent='إنهاء وتقييم';
+  const box=h('div',{class:'note'},h('h3',{},part.ar,' ',h('span',{class:'timer',id:'exTimer',text:'00:00'})),h('p',{text:C.exam.task_ar,style:'margin:0 0 6px'}));
+  if(C.exam.points.length)box.append(h('div',{class:'words'},C.exam.points.map(p=>h('span',{class:'chip de',text:p}))));
+  log.append(box);
+  C.timer=setInterval(()=>{const s=Math.floor((Date.now()-C.exam.t0)/1000);const e=$('#exTimer');if(e)e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+  setBusy(true);const t=typing();
+  try{const r=await D.ask(examPrompt(null));t.remove();C.turns.push({role:'coach',de:r.reply_de});coachMsg(r)}
+  catch(e){t.remove();C.active=false;stopTimer();note('لم يبدأ الامتحان',D.failMsg(e))}
+  setBusy(false);if(C.active)$('#input').focus();
+}
+D.startExam=startExam;
+const stopTimer=()=>{if(C.timer){clearInterval(C.timer);C.timer=null}};
+
+$('#composer').addEventListener('submit',async ev=>{
+  ev.preventDefault();if(C.busy||!C.active)return;
+  await chatMic.stop();
+  const text=$('#input').value.trim();if(!text)return;
+  $('#input').value='';$('#partial').textContent='';$('#howbox').hidden=true;
+  meMsg(text);setBusy(true);const t=typing();
+  try{
+    if(C.exam){
+      const r=await D.ask(examPrompt(text));t.remove();
+      C.turns.push({role:'me',de:text},{role:'coach',de:r.reply_de});D.act('sent');D.gainXP(1);
+      coachMsg(r);if(r.done)await evaluateExam();
+    }else{
+      const r=await D.ask(coachPrompt(text));t.remove();
+      C.turns.push({role:'me',de:text},{role:'coach',de:r.reply_de});
+      const{card,cs}=D.fixCard(r);log.append(card);
+      for(const c of cs){const m=D.addMistake(c);if(m)C.session.push(m)}
+      D.act('sent');if(!cs.length)D.act('good');D.gainXP(cs.length?1:2);if(D.onChatSentence)D.onChatSentence(!cs.length);
+      coachMsg(r);
+    }
+  }catch(e){t.remove();$('#input').value=text;note('لم يصل الردّ',D.failMsg(e))}
+  C.voice=false;setBusy(false);$('#input').focus();
+});
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#composer').requestSubmit()}});
+$('#input').addEventListener('input',()=>{if(!$('#input').value)C.voice=false});
+
+async function summary(){
+  setBusy(true);const t=typing();
+  const hist=C.turns.map(x=>(x.role==='coach'?'Trainer: ':'Lernerin: ')+x.de).join('\n');
+  const errs=C.session.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')||'keine';
+  try{
+    const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Fasse diese Übungsstunde (Niveau ${$('#level').value}) zusammen. Gespräch:\n${hist}\nFehler: ${errs}\nGib NUR JSON zurück: {"summary_ar":"2 kurze ermutigende Sätze auf Arabisch","focus_ar":["bis zu 3 Punkte auf Arabisch"],"practice":[{"de":"Übungssatz mit der richtigen Form","ar":"Bedeutung"}],"score":0-100} — genau 3 Übungssätze. score = Gesamteindruck Sprechen (Verständlichkeit, Korrektheit, Wortschatz).`);
+    t.remove();renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{topic:$('#topic').value});
+  }catch(e){t.remove();note('تعذّر إعداد الملخّص',D.failMsg(e))}
+  C.active=false;setBusy(false);
+}
+function renderSummary(r,el){
+  const n=h('div',{class:'note'},h('h3',{text:'ملخّص الجلسة'}),h('p',{text:r.summary_ar||'',style:'margin:0 0 6px'}));
+  if((r.focus_ar||[]).length)n.append(h('ul',{},r.focus_ar.map(f=>h('li',{text:f}))));
+  for(const p of r.practice||[])n.append(h('div',{class:'full'},de('div',p.de),h('div',{class:'why',text:p.ar,style:'margin:2px 0 0'}),h('div',{class:'acts'},D.sayBtn(p.de),h('button',{class:'mini',type:'button',text:'تدرّبي على النطق',onclick:()=>D.pron(p.de)}))));
+  el.append(n);scrollEnd(el);
+}
+D.renderSummary=renderSummary;
+async function evaluateExam(){
+  stopTimer();setBusy(true);const t=typing();const x=C.exam;
+  const hist=C.turns.map(t=>(t.role==='coach'?'Prüfer: ':'Teilnehmerin: ')+t.de).join('\n');
+  try{
+    const r=await D.ask(examEvalPrompt(x,hist));t.remove();
+    renderEval(r,x,log);
+  }catch(e){t.remove();note('تعذّر التقييم',D.failMsg(e))}
+  C.active=false;C.exam=null;$('#end').textContent='إنهاء وملخّص';setBusy(false);
+}
+function examEvalPrompt(x,hist){
+  return `Du bist erfahrene Prüferin für den Deutsch-Test für Zuwanderer (DTZ). ${D.persona()} Bewerte die Leistung der Teilnehmerin in diesem Teil: ${x.de}
+Verlauf:
+${hist}
+Bewerte ehrlich, aber ermutigend. ${x.id==='place'?'Dies war ein Einstufungsgespräch: schätze ihr Niveau (A1, A2, B1 oder B2).':''}
+Gib NUR JSON zurück: {"level":"unter A2|A2|B1|B2","score":0-100,"criteria":[{"name_ar":"تنفيذ المهمة","score":0-5,"comment_ar":""},{"name_ar":"التواصل","score":0-5,"comment_ar":""},{"name_ar":"المفردات","score":0-5,"comment_ar":""},{"name_ar":"القواعد","score":0-5,"comment_ar":""}],"strengths_ar":"ein Satz","improve_ar":["bis zu 3 konkrete Tipps auf Arabisch"],${D.CORR_SCHEMA}}
+corrections: bis zu 6 wichtige Fehler aus ihren Beiträgen. better: bis zu 3 bessere Formulierungen für Sätze, die richtig, aber einfach waren.`;
+}
+D.examEvalPrompt=examEvalPrompt;
+function renderEval(r,x,el){
+  const n=h('div',{class:'result'},h('h3',{text:'نتيجة: '+x.ar,style:'margin:0 0 6px'}),h('div',{class:'big de',text:r.level||'—'}),h('p',{class:'why',text:`التقدير العام: ${r.score??'—'}/100 (تقدير تقريبي وليس نتيجة رسمية)`}));
+  const crit=h('div',{class:'crit'});
+  for(const c of r.criteria||[])crit.append(h('div',{class:'crow'},h('b',{text:c.name_ar}),h('div',{class:'bar'},h('i',{style:`width:${(c.score||0)/5*100}%`})),h('span',{text:`${c.score}/5`}),c.comment_ar?h('p',{text:c.comment_ar}):null));
+  n.append(crit);
+  if(r.strengths_ar)n.append(h('p',{text:'نقاط قوّتكِ: '+r.strengths_ar}));
+  if((r.improve_ar||[]).length)n.append(h('ul',{},r.improve_ar.map(t=>h('li',{text:t}))));
+  el.append(n);
+  const{card,cs}=D.fixCard({corrections:r.corrections,better:r.better});if(cs.length||(r.better||[]).length)el.append(card);
+  for(const c of cs)D.addMistake(c);
+  if(typeof r.score==='number')D.addScore('speak',r.score,{exam:x.id});
+  D.act('exam');
+  if(x.id==='place'&&/^(A1|A2|B1|B2)$/.test(r.level)){const p=D.P();D.saveProfile({...p,level:r.level});applyProfile();toast('تمّ ضبط مستواكِ على '+r.level)}
+  else if(x.id==='place'&&r.level==='unter A2'){const p=D.P();D.saveProfile({...p,level:'A1'});applyProfile();toast('تمّ ضبط مستواكِ على A1')}
+  scrollEnd(el);
+}
+D.renderEval=renderEval;
+$('#end').addEventListener('click',()=>{if(C.busy)return;if(C.exam)evaluateExam();else summary()});
+
+/* helpers */
+$('#h-idea').addEventListener('click',async()=>{
+  if(C.busy||!C.active)return;const btn=$('#h-idea');btn.disabled=true;
+  const last=[...C.turns].reverse().find(t=>t.role==='coach');
+  try{const r=await D.ask(`${D.persona()} Niveau ${$('#level').value}. Der Trainer hat gefragt: "${last?last.de:''}". Schlage 2 kurze, einfache mögliche Antworten auf Deutsch vor (auf ihrem Niveau), mit arabischer Bedeutung. Gib NUR JSON: {"ideas":[{"de":"","ar":""}]}`);
+    const n=h('div',{class:'note'},h('h3',{text:'أفكار للجواب (قوليها بكلماتكِ)'}));
+    for(const i of r.ideas||[])n.append(h('div',{class:'full'},de('div',i.de),h('div',{class:'why',text:i.ar,style:'margin:2px 0 0'}),h('div',{class:'acts'},D.sayBtn(i.de))));
+    log.append(n);scrollEnd()}
+  catch(e){toast(D.failMsg(e))}
+  btn.disabled=false;
+});
+$('#h-how').addEventListener('click',()=>{$('#howbox').hidden=!$('#howbox').hidden;if(!$('#howbox').hidden)$('#how-in').focus()});
+$('#howbox').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('#how-in').value.trim();if(!q)return;
+  try{const r=await D.ask(`${D.persona()} Niveau ${$('#level').value}. Übersetze ins natürliche Deutsch auf ihrem Niveau: "${q}". Gib NUR JSON: {"de":"","note_ar":"kurzer Hinweis auf Arabisch, falls nötig","words":[{"de":"wichtiges Wort mit Artikel","ar":""}]}`);
+    const n=h('div',{class:'note'},h('h3',{text:'«'+q+'» بالألمانية:'}),de('div',r.de,'gap'),r.note_ar?h('p',{class:'why',text:r.note_ar}):null,
+      h('div',{class:'acts'},D.sayBtn(r.de),h('button',{class:'mini',type:'button',text:'ضعيها في خانة الكتابة',onclick:()=>{$('#input').value=($('#input').value+' '+r.de).trim();$('#input').focus()}})));
+    for(const w of r.words||[])D.addWord(w);
+    log.append(n);scrollEnd();$('#how-in').value='';
+  }catch(err){toast(D.failMsg(err))}
+});
+
+/* chat mic */
+const chatMic=D.makeListener({
+  onText:(t,fin)=>{$('#input').value=t;if(fin)C.voice=true},
+  onInterim:t=>{$('#partial').textContent=t},
+  onState:on=>{const m=$('#mic');m.classList.toggle('on',on);m.setAttribute('aria-pressed',String(on));m.setAttribute('aria-label',on?'إيقاف الميكروفون':'تحدّثي بالميكروفون');$('#micState').hidden=!on},
+  onDenied:()=>note('الميكروفون غير مسموح','اسمحي للمتصفح باستخدام الميكروفون لهذه الصفحة، أو استخدمي ميكروفون لوحة المفاتيح.')
+});
+chatMic.current=()=>$('#input').value.trim();
+if(chatMic.supported){
+  $('#mic').hidden=false;
+  $('#mic').addEventListener('click',()=>{if(chatMic.active){chatMic.stop();return}if(C.busy||!C.active){note('ابدئي المحادثة أولاً','اضغطي «ابدئي محادثة» ثم استخدمي الميكروفون.');return}chatMic.start($('#input').value.trim())});
+}else $('#hint').textContent='هذا المتصفح لا يدعم الميكروفون داخل الصفحة: استخدمي ميكروفون لوحة المفاتيح بعد اختيار اللغة الألمانية فيها، أو افتحي الصفحة في Chrome.';
+
+/* =================== exam tab =================== */
+$('#parts').replaceChildren(...EXAM.map(x=>h('div',{class:'part'},h('div',{class:'num',text:x.n||'?'}),h('div',{},h('h3',{text:x.ar}),h('p',{text:x.d+` (حوالي ${x.mins} دقائق)`})),h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>startExam(x.id)}))));
+
+/* =================== pronunciation =================== */
+let pronTarget='';
+const pronMic=D.makeListener({onText:t=>{pronHeard=t;$('#pron-heard').textContent='سمعتُ: '+t},onInterim:()=>{},onState:on=>{$('#pron-rec').textContent=on?'انتهيت':'ابدئي القراءة';if(!on&&pronHeard)scorePron()},onDenied:()=>toast('اسمحي باستخدام الميكروفون')});
+let pronHeard='';
+function tokens(s){return norm(s).split(' ').filter(Boolean)}
+function scorePron(){
+  const tw=tokens(pronTarget),hw=tokens(pronHeard);
+  const m=tw.length,n=hw.length,L=[...Array(m+1)].map(()=>Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=tw[i]===hw[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ok=new Set();let i=0,j=0;while(i<m&&j<n){if(tw[i]===hw[j]){ok.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const spans=[...$('#pron-target').querySelectorAll('.w')];spans.forEach((s,k)=>s.className='w '+(ok.has(k)?'ok':'no'));
+  const sc=m?Math.round(ok.size/m*100):0;
+  $('#pron-score').textContent=`${sc}% — ${sc>=90?'ممتاز!':sc>=70?'جيد جداً، أعيدي الكلمات الحمراء.':'استمعي مرة أخرى ثم حاولي ببطء.'}`;
+  D.act('pron');D.addScore('speak',sc,{pron:true});
+}
+D.pron=text=>{
+  pronTarget=text;pronHeard='';$('#pron-heard').textContent='';$('#pron-score').textContent='';
+  $('#pron-target').replaceChildren(...String(text).split(/\s+/).flatMap((w,i)=>[i?' ':'',h('span',{class:'w',text:w})]));
+  $('#pron').hidden=false;
+  $('#pron-rec').disabled=!pronMic.supported;if(!pronMic.supported)$('#pron-heard').textContent='المتصفح لا يدعم التعرّف على الكلام. جرّبي Chrome.';
+};
+pronMic.current=()=>'';
+$('#pron-rec').addEventListener('click',()=>{if(pronMic.active){pronMic.stop();return}pronHeard='';$('#pron-heard').textContent='أستمع…';pronMic.start('')});
+$('#pron-listen').addEventListener('click',()=>D.speak(pronTarget,{rate:.8}));
+$('#pron-x').addEventListener('click',()=>{pronMic.stop();$('#pron').hidden=true});
+$('#pron').addEventListener('click',e=>{if(e.target.id==='pron'){pronMic.stop();$('#pron').hidden=true}});
+
+/* =================== review: cards (SRS) + quiz =================== */
+const INT=[0,1,2,4,8,16,32];
+function dueCards(){
+  const t=today(),out=[];
+  for(const m of S.mistakes.values())if(!m.mastered&&(m.due||t)<=t)out.push({k:'m',x:m});
+  for(const w of S.words.values())if((w.due||t)<=t&&(w.box||0)<6)out.push({k:'w',x:w});
+  return out.sort((a,b)=>(a.x.box||0)-(b.x.box||0));
+}
+D.dueCards=dueCards;
+function reviewTab(r){
+  D.savePrefs({rtab:r});
+  for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===r);
+  $('#r-cards').hidden=r!=='cards';$('#r-quiz').hidden=r!=='quiz';
+  if(r==='cards'&&!RC.q)cardsIntro();if(r==='quiz'&&!Q.q)quizIntro();
+}
+for(const b of document.querySelectorAll('[data-r]'))b.addEventListener('click',()=>reviewTab(b.dataset.r));
+const RC={q:null};
+function cardsIntro(){
+  const box=$('#r-cards');box.replaceChildren();const due=dueCards();
+  const total=S.words.size+[...S.mistakes.values()].filter(m=>!m.mastered).length;
+  if(!total){box.append(h('div',{class:'empty',text:'لا بطاقات بعد. كل خطأ وكل كلمة جديدة من المحادثات تصبح بطاقة تلقائياً.'}));return}
+  if(!due.length){box.append(h('div',{class:'empty',text:`لا بطاقات مستحقّة اليوم 🎉 لديكِ ${D.n(total,'bitaqa')}، وستعود كل واحدة في موعدها.`}));return}
+  box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`${D.n(due.length,'bitaqa')} مستحقّة اليوم`}),
+    h('p',{class:'why',text:'البطاقة التي تتذكّرينها تعود بعد مدة أطول (1، 2، 4، 8… أيام)، والتي تنسينها تعود غداً.'}),
+    h('button',{class:'btn',type:'button',text:'ابدئي المراجعة',onclick:()=>{RC.q={items:due.slice(0,25),i:0,ok:0};renderCard()}})));
+}
+function renderCard(){
+  const box=$('#r-cards');box.replaceChildren();const q=RC.q;
+  if(q.i>=q.items.length){box.append(h('div',{class:'quiz'},h('div',{class:'score de',text:`${q.ok}/${q.items.length}`}),h('p',{class:'task',text:'انتهت المراجعة! أحسنتِ.'}),h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{RC.q=null;cardsIntro()}})));D.act('cards',q.items.length);D.gainXP(q.ok,'cards');return}
+  const{k,x}=q.items[q.i];
+  const fc=h('div',{class:'fc'});
+  const answer=k==='w'?x.de:x.right;
+  if(k==='w')fc.append(h('div',{class:'kind',text:x.kind==='p'?'عبارة':'كلمة'}),h('div',{class:'front',text:x.ar}),h('p',{class:'why',text:'ما هي بالألمانية؟ قوليها بصوت عالٍ ثم اكشفي الجواب.'}));
+  else fc.append(h('div',{class:'kind',text:'صحّحي الخطأ · '+(CATS[x.cat]||'')}),de('div',x.wrong,'front'),h('p',{class:'why',text:'كيف تصبح صحيحة؟ قوليها ثم اكشفي الجواب.'}));
+  const back=h('div',{hidden:true},de('div',answer,'back'),k==='m'&&x.explain?h('p',{class:'ex',text:x.explain}):null,h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(answer),h('button',{class:'mini',type:'button',text:'نطق',onclick:()=>D.pron(answer)})));
+  fc.append(back);
+  const grade=h('div',{class:'grade',hidden:true},
+    h('button',{class:'btn no',type:'button',text:'لم أتذكّر',onclick:()=>next(false)}),
+    h('button',{class:'btn ok',type:'button',text:'تذكّرت',onclick:()=>next(true)}));
+  const reveal=h('button',{class:'btn',type:'button',text:'اكشفي الجواب',style:'width:100%;margin-top:12px',onclick:()=>{back.hidden=false;reveal.hidden=true;grade.hidden=false}});
+  box.append(h('div',{class:'steps'},q.items.map((_,i)=>h('i',{class:i<q.i?'ok':i===q.i?'cur':''}))),fc,reveal,grade);
+  function next(ok){
+    const box2=ok?Math.min(6,(x.box||0)+1):0;const due=addDays(ok?INT[box2]:1);
+    if(k==='w')D.updateWord({...x,box:box2,due});else D.updateMistake({...x,box:box2,due,mastered:x.mastered||box2>=5});
+    if(ok)q.ok++;q.i++;renderCard();
+  }
+}
+/* quiz on mistakes */
+const Q={q:null};
+function quizIntro(msg){
+  const box=$('#r-quiz');box.replaceChildren();const n=D.openMistakes().length;
+  if(!n){box.append(h('div',{class:'empty',text:S.mistakes.size?'أتقنتِ كل أخطائكِ المحفوظة. تحدّثي أكثر لتظهر أخطاء جديدة.':'لا أخطاء محفوظة بعد. ابدئي محادثة أولاً.'}));return}
+  box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`لديكِ ${n} ${n===1?'خطأ':'أخطاء'} قيد التدريب. سيختار المدرّب حتى 5 منها ويصنع لكِ تمريناً لكل واحد.`}),msg?h('p',{class:'why',text:msg}):null,h('button',{class:'btn',type:'button',text:'ابدئي الاختبار',onclick:startQuiz})));
+}
+async function startQuiz(ev){
+  const btn=ev.currentTarget;btn.disabled=true;btn.textContent='يجهّز التمارين …';
+  const pick=D.openMistakes().slice(0,5);
+  try{
+    const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Niveau ${D.P().level}. Erstelle für jeden dieser früheren Fehler genau eine kurze Übung, die sie zwingt, die richtige Form selbst zu bilden. Abwechselnd: (a) Lückensatz auf Deutsch mit "___" und arabischer Aufgabe, oder (b) kurzer arabischer Satz zum Übersetzen. Verrate die Lösung nicht. Neue Sätze, möglichst aus ihren Zielthemen.
+Fehler:
+${pick.map(m=>`id=${m.id}: falsch "${m.wrong}" → richtig "${m.right}" (${m.explain})`).join('\n')}
+Gib NUR JSON: {"items":[{"id":"","task_ar":"","prompt_de":"Lückensatz mit ___ oder leer","answer_de":"erwartete Antwort"}]}`);
+    const items=(r.items||[]).filter(i=>S.mistakes.has(i.id)&&i.answer_de);if(!items.length)throw{code:'empty'};
+    Q.q={items,i:0,res:[]};renderQ();
+  }catch(e){quizIntro(D.failMsg(e))}
+}
+function renderQ(){
+  const q=Q.q,box=$('#r-quiz');box.replaceChildren();
+  const steps=h('div',{class:'steps'},q.items.map((_,k)=>h('i',{class:k<q.res.length?(q.res[k]?'ok':'no'):k===q.i?'cur':''})));
+  if(q.i>=q.items.length){const ok=q.res.filter(Boolean).length;
+    box.append(h('div',{class:'quiz'},steps,h('div',{class:'score de',text:`${ok}/${q.items.length}`}),h('p',{class:'task',text:ok===q.items.length?'ممتاز! كل الإجابات صحيحة.':'أحسنتِ في المحاولة. ما لم يُتقَن بعد سيعود في المراجعة القادمة.'}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار جديد',onclick:()=>{Q.q=null;quizIntro()}}))));D.gainXP(ok*2);return}
+  const it=q.items[q.i];
+  const inp=h('input',{class:'de',lang:'de',dir:'ltr',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'إجابتكِ',placeholder:'Antwort …'});
+  const check=h('button',{class:'btn',type:'submit',text:'تحقّقي'});const out=h('div');const form=h('form',{class:'answer'},inp,check);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const ans=inp.value.trim();if(!ans||check.disabled)return;check.disabled=true;inp.disabled=true;check.textContent='…';
+    const m0=S.mistakes.get(it.id);let v;
+    try{v=norm(ans)===norm(it.answer_de)?{correct:true,feedback_ar:'إجابة صحيحة تماماً.',model_answer:it.answer_de,better_de:''}:await D.ask(`Prüfe die Antwort einer Deutschlernerin. Aufgabe: ${it.task_ar} ${it.prompt_de||''}\nErwartet: "${it.answer_de}"\nIhre Antwort: "${ans}"\nZiel: richtige Form "${m0?m0.right:''}" statt "${m0?m0.wrong:''}".\nAlles grammatisch Richtige mit korrekter Zielform zählt als richtig. Ignoriere Groß-/Kleinschreibung und Zeichensetzung. Wenn richtig, aber eine natürlichere Formulierung existiert, gib sie in better_de, sonst leer.\nGib NUR JSON: {"correct":true,"feedback_ar":"ein kurzer Satz auf Arabisch","model_answer":"richtige Lösung","better_de":"","better_why_ar":""}`)}
+    catch(err){check.disabled=false;inp.disabled=false;check.textContent='تحقّقي';out.replaceChildren(h('p',{class:'why',text:D.failMsg(err)}));return}
+    if(m0){const st=v.correct?(m0.streak||0)+1:0;D.updateMistake({...m0,streak:st,mastered:st>=2,last:Date.now()})}
+    q.res.push(!!v.correct);form.hidden=true;
+    const bb=v.correct&&v.better_de?D.betterBox([{original:ans,suggestion:v.better_de,why_ar:v.better_why_ar}]):null;
+    out.replaceChildren(h('div',{class:'verdict '+(v.correct?'ok':'no')},h('h4',{text:v.correct?'صحيح!':'ليس تماماً'}),h('p',{class:'why',text:v.feedback_ar||'',style:'margin:0 0 6px;color:inherit'}),de('div',v.model_answer||it.answer_de,'gap'),bb,
+      h('div',{class:'acts'},D.sayBtn(v.model_answer||it.answer_de),h('button',{class:'btn',type:'button',text:q.i+1<q.items.length?'التالي':'النتيجة',onclick:()=>{q.i++;renderQ()}}))));
+    steps.children[q.i].className=v.correct?'ok':'no';
+  });
+  box.append(h('div',{class:'quiz'},steps,h('p',{class:'why',text:`تمرين ${q.i+1} من ${q.items.length}`}),h('p',{class:'task',text:it.task_ar}),it.prompt_de?de('p',it.prompt_de,'gap'):null,form,out));inp.focus();
+}
+
+/* =================== notebook =================== */
+let bfilter='open';
+function bookTab(b){
+  for(const x of document.querySelectorAll('[data-b]'))x.setAttribute('aria-pressed',x.dataset.b===b);
+  $('#b-mistakes').hidden=b!=='mistakes';$('#b-words').hidden=b!=='words';
+  if(b==='mistakes')renderBook();else renderWords();
+}
+for(const x of document.querySelectorAll('[data-b]'))x.addEventListener('click',()=>bookTab(x.dataset.b));
+for(const b of document.querySelectorAll('#filters button'))b.addEventListener('click',()=>{bfilter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);renderBook()});
+function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;$('#n-review').textContent=dueCards().length;$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
+function renderBook(){
+  const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
+  if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);
+  if(!list.length){box.append(h('div',{class:'empty',text:S.mistakes.size?'لا شيء في هذا القسم.':'لا أخطاء بعد. ابدئي محادثة وستظهر أخطاؤكِ هنا تلقائياً.'}));return}
+  const groups={};for(const m of list)(groups[m.cat]||(groups[m.cat]=[])).push(m);
+  for(const cat of Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length)){
+    const sec=h('div',{class:'cat'},h('h3',{},CATS[cat]||cat,h('small',{text:'('+groups[cat].length+')'})));
+    for(const m of groups[cat].sort((a,b)=>b.count-a.count||b.last-a.last))sec.append(h('div',{class:'item'},
+      h('div',{class:'pair'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right)),m.explain?h('p',{class:'why',text:m.explain}):null,
+      h('div',{class:'meta'},m.mastered?h('span',{class:'badge m',text:'أتقنتِه'}):h('span',{class:m.count>1?'badge r':'badge',text:m.count>1?`تكرّر ${m.count} مرات`:'مرة واحدة'}),
+        D.sayBtn(m.right),h('button',{class:'mini',type:'button',text:'اشرحي أكثر',onclick:()=>D.explainMistake(m)}),h('button',{class:'mini',type:'button',text:'نطق',onclick:()=>D.pron(m.right)}),
+        h('button',{class:'mini',type:'button',text:m.mastered?'أعيديه للتدريب':'أتقنتُه',onclick:()=>{D.updateMistake({...m,mastered:!m.mastered,streak:m.mastered?0:2,box:m.mastered?0:5,due:today()});renderBook()}}),
+        h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeMistake(m.id);renderBook()}}))));
+    box.append(sec);
+  }
+}
+function renderWords(){
+  const box=$('#words');box.replaceChildren();
+  const ls=Object.entries(store.get('dt_lookups_v1',{})).sort((a,b)=>b[1].n-a[1].n);
+  if(ls.length){const sec=h('div',{class:'cat'},h('h3',{},'كلمات بحثتِ عنها',h('small',{text:'('+ls.length+')'})));
+    for(const[w,x]of ls.slice(0,60)){const saved=S.words.has('w'+D.hid(norm(x.de||w)));
+      sec.append(h('div',{class:'wrow'},de('div',x.de||w),h('div',{text:x.ar||''}),h('div',{class:'meta'},h('span',{class:'badge',text:`بحثتِ ${D.n(x.n,'marra')}`}),D.sayBtn(x.de||w),
+        saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'أضيفي لكلماتي',onclick:()=>{D.addWord({de:x.de||w,ar:x.ar});renderWords()}}))))}
+    box.append(sec)}
+  const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
+  const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})));
+  if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
+  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}}))));
+  box.append(sec);
+}
+$('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
+
+/* =================== dictionary: tap any German word =================== */
+const DICT={map:null,loading:null};
+async function loadDict(){
+  const url=S.prefs.dictUrl;if(!url||/\{w\}/.test(url))return null;
+  if(DICT.map)return DICT.map;if(DICT.loading)return DICT.loading;
+  DICT.loading=(async()=>{try{
+    const res=await fetch(url);const txt=await res.text();let rows;
+    if(/^\s*[\[{]/.test(txt)){const j=JSON.parse(txt);rows=Array.isArray(j)?j:(j.entries||j.words||Object.entries(j).map(([k,v])=>typeof v==='string'?{de:k,ar:v}:{de:k,...v}))}
+    else{const lines=txt.split(/\r?\n/).filter(Boolean);const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';const head=lines[0].split(sep).map(s=>s.trim().toLowerCase());rows=lines.slice(1).map(l=>{const c=l.split(sep);const o={};head.forEach((k,i)=>o[k]=(c[i]||'').trim());return o})}
+    const key=o=>o.de||o.word||o.wort||o.lemma||o.german||o.deutsch||'';
+    const m=new Map();for(const o of rows){const k=norm(key(o)).replace(/^(der|die|das) /,'');if(k&&!m.has(k))m.set(k,{de:key(o),ar:o.ar||o.arabic||o.arabisch||o.translation||o.uebersetzung||'',def:o.def||o.de_def||o.definition||o.bedeutung||o.erklaerung||'',ex:o.example||o.beispiel||''})}
+    DICT.map=m;return m}catch{return null}finally{DICT.loading=null}})();
+  return DICT.loading;
+}
+function wordAt(e){
+  let node,off;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(!r)return'';node=r.startContainer;off=r.startOffset}
+  else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(!p)return'';node=p.offsetNode;off=p.offset}
+  if(!node||node.nodeType!==3)return'';
+  const t=node.textContent;const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
+  return t.slice(a,b).replace(/^-+|-+$/g,'');
+}
+async function lookup(word,context){
+  const k=norm(word);const cache=store.get('dt_lookups_v1',{});
+  const map=await loadDict();
+  let r=null;
+  if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'معجمي'}}
+  if(!r&&cache[k]&&cache[k].ar)r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
+  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel und Plural, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
+  cache[k]={de:r.lemma||word,ar:r.ar,def:r.def_de,ex:r.example_de,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache);
+  return r;
+}
+let tapT=0;
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('.de');if(!el||el.closest('button,input,textarea,select,.sheet,a'))return;
+  if(window.getSelection&&String(window.getSelection()).length>1)return;
+  const w=wordAt(e);if(!w||w.length<2)return;
+  const now=Date.now();if(now-tapT<400)return;tapT=now;
+  const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop')pop.hidden=true}}));
+  const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),h('p',{class:'why',text:'أبحث…'}));
+  pop.replaceChildren(inner);pop.hidden=false;
+  try{
+    const r=await lookup(w,el.textContent.slice(0,300));
+    const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
+    inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),
+      h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
+      r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
+      h('div',{class:'acts'},D.sayBtn(r.lemma||w),
+        saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
+        S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
+      h('p',{class:'hint',text:'المصدر: '+r.src}));
+  }catch(err){inner.lastChild.textContent=D.failMsg(err)}
+});
+
+/* =================== settings =================== */
+const status=(t,ok)=>{const s=$('#keyStatus');s.textContent=t;s.className='status '+(ok?'ok':'no')};
+async function refreshModels(quiet){
+  try{const m=await D.loadModels();
+    const sel=$('#model');sel.replaceChildren(...m.text.map(x=>h('option',{value:x.id,text:x.label})));if(!m.text.length)sel.append(h('option',{value:'gemini-flash-lite-latest',text:'gemini-flash-lite-latest'}));
+    sel.value=m.text.some(x=>x.id===S.model)?S.model:sel.options[0].value;S.model=sel.value;store.set('dt_model_v2',S.model);
+    const ls=$('#liveModel');ls.replaceChildren(...m.live.map(x=>h('option',{value:x.id,text:x.label})));if(!m.live.length)ls.append(h('option',{value:'gemini-2.5-flash-native-audio-preview-12-2025',text:'gemini-2.5-flash-native-audio-preview-12-2025'}));
+    ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);
+    status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();
+  }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err))}
+}
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim();if(!k)return;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);refreshModels(false)});
+$('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
+$('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
+$('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal:+$('#goal').value})});
+$('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value}));
+function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
+if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
+function renderSettings(){
+  const p=D.P();$('#goal').value=String(p.goal||10);
+  const gs=D.profGoals().map(g=>g.t);
+  $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
+  $('#dictUrl').value=S.prefs.dictUrl||'';
+}
+$('#editProf').addEventListener('click',openOnboarding);
+$('#export').addEventListener('click',D.exportAll);
+$('#import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const n=D.importAll(JSON.parse(await f.text()));$('#backupMsg').textContent=`تمّ الاستيراد (${n} عنصر).`;applyProfile()}catch{$('#backupMsg').textContent='الملف غير صالح.'}e.target.value=''});
+$('#dictForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('#dictUrl').value.trim();D.savePrefs({dictUrl:u});DICT.map=null;
+  if(!u){toast('سيُستخدم Gemini للترجمة');return}
+  if(/\{w\}/.test(u)){toast('تمّ: سيظهر زر «افتحي في معجمي»');return}
+  const m=await loadDict();toast(m?`تمّ تحميل المعجم: ${m.size} كلمة`:'تعذّر تحميل المعجم. تأكّدي من الرابط وصيغة الملف.')});
+
+/* =================== init =================== */
+applyProfile();
+if(S.key){$('#key').value=S.key;status('متصل',true);refreshModels(true)}else status('أضيفي المفتاح',false);
+counts();
+const start=(location.hash||'').slice(1);
+show(VIEWS.includes(start)?start:'today');
+if(!S.profile)openOnboarding();
+})();
