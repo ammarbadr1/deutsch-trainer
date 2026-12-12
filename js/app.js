@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','path','chat','live','skills','exam','review','book','progress','settings'];
+const VIEWS=['today','path','chat','live','skills','pron','graph','exam','review','book','progress','settings'];
 function show(v,sub){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
@@ -14,6 +14,8 @@ function show(v,sub){
   if(v==='settings')renderSettings();
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
+  if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
+  if(v==='graph'&&D.graphShow)D.graphShow();
   if(v==='progress'&&D.progressShow)D.progressShow(sub);
   try{history.replaceState(null,'','#'+v)}catch{}
   window.scrollTo({top:0});
@@ -368,6 +370,7 @@ pronMic.current=()=>'';
 $('#pron-rec').addEventListener('click',()=>{if(pronMic.active){pronMic.stop();return}pronHeard='';$('#pron-heard').textContent='أستمع…';pronMic.start('')});
 $('#pron-listen').addEventListener('click',()=>D.speak(pronTarget,{rate:.8}));
 $('#pron-x').addEventListener('click',()=>{pronMic.stop();$('#pron').hidden=true});
+$('#pron-lab').addEventListener('click',()=>{pronMic.stop();$('#pron').hidden=true;D.pronLab(pronTarget)});
 $('#pron').addEventListener('click',e=>{if(e.target.id==='pron'){pronMic.stop();$('#pron').hidden=true}});
 
 /* =================== review: cards (SRS) + quiz =================== */
@@ -497,7 +500,7 @@ function renderWords(){
   const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
   const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})));
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
-  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}}))));
+  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}}))));
   box.append(sec);
 }
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
@@ -551,6 +554,7 @@ document.addEventListener('click',async e=>{
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
         saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
+        h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{pop.hidden=true;D.graphOpen(r.lemma||w)}}),
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
       h('p',{class:'hint',text:'المصدر: '+r.src}));
   }catch(err){inner.lastChild.textContent=D.failMsg(err)}
@@ -563,7 +567,7 @@ async function refreshModels(quiet){
     const sel=$('#model');sel.replaceChildren(...m.text.map(x=>h('option',{value:x.id,text:x.label})));if(!m.text.length)sel.append(h('option',{value:'gemini-flash-lite-latest',text:'gemini-flash-lite-latest'}));
     sel.value=m.text.some(x=>x.id===S.model)?S.model:sel.options[0].value;S.model=sel.value;store.set('dt_model_v2',S.model);
     const ls=$('#liveModel');ls.replaceChildren(...m.live.map(x=>h('option',{value:x.id,text:x.label})));if(!m.live.length)ls.append(h('option',{value:'gemini-2.5-flash-native-audio-preview-12-2025',text:'gemini-2.5-flash-native-audio-preview-12-2025'}));
-    ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);
+    ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);S.ttsModel=m.tts[0]||'';
     status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();
   }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err))}
 }

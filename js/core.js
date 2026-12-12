@@ -180,13 +180,13 @@ const EXAM=[
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
-async function ask(prompt,{json=true,temp=.7}={}){
+async function ask(prompt,{json=true,temp=.7,parts:extra=null}={}){
   if(!S.key)throw{code:'no_key'};
   const model=S.model||'gemini-flash-lite-latest';
   const known=store.get('dt_think_v1',{});let res,j;
   for(let i=known[model]||0;i<THINK.length;i++){
     const gc={temperature:temp,maxOutputTokens:4096};if(json)gc.responseMimeType='application/json';if(THINK[i])gc.thinkingConfig=THINK[i];
-    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})})}
+    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc})})}
     catch{throw{code:'network'}}
     j=await res.json().catch(()=>({}));
     if(res.status===400&&THINK[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
@@ -219,8 +219,9 @@ async function loadModels(){
   const live=all.filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent'));
   const lrank=n=>(/native-audio/i.test(n)?0:2)+(/flash/i.test(n)?0:1);
   live.sort((a,b)=>lrank(a.name)-lrank(b.name));
+  const tts=all.filter(m=>/tts/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')).sort((a,b)=>(/lite/i.test(b.name)?1:0)-(/lite/i.test(a.name)?1:0));
   const strip=n=>n.replace(/^models\//,'');
-  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)}))};
+  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),tts:tts.map(m=>strip(m.name))};
 }
 
 /* ---------- speech out ---------- */

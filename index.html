@@ -32,6 +32,8 @@
   <button role="tab" data-v="chat" aria-selected="false">محادثة</button>
   <button role="tab" data-v="live" aria-selected="false">مكالمة صوتية</button>
   <button role="tab" data-v="skills" aria-selected="false">مهارات</button>
+  <button role="tab" data-v="pron" aria-selected="false">النطق</button>
+  <button role="tab" data-v="graph" aria-selected="false">خريطتي</button>
   <button role="tab" data-v="exam" aria-selected="false">امتحان DTZ</button>
   <button role="tab" data-v="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
   <button role="tab" data-v="book" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
@@ -186,6 +188,31 @@
   <div id="s-area" class="s-area"></div>
 </section>
 
+<!-- ================= PRONUNCIATION LAB ================= -->
+<section id="v-pron" hidden>
+  <div class="subtabs">
+    <button class="mini" data-pl="analyze" aria-pressed="true">تحليل نطقي</button>
+    <button class="mini" data-pl="sounds" aria-pressed="false">أصواتي</button>
+    <button class="mini" data-pl="ear" aria-pressed="false">تمييز الأصوات</button>
+  </div>
+  <div id="pl-area" class="s-area"></div>
+</section>
+
+<!-- ================= KNOWLEDGE GRAPH ================= -->
+<section id="v-graph" hidden>
+  <form class="keyrow" id="gr-form">
+    <input id="gr-in" class="de" dir="ltr" lang="de" placeholder="Bank, gehen, schön …" aria-label="كلمة ألمانية">
+    <button class="btn" type="submit">استكشفي</button>
+  </form>
+  <div class="acts" style="margin:0 0 8px">
+    <button class="btn ghost" id="gr-all" type="button">اربطي كلماتي</button>
+    <button class="btn ghost" id="gr-quiz" type="button">اختبار الشبكة</button>
+  </div>
+  <div class="skillstat" id="gr-stat"></div>
+  <div id="gr-map" class="gmap"></div>
+  <div id="gr-card"></div>
+</section>
+
 <!-- ================= EXAM ================= -->
 <section id="v-exam" hidden>
   <h2 class="h2" style="margin-top:0">محاكاة امتحان DTZ الشفهي (A2–B1)</h2>
@@ -296,7 +323,8 @@
     </div>
     <p class="heard de" id="pron-heard"></p>
     <p class="score-s" id="pron-score"></p>
-    <p class="hint">تقييم تقريبي يعتمد على التعرّف على الكلام في المتصفح، وليس حكماً دقيقاً على اللهجة.</p>
+    <p class="hint">تقييم سريع يعتمد على التعرّف على الكلام في المتصفح. لتحليل الأصوات والمقاطع والتنغيم:</p>
+    <button class="btn ghost" id="pron-lab" type="button">افتحي مختبر النطق</button>
   </div>
 </div>
 
@@ -318,6 +346,8 @@
 <script src="js/app.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/path.js"></script>
+<script src="js/pronlab.js"></script>
+<script src="js/graph.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
