@@ -148,6 +148,8 @@ const P=()=>S.profile||{name:'',goals:[],other:'',prof:'',level:'A2',goal:10,nee
 const profGoals=()=>P().goals.map(id=>GOALS.find(g=>g.id===id)).filter(Boolean);
 function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.topics)if(!t.includes(x))t.push(x);return t}
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
+const personaGeneric=()=>'Die Lernerin hat Arabisch als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).';
+const personaFor=shared=>shared?personaGeneric():persona();
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
   return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${p.name||'(Name unbekannt)'}, Muttersprache Arabisch, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
@@ -182,9 +184,9 @@ const EXAM=[
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
-async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null}={}){
+async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false}={}){
   if(!S.key)throw{code:'no_key'};
-  if((S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
+  if(!neutral&&(S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
   const model=mOverride||S.model||'gemini-flash-lite-latest';
   const known=store.get('dt_think_v1',{});let res,j;
   for(let i=known[model]||0;i<THINK.length;i++){
@@ -312,6 +314,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

@@ -76,9 +76,9 @@ function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[]
   return parts.flatMap(p=>{const ws=p.split(/\s+/);if(ws.length<=words*1.6)return[p];const out=[];for(let i=0;i<ws.length;i+=words)out.push(ws.slice(i,i+words).join(' '));return out})}
 
 /* ---------------- lesson generation ---------------- */
-async function makeLesson(src){
+async function makeLesson(src,shared=false){
   const lvl=D.P().level||'A2';const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
-  const r=await D.ask(`Du bist eine erfahrene Deutschlehrerin. ${D.persona()} Verwandle den folgenden Inhalt in eine Lektion für Niveau ${lvl} (${LEVELS[lvl][1]}).${src.lang&&src.lang!=='de'?` Der Inhalt ist auf "${src.lang}". Der angepasste Text muss auf Deutsch sein, inhaltlich treu.`:''}
+  const r=await D.ask(`Du bist eine erfahrene Deutschlehrerin. ${D.personaFor(shared)} Verwandle den folgenden Inhalt in eine Lektion für Niveau ${lvl} (${LEVELS[lvl][1]}).${src.lang&&src.lang!=='de'?` Der Inhalt ist auf "${src.lang}". Der angepasste Text muss auf Deutsch sein, inhaltlich treu.`:''}
 Quelle: ${src.type}${src.title?' – '+src.title:''}
 Inhalt:
 """${String(src.text).slice(0,12000)}"""
@@ -86,7 +86,7 @@ Regeln: Bleib inhaltlich treu, erfinde nichts dazu. Wähle Wortschatz, der im In
 Gib NUR JSON:
 {"title_de":"","title_ar":"","summary_ar":"3 Sätze","source_level":"A1|A2|B1|B2|C1|C2","adapted_text_de":"Text auf Niveau ${lvl}, 150–350 Wörter, Absätze mit \\n","vocab":[{"de":"Nomen mit Artikel / Verb im Infinitiv","ar":"","example_de":""}],"expressions":[{"de":"","ar":""}],"grammar":[{"point_de":"aus der Liste","ar":"wie es im Text vorkommt","example_de":"Satz aus dem Text"}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}],"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}],"discussion_de":["offene Frage zum Inhalt"],"roleplay_de":"kurze Beschreibung einer Gesprächssituation zum Inhalt, in der du (Trainer) eine Rolle spielst","writing":{"situation_ar":"","situation_de":"","points_de":["",""]}}
 Mengen: vocab 12, expressions 4, grammar 2, questions 6 (4 mc, 2 tf), exercises 6 (zum Wortschatz der Lektion), discussion 4.
-Grammatik-Liste: ${gram}`,{temp:.4});
+Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared});
   return r;
 }
 
@@ -108,6 +108,7 @@ function home(){
     h('div',{class:'task-card'},h('h3',{text:'ملف: كتاب PDF، كتاب إلكتروني EPUB، بودكاست (mp3…)، أو نص'}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختاري ملفاً',onclick:()=>fileIn.click()})),fileIn,h('div',{id:'ln-file'})),
     h('div',{class:'task-card'},h('h3',{text:'نص ملصق'}),ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:()=>{const t=ta.value.trim();if(t.split(/\s+/).length<20){toast('الصقي نصاً أطول قليلاً');return}fromText({type:'text',title:t.split(/\n/)[0].slice(0,60),text:t})}}))),
+    D.shared&&D.shared.enabled()?h('div',{class:'task-card community-entry'},h('h3',{text:'مكتبة المجتمع'}),h('p',{style:'margin:0',text:'دروس جاهزة ولّدها مستخدمون آخرون من فيديوهات ومقالات عامة، ودروس قواعد وشروح: تفتح فوراً دون انتظار.'}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تصفّحي مكتبة المجتمع',onclick:community}))):null,
     h('h2',{class:'h2',text:'دروسي من المحتوى'}),libraryList());
   fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)fromFile(f);fileIn.value=''});
 }
@@ -125,7 +126,9 @@ function fail(e){area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)
 
 async function fromLink(u,seg){
   if(!S.key){toast(D.failMsg({code:'no_key'}));return}
-  const yt=ytNorm(u);busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
+  const yt=ytNorm(u);
+  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0`,D.P().level||'A2');if(hit){openShared(hit);return}}catch{}}
+  busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
   try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(!x||!x.text||x.text.split(/\s+/).length<15)throw{code:'empty',message:'لم أجد محتوى كافياً'};
     await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
   catch(e){fail(e)}
@@ -162,16 +165,29 @@ async function fromText(src){
   const parts=chunk(src.text);const id='l'+Date.now().toString(36);const srcKey='src_'+id;
   if(parts.length>1)await idb.put(srcKey,{...src,parts});
   busy(parts.length>1?`المحتوى طويل، قسّمته إلى ${parts.length} أجزاء. أجهّز درس الجزء الأول…`:'أجهّز الدرس بمستواكِ…');
-  try{const lesson=await makeLesson({...src,text:parts[0]});
-    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',level:D.P().level||'A2',part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
+  const pub=isPublic(src);
+  try{const lesson=await makeLesson({...src,text:parts[0]},pub);
+    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:D.P().level||'A2',part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
+    if(pub)shareLesson(l);
     saveLessons([...lessons(),l]);cur=l;D.act('read');D.gainXP(5);renderLesson(l);
   }catch(e){fail(e)}
 }
 async function nextPart(l){
+  const p=l.part+1;
+  if(l.url&&D.shared&&D.shared.enabled()){try{const hit=await D.shared.get('learn',`${l.url}|${l.seg||''}|${p}`,l.level);if(hit){openShared(hit);return}}catch{}}
   const src=await idb.get(l.srcKey);if(!src||!src.parts){toast('المصدر الأصلي غير محفوظ على هذا الجهاز. أدخليه مرة أخرى.');return}
-  const p=l.part+1;busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);
-  try{const lesson=await makeLesson({...src,text:src.parts[p]});const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
+  busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);const pub=isPublic(src);
+  try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
 }
+/* ---------------- community library ---------------- */
+const isPublic=src=>!!src.url&&(src.type==='youtube'||src.type==='web'||src.type==='pdf')&&/^https?:\/\//.test(src.url);
+function shareLesson(l){D.shared&&D.shared.enabled()&&D.shared.put('learn',`${l.url}|${l.seg||''}|${l.part}`,l.level,{type:l.type,title:l.title,url:l.url,seg:l.seg||'',part:l.part,partCount:l.partCount,lang:l.lang,lesson:l.lesson},{title:l.lesson.title_ar||l.title,src:l.url}).catch(e=>console.warn(e))}
+function openShared(x){const d=x.data;const ex=lessons().find(y=>y.url===d.url&&y.part===d.part&&(y.seg||'')===(d.seg||''));if(ex){cur=ex;renderLesson(ex);return}
+  const l={id:'l'+Date.now().toString(36),srcKey:'',type:d.type,title:d.title,url:d.url,seg:d.seg||'',level:x.level,part:d.part||0,partCount:d.partCount||1,excerpt:'',lang:d.lang||'de',lesson:d.lesson,done:{},created:Date.now(),shared:x.id};
+  saveLessons([...lessons(),l]);cur=l;D.act('read');renderLesson(l);toast('من مكتبة المجتمع: جاهز فوراً')}
+function community(){view='community';const a=area();const box=h('div');a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),box);
+  D.communityView(box,{onOpen:x=>{if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبة المجتمع',onclick:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:'من مكتبة المجتمع',preset:x.data})}
+    else if(x.kind==='bridge'&&D.bridgeShowShared)D.bridgeShowShared(x);else if(x.kind==='graph'&&D.graphOpen)D.graphOpen(x.data.lemma||x.key)}})}
 function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
 
 /* ---------------- lesson view ---------------- */
@@ -179,7 +195,7 @@ function renderLesson(l){
   view='lesson';cur=l;const L=l.lesson,a=area();a.replaceChildren();
   const sec=(k,title,body)=>h('details',{class:'lsec',open:k==='text'},h('summary',{},h('span',{text:title}),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
   const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar);
-  a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
+  a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),l.shared&&D.sharedBadgeId?D.sharedBadgeId(l.shared):null,
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar||l.title}),de('p',L.title_de||'',''),h('p',{style:'opacity:.85;margin-top:6px',text:L.summary_ar||''})),
       h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
     sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),h('button',{class:'mini',type:'button',text:'قرأتُه ✓',onclick:()=>{mark(l,'text');D.act('read');renderLesson(l)}})),

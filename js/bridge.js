@@ -57,6 +57,7 @@ let area=null,tab='compare';
 D.bridgeShow=sub=>{area=$('#br-area');if(sub)tab=sub;for(const b of document.querySelectorAll('#v-bridge [data-b]'))b.setAttribute('aria-pressed',String(b.dataset.b===tab));({compare:compareView,lib:libView,think:thinkView})[tab]()};
 document.addEventListener('click',e=>{const b=e.target.closest('#v-bridge [data-b]');if(b)D.bridgeShow(b.dataset.b)});
 D.bridgeCompare=text=>{D.show('bridge','compare');compareView(text)};
+D.bridgeShowShared=x=>{D.show('bridge','compare');area.append(D.sharedBadge(x.data),compareCard(x.title||x.key,x.data));area.lastChild.scrollIntoView({block:'start'})};
 
 /* ---------- 1) compare ---------- */
 const EX_CHIPS=['على راسي','خلّيها علينا','الله يرحم والديك','Ich habe keinen Bock','Feierabend','I miss you'];
@@ -67,11 +68,13 @@ function compareView(pre){
   const go=h('button',{class:'btn',type:'button',text:'اعبري الجسر',onclick:()=>run()});
   async function run(){const q=inp.value.trim();if(!q){inp.focus();return}if(!S.key){toast(D.failMsg({code:'no_key'}));return}
     go.disabled=true;out.replaceChildren(h('div',{class:'typing',text:'أقارن بين اللغات…'}));
-    try{const r=await D.ask(`${D.persona()} Du bist eine Sprachbrücke zwischen Arabisch, Deutsch und Englisch für Niveau ${lvl()}. Eingabe: """${q}"""${ctx.value.trim()?` Situation: ${ctx.value.trim()}`:''}
+    const personal=!!ctx.value.trim();
+    const gen=shared=>D.ask(`${D.personaFor(shared)} Du bist eine Sprachbrücke zwischen Arabisch, Deutsch und Englisch für Niveau ${lvl()}. Eingabe: """${q}"""${ctx.value.trim()?` Situation: ${ctx.value.trim()}`:''}
 Erkläre nicht nur die Übersetzung, sondern das Denken dahinter. Gib NUR JSON:
 {"input_lang":"ar|de|en","literal":"wörtliche Übersetzung (arabische/englische Eingabe → wörtlich ins Deutsche; deutsche Eingabe → wörtlich ins Arabische)","literal_ok":false,"why_literal_ar":"warum die wörtliche Übersetzung nicht funktioniert oder seltsam klingt (1–2 Sätze); leer wenn sie funktioniert","natural":[{"de":"natürlicher deutscher Ausdruck","register":"neutral|formell|umgangssprachlich|herzlich","when_ar":"wann man ihn benutzt"}],"arabic":{"fusha":"","dialect":"levantinisch/syrisch, falls passend"},"english":"","compare_ar":"welches Bild oder Konzept benutzt jede der drei Sprachen (2–3 Sätze)","culture_ar":"kultureller Unterschied, sonst leer","think_ar":"wie man auf Deutsch über diese Situation denkt – ein Denkmuster, das sie übernehmen kann","examples":[{"de":"","ar":""}],"practice":{"situation_ar":"kleine Situation, in der sie den Ausdruck benutzen soll","answer_de":"mögliche Antwort"}}
-natural: 1–4 Einträge, vom häufigsten zum seltensten; examples: 2–3 auf Niveau ${lvl()}.`,{temp:.4});
-      out.replaceChildren(compareCard(q,r));
+natural: 1–4 Einträge, vom häufigsten zum seltensten; examples: 2–3 auf Niveau ${lvl()}.`,{temp:.4,neutral:shared});
+    try{const r=D.shared?await D.shared.cached('bridge',norm(q),lvl(),gen,{title:q,personal}):await gen(false);
+      out.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,compareCard(q,r));
     }catch(e){out.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}finally{go.disabled=false}}
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'جسر بين اللغات'}),h('p',{style:'margin:0',text:'لا نكتفي بالترجمة الحرفية: نرى كيف تعبّر كل لغة عن الفكرة نفسها، ولماذا تفشل الترجمة كلمة بكلمة، وكيف يفكّر الألماني في الموقف.'})),
     inp,ctx,h('div',{class:'chips'},EX_CHIPS.map(c=>h('button',{class:'chip',type:'button',text:c,onclick:()=>{inp.value=c;run()}}))),h('div',{class:'acts'},go),out,todayCard());

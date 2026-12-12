@@ -104,20 +104,21 @@ function exercisesBlock(items,onScore){
   wrap.append(btn);return wrap;
 }
 const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":""}]}`;
-async function lessonView(area,{grammar,level,topic,title,extra='',onDone}){
+async function lessonView(area,{grammar,level,topic,title,extra='',onDone,variant=0,preset=null}){
   area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز الدرس…'}));area.scrollIntoView({block:'start'});
   try{
-    const r=await D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.persona()} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
+    const gen=shared=>D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.personaFor(shared)} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
 table: 0–6 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen.
-Gib NUR JSON: ${LESSON_SCHEMA}`);
-    area.replaceChildren(h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
+Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared});
+    const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
+    area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       (r.table||[]).length?h('div',{class:'examples'},r.table.map(t=>h('div',{class:'exm'},de('b',t.de),h('span',{text:t.ar})))):null,
       r.tip_ar?h('p',{class:'tip',text:'💡 '+r.tip_ar}):null),
       h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
       h('h3',{text:'تمارين',style:'margin:0'}),
       exercisesBlock(r.exercises||[],(sc,ok,n)=>{
         area.append(h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
-          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}))));
+          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}))));
         D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
       }));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
@@ -343,3 +344,4 @@ function reportView(){
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'مشاركة التقرير',onclick:async()=>{const t='تقرير تعلّم الألمانية — '+sel.selectedOptions[0].textContent+'\n'+summary;try{if(navigator.share){await navigator.share({text:t});return}}catch{}try{await navigator.clipboard.writeText(t);toast('نُسخ التقرير')}catch{}}}),h('button',{class:'btn ghost',type:'button',text:'طباعة / PDF',onclick:()=>window.print()}))));
 }
 })();
+
