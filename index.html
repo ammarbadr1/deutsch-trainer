@@ -67,8 +67,9 @@
     <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
     <div class="tile"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
   </div>
-  <h2 class="h2">مهاراتي</h2>
+  <h2 class="h2">كفاءتي الحقيقية (CEFR)</h2>
   <div class="skillbars" id="t-skills"></div>
+  <p class="hint">تتغيّر فقط بأدائكِ في التمارين واختبارات الكفاءة، لا بعدد الأيام أو النقاط. <button class="mini" type="button" data-go="progress-comp">الخريطة والاختبارات</button></p>
   <div class="xp"><div><b id="t-xp">0</b> نقطة · <span id="t-rank">مبتدئة</span></div><div class="bar"><i id="t-xpbar" style="width:0"></i></div><p class="hint" id="t-xpnext"></p></div>
   <h2 class="h2">أوسمتي</h2>
   <div class="badges" id="t-badges"></div>
@@ -99,7 +100,8 @@
 <!-- ================= PROGRESS ================= -->
 <section id="v-progress" hidden>
   <div class="subtabs">
-    <button class="mini" data-g="weak" aria-pressed="true">نقاط ضعفي</button>
+    <button class="mini" data-g="comp" aria-pressed="true">كفاءتي (CEFR)</button>
+    <button class="mini" data-g="weak" aria-pressed="false">نقاط ضعفي</button>
     <button class="mini" data-g="chal" aria-pressed="false">التحديات</button>
     <button class="mini" data-g="friends" aria-pressed="false">أصدقائي</button>
     <button class="mini" data-g="report" aria-pressed="false">تقرير الشهر</button>
@@ -359,6 +361,7 @@
 <script src="js/graph.js"></script>
 <script src="js/memory.js"></script>
 <script src="js/learn.js"></script>
+<script src="js/competency.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

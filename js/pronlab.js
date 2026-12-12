@@ -279,5 +279,5 @@ function earGame(sounds){
   }
   round();
 }
-D.SOUNDS=SOUNDS;D.pronAnalyze=analyze;D.pronResample=resample;D.pronWav=wav16;
+D.rec={start:recStart,stop:recStop,resample,wav16,b64,analyze,play:playPCM,state:R};D.nativeRef=nativeRef;D.SOUNDS=SOUNDS;D.pronAnalyze=analyze;D.pronResample=resample;D.pronWav=wav16;
 })();

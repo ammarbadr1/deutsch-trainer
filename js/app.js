@@ -46,8 +46,7 @@ function renderToday(){
   renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
   // skills
   const sb=$('#t-skills');sb.replaceChildren();
-  for(const[k,name]of Object.entries(SKILLS)){const a=D.skillAvg(k),n=S.scores.filter(s=>s.skill===k).length;
-    sb.append(h('div',{class:'sk'},h('div',{class:'top'},name,h('span',{text:a==null?'لم تبدئي بعد':`${a}% · ${n} تمرين`})),h('div',{class:'bar'},h('i',{style:`width:${a||0}%`}))))}
+  if(D.compSummary)for(const x of D.compSummary())sb.append(h('div',{class:'sk',role:'button',tabindex:'0',onclick:()=>show('progress','comp')},h('div',{class:'top'},x.t,h('span',{class:'de',text:x.fmt})),h('div',{class:'bar cefrbar'},h('i',{style:`width:${x.theta/6*100}%;opacity:${.45+.55*x.conf}`}))));
   // xp
   const r=D.rank();$('#t-xp').textContent=S.xp;$('#t-rank').textContent=r.name;
   $('#t-xpbar').style.width=r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%';
