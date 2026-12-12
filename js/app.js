@@ -87,7 +87,7 @@ function renderOnb(){
     body.append(h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
       h('input',{type:'text',id:'o-name',value:x.name,placeholder:'الاسم',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}),
       h('h2',{text:'كيف نخاطبك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
-      h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d})))));
+      h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))));
     setTimeout(()=>$('#o-name')&&$('#o-name').focus(),50);
   }
   if(onb.step===1){
@@ -139,7 +139,7 @@ $('#onb-next').addEventListener('click',async()=>{
   const k=$('#o-key')&&$('#o-key').value.trim();
   const place=!!x.place;delete x.place;
   D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
-  $('#onb').hidden=true;
+  $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender();
   if(k){S.key=k;store.set('dt_key',k);refreshModels(true)}
   applyProfile();renderToday();
   if(place&&S.key&&D.startPlacement){show('path');D.startPlacement()}
@@ -644,6 +644,7 @@ function renderSettings(){
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);
+  const cur=p.gender||'f';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
 $('#editProf').addEventListener('click',openOnboarding);
 $('#export').addEventListener('click',D.exportAll);
