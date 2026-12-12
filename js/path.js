@@ -59,7 +59,7 @@ function pathShow(){
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?'مقفلة':''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),steps,
       !u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
-  if(!cu)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
+  if(!cu)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}!`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
   if(!area.dataset.keep)area.replaceChildren();
 }
 D.pathShow=pathShow;D.on(()=>{if(!$('#v-path').hidden&&!$('#p-area').dataset.busy)renderUnitsOnly()});
@@ -113,7 +113,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared});
     const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       (r.table||[]).length?h('div',{class:'examples'},r.table.map(t=>h('div',{class:'exm'},de('b',t.de),h('span',{text:t.ar})))):null,
-      r.tip_ar?h('p',{class:'tip',text:'💡 '+r.tip_ar}):null),
+      r.tip_ar?h('p',{class:'tip',text:r.tip_ar}):null),
       h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
       h('h3',{text:'تمارين',style:'margin:0'}),
       exercisesBlock(r.exercises||[],(sc,ok,n)=>{
@@ -139,7 +139,7 @@ Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
           savePath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
-          area.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+          area.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}!`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
         }else area.append(h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
       }));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
@@ -201,7 +201,7 @@ async function levelUpTest(){
   const ex=items.map(x=>({type:'mc',q_ar:'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار الانتقال إلى '+next}),h('p',{class:'why',text:'تحتاجين 4 من 5 للانتقال.',style:'margin:0'})),exercisesBlock(ex,(sc,ok)=>{
     if(ok>=4){const prof=D.P();const lv={...(prof.skillLv||{})};for(const k of Object.keys(SKILLS))if(LV.indexOf(lv[k]||prof.level)<LV.indexOf(next))lv[k]=next;D.saveProfile({...prof,level:next,skillLv:lv});buildPath(true);D.gainXP(100);if(D.applyProfile)D.applyProfile();
-      area.append(h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next} 🎉`}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
+      area.append(h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next} `}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
     else area.append(h('div',{class:'result'},h('p',{text:`${ok} من 5. راجعي وحداتكِ وتدرّبي أكثر، ثم أعيدي المحاولة.`}),h('button',{class:'btn ghost',type:'button',text:'أعيدي المحاولة',onclick:levelUpTest})));
   }));
   delete area.dataset.busy;
@@ -221,7 +221,7 @@ Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","wh
     inner.lastChild.remove();
     inner.append(h('p',{style:'font-weight:600',text:r.rule_ar||''}),r.why_ar?h('p',{class:'why',text:r.why_ar}):null,
       h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
-      r.memory_ar?h('p',{class:'tip',text:'💡 '+r.memory_ar}):null,h('h3',{text:'جرّبي بنفسكِ',style:'margin:12px 0 6px'}),
+      r.memory_ar?h('p',{class:'tip',text:r.memory_ar}):null,h('h3',{text:'جرّبي بنفسكِ',style:'margin:12px 0 6px'}),
       exercisesBlock(r.practice||[],sc=>{D.gainXP(sc>=100?3:1);if(stored&&sc>=100){const s2=(stored.streak||0)+1;D.updateMistake({...S.mistakes.get(stored.id),streak:s2,mastered:s2>=2})}}));
   }catch(e){inner.lastChild.textContent=D.failMsg(e)}
 };
@@ -254,7 +254,7 @@ function weeklyChallenges(){
 }
 function claim(list){
   const cl=store.get('dt_claimed_v1',{});let changed=false;
-  for(const c of list)if(c.val>=c.need&&!cl[c.key]){cl[c.key]=Date.now();changed=true;S.xp+=0;D.gainXP(c.xp);toast(`🎯 تحدٍّ مكتمل: ${c.t} · +${c.xp} نقطة`)}
+  for(const c of list)if(c.val>=c.need&&!cl[c.key]){cl[c.key]=Date.now();changed=true;S.xp+=0;D.gainXP(c.xp);toast(`تحدٍّ مكتمل: ${c.t} · +${c.xp} نقطة`)}
   if(changed)store.set('dt_claimed_v1',cl);
 }
 D.renderChallenges=(el,which)=>{

@@ -66,7 +66,7 @@ function questions(qs,onDone){
 }
 D.questionsBlock=(qs,onDone)=>questions(qs,onDone);
 function result(score,label,extra){
-  const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
+  const fun=score>=100?'علامة كاملة!':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
 }
@@ -76,7 +76,7 @@ function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length
 
 /* ---------- listening ---------- */
 async function readLines(lines,rate){
-  const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));
+  const vs=D.deVoicesSafe();
   const spk={};let n=0;
   for(const l of lines){if(ex&&ex.stop)return;const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(n++)%vs.length].name:'';await D.speak(l.de,{rate,voice:spk[s]});await new Promise(r=>setTimeout(r,350))}
 }

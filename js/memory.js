@@ -52,7 +52,7 @@ D.memUsage=(text,corrections)=>{
     save(it,n);out.push({w:it.x.de,ok:!bad,next:dueAt(n)});
   }
   const good=out.filter(x=>x.ok);
-  if(good.length)setTimeout(()=>toast(`👍 استخدمتِ «${good[0].w}» في كلامكِ، فتقوّت في ذاكرتكِ`),300);
+  if(good.length)setTimeout(()=>toast(`استخدمتِ «${good[0].w}» في كلامكِ، فتقوّت في ذاكرتكِ`),300);
   return out;
 };
 D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0));if(it)save(it,grade(M(it.x),ok?3:1))};
@@ -99,7 +99,7 @@ Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzt
 function renderQ(){
   const s=sess;if(!s)return overview();
   if(s.i>=s.q.length){const n=s.q.length;box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${s.ok}/${n}`}),
-    h('p',{class:'task',text:s.ok===n?'ذاكرة قوية! 🧠':'أحسنتِ. ما أخطأتِ فيه سيعود قريباً، وما أتقنتِه ابتعد موعده.'}),
+    h('p',{class:'task',text:s.ok===n?'ذاكرة قوية!':'أحسنتِ. ما أخطأتِ فيه سيعود قريباً، وما أتقنتِه ابتعد موعده.'}),
     h('div',{class:'crit'},s.log.map(l=>h('div',{class:'crow'},de('b',l.w),h('span',{text:l.ok?'✓':'✗'}),h('span',{class:'why',style:'margin:0',text:fmtIn(l.next-Date.now())})))),
     h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{sess=null;overview()}})));D.act('cards',n);D.gainXP(s.ok,'cards');sess=null;return}
   const it=s.q[s.i],x=it.x,t0=Date.now();let decided=null,adj=0;

@@ -29,7 +29,7 @@ const isMale=()=>D.isMale?D.isMale():D.P().gender==='m';
 /* ---------- voices ---------- */
 const FEM=/anna|petra|helena|marlene|katja|vicki|hedda|female|frau|amala|louisa|seraphina|katharina|elke|ingrid|gisela|google deutsch$/i,MAL=/markus|yannick|stefan|hans|conrad|male|mann|daniel|reed|eddy|rocko|grandpa|florian|killian|ralf|jonas/i;
 const vmap=new Map();let playing=false;
-function voiceFor(name,g){if(vmap.has(name))return vmap.get(name);const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));const used=[...vmap.values()];const pref=vs.filter(v=>(g==='m'?MAL:FEM).test(v.name));const v=pref.find(v=>!used.includes(v.name))||pref[0]||vs.find(v=>!used.includes(v.name))||vs[0];vmap.set(name,v?v.name:'');return v?v.name:''}
+function voiceFor(name,g){if(vmap.has(name))return vmap.get(name);const vs=D.deVoicesSafe();const used=[...vmap.values()];const pref=vs.filter(v=>(g==='m'?MAL:FEM).test(v.name));const v=pref.find(v=>!used.includes(v.name))||pref[0]||vs.find(v=>!used.includes(v.name))||vs[0];vmap.set(name,v?v.name:'');return v?v.name:''}
 async function playScene(sc,th,btn){
   if(playing){playing=false;D.stopSpeak();btn&&(btn.textContent='استمعي للمشهد');return}
   playing=true;btn&&(btn.textContent='إيقاف');const rate=[.8,.85,.95,1,1,1][lvOf(th).i];

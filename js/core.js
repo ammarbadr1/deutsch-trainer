@@ -231,7 +231,12 @@ async function loadModels(){
 
 /* ---------- speech out ---------- */
 const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
+/* native (Capacitor) speech plugins: Android WebView has no Web Speech API */
+const NP={};const native=name=>{const c=window.Capacitor;if(!c||!c.isNativePlatform||!c.isNativePlatform())return null;if(!(name in NP))NP[name]=(c.Plugins&&c.Plugins[name])||(c.registerPlugin?c.registerPlugin(name):null);return NP[name]};
+const deVoicesSafe=()=>{try{return(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang))}catch{return[]}};
 function speak(text,{rate,voice}={}){
+  const TTS=native('TextToSpeech');
+  if(TTS&&text)return TTS.stop().catch(()=>{}).then(()=>TTS.speak({text,lang:'de-DE',rate:rate||(S.prefs.slow!==false?.8:1),pitch:1,volume:1})).catch(()=>{});
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);
@@ -239,12 +244,27 @@ function speak(text,{rate,voice}={}){
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
   });
 }
-const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}};
+const stopSpeak=()=>{const TTS=native('TextToSpeech');if(TTS){TTS.stop().catch(()=>{});return}try{speechSynthesis.cancel()}catch{}};
 const sayBtn=(text,label='استمعي')=>h('button',{class:'mini',type:'button',text:label,onclick:()=>speak(text)});
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||(native('SpeechRecognition')?'native':null);
+function nativeListener({onText,onInterim,onState,onDenied}){
+  const P=native('SpeechRecognition');let wanted=false,listening=false,base='',last='',subs=[],endWait=null;
+  const set=v=>{listening=v;onState&&onState(v)};
+  async function begin(){
+    try{const p=await P.requestPermissions();if(p&&p.speechRecognition&&p.speechRecognition!=='granted'){wanted=false;set(false);onDenied&&onDenied();return}}catch{}
+    for(const s of subs)try{(await s).remove()}catch{}
+    subs=[P.addListener('partialResults',d=>{const t=(d&&d.matches&&d.matches[0]||'').trim();if(!t)return;last=t;onText((base+' '+t).trim(),false);onInterim&&onInterim('')}),
+      P.addListener('listeningState',d=>{if(!d||d.status!=='stopped')return;if(last){base=(base+' '+last).trim();last='';onText(base,true)}if(wanted){setTimeout(()=>{if(wanted)P.start({language:'de-DE',partialResults:true,popup:false,maxResults:1}).catch(()=>{wanted=false;set(false)})},150);return}set(false);if(endWait){endWait();endWait=null}})];
+    try{set(true);await P.start({language:'de-DE',partialResults:true,popup:false,maxResults:1})}catch{wanted=false;set(false)}
+  }
+  return{supported:true,current:()=>base,get active(){return wanted||listening},
+    start(b=''){stopSpeak();base=b;last='';wanted=true;begin()},
+    stop(){if(!wanted&&!listening)return Promise.resolve();wanted=false;return new Promise(res=>{endWait=res;P.stop().catch(()=>{});setTimeout(()=>{if(endWait){endWait=null;if(last){base=(base+' '+last).trim();last='';onText(base,true)}set(false);res()}},1500)})}};
+}
 function makeListener({onText,onInterim,onState,onDenied}){
+  if(SR==='native')return nativeListener({onText,onInterim,onState,onDenied});
   let rec=null,wanted=false,listening=false,base='',endWait=null;
   const lc=t=>t.toLowerCase();
   const join=results=>{let acc='';for(let i=0;i<results.length;i++){const r=results[i];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;if(!acc)acc=t;else if(lc(t).startsWith(lc(acc)))acc=t;else if(!lc(acc).endsWith(lc(t)))acc+=' '+t}return acc};
@@ -314,6 +334,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,deVoicesSafe,native,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

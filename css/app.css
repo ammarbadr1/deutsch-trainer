@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--gold)}
 [hidden]{display:none!important}
 a{color:inherit;text-underline-offset:3px}
 .wrap{max-width:860px;margin-inline:auto;padding-inline:16px}
@@ -449,3 +449,42 @@ button.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 #br-area textarea,#st-area textarea{margin:6px 0}
 .shared-badge{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:6px 10px;border-radius:10px;background:var(--okbg);font-size:14px}
 #sharedCard textarea{font-size:14px;font-family:ui-monospace,monospace}
+
+/* ===== mobile app shell (ui-ux-pro-max: touch ≥48dp, safe areas, bottom nav ≤5, pressed feedback, reduced motion) ===== */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,.btn,.mini,.chip,.opt,.choice,.world,[role=button]{touch-action:manipulation}
+.btn:not(:disabled):active,.mini:not(:disabled):active,.opt:active,.chip:active,.world:active,.gopt:active{filter:brightness(.9)}
+.tip::before{content:"";display:inline-block;width:18px;height:18px;margin-inline-end:6px;vertical-align:-3px;background:currentColor;
+  -webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>') center/contain no-repeat;
+  mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>') center/contain no-repeat}
+.bnav{display:none}
+@media (max-width:899px){
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+    padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));box-shadow:0 -2px 12px rgb(0 0 0 / .06)}
+  .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 2px;border:0;border-radius:14px;background:none;color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.2}
+  .bnav svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:14px;transition:background-color .15s ease-out}
+  .bnav button.on{color:var(--ink)}
+  .bnav button.on svg{background:var(--gold);color:var(--gink)}
+  .bnav .bn{position:absolute;top:2px;inset-inline-start:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:light-dark(#fff,#151515);font-size:11px;font-weight:700;line-height:20px;text-align:center}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* top tabs become the sub-navigation of the current hub */
+  body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=speak] .tabs button:not([data-hub=speak]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
+  body[data-hub=today] .tabs,body[data-hub=progress] .tabs,body[data-hub=none] .tabs{display:none}
+  .tabs{justify-content:flex-start;gap:4px;padding-block:6px}
+  .tabs button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;border-bottom-width:1px}
+  .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tabs .n{background:transparent;color:inherit}
+  .band{padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom-width:4px}
+  .band h1{font-size:24px}
+  .band .tag{font-size:13px}
+  .composer{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .sheet-in{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  .bnav button{min-height:48px;flex-direction:row;gap:6px}
+  .bnav svg{padding:2px 6px}
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+}
+.sthead{top:var(--tabs-h,0px)}
+@media (max-width:899px){.sthead{top:52px}}

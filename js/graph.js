@@ -108,7 +108,7 @@ function card(n){
     (n.idioms||[]).length?h('div',{},h('h4',{text:'تعابير'}),h('div',{class:'examples'},n.idioms.map(i=>h('div',{class:'exm'},h('div',{},de('div',i.de),h('div',{class:'why',style:'margin:0',text:i.ar})),D.sayBtn(i.de))))):null,
     (n.grammar||[]).length?h('div',{},h('h4',{text:'مرتبطة بالقواعد'}),h('div',{class:'examples'},n.grammar.map(gr=>h('div',{class:'exm'},h('div',{},de('b',gr.point_de),h('div',{class:'why',style:'margin:0',text:gr.ar}),gr.example_de?de('div',gr.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>grammarLesson(gr.point_de)}))))):null,
     (n.topics||[]).filter(t=>TOPICS[t]).length?h('div',{},h('h4',{text:'السياقات'}),h('div',{class:'words'},n.topics.filter(t=>TOPICS[t]).map(t=>h('button',{class:'mini',type:'button',text:TOPICS[t][0]+' ←  محادثة',onclick:()=>topicChat(t)})))):null,
-    n.tip_ar?h('p',{class:'tip',text:'💡 '+n.tip_ar}):null,
+    n.tip_ar?h('p',{class:'tip',text:n.tip_ar}):null,
     h('div',{class:'acts'},saved?h('span',{class:'badge m',text:'في بطاقاتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها لبطاقاتي',onclick:e=>{D.addWord({de:full(n),ar:meaning});e.currentTarget.disabled=true;e.currentTarget.textContent='أُضيفت ✓'}}),
       h('button',{class:'btn ghost',type:'button',text:'تحديث المعلومات',onclick:()=>explore(n.lemma,true)})));
 }
@@ -154,7 +154,7 @@ function quiz(){
   }
   const items=D.shuffle(qs).slice(0,8);let i=0,ok=0;const box=$('#gr-card');
   const step=()=>{
-    if(i>=items.length){box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'task',text:ok>=7?'شبكتكِ قوية! 🕸️':'راجعي بطاقات الكلمات ثم حاولي مرة أخرى.'}),h('button',{class:'btn',type:'button',text:'اختبار جديد',onclick:quiz})));D.addScore('vocab',Math.round(ok/items.length*100));D.act('cards',items.length);return}
+    if(i>=items.length){box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'task',text:ok>=7?'شبكتكِ قوية!':'راجعي بطاقات الكلمات ثم حاولي مرة أخرى.'}),h('button',{class:'btn',type:'button',text:'اختبار جديد',onclick:quiz})));D.addScore('vocab',Math.round(ok/items.length*100));D.act('cards',items.length);return}
     const q=items[i];const opts=h('div',{class:'opts2'},q.opts.map(o=>h('button',{type:'button',class:'opt'+(q.de?' de':''),text:o,onclick:e=>{const good=o===q.ans;if(good)ok++;for(const b of opts.children){b.disabled=true;if(b.textContent===q.ans)b.classList.add('right')}if(!good)e.currentTarget.classList.add('wrong');setTimeout(()=>{i++;step()},900)}})));
     box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'steps'},items.map((_,j)=>h('i',{class:j<i?'ok':j===i?'cur':''}))),h('p',{class:'task',text:q.q}),q.ctx?de('div',q.ctx,'gap'):null,h('div',{class:'q',style:'border:0;padding:0'},opts)));
   };

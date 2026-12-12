@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.ammarbadr1.deutschtrainer",
+  "appName": "Deutsch-Trainer",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}

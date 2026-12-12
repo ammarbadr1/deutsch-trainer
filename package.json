@@ -1,0 +1,21 @@
+{
+  "name": "deutsch-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deutsch-Trainer: German conversation trainer with an Arabic interface (web + Android app via Capacitor)",
+  "scripts": {
+    "build:web": "node tools/build-web.mjs",
+    "android:prepare": "npm run build:web && node tools/prepare-android.mjs",
+    "android:apk": "npm run android:prepare && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.7.1"
+  }
+}

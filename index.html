@@ -27,20 +27,20 @@
 </header>
 
 <nav class="wrap tabs" role="tablist">
-  <button role="tab" data-v="today" aria-selected="true">اليوم</button>
-  <button role="tab" data-v="path" aria-selected="false">مساري</button>
-  <button role="tab" data-v="learn" aria-selected="false">مكتبتي</button>
-  <button role="tab" data-v="chat" aria-selected="false">محادثة</button>
-  <button role="tab" data-v="live" aria-selected="false">مكالمة صوتية</button>
-  <button role="tab" data-v="skills" aria-selected="false">مهارات</button>
-  <button role="tab" data-v="pron" aria-selected="false">النطق</button>
-  <button role="tab" data-v="stories" aria-selected="false">قصص</button>
-  <button role="tab" data-v="bridge" aria-selected="false">جسر اللغات</button>
-  <button role="tab" data-v="graph" aria-selected="false">خريطتي</button>
-  <button role="tab" data-v="exam" aria-selected="false">امتحان DTZ</button>
-  <button role="tab" data-v="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
-  <button role="tab" data-v="book" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
-  <button role="tab" data-v="progress" aria-selected="false">تقدّمي</button>
+  <button role="tab" data-v="today" data-hub="today" aria-selected="true">اليوم</button>
+  <button role="tab" data-v="path" data-hub="learn" aria-selected="false">مساري</button>
+  <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">مكتبتي</button>
+  <button role="tab" data-v="chat" data-hub="speak" aria-selected="false">محادثة</button>
+  <button role="tab" data-v="live" data-hub="speak" aria-selected="false">مكالمة صوتية</button>
+  <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
+  <button role="tab" data-v="pron" data-hub="speak" aria-selected="false">النطق</button>
+  <button role="tab" data-v="stories" data-hub="learn" aria-selected="false">قصص</button>
+  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">جسر اللغات</button>
+  <button role="tab" data-v="graph" data-hub="learn" aria-selected="false">خريطتي</button>
+  <button role="tab" data-v="exam" data-hub="speak" aria-selected="false">امتحان DTZ</button>
+  <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
+  <button role="tab" data-v="book" data-hub="review" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
+  <button role="tab" data-v="progress" data-hub="progress" aria-selected="false">تقدّمي</button>
 </nav>
 
 <main class="wrap">
@@ -372,6 +372,13 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<nav class="bnav" aria-label="الأقسام الرئيسية">
+  <button type="button" data-hubgo="today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>اليوم</span></button>
+  <button type="button" data-hubgo="learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg><span>تعلّمي</span></button>
+  <button type="button" data-hubgo="speak"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>تكلّمي</span></button>
+  <button type="button" data-hubgo="review"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>راجعي</span><b class="bn" id="bn-review" hidden></b></button>
+  <button type="button" data-hubgo="progress"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>تقدّمي</span></button>
+</nav>
 <script src="js/core.js"></script>
 <script src="js/gender.js"></script>
 <script src="js/shared.js"></script>
@@ -388,7 +395,7 @@
 <script src="js/stories.js"></script>
 <script src="js/live.js"></script>
 <script>
-if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator && location.protocol==='https:' && !(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>

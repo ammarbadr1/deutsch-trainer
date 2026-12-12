@@ -5,8 +5,15 @@ const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CAT
 
 /* =================== navigation =================== */
 const VIEWS=['today','path','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
+/* five hubs for the bottom navigation (mobile): each hub remembers its last view */
+const HUBS={today:['today'],learn:['path','skills','stories','learn','bridge','graph'],speak:['chat','live','pron','exam'],review:['review','book'],progress:['progress']};
+const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||'';
+let navFromPop=false;
 function show(v,sub){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  const hub=hubOf(v);document.body.dataset.hub=hub||'none';document.body.dataset.view=v;
+  for(const b of document.querySelectorAll('.bnav [data-hubgo]')){const on=b.dataset.hubgo===hub;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  if(hub){const last=store.get('dt_hublast_v1',{});last[hub]=v;store.set('dt_hublast_v1',last)}
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   if(v==='today')renderToday();
   if(v==='review')reviewTab(sub||S.prefs.rtab||'cards');
@@ -20,9 +27,13 @@ function show(v,sub){
   if(v==='bridge'&&D.bridgeShow)D.bridgeShow(sub);
   if(v==='learn'&&D.learnShow)D.learnShow();
   if(v==='progress'&&D.progressShow)D.progressShow(sub);
-  try{history.replaceState(null,'','#'+v)}catch{}
+  try{if(navFromPop||!history.state||history.state.v===v)history.replaceState({v,sub:sub||''},'','#'+v);else history.pushState({v,sub:sub||''},'','#'+v)}catch{}
+  navFromPop=false;
   window.scrollTo({top:0});
 }
+window.addEventListener('popstate',e=>{const st=e.state||{v:(location.hash||'#today').slice(1)};if(!VIEWS.includes(st.v))return;navFromPop=true;show(st.v,st.sub||undefined)});
+for(const b of document.querySelectorAll('.bnav [data-hubgo]'))b.addEventListener('click',()=>{const hb=b.dataset.hubgo;const last=store.get('dt_hublast_v1',{})[hb];const cur=document.body.dataset.view;
+  show(HUBS[hb].includes(cur)?HUBS[hb][0]===cur?cur:HUBS[hb][0]:(last&&HUBS[hb].includes(last)?last:HUBS[hb][0]))});
 D.show=show;
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
@@ -402,7 +413,7 @@ function cardsIntro(){
   const box=$('#r-cards');box.replaceChildren();const due=dueCards();
   const total=S.words.size+[...S.mistakes.values()].filter(m=>!m.mastered).length;
   if(!total){box.append(h('div',{class:'empty',text:'لا بطاقات بعد. كل خطأ وكل كلمة جديدة من المحادثات تصبح بطاقة تلقائياً.'}));return}
-  if(!due.length){box.append(h('div',{class:'empty',text:`لا بطاقات مستحقّة اليوم 🎉 لديكِ ${D.n(total,'bitaqa')}، وستعود كل واحدة في موعدها.`}));return}
+  if(!due.length){box.append(h('div',{class:'empty',text:`لا بطاقات مستحقّة اليوم. لديكِ ${D.n(total,'bitaqa')}، وستعود كل واحدة في موعدها.`}));return}
   box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`${D.n(due.length,'bitaqa')} مستحقّة اليوم`}),
     h('p',{class:'why',text:'البطاقة التي تتذكّرينها تعود بعد مدة أطول (1، 2، 4، 8… أيام)، والتي تنسينها تعود غداً.'}),
     h('button',{class:'btn',type:'button',text:'ابدئي المراجعة',onclick:()=>{RC.q={items:due.slice(0,25),i:0,ok:0};renderCard()}})));
@@ -480,7 +491,7 @@ function bookTab(b){
 }
 for(const x of document.querySelectorAll('[data-b]'))x.addEventListener('click',()=>bookTab(x.dataset.b));
 for(const b of document.querySelectorAll('#filters button'))b.addEventListener('click',()=>{bfilter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);renderBook()});
-function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;$('#n-review').textContent=dueCards().length;$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
+function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;{const n=dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);
