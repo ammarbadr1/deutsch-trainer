@@ -1,0 +1,47 @@
+This repository contains data and code under two different licenses.
+
+DATA — data/ and source/
+=========================
+
+Deutsch–Deutsch–Arabisch Wörterbuch (ko-dict-de-de-ar-2026-12-05)
+
+German entries and part of the Arabic translations come from Wiktionary
+(https://de.wiktionary.org, https://en.wiktionary.org), extracted with
+wiktextract (https://kaikki.org). © Wiktionary contributors.
+Further Arabic translations were derived via the English Wiktionary, written by
+Claude (Anthropic) for the most frequent words, or machine-generated with a local
+AI model, and may contain errors.
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+Full legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+If you redistribute the data or a modified version of it, you must give
+appropriate credit (e.g. "Wiktionary contributors, CC BY-SA 4.0"), indicate if
+changes were made, and distribute your contributions under the same license.
+
+
+CODE — src/, js/, tools/, tests/
+================================
+
+MIT License
+
+Copyright (c) 2026 Ammar Bader
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
