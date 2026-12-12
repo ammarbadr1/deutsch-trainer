@@ -100,6 +100,8 @@ textarea:focus{border-color:var(--ink)}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff}
 .send{height:56px}
 #partial{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.listen{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--red)}
+.mic.on{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px light-dark(#c8102e33,#ff748033)}}
 .hint{font-size:14px;color:var(--mut);margin:4px 0 0}
 </style>
 <main class="wrap">
@@ -116,7 +118,8 @@ textarea:focus{border-color:var(--ink)}
       <button class="btn" type="submit">حفظ</button>
     </form>
     <div class="grid2">
-      <label class="f">النموذج<select id="model"><option value="gemini-flash-latest">gemini-flash-latest</option></select></label>
+      <label class="f">النموذج<select id="model"><option value="">يُحدَّد بعد حفظ المفتاح</option></select></label>
+      <p class="hint" style="grid-column:1/-1;margin:0">للردّ الأسرع اختاري نموذجاً اسمه Flash-Lite. نماذج Flash العادية أدقّ قليلاً لكنها أبطأ.</p>
       <label class="f">الصوت الألماني<select id="voice"><option value="">تلقائي</option></select></label>
     </div>
     <p class="hint" style="margin:0 0 10px">لا تكتبي في المحادثة معلومات شخصية حساسة: الخدمة المجانية تخضع لشروط Google في استخدام البيانات.</p>
@@ -159,9 +162,10 @@ textarea:focus{border-color:var(--ink)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
     <button class="btn send" id="send" type="submit" disabled>أرسلي</button>
+    <div id="micState" class="listen" hidden>يستمع الآن… خذي وقتكِ في التفكير، وعند الانتهاء اضغطي الميكروفون أو «أرسلي».</div>
     <div id="partial" class="de"></div>
   </form>
-  <p class="hint" id="hint">اضغطي الميكروفون وتكلّمي بالألمانية، ثم راجعي النص واضغطي «أرسلي». التدقيق الإملائي مُطفأ عمداً حتى تظهر أخطاؤكِ الحقيقية.</p>
+  <p class="hint" id="hint">اضغطي الميكروفون مرة واحدة وتكلّمي بالألمانية. يبقى يستمع حتى لو توقفتِ للتفكير، إلى أن تضغطي عليه مرة أخرى أو على «أرسلي». التدقيق الإملائي مُطفأ عمداً حتى تظهر أخطاؤكِ الحقيقية.</p>
 </section>
 
 <style>
@@ -244,7 +248,7 @@ const CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkus
 const LEVELS={A1:'sehr einfache, kurze Sätze, nur Präsens, häufige Alltagswörter',A2:'einfache Sätze, Präsens und Perfekt, Alltagswortschatz',B1:'normale Alltagssprache, auch Nebensätze mit weil/dass/wenn',B2:'natürliche Sprache mit Nebensätzen und Redewendungen'};
 const TOPICS=[['alltag','الحياة اليومية والعائلة','Alltag und Familie'],['arzt','عند الطبيب','Beim Arzt (du spielst die Ärztin)'],['einkaufen','التسوّق','Einkaufen im Supermarkt (du spielst den Verkäufer)'],['amt','في الدائرة الحكومية','Auf dem Amt, z. B. Bürgeramt (du spielst die Sachbearbeiterin)'],['kita','الروضة والمدرسة','Gespräch mit der Erzieherin in der Kita (du spielst die Erzieherin)'],['nachbarn','مع الجيران','Small Talk mit der Nachbarin (du spielst die Nachbarin)'],['telefon','حجز موعد بالهاتف','Termin am Telefon vereinbaren (du spielst die Praxis)'],['arbeit','العمل ومقابلة عمل','Arbeit und Vorstellungsgespräch (du spielst die Personalerin)'],['frei','حديث حرّ','Freies Gespräch über ihre Interessen']];
 
-const S={turns:[],busy:false,active:false,voice:false,session:[],mistakes:new Map(),filter:'open',quiz:null,key:store.get('dt_key',''),model:store.get('dt_model','gemini-flash-latest')};
+const S={turns:[],busy:false,active:false,voice:false,session:[],mistakes:new Map(),filter:'open',quiz:null,key:store.get('dt_key',''),model:store.get('dt_model_v2','')};
 
 /* ---------- preferences ---------- */
 const PREF='dt_prefs_v1';
@@ -271,14 +275,14 @@ async function loadModels(){
   const j=await res.json().catch(()=>({}));
   if(!res.ok)throw{code:'bad_key',message:j.error&&j.error.message};
   const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!BAD.test(m.name));
-  const rank=n=>(/flash/i.test(n)?0:2)+(/lite/i.test(n)?1:0)+(/preview|exp/i.test(n)?3:0)+(/latest/i.test(n)?-0.5:0);
+  const rank=n=>(/flash/i.test(n)?0:4)+(/lite/i.test(n)?0:1)+(/preview|exp/i.test(n)?2:0)+(/latest/i.test(n)?-0.5:0);
   ms.sort((a,b)=>rank(a.name)-rank(b.name));
   const sel=$('#model');sel.replaceChildren(...ms.map(m=>h('option',{value:m.name.replace(/^models\//,''),text:(m.displayName||m.name)+' — '+m.name.replace(/^models\//,'')})));
   if(!ms.length)sel.append(h('option',{value:S.model,text:S.model}));
   sel.value=ms.some(m=>m.name.endsWith('/'+S.model))?S.model:sel.options[0].value;
-  S.model=sel.value;store.set('dt_model',S.model);
+  S.model=sel.value;store.set('dt_model_v2',S.model);
 }
-$('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model',S.model)});
+$('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#keyForm').addEventListener('submit',async e=>{
   e.preventDefault();const k=$('#key').value.trim();if(!k)return;
   S.key=k;store.set('dt_key',k);status('يتحقق …',true);
@@ -329,12 +333,23 @@ const alertBox=t=>{const b=$('#book');b.prepend(h('div',{class:'empty',text:t}))
 
 /* ---------- Gemini call ---------- */
 const parseJSON=t=>{const s=String(t);const a=s.indexOf('{'),b=s.lastIndexOf('}');return JSON.parse(s.slice(a,b+1))};
+const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 async function ask(prompt){
   if(!S.key)throw{code:'no_key'};
-  let res;
-  try{res=await fetch(API+'models/'+encodeURIComponent(S.model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:.7}})})}
-  catch{throw{code:'network'}}
-  const j=await res.json().catch(()=>({}));
+  if(!S.model)S.model='gemini-flash-lite-latest';
+  const known=store.get('dt_think_v1',{});
+  let res,j;
+  for(let i=known[S.model]||0;i<THINK.length;i++){
+    const gc={responseMimeType:'application/json',temperature:.7,maxOutputTokens:2048};
+    if(THINK[i])gc.thinkingConfig=THINK[i];
+    try{res=await fetch(API+'models/'+encodeURIComponent(S.model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})})}
+    catch{throw{code:'network'}}
+    j=await res.json().catch(()=>({}));
+    const msg=(j.error&&j.error.message)||'';
+    if(res.status===400&&THINK[i]&&/think/i.test(msg))continue;
+    if(res.ok&&known[S.model]!==i){known[S.model]=i;store.set('dt_think_v1',known)}
+    break;
+  }
   if(!res.ok)throw{code:res.status===429?'rate_limited':(res.status===400||res.status===401||res.status===403||res.status===404)?'bad_key':'http',message:j.error&&j.error.message};
   const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
   const text=parts.filter(p=>!p.thought).map(p=>p.text||'').join('');
@@ -354,7 +369,7 @@ const topicDe=()=>TOPICS.find(t=>t[0]===$('#topic').value)[2];
 function coachPrompt(userText){
   const lvl=$('#level').value;
   const open=openList().slice(0,6).map(m=>`- "${m.wrong}" → richtig: "${m.right}"`).join('\n');
-  const hist=S.turns.slice(-14).map(t=>(t.role==='coach'?'Trainer: ':'Lernerin: ')+t.de).join('\n');
+  const hist=S.turns.slice(-10).map(t=>(t.role==='coach'?'Trainer: ':'Lernerin: ')+t.de).join('\n');
   return `Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer für eine Frau mit Arabisch als Muttersprache, die in Deutschland lebt. Niveau: ${lvl} (${LEVELS[lvl]}). Thema bzw. Rollenspiel: ${topicDe()}.
 Regeln:
 - reply_de: auf Deutsch, passend zum Niveau, höchstens 2–3 kurze Sätze, natürlich und freundlich. Ende fast immer mit genau einer Frage, damit sie weiterspricht. Bei einem Rollenspiel bleibst du in deiner Rolle.
@@ -401,8 +416,9 @@ $('#start').addEventListener('click',async()=>{
 
 $('#composer').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const text=$('#input').value.trim();if(!text||S.busy||!S.active)return;
-  stopListening();
+  if(S.busy||!S.active)return;
+  await stopListening();
+  const text=$('#input').value.trim();if(!text)return;
   $('#input').value='';$('#partial').textContent='';
   meMsg(text);setBusy(true);const t=typing();
   try{
@@ -434,23 +450,49 @@ async function summary(){
 $('#end').addEventListener('click',()=>{if(!S.busy)summary()});
 
 /* ---------- speech in (browser) ---------- */
+/* stays on until she taps again: pauses for thinking restart recognition silently */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false;
+let rec=null,listening=false,wanted=false,base='',endWait=null;
 const mic=$('#mic');
-function stopListening(){if(rec&&listening){try{rec.stop()}catch{}}}
-const setMic=on=>{listening=on;mic.classList.toggle('on',on);mic.setAttribute('aria-pressed',String(on));mic.setAttribute('aria-label',on?'إيقاف الميكروفون':'تحدّثي بالميكروفون');if(!on)$('#partial').textContent=''};
+const lc=t=>t.toLowerCase();
+function joinFinals(results){
+  let acc='';
+  for(let i=0;i<results.length;i++){const r=results[i];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;
+    if(!acc)acc=t;else if(lc(t).startsWith(lc(acc)))acc=t;else if(!lc(acc).endsWith(lc(t)))acc+=' '+t}
+  return acc;
+}
+const setMic=on=>{listening=on;mic.classList.toggle('on',on);mic.setAttribute('aria-pressed',String(on));mic.setAttribute('aria-label',on?'إيقاف الميكروفون':'تحدّثي بالميكروفون');$('#micState').hidden=!on};
+function startRec(){
+  base=$('#input').value.trim();
+  rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onstart=()=>setMic(true);
+  rec.onresult=e=>{
+    const fin=joinFinals(e.results);let interim='';
+    for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal)interim+=e.results[i][0].transcript;
+    $('#input').value=(base+' '+fin).trim();if(fin)S.voice=true;
+    $('#partial').textContent=interim;
+  };
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wanted=false;note('الميكروفون غير مسموح','اسمحي للمتصفح باستخدام الميكروفون لهذه الصفحة، أو استخدمي ميكروفون لوحة المفاتيح.')}};
+  rec.onend=()=>{
+    $('#partial').textContent='';
+    if(wanted){setTimeout(()=>{if(wanted){try{startRec()}catch{wanted=false;setMic(false)}}},150);return}
+    setMic(false);if(endWait){endWait();endWait=null}
+  };
+  rec.start();
+}
+function stopListening(){
+  if(!rec||!wanted&&!listening)return Promise.resolve();
+  wanted=false;
+  return new Promise(res=>{endWait=res;try{rec.stop()}catch{res()}setTimeout(()=>{if(endWait){endWait=null;setMic(false);res()}},1500)});
+}
 if(SR){
   mic.hidden=false;
   mic.addEventListener('click',()=>{
-    if(listening){stopListening();return}
+    if(wanted||listening){stopListening();return}
     if(S.busy||!S.active){note('ابدئي المحادثة أولاً','اضغطي «ابدئي محادثة» ثم استخدمي الميكروفون.');return}
     try{speechSynthesis.cancel()}catch{}
-    rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-    rec.onstart=()=>setMic(true);
-    rec.onend=()=>setMic(false);
-    rec.onerror=e=>{setMic(false);if(e.error==='not-allowed'||e.error==='service-not-allowed')note('الميكروفون غير مسموح','اسمحي للمتصفح باستخدام الميكروفون لهذه الصفحة، أو استخدمي ميكروفون لوحة المفاتيح.')};
-    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const ta=$('#input');ta.value=(ta.value+' '+r[0].transcript).trim();S.voice=true}else interim+=r[0].transcript}$('#partial').textContent=interim};
-    try{rec.start()}catch{setMic(false)}
+    wanted=true;
+    try{startRec()}catch{wanted=false;setMic(false)}
   });
 }else{$('#hint').textContent='هذا المتصفح لا يدعم الميكروفون داخل الصفحة: استخدمي ميكروفون لوحة المفاتيح بعد اختيار اللغة الألمانية فيها، أو افتحي الصفحة في Chrome.'}
 
