@@ -1,0 +1,156 @@
+/* memory.js — Adaptive memory: forgetting-curve model per item (FSRS-style stability & difficulty),
+   predicted recall, scheduling at 90% retention, weak-item detection, review modes that move from
+   recognition to real use, implicit reviews from chat/writing/calls, and target words for new conversations. */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,de,store,norm,toast,S,CATS}=D;
+const DAY=86400000,RET=0.9;
+
+/* ---------------- model ---------------- */
+function migrate(x){const INT=[0,1,2,4,8,16,32];const s=Math.max(0.4,INT[x.box||0]||0.4);let last=Date.now()-DAY;if(x.due){const due=new Date(x.due+'T08:00').getTime();last=Math.min(Date.now(),due-s*DAY)}return{s,d:5,last,reps:x.box||0,lapses:0,used:0,misused:0}}
+const M=x=>x.mem||migrate(x);
+const R=(m,t=Date.now())=>Math.pow(1+Math.max(0,(t-m.last)/DAY)/(9*m.s),-1);         // probability of recall now
+const dueAt=m=>m.last+9*m.s*(1/RET-1)*DAY;                                               // when recall drops to 90%
+function grade(m,g){ // g: 1 again, 2 hard, 3 good, 4 easy
+  const r=m.reps?R(m):0,n={...m};
+  if(!m.reps){n.s=[0,0.3,1,3,7][g];n.d=Math.min(10,Math.max(1,5-1.1*(g-3)))}
+  else if(g===1){n.lapses=(m.lapses||0)+1;n.s=Math.max(0.15,Math.min(m.s,2*Math.pow(m.d,-0.1)*(Math.pow(m.s+1,0.3)-1)*Math.exp(2.3*(1-r))));n.d=Math.min(10,m.d+1.4)}
+  else{const inc=Math.exp(1.5)*(11-m.d)*Math.pow(m.s,-0.1)*(Math.exp(1-r)-1)*(g===2?0.45:g===4?1.6:1);n.s=Math.min(3650,Math.max(m.s*1.15,m.s*(1+inc)));n.d=Math.min(10,Math.max(1,m.d-0.7*(g-3)))}
+  n.d=0.92*n.d+0.08*5;n.reps=(m.reps||0)+1;n.last=Date.now();n.lastG=g;return n;
+}
+const items=()=>[...[...S.words.values()].map(x=>({k:'w',x})),...[...S.mistakes.values()].filter(x=>!x.mastered).map(x=>({k:'m',x}))];
+function save(it,mem){
+  if(it.k==='w')D.updateWord({...S.words.get(it.x.id)||it.x,mem});
+  else{const cur=S.mistakes.get(it.x.id)||it.x;D.updateMistake({...cur,mem,mastered:cur.mastered||mem.s>=21})}
+}
+const risk=it=>{const m=M(it.x);return R(m)};
+const weakOf=it=>{const m=M(it.x);return m.reps>0&&(m.d>=7||(m.lapses||0)>=2||(m.misused||0)>=1||R(m)<0.7)};
+D.memDue=(slack=2*3600e3)=>items().filter(it=>dueAt(M(it.x))<=Date.now()+slack).sort((a,b)=>risk(a)-risk(b));
+D.memWeak=()=>items().filter(weakOf).sort((a,b)=>risk(a)-risk(b));
+const fmtIn=ms=>{const d=ms/DAY;if(d<1/24)return'خلال دقائق';if(d<1)return`بعد ${D.n(Math.max(1,Math.round(d*24)),'saa')}`;if(d<30)return`بعد ${D.n(Math.round(d),'yawm')}`;return`بعد ${D.n(Math.round(d/30),'shahr')}`};
+D.memFmt=fmtIn;
+const label=it=>it.k==='w'?it.x.de:it.x.right;
+const stemRe=w=>{const base=String(w).replace(/^(der|die|das|sich)\s+/i,'').trim();const core=base.length>5?base.slice(0,base.length-2):base;return new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')};
+
+/* ---------------- target words for conversations ---------------- */
+let targets=null,targetUses=0;
+D.memTargets=(n=3,fresh)=>{
+  if(targets&&targets.length&&!fresh&&targetUses<6)return targets;
+  const ws=items().filter(it=>it.k==='w'&&it.x.kind!=='p');
+  const weak=ws.filter(weakOf).sort((a,b)=>risk(a)-risk(b));
+  const soon=ws.filter(it=>!weakOf(it)).sort((a,b)=>dueAt(M(a.x))-dueAt(M(b.x)));
+  const pickN=[...weak.slice(0,2),...soon].slice(0,n);targets=pickN.map(it=>it.x.de);targetUses=0;return targets;
+};
+D.memSetTargets=list=>{targets=list;targetUses=0};
+D.memTargetText=(n=3)=>{const t=D.memTargets(n);targetUses++;return t.length?`\nZielwörter aus ihrem Wortschatz, die sie gerade wiederholen soll: ${t.join(', ')}. Baue pro Antwort höchstens eines davon natürlich ein, am besten in eine Frage, deren Antwort genau dieses Wort braucht. Erkläre die Wörter nicht.`:''};
+/* implicit reviews: correct use counts as a successful review, a corrected use as a lapse */
+D.memUsage=(text,corrections)=>{
+  if(!text)return[];const wrongs=(corrections||[]).map(c=>String(c.wrong||'').toLowerCase());const out=[];
+  for(const it of items()){if(it.k!=='w'||it.x.kind==='p')continue;const re=stemRe(it.x.de);if(!re.test(text))continue;
+    const m=M(it.x);const bad=wrongs.some(w=>re.test(w));
+    let n;if(bad){n=grade(m,1);n.misused=(m.misused||0)+1}else{n=R(m)<0.97?grade(m,3):{...m};n.used=(m.used||0)+1}
+    save(it,n);out.push({w:it.x.de,ok:!bad,next:dueAt(n)});
+  }
+  const good=out.filter(x=>x.ok);
+  if(good.length)setTimeout(()=>toast(`👍 استخدمتِ «${good[0].w}» في كلامكِ، فتقوّت في ذاكرتكِ`),300);
+  return out;
+};
+D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0));if(it)save(it,grade(M(it.x),ok?3:1))};
+
+/* ---------------- overview ---------------- */
+let box=null;
+D.memShow=el=>{box=el||box;if(!box)return;if(sess)return renderQ();overview()};
+function overview(){
+  const all=items();box.replaceChildren();
+  if(!all.length){box.append(h('div',{class:'empty',text:'لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من المحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.'}));return}
+  const due=D.memDue(),weak=D.memWeak();const strength=Math.round(all.reduce((a,it)=>a+(M(it.x).reps?R(M(it.x)):0),0)/Math.max(1,all.filter(it=>M(it.x).reps).length)*100);
+  const fc=[...Array(7)].map((_,i)=>{const start=new Date();start.setHours(0,0,0,0);const a=start.getTime()+i*DAY,b=a+DAY;return all.filter(it=>{const t=dueAt(M(it.x));return i===0?t<b:t>=a&&t<b}).length});
+  const mx=Math.max(1,...fc);const DN=['اليوم','غداً'];
+  const risky=all.filter(it=>M(it.x).reps).sort((a,b)=>risk(a)-risk(b)).slice(0,6);
+  box.append(
+    h('div',{class:'stats'},h('div',{class:'stat hot'},h('b',{text:due.length}),h('span',{text:'للمراجعة الآن'})),h('div',{class:'stat'},h('b',{text:weak.length}),h('span',{text:'ضعيفة'})),h('div',{class:'stat'},h('b',{text:isNaN(strength)?'—':strength+'%'}),h('span',{text:'قوة الذاكرة الآن'}))),
+    h('p',{class:'why',text:'التطبيق يحسب لكل كلمة وخطأ احتمال أن تتذكّريه الآن، ويطلب المراجعة قبل أن ينخفض الاحتمال تحت 90%. ما تتقنينه يبتعد موعده، وما تنسينه يعود سريعاً.'}),
+    h('h3',{text:'توقّع المراجعات (7 أيام)',style:'margin:12px 0 6px'}),
+    h('div',{class:'week',style:'height:110px'},fc.map((v,i)=>{const dt=new Date(Date.now()+i*DAY);return h('div',{class:'day'},h('small',{text:v||''}),h('i',{class:i===0&&v?'on':'',style:`height:${Math.max(3,v/mx*100)}%`}),h('span',{text:DN[i]||dt.toLocaleDateString('ar',{weekday:'short'})}))})),
+    risky.length?h('div',{},h('h3',{text:'قد تنسينها قريباً',style:'margin:14px 0 6px'}),h('div',{class:'crit'},risky.map(it=>{const m=M(it.x),r=Math.round(R(m)*100);return h('div',{class:'crow'},de('b',label(it)),h('div',{class:'bar'},h('i',{style:`width:${r}%;background:${r<80?'var(--red)':r<90?'#e0a800':'var(--ok)'}`})),h('span',{text:r+'%'}))}))):null,
+    h('div',{class:'acts'},
+      h('button',{class:'btn',type:'button',disabled:!due.length&&!weak.length,text:due.length?`ابدئي المراجعة (${due.length})`:'لا شيء مستحق الآن',onclick:()=>start(due.length?due:weak)}),
+      weak.length?h('button',{class:'btn ghost',type:'button',text:`تدرّبي على الضعيفة (${weak.length})`,onclick:()=>start(weak)}):null,
+      h('button',{class:'btn ghost',type:'button',text:'استخدميها في محادثة',onclick:()=>{const t=[...weak,...due].filter(it=>it.k==='w').slice(0,4).map(it=>it.x.de);if(!t.length){toast('لا كلمات تحتاج تدريباً الآن');return}D.memSetTargets(t);D.show('chat');toast('المدرّب سيطرح أسئلة تحتاجين فيها: '+t.join('، '));D.startChat&&D.startChat()}})),
+    h('p',{class:'hint',text:'تتدرّج الأسئلة مع قوة الذاكرة: تعرّف ← تذكّر ← إكمال جملة ← استخدام الكلمة في جملة من تأليفكِ. واستخدامكِ الصحيح للكلمة في المحادثة أو الكتابة يُحسب مراجعة ناجحة.'}));
+}
+
+/* ---------------- review session ---------------- */
+let sess=null;
+const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(!m.reps||m.s<1.5)return'mc';if(m.s<4)return'recall';if(m.s<12||it.x.kind==='p')return'cloze';return'use'};
+async function start(list){
+  const q=list.slice(0,15).map(it=>({...it,mode:modeOf(it)}));
+  if(!S.key)for(const x of q)if(x.mode==='cloze'||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
+  sess={q,i:0,ok:0,log:[]};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
+  const need=q.filter(x=>x.mode==='cloze');
+  if(need.length){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${D.P().level||'A2'} (neuer Alltagskontext, der zu ihren Zielen passt). Die Lücke ___ ersetzt genau das Wort (passend gebeugt). ${D.persona()}
+Wörter:
+${need.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
+Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzte Form","ar":"Übersetzung des Satzes"}]}`,{temp:.7});
+    for(const it of r.items||[]){const x=need[+it.i];if(x&&it.sentence_de&&it.answer)Object.assign(x,{cloze:it})}}catch{}
+    for(const x of need)if(!x.cloze)x.mode='recall';}
+  renderQ();
+}
+function renderQ(){
+  const s=sess;if(!s)return overview();
+  if(s.i>=s.q.length){const n=s.q.length;box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${s.ok}/${n}`}),
+    h('p',{class:'task',text:s.ok===n?'ذاكرة قوية! 🧠':'أحسنتِ. ما أخطأتِ فيه سيعود قريباً، وما أتقنتِه ابتعد موعده.'}),
+    h('div',{class:'crit'},s.log.map(l=>h('div',{class:'crow'},de('b',l.w),h('span',{text:l.ok?'✓':'✗'}),h('span',{class:'why',style:'margin:0',text:fmtIn(l.next-Date.now())})))),
+    h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{sess=null;overview()}})));D.act('cards',n);D.gainXP(s.ok,'cards');sess=null;return}
+  const it=s.q[s.i],x=it.x,t0=Date.now();let decided=null,adj=0;
+  const steps=h('div',{class:'steps'},s.q.map((_,j)=>h('i',{class:j<s.i?'ok':j===s.i?'cur':''})));
+  const kind={mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
+  const card=h('div',{class:'fc'},h('div',{class:'kind',text:kind+' · '+(M(x).reps?'احتمال التذكّر الآن '+Math.round(R(M(x))*100)+'%':'جديدة')}));
+  const fb=h('div');
+  const done=(ok,g,extra)=>{
+    if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
+    function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget))}
+    fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null)),adjRow,
+      h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;renderQ()}}));
+  };
+  const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};
+  if(it.mode==='mc'){
+    card.append(de('div',x.de,'front'),h('p',{class:'why',text:'ما معناها؟'}));
+    const pool=D.shuffle([...S.words.values()].filter(w=>w.id!==x.id&&w.ar).map(w=>w.ar)).slice(0,3);
+    const opts=D.shuffle([x.ar,...pool]);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o,onclick:e=>{for(const b of ob.children){b.disabled=true;if(b.textContent===x.ar)b.classList.add('right')}const ok=o===x.ar;if(!ok)e.currentTarget.classList.add('wrong');done(ok,ok?timedGrade():1)}})));
+    card.append(h('div',{class:'q',style:'border:0;padding:0;text-align:start'},ob));
+  }
+  if(it.mode==='recall'||it.mode==='fix'){
+    if(it.mode==='recall')card.append(h('div',{class:'front',text:x.ar}),h('p',{class:'why',text:'اكتبيها بالألمانية (مع der/die/das للأسماء)، أو قوليها.'}));
+    else card.append(h('div',{class:'kind',text:CATS[x.cat]||''}),de('div',x.wrong,'front'),h('p',{class:'why',text:'كيف تصبح صحيحة؟'}));
+    const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});
+    const check=()=>{const a=norm(inp.value),t=norm(label(it)),t2=t.replace(/^(der|die|das) /,'');const ok=a===t||(it.k==='w'&&a===t2&&!/^(der|die|das) /.test(t))||(it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t2);inp.disabled=true;
+      const art=it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t&&/^(der|die|das) /.test(t);
+      done(ok,ok?timedGrade():(art?2:1),art&&!ok?h('p',{class:'why',text:'الكلمة صحيحة لكن الأداة (der/die/das) خاطئة.'}):null)};
+    const form=h('form',{class:'answer',onsubmit:e=>{e.preventDefault();if(inp.value.trim())check()}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'}));
+    card.append(form);setTimeout(()=>inp.focus(),50);
+  }
+  if(it.mode==='cloze'){
+    card.append(de('div',it.cloze.sentence_de,'gap'),h('p',{class:'why',text:it.cloze.ar||''}),h('p',{class:'why',text:'الكلمة المطلوبة: '+(x.ar||'')}));
+    const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الكلمة الناقصة'});
+    card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}))}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
+    setTimeout(()=>inp.focus(),50);
+  }
+  if(it.mode==='use'){
+    const target=label(it);
+    card.append(de('div',target,'front'),h('p',{class:'why',text:it.k==='m'?'اكتبي جملة جديدة من تأليفكِ تستخدمين فيها هذه الصيغة الصحيحة.':`اكتبي جملة جديدة من حياتكِ تستخدمين فيها هذه الكلمة (${x.ar||''}).`}));
+    const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false',autocomplete:'off','aria-label':'جملتكِ'});
+    const btn=h('button',{class:'btn',type:'button',text:'قيّمي جملتي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<3){toast('اكتبي جملة كاملة');return}btn.disabled=true;btn.textContent='…';
+      try{const r=await D.ask(`Eine Deutschlernerin (Niveau ${D.P().level||'A2'}) sollte "${target}" in einem eigenen Satz korrekt und sinnvoll benutzen. Ihr Satz: "${txt}". Prüfe: Kommt das Wort (passend gebeugt) vor? Ist es in der richtigen Bedeutung benutzt? Ist der Satz grammatisch korrekt und natürlich?
+Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"corrected":"korrigierter Satz oder leer","feedback_ar":"ein kurzer Satz auf Arabisch",${D.CORR_SCHEMA}}`,{temp:.2});
+        const ok=!!(r.used&&r.meaning_ok);const g=!ok?1:(r.grammar_ok&&r.natural)?3:2;
+        const{card:fc,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''},{pron:true});for(const c of cs)D.addMistake(c);
+        ta.disabled=true;btn.remove();done(ok,g,h('div',{},h('p',{style:'margin:0 0 6px',text:r.feedback_ar||''}),r.corrected&&norm(r.corrected)!==norm(txt)?de('div',r.corrected,'gap'):null,cs.length||(r.better||[]).length?fc:null));
+        if(D.memUsage)D.memUsage(txt,cs);
+      }catch(e){btn.disabled=false;btn.textContent='قيّمي جملتي';toast(D.failMsg(e))}}});
+    card.append(ta,btn);
+  }
+  box.replaceChildren(steps,card,fb);
+}
+D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
+})();

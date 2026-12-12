@@ -15,7 +15,7 @@ function sysPrompt(){
   if(L.exam)return `Du bist Prüfer in einer mündlichen Deutschprüfung (DTZ). ${D.persona()} ${L.exam.de}
 Sprich langsam und deutlich, nur Deutsch, 1–3 Sätze pro Beitrag. Korrigiere während der Prüfung nicht. Wenn der Teil vollständig ist, sag freundlich, dass dieser Teil beendet ist.`;
   return `Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer am Telefon. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#l-topic').value)}.${D.focusText()}
-Regeln: Sprich langsam und deutlich, nur Deutsch, kurze Sätze passend zum Niveau, höchstens 2–3 Sätze, und ende meistens mit einer Frage. Wenn sie einen Fehler macht, unterbrich nicht und erkläre nichts, sondern wiederhole die richtige Form natürlich in deiner Antwort (Recast). Wenn sie nicht weiterweiß oder Arabisch spricht, hilf mit einem einfachen deutschen Satz, den sie nachsprechen kann. Beginne mit einer kurzen Begrüßung mit ihrem Namen.`;
+Regeln: Sprich langsam und deutlich, nur Deutsch, kurze Sätze passend zum Niveau, höchstens 2–3 Sätze, und ende meistens mit einer Frage. Wenn sie einen Fehler macht, unterbrich nicht und erkläre nichts, sondern wiederhole die richtige Form natürlich in deiner Antwort (Recast). Wenn sie nicht weiterweiß oder Arabisch spricht, hilf mit einem einfachen deutschen Satz, den sie nachsprechen kann. Beginne mit einer kurzen Begrüßung mit Namen.${D.memTargetText?D.memTargetText(3):''}`;
 }
 
 /* ---------- audio helpers ---------- */
@@ -122,7 +122,7 @@ Gib NUR JSON zurück: {"summary_ar":"2 kurze ermutigende Sätze auf Arabisch","s
 corrections: bis zu 6 wichtigste Fehler aus ihren Beiträgen. better: bis zu 3 bessere Formulierungen für richtige, aber einfache Sätze. practice: genau 3 Übungssätze.`);
       wait.remove();
       const{card,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''});log.append(card);
-      for(const c of cs)D.addMistake(c);for(const w of r.new_words||[])D.addWord(w);
+      for(const c of cs)D.addMistake(c);for(const w of r.new_words||[])D.addWord(w);if(D.memUsage)D.memUsage(mine.join(' '),cs);
       D.renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{live:true});
     }
     state('انتهت المكالمة. التصحيح في الأسفل.');

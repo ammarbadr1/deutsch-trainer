@@ -224,7 +224,7 @@
 <!-- ================= REVIEW ================= -->
 <section id="v-review" hidden>
   <div class="subtabs">
-    <button class="mini" data-r="cards" aria-pressed="true">البطاقات</button>
+    <button class="mini" data-r="cards" aria-pressed="true">الذاكرة الذكية</button>
     <button class="mini" data-r="quiz" aria-pressed="false">اختبار الأخطاء</button>
   </div>
   <div id="r-cards"></div>
@@ -286,8 +286,9 @@
     <p class="hint">للردّ الأسرع في المحادثة المكتوبة اختاري نموذجاً اسمه Flash-Lite.</p>
   </div>
   <div class="card">
-    <h2 class="h2" style="margin-top:0">معجمي</h2>
-    <p class="why">اضغطي على أي كلمة ألمانية في التطبيق لترين ترجمتها. افتراضياً يترجم Gemini، ويمكنكِ ربط معجم خاص: رابط ملف JSON أو CSV (أعمدة de و ar و def اختيارياً)، أو رابط بحث فيه {w} مكان الكلمة.</p>
+    <h2 class="h2" style="margin-top:0">معجمي <span class="status" id="dictStatus"></span></h2>
+    <p class="why">اضغطي على أي كلمة ألمانية في التطبيق لترين معانيها. المصدر الأساسي معجم DE‑DE‑AR (ألماني–ألماني–عربي: الشرح الألماني، الترجمة العربية المشكولة، الجنس، الجمع، النطق، أمثلة، ويتعرّف على الصيغ مثل ging ← gehen). للكلمات غير الموجودة يُستخدم Gemini.</p>
+    <p class="hint">لاستخدام نسخة أخرى من بيانات المعجم: ضعي رابط مجلد data/web/ (ينتهي بـ /). يمكن أيضاً وضع رابط ملف JSON/CSV أو رابط بحث فيه {w}.</p>
     <form class="keyrow" id="dictForm">
       <input id="dictUrl" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/woerterbuch.json  أو  https://…?q={w}" aria-label="رابط المعجم">
       <button class="btn" type="submit">حفظ</button>
@@ -343,11 +344,13 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="js/core.js"></script>
+<script src="js/gender.js"></script>
 <script src="js/app.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/path.js"></script>
 <script src="js/pronlab.js"></script>
 <script src="js/graph.js"></script>
+<script src="js/memory.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

@@ -345,3 +345,14 @@ textarea:focus{border-color:var(--ink)}
 .kcard h4{margin:14px 0 6px;font-size:15px;color:var(--mut)}
 .sense{grid-template-columns:1fr auto}
 .mini.syn{border-color:var(--ok)}.mini.ant{border-color:var(--red)}
+
+/* v6: dictionary popup */
+.kpart{padding:10px 0;border-top:1px solid var(--line)}
+.khead{font-size:22px}
+.ksenses{margin:6px 0 0;padding-inline-start:22px}
+.ksenses li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.ksenses li.more{display:none}.ksenses.all li.more,.ksenses li.show{display:list-item}
+.ksenses li.hit{background:var(--hl);border-radius:8px;padding:6px 8px}
+.kar{font-size:21px;font-weight:700;line-height:1.7}
+.kex{font-size:15px;font-style:italic;color:var(--mut)}
+#dictpop .sheet-in{max-height:85vh}

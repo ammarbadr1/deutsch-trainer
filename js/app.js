@@ -84,8 +84,10 @@ function renderOnb(){
   const N=5;$('#onb-dots').replaceChildren(...[...Array(N)].map((_,i)=>h('i',{class:i<=onb.step?'on':''})));
   $('#onb-back').hidden=onb.step===0;$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
   if(onb.step===0){
-    body.append(h('h2',{text:'أهلاً بكِ! ما اسمكِ؟'}),h('p',{class:'why',text:'سيناديكِ المدرّب باسمكِ أثناء التدريب.'}),
-      h('input',{type:'text',id:'o-name',value:x.name,placeholder:'اسمكِ',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}));
+    body.append(h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
+      h('input',{type:'text',id:'o-name',value:x.name,placeholder:'الاسم',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}),
+      h('h2',{text:'كيف نخاطبك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
+      h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d})))));
     setTimeout(()=>$('#o-name')&&$('#o-name').focus(),50);
   }
   if(onb.step===1){
@@ -132,6 +134,7 @@ $('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);ren
 $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
   if(onb.step===0&&!x.name){toast('اكتبي اسمكِ أولاً');return}
+  if(onb.step===0&&!x.gender){toast('اختاري صيغة المخاطبة');return}
   if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
   const k=$('#o-key')&&$('#o-key').value.trim();
   const place=!!x.place;delete x.place;
@@ -167,7 +170,7 @@ Regeln:
 - ${D.BETTER_RULE}
 - new_words: 0–2 nützliche Wörter aus reply_de, die für ihr Niveau neu sein könnten (Nomen mit Artikel), mit arabischer Bedeutung.
 - explain_ar, why_ar, praise_ar: einfaches Arabisch, je ein kurzer Satz.
-${open?`- Etwa in jeder dritten Antwort, wenn es natürlich passt, stelle eine Frage, deren Antwort eine dieser früheren Fehlerstellen braucht:\n${open}`:''}
+${open?`- Etwa in jeder dritten Antwort, wenn es natürlich passt, stelle eine Frage, deren Antwort eine dieser früheren Fehlerstellen braucht:\n${open}`:''}${D.memTargetText?D.memTargetText(3):''}
 Bisheriges Gespräch:
 ${hist||'(noch nichts)'}
 ${userText==null?'':`Letzte Nachricht der Lernerin: """${userText}"""`}
@@ -207,7 +210,7 @@ async function startChat(){
   catch(e){t.remove();C.active=false;note('لم تبدأ المحادثة',D.failMsg(e))}
   setBusy(false);if(C.active)$('#input').focus();
 }
-$('#start').addEventListener('click',()=>{D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';startChat()});
+$('#start').addEventListener('click',()=>{D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';if(D.memTargets)D.memTargets(3,true);startChat()});
 D.startChat=startChat;
 
 async function startExam(id){
@@ -244,6 +247,7 @@ $('#composer').addEventListener('submit',async ev=>{
       C.turns.push({role:'me',de:text},{role:'coach',de:r.reply_de});
       const{card,cs}=D.fixCard(r);log.append(card);
       for(const c of cs){const m=D.addMistake(c);if(m)C.session.push(m)}
+      if(D.memUsage)D.memUsage(text,cs);
       D.act('sent');if(!cs.length)D.act('good');D.gainXP(cs.length?1:2);if(D.onChatSentence)D.onChatSentence(!cs.length);
       coachMsg(r);
     }
@@ -376,6 +380,7 @@ $('#pron').addEventListener('click',e=>{if(e.target.id==='pron'){pronMic.stop();
 /* =================== review: cards (SRS) + quiz =================== */
 const INT=[0,1,2,4,8,16,32];
 function dueCards(){
+  if(D.memDue)return D.memDue();
   const t=today(),out=[];
   for(const m of S.mistakes.values())if(!m.mastered&&(m.due||t)<=t)out.push({k:'m',x:m});
   for(const w of S.words.values())if((w.due||t)<=t&&(w.box||0)<6)out.push({k:'w',x:w});
@@ -383,6 +388,7 @@ function dueCards(){
 }
 D.dueCards=dueCards;
 function reviewTab(r){
+  if(r==='cards'&&D.memShow){D.savePrefs({rtab:r});for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===r);$('#r-cards').hidden=false;$('#r-quiz').hidden=true;D.memShow($('#r-cards'));return}
   D.savePrefs({rtab:r});
   for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===r);
   $('#r-cards').hidden=r!=='cards';$('#r-quiz').hidden=r!=='quiz';
@@ -506,7 +512,28 @@ function renderWords(){
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
 
 /* =================== dictionary: tap any German word =================== */
-const DICT={map:null,loading:null};
+/* 1) the user's DE-DE-AR dictionary (122k entries, sharded JSON, loaded on demand)
+   2) a custom JSON/CSV list or a search-URL template from settings
+   3) Gemini as fallback for words the dictionary does not know */
+const KO_CDN='https://cdn.jsdelivr.net/gh/ammarbadr1/DE-DE-AR-woerterbuch@main/data/web/';
+const POS_AR={Substantiv:'اسم',Verb:'فعل',Adjektiv:'صفة',Adverb:'ظرف','Präposition':'حرف جر',Konjunktion:'أداة ربط',Subjunktion:'أداة ربط',Pronomen:'ضمير','Personalpronomen':'ضمير',Artikel:'أداة',Numerale:'عدد',Interjektion:'تعجّب',Partikel:'أداة',Eigenname:'اسم علم',Toponym:'اسم مكان',Abkürzung:'اختصار',Redewendung:'تعبير',Sprichwort:'مثل',Wortverbindung:'تركيب',Hilfsverb:'فعل مساعد',Modalverb:'فعل مساعد'};
+const DICT={map:null,loading:null,koP:null,ko:undefined};
+function dictKO(){
+  if(DICT.koP)return DICT.koP;
+  DICT.koP=(async()=>{
+    const cands=[...new Set([S.prefs.koBase,'./dict/',KO_CDN].filter(Boolean))];
+    for(const base0 of cands){const base=base0.endsWith('/')?base0:base0+'/';
+      try{const r=await fetch(base+'index.json');if(!r.ok)continue;const idx=await r.json();if(!idx||!idx.entries)continue;
+        const mod=await import(new URL('js/vendor/de-de-ar.js',document.baseURI).href);
+        DICT.ko={d:mod.createDictionary({baseUrl:base}),base,entries:idx.entries,title:idx.title,rights:idx.rights};return DICT.ko}catch{}}
+    DICT.ko=null;return null})();
+  return DICT.koP;
+}
+D.dictKO=dictKO;
+D.dictLookup=async w=>{try{const ko=await dictKO();return ko?await ko.d.lookup(w):[]}catch{return[]}};
+const orderParts=(e,word)=>{const low=word[0]===word[0].toLowerCase();const ps=[...(e.parts||[])];ps.sort((a,b)=>low?((a.pos==='Substantiv')-(b.pos==='Substantiv')):((b.pos==='Substantiv')-(a.pos==='Substantiv')));return{...e,parts:ps}};
+const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&part.pos==='Verb')?e.word.toLowerCase():(part&&part.genus&&/^(der|die|das)$/.test(part.genus)?part.genus+' ':'')+e.word);
+const headOf0=(e,part)=>((part&&part.genus&&/^(der|die|das)$/.test(part.genus))?part.genus+' ':'')+e.word;
 async function loadDict(){
   const url=S.prefs.dictUrl;if(!url||/\{w\}/.test(url))return null;
   if(DICT.map)return DICT.map;if(DICT.loading)return DICT.loading;
@@ -527,15 +554,46 @@ function wordAt(e){
   const t=node.textContent;const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   return t.slice(a,b).replace(/^-+|-+$/g,'');
 }
+function remember(k,de0,ar){const cache=store.get('dt_lookups_v1',{});cache[k]={...(cache[k]||{}),de:de0,ar,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache)}
 async function lookup(word,context){
-  const k=norm(word);const cache=store.get('dt_lookups_v1',{});
-  const map=await loadDict();
-  let r=null;
-  if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'معجمي'}}
-  if(!r&&cache[k]&&cache[k].ar)r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
-  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel und Plural, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
-  cache[k]={de:r.lemma||word,ar:r.ar,def:r.def_de,ex:r.example_de,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache);
-  return r;
+  const k=norm(word);
+  const ko=await dictKO();
+  if(ko){try{const entries=(await ko.d.lookup(word)).map(e=>orderParts(e,word));if(entries.length){const e=entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||'');return{kind:'ko',entries,word}}}catch{}}
+  const map=await loadDict();let r=null;
+  if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
+  const cache=store.get('dt_lookups_v1',{});
+  if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
+  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
+  remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,src:r.src};store.set('dt_lookups_v1',c2);
+  return{kind:'simple',r,word};
+}
+function koView(res,context,close){
+  const ko=DICT.ko;const box=h('div');
+  const addBtn=(de0,ar)=>{const saved=S.words.has('w'+D.hid(norm(de0)));return saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',title:'أضيفي هذا المعنى إلى بطاقاتي',onclick:ev=>{D.addWord({de:de0,ar});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})};
+  const allSenses=[];
+  for(const e of res.entries.slice(0,3))for(const p of e.parts||[]){
+    const head=headOf(e,p);
+    const ph=h('div',{class:'kpart'},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',head,'khead'),p.plural?h('span',{class:'de why',style:'margin:0',text:'Pl. '+p.plural}):null,p.ipa?h('span',{class:'de why',style:'margin:0',text:'['+p.ipa+']'}):null,h('span',{class:'badge',text:POS_AR[p.pos]||p.pos||''}),D.sayBtn(head)));
+    const senses=(p.senses||[]).filter(s=>s.ar||s.de);
+    const list=h('ol',{class:'ksenses'});
+    senses.forEach((s,i)=>{const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('span',{class:'kar',text:s.ar||'—'}),s.ar?addBtn(head,s.ar):null),
+      s.label?h('span',{class:'chip de',text:s.label}):null,s.de?de('div',s.de,'why'):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
+      allSenses.push({li,s,head});list.append(li)});
+    ph.append(list);
+    if(senses.length>4)ph.append(h('button',{class:'mini',type:'button',text:`كل المعاني (${senses.length})`,onclick:ev=>{list.classList.add('all');ev.currentTarget.remove()}}));
+    box.append(ph);
+  }
+  const first=res.entries[0],fp=(first.parts||[])[0]||{};
+  const which=allSenses.length>1&&context&&S.key?h('button',{class:'btn ghost',type:'button',text:'أيّ معنى هنا؟',onclick:async ev=>{
+    const b=ev.currentTarget;b.disabled=true;b.textContent='…';
+    try{const r=await D.ask(`Satz: "${context}". Welche Bedeutung hat "${res.word}" in diesem Satz? Bedeutungen:\n${allSenses.map((x,i)=>`${i}: ${x.s.de||''} | ${x.s.ar||''}`).join('\n')}\nGib NUR JSON: {"index":0,"why_ar":"kurz auf Arabisch"}`,{temp:0});
+      const x=allSenses[+r.index];if(x){x.li.classList.add('hit','show');x.li.scrollIntoView({block:'center'});b.replaceWith(h('p',{class:'tip',text:'المعنى في جملتكِ: '+(x.s.ar||'')+(r.why_ar?' — '+r.why_ar:'')}))}else{b.textContent='لم أحدّد المعنى'}}
+    catch(err){b.disabled=false;b.textContent='أيّ معنى هنا؟';toast(D.failMsg(err))}}}):null;
+  return h('div',{},h('div',{class:'sheet-top'},de('h3',headOf(first,fp)),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+    res.word.toLowerCase()!==first.word.toLowerCase()?h('p',{class:'why',text:`«${res.word}» صيغة من «${first.word}»`}):null,
+    which,box,
+    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(first.word)}})),
+    h('p',{class:'hint',text:`المصدر: ${ko&&ko.title||'معجم DE-DE-AR'} · Wiktionary contributors، CC BY-SA 4.0. قد تحتوي بعض الترجمات على أخطاء.`}));
 }
 let tapT=0;
 document.addEventListener('click',async e=>{
@@ -544,19 +602,22 @@ document.addEventListener('click',async e=>{
   const w=wordAt(e);if(!w||w.length<2)return;
   const now=Date.now();if(now-tapT<400)return;tapT=now;
   const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop')pop.hidden=true}}));
-  const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),h('p',{class:'why',text:'أبحث…'}));
+  const close=()=>pop.hidden=true;
+  const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),h('p',{class:'why',text:'أبحث…'}));
   pop.replaceChildren(inner);pop.hidden=false;
+  const context=el.textContent.slice(0,300);
   try{
-    const r=await lookup(w,el.textContent.slice(0,300));
-    const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
-    inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),
+    const res=await lookup(w,context);
+    if(res.kind==='ko'){inner.replaceChildren(koView(res,context,close));return}
+    const r=res.r;const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
+    inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
         saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
-        h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{pop.hidden=true;D.graphOpen(r.lemma||w)}}),
+        h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
-      h('p',{class:'hint',text:'المصدر: '+r.src}));
+      h('p',{class:'hint',text:'المصدر: '+r.src+(DICT.ko===null?' (معجم DE-DE-AR غير متاح حالياً)':' (الكلمة غير موجودة في المعجم)')}));
   }catch(err){inner.lastChild.textContent=D.failMsg(err)}
 });
 
@@ -582,15 +643,19 @@ function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goal||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
-  $('#dictUrl').value=S.prefs.dictUrl||'';
+  $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);
 }
 $('#editProf').addEventListener('click',openOnboarding);
 $('#export').addEventListener('click',D.exportAll);
 $('#import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const n=D.importAll(JSON.parse(await f.text()));$('#backupMsg').textContent=`تمّ الاستيراد (${n} عنصر).`;applyProfile()}catch{$('#backupMsg').textContent='الملف غير صالح.'}e.target.value=''});
-$('#dictForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('#dictUrl').value.trim();D.savePrefs({dictUrl:u});DICT.map=null;
-  if(!u){toast('سيُستخدم Gemini للترجمة');return}
+$('#dictForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('#dictUrl').value.trim();
+  if(!u||(/\/$/.test(u)&&!/\{w\}/.test(u))){D.savePrefs({koBase:u,dictUrl:''});DICT.koP=null;DICT.ko=undefined;await dictStatus(true);return}
+  D.savePrefs({dictUrl:u});DICT.map=null;
   if(/\{w\}/.test(u)){toast('تمّ: سيظهر زر «افتحي في معجمي»');return}
-  const m=await loadDict();toast(m?`تمّ تحميل المعجم: ${m.size} كلمة`:'تعذّر تحميل المعجم. تأكّدي من الرابط وصيغة الملف.')});
+  const m=await loadDict();toast(m?`تمّ تحميل القائمة: ${m.size} كلمة`:'تعذّر تحميل الملف. تأكّدي من الرابط وصيغة الملف.')});
+async function dictStatus(notify){const el=$('#dictStatus');if(!el)return;el.textContent='يتحقّق…';el.className='status';const ko=await dictKO();
+  if(ko){el.textContent=`متصل ✓ ${ko.entries.toLocaleString('ar')} مدخلاً`;el.className='status ok';if(notify)toast('المعجم متصل')}
+  else{el.textContent='غير متاح';el.className='status no';if(notify)toast('تعذّر الوصول إلى بيانات المعجم')}}
 
 /* =================== init =================== */
 applyProfile();

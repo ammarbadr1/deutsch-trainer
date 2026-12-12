@@ -85,7 +85,7 @@ async function genListen(lvl,topic,kind){
     return renderDiktat(r);
   }
   const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen (A und B), 8–12 kurze Beiträge',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
-  const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
+  const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(3,true).join(', ')+'.':''} Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
 Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
   ex={skill:'listen',r,plays:0};
   const a=$('#s-area');a.replaceChildren();
@@ -121,7 +121,7 @@ function renderDiktat(r){
 /* ---------- reading ---------- */
 async function genRead(lvl,topic,kind){
   const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
-  const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland. Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
+  const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(4,true).join(', ')+'.':''} Realistisch wie im Alltag in Deutschland. Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
 Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`);
   ex={skill:'read',r};const a=$('#s-area');a.replaceChildren();
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
@@ -156,7 +156,7 @@ corrections: bis zu 8 wichtigste Fehler. better: bis zu 3 bessere Formulierungen
       btn.hidden=true;ta.disabled=true;
       const crit=h('div',{class:'crit'},(c.criteria||[]).map(x=>h('div',{class:'crow'},h('b',{text:x.name_ar}),h('div',{class:'bar'},h('i',{style:`width:${(x.score||0)/5*100}%`})),h('span',{text:`${x.score}/5`}),x.comment_ar?h('p',{text:x.comment_ar}):null)));
       const{card,cs}=D.fixCard({corrections:c.corrections,better:c.better,praise_ar:c.praise_ar});
-      for(const m of cs)D.addMistake(m);
+      for(const m of cs)D.addMistake(m);if(D.memUsage)D.memUsage(txt,cs);
       a.append(result(Math.round(c.score||0),c.praise_ar,crit),(c.tips_ar||[]).length?h('ul',{},c.tips_ar.map(t=>h('li',{text:t}))):null,card,
         h('h3',{text:'نصّكِ بعد التصحيح',style:'margin:0'}),h('div',{class:'text de'},c.corrected_text||''),
         h('details',{},h('summary',{text:'نموذج إجابة'}),h('div',{class:'text de'},c.model_answer||''),D.sayBtn(c.model_answer||'','استمعي للنموذج')));

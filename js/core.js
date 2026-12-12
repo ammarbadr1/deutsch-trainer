@@ -12,7 +12,7 @@ const hid=s=>{let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;retur
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let toastT;
-const NF={jumla:['جملة واحدة','جملتان','جمل','جملة'],yawm:['يوم واحد','يومان','أيام','يوماً'],tamrin:['تمرين واحد','تمرينان','تمارين','تمريناً'],kalima:['كلمة واحدة','كلمتان','كلمات','كلمة'],khata:['خطأ واحد','خطآن','أخطاء','خطأً'],daqiqa:['دقيقة واحدة','دقيقتان','دقائق','دقيقة'],bitaqa:['بطاقة واحدة','بطاقتان','بطاقات','بطاقة'],marra:['مرة واحدة','مرتان','مرات','مرة'],wahda:['وحدة واحدة','وحدتان','وحدات','وحدة'],nuqta:['نقطة واحدة','نقطتان','نقاط','نقطة']};
+const NF={jumla:['جملة واحدة','جملتان','جمل','جملة'],yawm:['يوم واحد','يومان','أيام','يوماً'],tamrin:['تمرين واحد','تمرينان','تمارين','تمريناً'],kalima:['كلمة واحدة','كلمتان','كلمات','كلمة'],khata:['خطأ واحد','خطآن','أخطاء','خطأً'],daqiqa:['دقيقة واحدة','دقيقتان','دقائق','دقيقة'],bitaqa:['بطاقة واحدة','بطاقتان','بطاقات','بطاقة'],marra:['مرة واحدة','مرتان','مرات','مرة'],wahda:['وحدة واحدة','وحدتان','وحدات','وحدة'],nuqta:['نقطة واحدة','نقطتان','نقاط','نقطة'],saa:['ساعة واحدة','ساعتان','ساعات','ساعة'],shahr:['شهر واحد','شهران','أشهر','شهراً']};
 const n=(x,k)=>{const f=NF[k];x=Math.round(x);if(x===1)return f[0];if(x===2)return f[1];const m=x%100;return x+' '+(m>=3&&m<=10?f[2]:f[3])};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)};
 
@@ -148,7 +148,7 @@ function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.top
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return `Die Lernerin heißt ${p.name||'(Name unbekannt)'}, Muttersprache Arabisch, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich sie ab und zu mit ihrem Namen an. Arabische Texte richtest du an eine Frau (أنتِ) in einfachem Hocharabisch.`;
+  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${p.name||'(Name unbekannt)'}, Muttersprache Arabisch, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -182,6 +182,7 @@ const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
 async function ask(prompt,{json=true,temp=.7,parts:extra=null}={}){
   if(!S.key)throw{code:'no_key'};
+  if((S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
   const model=S.model||'gemini-flash-lite-latest';
   const known=store.get('dt_think_v1',{});let res,j;
   for(let i=known[model]||0;i<THINK.length;i++){
