@@ -180,14 +180,14 @@ const EXAM=[
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
-async function ask(prompt,{json=true,temp=.7,parts:extra=null}={}){
+async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null}={}){
   if(!S.key)throw{code:'no_key'};
   if((S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
-  const model=S.model||'gemini-flash-lite-latest';
+  const model=mOverride||S.model||'gemini-flash-lite-latest';
   const known=store.get('dt_think_v1',{});let res,j;
   for(let i=known[model]||0;i<THINK.length;i++){
-    const gc={temperature:temp,maxOutputTokens:4096};if(json)gc.responseMimeType='application/json';if(THINK[i])gc.thinkingConfig=THINK[i];
-    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc})})}
+    const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(THINK[i])gc.thinkingConfig=THINK[i];
+    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})})}
     catch{throw{code:'network'}}
     j=await res.json().catch(()=>({}));
     if(res.status===400&&THINK[i]&&/think/i.test((j.error&&j.error.message)||''))continue;

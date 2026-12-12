@@ -1,0 +1,209 @@
+/* learn.js — Learn From Anything: turn a YouTube video, article/web page, PDF, e-book (EPUB), podcast/audio
+   or any pasted text into a lesson at the learner's level: adapted text, vocabulary, expressions, grammar,
+   comprehension questions, exercises, conversation and call about the content, and a writing task. */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,de,store,norm,toast,LEVELS,S}=D;
+
+/* ---------------- storage: lessons in localStorage, big source texts in IndexedDB ---------------- */
+const LKEY='dt_lessons_v1';
+const lessons=()=>store.get(LKEY,[]);
+const saveLessons=a=>{store.set(LKEY,a.slice(-60));D.emit()};
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('dt',1);r.onupgradeneeded=()=>r.result.createObjectStore('sources');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('sources',mode);const st=t.objectStore('sources');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+
+/* ---------------- lazy libraries ---------------- */
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s)});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+
+/* ---------------- Gemini helpers ---------------- */
+const YT=/^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/i;
+function ytNorm(u){const m=u.match(YT);return m?'https://www.youtube.com/watch?v='+m[5]:null}
+const outText=j=>{if(typeof j.output_text==='string')return j.output_text;if(Array.isArray(j.outputs)){const t=j.outputs.filter(o=>o&&typeof o.text==='string').map(o=>o.text);if(t.length)return t[t.length-1]}
+  if(Array.isArray(j.steps)){const ts=[];for(const s of j.steps){if(s.type==='user_input')continue;for(const c of s.content||[])if(typeof c.text==='string')ts.push(c.text)}if(ts.length)return ts.join('')}return''};
+async function interact(input,tools){ // newer Interactions API, used as a fallback
+  const res=await fetch(D.API+'interactions?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:S.model||'gemini-flash-lite-latest',input,...(tools?{tools}:{})})});
+  const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:res.status===429?'rate_limited':'http',message:j.error&&j.error.message};
+  const t=outText(j);if(!t)throw{code:'empty'};return JSON.parse(t.slice(t.search(/[\[{]/),Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1));
+}
+const EXTRACT=(what,seg)=>`${what}${seg?` Nutze nur diesen Abschnitt: ${seg}.`:''}
+Gib NUR JSON: {"title":"Titel","lang":"Sprachcode des Inhalts, z. B. de, en, ar","text":"der Hauptinhalt wörtlich in der Originalsprache (ohne Menüs, Werbung, Kommentare), höchstens 1500 Wörter; bei längerem Inhalt die ersten 1500 Wörter des Abschnitts","more":true}
+"more" = true, wenn es nach diesem Ausschnitt noch weiteren Inhalt gibt.`;
+async function fromYouTube(url,seg){
+  const prompt=EXTRACT('Schau dir dieses YouTube-Video an und transkribiere, was gesprochen wird.',seg);
+  try{return await D.ask(prompt,{parts:[{fileData:{fileUri:url,mimeType:'video/*'}}],temp:.1})}
+  catch(e){if(e&&e.code==='rate_limited')throw e;return interact([{type:'text',text:prompt},{type:'video',uri:url}])}
+}
+async function fromUrl(url,seg){
+  const prompt=EXTRACT(`Lies den Inhalt dieser Webseite oder dieses Dokuments: ${url}`,seg);
+  try{return await D.ask(prompt,{tools:[{urlContext:{}}],temp:.1})}
+  catch(e){if(e&&e.code==='rate_limited')throw e;return interact([{type:'text',text:prompt}],[{type:'url_context'}])}
+}
+async function upload(file){ // Files API (resumable) for files too large to send inline
+  const start=await fetch(D.API.replace('/v1beta/','/upload/v1beta/')+'files?key='+encodeURIComponent(S.key),{method:'POST',headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':String(file.size),'X-Goog-Upload-Header-Content-Type':file.type||'application/octet-stream','Content-Type':'application/json'},body:JSON.stringify({file:{display_name:file.name}})});
+  const url=start.headers.get('x-goog-upload-url');if(!url)throw{code:'http',message:'upload not allowed'};
+  const up=await fetch(url,{method:'POST',headers:{'X-Goog-Upload-Offset':'0','X-Goog-Upload-Command':'upload, finalize'},body:file});
+  const j=await up.json();if(!j.file||!j.file.uri)throw{code:'http',message:'upload failed'};
+  for(let i=0;i<30&&j.file.state==='PROCESSING';i++){await new Promise(r=>setTimeout(r,2000));const g=await fetch(D.API+j.file.name+'?key='+encodeURIComponent(S.key));Object.assign(j.file,await g.json())}
+  return j.file;
+}
+const b64file=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+async function fromMediaFile(file,seg,what){
+  const mime=file.type||(/\.pdf$/i.test(file.name)?'application/pdf':/\.mp3$/i.test(file.name)?'audio/mp3':'audio/mpeg');
+  const prompt=EXTRACT(what,seg);
+  if(file.size<14e6)return D.ask(prompt,{parts:[{inlineData:{mimeType:mime,data:await b64file(file)}}],temp:.1});
+  const f=await upload(file);return D.ask(prompt,{parts:[{fileData:{fileUri:f.uri,mimeType:f.mimeType||mime}}],temp:.1});
+}
+
+/* ---------------- local extraction: PDF, EPUB, text ---------------- */
+async function pdfOpen(file){await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;return window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise}
+async function pdfText(doc,from,to){let out='';for(let p=from;p<=to;p++){const pg=await doc.getPage(p);const c=await pg.getTextContent();let line='';for(const it of c.items){line+=it.str+(it.hasEOL?'\n':' ')}out+=line.replace(/[ \t]+/g,' ').replace(/-\n(\p{Ll})/gu,'$1')+'\n\n'}return out.trim()}
+async function epubOpen(file){
+  await loadScript(JSZIP);const zip=await window.JSZip.loadAsync(file);
+  const cont=await zip.file('META-INF/container.xml').async('text');const opfPath=new DOMParser().parseFromString(cont,'application/xml').querySelector('rootfile').getAttribute('full-path');
+  const base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+  const opf=new DOMParser().parseFromString(await zip.file(opfPath).async('text'),'application/xml');
+  const title=(opf.querySelector('metadata title, title')||{}).textContent||file.name;
+  const man={};for(const it of opf.querySelectorAll('manifest item'))man[it.getAttribute('id')]=it.getAttribute('href');
+  const chapters=[];
+  for(const ref of opf.querySelectorAll('spine itemref')){const href=man[ref.getAttribute('idref')];if(!href)continue;const f=zip.file(decodeURIComponent(base+href));if(!f)continue;
+    const doc=new DOMParser().parseFromString(await f.async('text'),'text/html');const text=(doc.body?doc.body.innerText||doc.body.textContent:'').replace(/\n{3,}/g,'\n\n').trim();
+    if(text.split(/\s+/).length<40)continue;const hd=doc.querySelector('h1,h2,h3,title');chapters.push({title:(hd&&hd.textContent.trim())||('Kapitel '+(chapters.length+1)),text})}
+  return{title,chapters};
+}
+function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[];let cur=[];let n=0;for(const p of paras){const w=p.split(/\s+/).length;if(n+w>words&&cur.length){parts.push(cur.join('\n\n'));cur=[];n=0}cur.push(p);n+=w}if(cur.length)parts.push(cur.join('\n\n'));
+  return parts.flatMap(p=>{const ws=p.split(/\s+/);if(ws.length<=words*1.6)return[p];const out=[];for(let i=0;i<ws.length;i+=words)out.push(ws.slice(i,i+words).join(' '));return out})}
+
+/* ---------------- lesson generation ---------------- */
+async function makeLesson(src){
+  const lvl=D.P().level||'A2';const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
+  const r=await D.ask(`Du bist eine erfahrene Deutschlehrerin. ${D.persona()} Verwandle den folgenden Inhalt in eine Lektion für Niveau ${lvl} (${LEVELS[lvl][1]}).${src.lang&&src.lang!=='de'?` Der Inhalt ist auf "${src.lang}". Der angepasste Text muss auf Deutsch sein, inhaltlich treu.`:''}
+Quelle: ${src.type}${src.title?' – '+src.title:''}
+Inhalt:
+"""${String(src.text).slice(0,12000)}"""
+Regeln: Bleib inhaltlich treu, erfinde nichts dazu. Wähle Wortschatz, der im Inhalt wichtig UND für ihr Niveau und ihre Ziele nützlich ist. Beispielsätze möglichst aus dem Text.
+Gib NUR JSON:
+{"title_de":"","title_ar":"","summary_ar":"3 Sätze","source_level":"A1|A2|B1|B2|C1|C2","adapted_text_de":"Text auf Niveau ${lvl}, 150–350 Wörter, Absätze mit \\n","vocab":[{"de":"Nomen mit Artikel / Verb im Infinitiv","ar":"","example_de":""}],"expressions":[{"de":"","ar":""}],"grammar":[{"point_de":"aus der Liste","ar":"wie es im Text vorkommt","example_de":"Satz aus dem Text"}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}],"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}],"discussion_de":["offene Frage zum Inhalt"],"roleplay_de":"kurze Beschreibung einer Gesprächssituation zum Inhalt, in der du (Trainer) eine Rolle spielst","writing":{"situation_ar":"","situation_de":"","points_de":["",""]}}
+Mengen: vocab 12, expressions 4, grammar 2, questions 6 (4 mc, 2 tf), exercises 6 (zum Wortschatz der Lektion), discussion 4.
+Grammatik-Liste: ${gram}`,{temp:.4});
+  return r;
+}
+
+/* ---------------- UI ---------------- */
+const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'كتاب PDF',epub:'كتاب إلكتروني',audio:'بودكاست / صوت',text:'نص'};
+let view='home',cur=null;
+D.learnShow=()=>{view==='lesson'&&cur?renderLesson(cur):home()};
+const area=()=>$('#ln-area');
+function home(){
+  view='home';const a=area();a.replaceChildren();
+  const urlIn=h('input',{type:'url',dir:'ltr',placeholder:'https://www.youtube.com/watch?v=…  أو رابط مقالة أو PDF','aria-label':'الرابط'});
+  const segIn=h('input',{type:'text',dir:'ltr',placeholder:'اختياري: 02:00–08:30','aria-label':'الدقائق'});
+  const fileIn=h('input',{type:'file',accept:'.pdf,.epub,.txt,.md,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*,application/pdf,application/epub+zip,text/plain',hidden:true});
+  const ta=h('textarea',{rows:'5',dir:'auto',placeholder:'الصقي هنا نصاً بالألمانية (أو بلغة أخرى وسيُحوَّل إلى الألمانية)…','aria-label':'نص'});
+  a.append(
+    h('div',{class:'note'},h('h3',{text:'تعلّمي من أي شيء'}),h('p',{style:'margin:0',text:'أدخلي فيديو أو مقالة أو كتاباً أو بودكاست يهمّكِ، فيتحوّل إلى درس بمستواكِ: نص مبسّط، مفردات تدخل ذاكرتكِ، أسئلة فهم، تمارين، محادثة ومكالمة عن المحتوى، ومهمة كتابة.'})),
+    h('div',{class:'task-card'},h('h3',{text:'رابط: فيديو YouTube أو مقالة أو PDF على الإنترنت'}),h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();const u=urlIn.value.trim();if(u)fromLink(u,segIn.value.trim())}},urlIn,h('button',{class:'btn',type:'submit',text:'حوّليه إلى درس'})),
+      h('label',{class:'f',style:'max-width:260px'},'للفيديو الطويل: أيّ دقائق؟',segIn),h('p',{class:'hint',text:'الفيديو يجب أن يكون عاماً. المواقع التي تحتاج اشتراكاً لا يمكن قراءتها: الصقي نصها بدلاً من ذلك.'})),
+    h('div',{class:'task-card'},h('h3',{text:'ملف: كتاب PDF، كتاب إلكتروني EPUB، بودكاست (mp3…)، أو نص'}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختاري ملفاً',onclick:()=>fileIn.click()})),fileIn,h('div',{id:'ln-file'})),
+    h('div',{class:'task-card'},h('h3',{text:'نص ملصق'}),ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:()=>{const t=ta.value.trim();if(t.split(/\s+/).length<20){toast('الصقي نصاً أطول قليلاً');return}fromText({type:'text',title:t.split(/\n/)[0].slice(0,60),text:t})}}))),
+    h('h2',{class:'h2',text:'دروسي من المحتوى'}),libraryList());
+  fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)fromFile(f);fileIn.value=''});
+}
+function libraryList(){
+  const ls=lessons().slice().reverse();if(!ls.length)return h('div',{class:'empty',text:'لا دروس بعد. جرّبي فيديو تحبّينه أو مقالة عن موضوع يهمّكِ.'});
+  return h('div',{class:'weak'},ls.map(l=>{const done=Object.keys(l.done||{}).length,tot=6;return h('div',{class:'wk'},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('b',{text:l.lesson.title_ar||l.lesson.title_de||l.title}),h('span',{class:'badge',text:TYPE_AR[l.type]||l.type})),
+    h('p',{class:'why',style:'margin:4px 0'},de('span',l.lesson.title_de||''),` · ${l.level}${l.partCount>1?` · الجزء ${l.part+1} من ${l.partCount}`:''}`),
+    h('div',{class:'bar',style:'height:8px'},h('i',{style:`width:${Math.round(done/tot*100)}%`})),
+    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{cur=l;renderLesson(l)}}),
+      l.partCount>1&&l.part+1<l.partCount?h('button',{class:'btn ghost',type:'button',text:'الجزء التالي',onclick:()=>nextPart(l)}):null,
+      h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveLessons(lessons().filter(x=>x.id!==l.id));idb.del(l.srcKey);home()}})))}))
+}
+function busy(t){view='busy';area().replaceChildren(h('div',{class:'typing',text:t}));area().scrollIntoView({block:'start'})}
+function fail(e){area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)+(e&&e.message&&!/ \(/.test(D.failMsg(e))?' ('+e.message+')':'')}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'رجوع',onclick:home})))}
+
+async function fromLink(u,seg){
+  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  const yt=ytNorm(u);busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
+  try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(!x||!x.text||x.text.split(/\s+/).length<15)throw{code:'empty',message:'لم أجد محتوى كافياً'};
+    await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
+  catch(e){fail(e)}
+}
+async function fromFile(f){
+  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  const box=$('#ln-file');box.replaceChildren(h('div',{class:'typing',text:'أقرأ الملف…'}));
+  try{
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
+      const doc=await pdfOpen(f);const n=doc.numPages;const from=h('input',{type:'number',min:'1',max:String(n),value:'1','aria-label':'من صفحة'}),to=h('input',{type:'number',min:'1',max:String(n),value:String(Math.min(n,4)),'aria-label':'إلى صفحة'});
+      box.replaceChildren(h('p',{text:`«${f.name}»: ${n} صفحة. اختاري الصفحات التي تريدين التعلّم منها (يُفضّل 2–6 صفحات للدرس الواحد).`}),h('div',{class:'acts'},h('label',{class:'f'},'من',from),h('label',{class:'f'},'إلى',to),
+        h('button',{class:'btn',type:'button',text:'حوّليها إلى درس',onclick:async()=>{const a=Math.max(1,+from.value),b=Math.min(n,Math.max(a,+to.value));busy('أستخرج نص الصفحات…');
+          try{let text=await pdfText(doc,a,b);let lang;
+            if(text.split(/\s+/).length<40){busy('الصفحات صور ممسوحة، أقرؤها بالذكاء الاصطناعي…');const x=await fromMediaFile(f,`Seiten ${a}–${b}`,'Lies dieses PDF-Dokument (auch eingescannte Seiten).');text=x.text;lang=x.lang}
+            await fromText({type:'pdf',title:f.name.replace(/\.pdf$/i,'')+` (ص ${a}–${b})`,text,lang,pages:[a,b],pageCount:n})}catch(e){fail(e)}}})));
+      return;
+    }
+    if(/\.epub$/i.test(f.name)){
+      const book=await epubOpen(f);if(!book.chapters.length)throw{code:'empty',message:'no chapters'};
+      const sel=h('select',{'aria-label':'الفصل'},book.chapters.map((c,i)=>h('option',{value:String(i),text:`${i+1}. ${c.title.slice(0,60)} (${c.text.split(/\s+/).length} كلمة)`})));
+      box.replaceChildren(h('p',{text:`«${book.title}»: ${book.chapters.length} فصلاً. اختاري الفصل:`}),sel,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:()=>{const c=book.chapters[+sel.value];fromText({type:'epub',title:`${book.title} — ${c.title}`,text:c.text})}})));
+      return;
+    }
+    if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac|flac|opus)$/i.test(f.name)){
+      const seg=h('input',{type:'text',dir:'ltr',placeholder:'اختياري: 00:00–05:00','aria-label':'الدقائق'});
+      box.replaceChildren(h('p',{text:`«${f.name}» (${(f.size/1e6).toFixed(1)} MB). للحلقات الطويلة اختاري جزءاً من 3–8 دقائق.`}),h('label',{class:'f',style:'max-width:260px'},'الدقائق',seg),
+        h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:async()=>{busy('أستمع إلى الحلقة وأفرّغها… (قد يستغرق دقيقة)');try{const x=await fromMediaFile(f,seg.value.trim(),'Höre dir diese Audiodatei an und transkribiere, was gesprochen wird.');await fromText({type:'audio',title:x.title||f.name,text:x.text,lang:x.lang,seg:seg.value.trim()})}catch(e){fail(e)}}})));
+      return;
+    }
+    const text=await f.text();await fromText({type:'text',title:f.name,text});
+  }catch(e){box.replaceChildren(h('p',{class:'why',text:'تعذّرت قراءة الملف: '+(e&&e.message||'')}))}
+}
+async function fromText(src){
+  const parts=chunk(src.text);const id='l'+Date.now().toString(36);const srcKey='src_'+id;
+  if(parts.length>1)await idb.put(srcKey,{...src,parts});
+  busy(parts.length>1?`المحتوى طويل، قسّمته إلى ${parts.length} أجزاء. أجهّز درس الجزء الأول…`:'أجهّز الدرس بمستواكِ…');
+  try{const lesson=await makeLesson({...src,text:parts[0]});
+    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',level:D.P().level||'A2',part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
+    saveLessons([...lessons(),l]);cur=l;D.act('read');D.gainXP(5);renderLesson(l);
+  }catch(e){fail(e)}
+}
+async function nextPart(l){
+  const src=await idb.get(l.srcKey);if(!src||!src.parts){toast('المصدر الأصلي غير محفوظ على هذا الجهاز. أدخليه مرة أخرى.');return}
+  const p=l.part+1;busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);
+  try{const lesson=await makeLesson({...src,text:src.parts[p]});const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
+}
+function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
+
+/* ---------------- lesson view ---------------- */
+function renderLesson(l){
+  view='lesson';cur=l;const L=l.lesson,a=area();a.replaceChildren();
+  const sec=(k,title,body)=>h('details',{class:'lsec',open:k==='text'},h('summary',{},h('span',{text:title}),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
+  const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar);
+  a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
+    h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar||l.title}),de('p',L.title_de||'',''),h('p',{style:'opacity:.85;margin-top:6px',text:L.summary_ar||''})),
+      h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
+    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),h('button',{class:'mini',type:'button',text:'قرأتُه ✓',onclick:()=>{mark(l,'text');D.act('read');renderLesson(l)}})),
+      h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'}),
+      l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':''))):null)),
+    sec('vocab','٢. المفردات',h('div',{},h('div',{class:'examples'},words.map(v=>h('div',{class:'exm'},h('div',{},de('b',v.de),h('span',{text:' — '+v.ar}),v.example_de?de('div',v.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(v.de),h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen&&D.graphOpen(v.de)}))))),
+      (L.expressions||[]).length?h('div',{},h('h4',{text:'تعابير',style:'margin:12px 0 6px'}),h('div',{class:'examples'},L.expressions.map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de))))):null,
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل المفردات إلى ذاكرتي',onclick:e=>{let n=0;for(const v of words)if(D.addWord(v))n++;for(const x of L.expressions||[])if(D.addWord(x,'p'))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'vocab')}})))),
+    (L.grammar||[]).length?sec('grammar','٣. القواعد في هذا المحتوى',h('div',{class:'examples'},L.grammar.map(g=>h('div',{class:'exm'},h('div',{},de('b',g.point_de),h('div',{class:'why',style:'margin:0',text:g.ar}),g.example_de?de('div',g.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>{mark(l,'grammar');D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:g.point_de,level:l.level,topic:`Inhalt: ${L.title_de}. ${L.adapted_text_de.slice(0,400)}`,title:'درس من: '+(L.title_ar||l.title),onDone:()=>{}}),0)}}))))):h('span'),
+    sec('questions','٤. أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc)=>{mark(l,'questions',sc);D.addScore('read',sc,{lesson:l.id});renderLesson(l)}):h('p',{text:'—'})),
+    sec('exercises','٥. تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc)=>{mark(l,'exercises',sc);D.addScore('vocab',sc,{lesson:l.id});renderLesson(l)}):h('p',{text:'—'})),
+    sec('talk','٦. تحدّثي عن المحتوى',h('div',{},h('ol',{},(L.discussion_de||[]).map(q=>de('li',q))),h('div',{class:'acts'},
+      h('button',{class:'btn',type:'button',text:'محادثة مكتوبة عنه',onclick:()=>talk(l,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية عنه',onclick:()=>talk(l,'live')})),
+      h('p',{class:'hint',text:'المدرّب سيناقشكِ في المحتوى، ويطرح أسئلة تحتاجين فيها مفردات هذا الدرس.'}))),
+    L.writing&&L.writing.situation_de?sec('write','٧. مهمة كتابة',h('div',{},h('p',{text:L.writing.situation_ar||''}),de('p',L.writing.situation_de,'why'),h('button',{class:'btn',type:'button',text:'ابدئي الكتابة',onclick:()=>{mark(l,'write');D.show('skills');D.skillsShow('write',{task:{...L.writing,kind:'lesson'}})}}))):h('span'),
+    l.partCount>1&&l.part+1<l.partCount?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:`الجزء التالي (${l.part+2} من ${l.partCount})`,onclick:()=>nextPart(l)})):null);
+  a.scrollIntoView({block:'start'});
+}
+function talk(l,mode){
+  const L=l.lesson;const id='lesson_'+l.id;
+  D.TOPICS[id]=[('درس: '+(L.title_ar||l.title)).slice(0,60),`Gespräch über diesen Inhalt (${L.title_de}): ${(L.summary_ar||'')} Inhalt kurz: ${String(L.adapted_text_de||'').slice(0,700)}. ${L.roleplay_de||''} Stelle Fragen zum Inhalt, frage nach ihrer Meinung und ihren Erfahrungen dazu. Diskussionsfragen: ${(L.discussion_de||[]).join(' | ')}`];
+  const words=(L.vocab||[]).filter(v=>v.de).map(v=>v.de);for(const v of L.vocab||[])D.addWord(v);
+  D.memSetTargets&&D.memSetTargets(D.shuffle(words).slice(0,4));mark(l,'talk');
+  const sel=$(mode==='chat'?'#topic':'#l-topic');if(!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));sel.value=id;
+  if(mode==='chat'){D.show('chat');D.startChat&&D.startChat()}else{D.show('live');D.liveStart&&D.liveStart()}
+}
+})();

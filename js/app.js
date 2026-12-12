@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','path','chat','live','skills','pron','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','path','learn','chat','live','skills','pron','graph','exam','review','book','progress','settings'];
 function show(v,sub){
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
@@ -16,6 +16,7 @@ function show(v,sub){
   if(v==='path'&&D.pathShow)D.pathShow();
   if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
   if(v==='graph'&&D.graphShow)D.graphShow();
+  if(v==='learn'&&D.learnShow)D.learnShow();
   if(v==='progress'&&D.progressShow)D.progressShow(sub);
   try{history.replaceState(null,'','#'+v)}catch{}
   window.scrollTo({top:0});

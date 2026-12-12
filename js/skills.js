@@ -14,7 +14,7 @@ function stat(){
   const xs=S.scores.filter(s=>s.skill===cur);const avg=D.skillAvg(cur);const best=xs.length?Math.max(...xs.map(s=>s.score)):null;const t=xs.filter(s=>s.date===D.today()).length;
   $('#s-stat').replaceChildren(h('span',{},'تمارين: ',h('b',{text:xs.length})),h('span',{},'متوسط آخر 5: ',h('b',{text:avg==null?'—':avg+'%'})),h('span',{},'أفضل نتيجة: ',h('b',{text:best==null?'—':best+'%'})),h('span',{},'اليوم: ',h('b',{text:t})));
 }
-D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
+D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
   if(opt&&opt.topic&&$('#s-topic').querySelector(`option[value="${opt.topic}"]`))$('#s-topic').value=opt.topic;
   if(opt&&opt.kind&&$('#s-kind').querySelector(`option[value="${opt.kind}"]`))$('#s-kind').value=opt.kind;
   stat();if(!ex||ex.skill!==cur||opt)intro();if(opt&&opt.go)gen()};
@@ -64,6 +64,7 @@ function questions(qs,onDone){
   }});
   wrap.append(btn);return wrap;
 }
+D.questionsBlock=(qs,onDone)=>questions(qs,onDone);
 function result(score,label,extra){
   const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
@@ -139,6 +140,10 @@ async function genWrite(lvl,topic,kind){
   const shape={email:'eine halbformelle oder formelle Mitteilung wie im DTZ Schreiben (z. B. an Vermieter, Lehrerin, Arztpraxis, Kollegin) mit 4 Leitpunkten',sms:'eine kurze private Nachricht (SMS/WhatsApp) an eine Freundin oder Nachbarin mit 3 Leitpunkten',describe:'einen kurzen Text über einen Tag oder eine Erfahrung mit 3–4 Leitfragen',opinion:'einen Meinungstext zu einer Frage mit 3 Leitpunkten (Meinung, Gründe, Beispiel)'}[kind];
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
   const r=await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe auf Niveau ${lvl}: ${shape}. Thema: ${topic}. Gib NUR JSON: {"situation_ar":"Situation auf Arabisch (2 Sätze)","situation_de":"Aufgabe auf Deutsch","points_de":["Leitpunkt 1","..."],"useful":[{"de":"nützliche Redewendung","ar":""}]}`);
+  renderWrite(r,lvl);
+}
+function renderWrite(r,lvl){
+  const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl]||[40,80];const kind=r.kind||'custom';
   ex={skill:'write',r,lvl,len};const a=$('#s-area');a.replaceChildren();
   const key='dt_draft_'+D.hid(r.situation_de||'');
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:'Schreiben Sie hier …','aria-label':'نصّكِ'});

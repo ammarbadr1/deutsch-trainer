@@ -356,3 +356,12 @@ textarea:focus{border-color:var(--ink)}
 .kar{font-size:21px;font-weight:700;line-height:1.7}
 .kex{font-size:15px;font-style:italic;color:var(--mut)}
 #dictpop .sheet-in{max-height:85vh}
+
+/* v7: learn from anything */
+#ln-area .task-card textarea,#ln-area .task-card input[type=url]{width:100%}
+#ln-area input[type=number]{width:90px;min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+#ln-area textarea{min-height:120px;font-size:16px}
+.lsec{border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.lsec>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:17px;cursor:pointer}
+.lsec[open]{padding-bottom:14px}
+.lsec ol{padding-inline-start:22px}

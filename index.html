@@ -29,6 +29,7 @@
 <nav class="wrap tabs" role="tablist">
   <button role="tab" data-v="today" aria-selected="true">اليوم</button>
   <button role="tab" data-v="path" aria-selected="false">مساري</button>
+  <button role="tab" data-v="learn" aria-selected="false">مكتبتي</button>
   <button role="tab" data-v="chat" aria-selected="false">محادثة</button>
   <button role="tab" data-v="live" aria-selected="false">مكالمة صوتية</button>
   <button role="tab" data-v="skills" aria-selected="false">مهارات</button>
@@ -77,6 +78,7 @@
   <div class="starts">
     <button class="start" data-go="chat"><b>محادثة مكتوبة</b><span>تكتبين أو تتكلّمين، ويُصحَّح كل خطأ فوراً</span></button>
     <button class="start" data-go="live"><b>مكالمة صوتية</b><span>حديث مباشر كالهاتف، والتصحيح في النهاية</span></button>
+    <button class="start" data-go="learn"><b>تعلّمي من أي شيء</b><span>فيديو، مقالة، كتاب أو بودكاست يتحوّل إلى درس</span></button>
     <button class="start" data-go="skills"><b>استماع · قراءة · كتابة</b><span>تمارين قصيرة ممتعة بمستواكِ وأهدافكِ</span></button>
     <button class="start" data-go="exam"><b>امتحان DTZ الشفهي</b><span>محاكاة الأجزاء الثلاثة مع تقييم</span></button>
   </div>
@@ -87,6 +89,11 @@
   <div id="p-head"></div>
   <div id="p-area" class="s-area"></div>
   <div id="p-units" class="units"></div>
+</section>
+
+<!-- ================= LEARN FROM ANYTHING ================= -->
+<section id="v-learn" hidden>
+  <div id="ln-area" class="s-area"></div>
 </section>
 
 <!-- ================= PROGRESS ================= -->
@@ -351,6 +358,7 @@
 <script src="js/pronlab.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/memory.js"></script>
+<script src="js/learn.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

@@ -84,6 +84,7 @@ D.onScore((skill,score)=>{
 });
 
 /* =================== lesson + exercises component =================== */
+D.exercisesBlock=(items,onScore)=>exercisesBlock(items,onScore);
 function exercisesBlock(items,onScore){
   const wrap=h('div',{class:'lesson s-area'});
   const rows=items.map((x,i)=>{
