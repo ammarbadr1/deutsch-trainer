@@ -29,7 +29,11 @@ async function interact(input,tools){ // newer Interactions API, used as a fallb
 }
 const EXTRACT=(what,seg)=>`${what}${seg?` Nutze nur diesen Abschnitt: ${seg}.`:''}
 Gib NUR JSON: {"title":"Titel","lang":"Sprachcode des Inhalts, z. B. de, en, ar","text":"der Hauptinhalt wörtlich in der Originalsprache (ohne Menüs, Werbung, Kommentare), höchstens 1500 Wörter; bei längerem Inhalt die ersten 1500 Wörter des Abschnitts","more":true}
-"more" = true, wenn es nach diesem Ausschnitt noch weiteren Inhalt gibt.`;
+"more" = true, wenn es nach diesem Ausschnitt noch weiteren Inhalt gibt. "ok" = false (und text leer), wenn du den Inhalt nicht abrufen konntest – schreibe dann keine Fehlermeldung in text.`;
+/* Gemini sometimes cannot open a page (blocked for bots, paywall, script-only) and answers with a short note
+   such as „Es konnte kein Zugriff … erfolgen" instead of the content: that is a failure, not the article */
+const FAIL_RE=/(kein(en)?\s+Zugriff|nicht\s+(zu)?gegriffen|nicht\s+(ab)?(ge)?rufen|konnte\s+(den\s+Inhalt\s+)?nicht|nicht\s+(verfügbar|zugänglich|möglich)|cannot\s+access|could\s+not\s+(access|retrieve|load)|unable\s+to\s+(access|retrieve)|access\s+denied)/i;
+const failedExtract=x=>{if(!x||x.ok===false||!x.text)return true;const n=String(x.text).split(/\s+/).length;return n<15||(n<80&&FAIL_RE.test(x.text))};
 async function fromYouTube(url,seg){
   const prompt=EXTRACT('Schau dir dieses YouTube-Video an und transkribiere, was gesprochen wird.',seg);
   try{return await D.ask(prompt,{parts:[{fileData:{fileUri:url,mimeType:'video/*'}}],temp:.1})}
@@ -105,6 +109,7 @@ function home(){
   const fileIn=h('input',{type:'file',accept:'.pdf,.epub,.txt,.md,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*,application/pdf,application/epub+zip,text/plain',hidden:true});
   const ta=h('textarea',{rows:'5',dir:'auto',placeholder:'الصقي هنا نصاً بالألمانية (أو بلغة أخرى وسيُحوَّل إلى الألمانية)…','aria-label':'نص'});
   const rIn=h('textarea',{rows:'3',dir:'auto',placeholder:'الصقي رابط مقالة أو نصاً بالألمانية','aria-label':'رابط أو نص'});
+  {const all=reads(),bad=new Set(all.filter(r=>r.url&&r.words<15).map(r=>r.id));if(bad.size){saveReads(all.filter(r=>!bad.has(r.id)));for(const id of bad)idb.del('read_'+id)}} // pages that were never read
   const rs=reads().slice().reverse();
   a.append(
     h('div',{class:'task-card reader-in'},h('h3',{text:'القارئ: اقرئي أي نص كما هو'}),h('p',{class:'why',style:'margin:0 0 6px',text:'كل كلمة تضغطين عليها تُترجم وتُحفظ جملتها لبطاقاتكِ، بلا تبسيط.'}),rIn,
@@ -139,7 +144,7 @@ async function fromLink(u,seg){
   const yt=ytNorm(u);
   if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,D.P().level||'A2');if(hit){openShared(hit);return}}catch{}}
   busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
-  try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(!x||!x.text||x.text.split(/\s+/).length<15)throw{code:'empty',message:'لم أجد محتوى كافياً'};
+  try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(failedExtract(x)){if(!yt)return readerBlocked(u);throw{code:'empty',message:'لم أجد محتوى كافياً'}}
     await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
   catch(e){fail(e)}
 }
@@ -197,12 +202,18 @@ async function readerStart(input,title=''){
   if(m&&s.split(/\s+/).length<=12){ // a link, alone or inside a short shared note
     if(!S.key){toast(D.failMsg({code:'no_key'}));return}
     const url=m[0].replace(/[),.;]+$/,'');busy('أقرأ الصفحة…');
-    try{const x=await fromUrl(url,'');if(!x||!x.text||x.text.split(/\s+/).length<5)throw{code:'empty',message:'لم أجد محتوى كافياً'};
+    try{const x=await fromUrl(url,'');if(failedExtract(x))return readerBlocked(url);
       await readerSave({title:x.title||title||url,url,text:x.text,more:!!x.more})}catch(e){fail(e)}
     return;
   }
   if(s.split(/\s+/).length<3){toast('الصقي نصاً أطول قليلاً');return}
   await readerSave({title:title||s.split('\n')[0].slice(0,70),text:s});
+}
+function readerBlocked(url){
+  view='home';area().replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
+    h('div',{class:'task-card'},h('h3',{text:'تعذّرت قراءة هذه الصفحة'}),
+      h('p',{style:'margin:0 0 6px',text:'الموقع لا يسمح بقراءة صفحاته آلياً، أو يحتاج اشتراكاً. افتحي الصفحة في المتصفح، وحدّدي نص المقال، ثم شاركيه مع التطبيق أو انسخيه والصقيه في «القارئ».'}),
+      h('div',{class:'acts'},h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:'افتحي الصفحة'}),h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:home}))));
 }
 async function readerSave(r){
   const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
