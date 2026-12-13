@@ -591,7 +591,7 @@ function dictKO(){
 D.dictKO=dictKO;D.dictHead=(e,p)=>headOf(e,p);D.dictOrder=(e,w)=>orderParts(e,w);
 D.dictLookup=async w=>{try{const ko=await dictKO();return ko?await ko.d.lookup(w):[]}catch{return[]}};
 const orderParts=(e,word)=>{const low=word[0]===word[0].toLowerCase();const ps=[...(e.parts||[])];ps.sort((a,b)=>low?((a.pos==='Substantiv')-(b.pos==='Substantiv')):((b.pos==='Substantiv')-(a.pos==='Substantiv')));return{...e,parts:ps}};
-const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&part.pos==='Verb')?e.word.toLowerCase():(part&&part.genus&&/^(der|die|das)$/.test(part.genus)?part.genus+' ':'')+e.word);
+const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&/verb$/i.test(part.pos||''))?e.word.toLowerCase():(part&&part.genus&&/^(der|die|das)$/.test(part.genus)?part.genus+' ':'')+e.word);
 const headOf0=(e,part)=>((part&&part.genus&&/^(der|die|das)$/.test(part.genus))?part.genus+' ':'')+e.word;
 async function loadDict(){
   const url=S.prefs.dictUrl;if(!url||/\{w\}/.test(url))return null;
@@ -636,6 +636,11 @@ async function lookup(word,context){
   const cache=store.get('dt_lookups_v1',{});
   if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
   if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
+  /* Gemini named the dictionary form (sind → sein): show that dictionary entry, so the word is treated like any
+     dictionary word (senses, gender, «+ كلماتي» per meaning, all its forms highlighted) */
+  if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(/^(der|die|das)\s+/i,'').trim();
+    const es=(await ko.d.lookup(lem)).map(e=>orderParts(e,lem)).filter(e=>hasArabic(e)&&String(e.word||'').toLowerCase()===lem.toLowerCase());
+    if(es.length){const e=es[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||r.ar||'');return{kind:'ko',entries:es,word}}}catch{}}
   remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,src:r.src};store.set('dt_lookups_v1',c2);
   return{kind:'simple',r,word};
 }
@@ -692,7 +697,9 @@ function trFixCard(msg){
 }
 function koView(res,context,close){
   const ko=DICT.ko;const box=h('div');
-  const addBtn=(de0,ar)=>{const saved=S.words.has('w'+D.hid(norm(de0)));return saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',title:'أضيفي هذا المعنى إلى بطاقاتي',onclick:ev=>{D.addWord({de:de0,ar});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})};
+  const addBtn=(de0,ar)=>{const id='w'+D.hid(norm(de0)),saved=S.words.get(id);
+    if(saved){const f=String(res.word||'').toLowerCase();if(f&&!(saved.forms||[]).includes(f))D.updateWord({...saved,forms:[...(saved.forms||[]),f].slice(-20)})} // the form she just met is highlighted from now on
+    return saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',title:'أضيفي هذا المعنى إلى بطاقاتي',onclick:ev=>{D.addWord({de:de0,ar,forms:[res.word]});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})};
   const allSenses=[];
   for(const e of res.entries.slice(0,3))for(const p of e.parts||[]){
     const head=headOf(e,p);
@@ -779,7 +786,7 @@ async function dictOpen(w,context=''){
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
-        saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
+        saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar,forms:[w]});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
         h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),D.wordHasSource(r.lemma||w)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(r.lemma||w)}}):null,
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
       h('p',{class:'hint',text:'المصدر: '+r.src+(DICT.ko===null?' (معجم DE-DE-AR غير متاح حالياً)':' (الكلمة غير موجودة في المعجم)')}));

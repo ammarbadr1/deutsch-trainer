@@ -34,7 +34,7 @@ function build(){
     if(!lemma)continue;
     if(/\s/.test(lemma)){phr.push(lemma);phraseId.set(lemma.toLowerCase(),w.id);continue}
     if(lemma.length<2)continue;
-    const forms=heur(lemma,noun);const c=cache[w.id];if(c&&c.f)for(const x of c.f)if(x&&x.length>1&&!/\s/.test(x))forms.add(x.toLowerCase());
+    const forms=heur(lemma,noun);for(const x of w.forms||[])forms.add(String(x).toLowerCase());const c=cache[w.id];if(c&&c.f)for(const x of c.f)if(x&&x.length>1&&!/\s/.test(x))forms.add(x.toLowerCase());
     for(const x of forms)if(!single.has(x))single.set(x,w.id);
   }
   phr.sort((a,b)=>b.length-a.length);
