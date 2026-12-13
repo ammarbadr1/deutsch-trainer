@@ -82,7 +82,7 @@ function overview(){
 
 /* ---------------- review session ---------------- */
 let sess=null;
-const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(!m.reps||m.s<1.5)return'mc';if(m.s<4)return'recall';if(m.s<12||it.x.kind==='p')return'cloze';return'use'};
+const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(D.dictCards&&D.dictCards.isDict(it.x)&&(!m.reps||m.s<1.5))return'flash';if(!m.reps||m.s<1.5)return'mc';if(m.s<4)return'recall';if(m.s<12||it.x.kind==='p')return'cloze';return'use'};
 async function start(list){
   const q=list.slice(0,15).map(it=>({...it,mode:modeOf(it)}));
   if(!S.key)for(const x of q)if(x.mode==='cloze'||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
@@ -107,8 +107,8 @@ function renderQ(){
   const kind={mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
   const card=h('div',{class:'fc'},h('div',{class:'kind',text:kind+' · '+(M(x).reps?'احتمال التذكّر الآن '+Math.round(R(M(x))*100)+'%':'جديدة')}));
   const fb=h('div');
-  const done=(ok,g,extra)=>{
-    if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
+  const done=(ok,g,extra,opt={})=>{
+    if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
     function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget))}
     fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null)),adjRow,
       h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;renderQ()}}));
@@ -119,6 +119,22 @@ function renderQ(){
     const pool=D.shuffle([...S.words.values()].filter(w=>w.id!==x.id&&w.ar).map(w=>w.ar)).slice(0,3);
     const opts=D.shuffle([x.ar,...pool]);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o,onclick:e=>{for(const b of ob.children){b.disabled=true;if(b.textContent===x.ar)b.classList.add('right')}const ok=o===x.ar;if(!ok)e.currentTarget.classList.add('wrong');done(ok,ok?timedGrade():1)}})));
     card.append(h('div',{class:'q',style:'border:0;padding:0;text-align:start'},ob));
+  }
+  if(it.mode==='flash'){
+    /* dictionary word: self-rating, hint ladder (her sentence → German meaning → Arabic), then confirmation */
+    const word=x.de.replace(/^(der|die|das)\s+/i,''),sent=(x.src&&x.src.ctx)||x.ex||'';
+    const hints=[sent?{t:sent,s:1}:null,x.def?{t:x.def}:null,{t:x.nat||x.ar,ar:1}].filter(v=>v&&v.t);
+    const re=new RegExp('('+word.slice(0,Math.max(4,word.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}*)','iu');
+    const hintEl=v=>v.ar?h('div',{class:'fhint ar',text:v.t}):v.s?h('div',{class:'de fhint',lang:'de',dir:'ltr'},...String(v.t).split(re).map((p,i)=>i%2?h('mark',{class:'fmark',text:p}):p)):de('div',v.t,'fhint');
+    const hb=h('div',{class:'fhints'}),acts=h('div',{class:'acts fbtns'});let used=0;
+    const btn=(t,f,cls='btn ghost')=>h('button',{class:cls,type:'button',text:t,onclick:f});
+    const answer=()=>h('div',{class:'fans'},de('div',x.de+(x.pl?' · Pl. '+x.pl:''),'back'),x.def?de('div',x.def,'why'):null,h('div',{class:'far',text:x.ar||''}),x.nat&&x.nat!==x.ar?h('div',{class:'far',text:x.nat}):null);
+    const finish=(ok,g)=>{acts.replaceChildren();skipB.remove();done(ok,g,null,{noAdj:true})};
+    const reveal=()=>{const g=used?2:4;hb.after(answer());acts.replaceChildren(btn('نعم، هذا ما قصدته',()=>finish(true,g),'btn'),btn('لا، أخطأت',()=>finish(false,1)))};
+    const hint=()=>{const v=hints[used++];hb.append(hintEl(v));if(used>=hints.length){hb.after(answer());finish(false,1);return}acts.replaceChildren(btn('عرفتها',reveal,'btn'),btn('تلميح آخر',hint))};
+    const skipB=h('button',{class:'mini',type:'button',text:'لا أريد تعلّمها',onclick:()=>{D.dictCards.skip(x.id);s.q.splice(s.i,1);renderQ()}});
+    acts.append(btn('أعرفها تماماً',reveal,'btn'),btn('أعرفها لكن لستُ متأكدة',hint),btn('لا أعرف',hint));
+    card.append(de('div',word,'front'),h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(word)),hb,acts,skipB);
   }
   if(it.mode==='recall'||it.mode==='fix'){
     if(it.mode==='recall')card.append(h('div',{class:'front',text:x.ar}),h('p',{class:'why',text:'اكتبيها بالألمانية (مع der/die/das للأسماء)، أو قوليها.'}));
@@ -153,4 +169,11 @@ Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"c
   box.replaceChildren(steps,card,fb);
 }
 D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
+D.memStart=list=>start(list);
+/* a session with the dictionary words only: due ones, else weak ones */
+D.memStartDict=()=>{
+  if(!D.dictCards)return false;D.dictCards.promote();
+  const all=items().filter(it=>it.k==='w'&&D.dictCards.isDict(it.x));
+  const due=all.filter(it=>dueAt(M(it.x))<=Date.now()+2*3600e3).sort((a,b)=>risk(a)-risk(b));const list=due.length?due:all.filter(weakOf);
+  if(!list.length)return false;box=box||$('#r-cards');start(list);return true};
 })();
