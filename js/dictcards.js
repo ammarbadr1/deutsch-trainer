@@ -39,7 +39,7 @@ async function senses(word){
   for(const p of o.parts||[])for(const s of p.senses||[])if(s.ar||s.de)out.push({de:s.de||'',ar:s.ar||'',ex:s.ex||'',pl:p.plural||''});
   return out;
 }
-let running=null;
+let running=null,failedAt=0; // after a failed meaning request, wait before asking Gemini again
 function enrich(words){
   if(running)return running;
   running=(async()=>{
@@ -47,7 +47,8 @@ function enrich(words){
     for(const w0 of words.slice(0,20)){
       const ss=await senses(w0.de).catch(()=>[]);const first=ss.find(x=>x.ar)||ss[0]||{};
       const patch={def:w0.def||first.de||'',ex:w0.ex||first.ex||'',pl:first.pl||''};
-      if(S.key&&w0.src&&w0.src.ctx)batch.push({w:w0,ss,patch});
+      if(S.key&&w0.src&&w0.src.ctx&&Date.now()-failedAt>15*60e3)batch.push({w:w0,ss,patch});
+      else if(S.key&&w0.src&&w0.src.ctx)upd(w0.id,patch);
       else upd(w0.id,{...patch,enriched:1});
     }
     if(!batch.length)return;
@@ -57,7 +58,7 @@ function enrich(words){
 Wörter:
 ${lines}
 Gib NUR JSON: {"items":[{"i":0,"sense":0,"def_de":"","ar":"","native":""}]}`,{temp:0});}
-    catch(e){for(const x of batch)upd(x.w.id,x.patch);return} // keep the fallback, try again at the next promotion
+    catch(e){failedAt=Date.now();for(const x of batch)upd(x.w.id,x.patch);return} // keep the fallback, try again later
     for(const it of(r&&r.items)||[]){
       const x=batch[+it.i];if(!x)continue;const s=x.ss[+it.sense]||{};
       upd(x.w.id,{...x.patch,def:it.def_de||s.de||x.patch.def,ar:it.ar||s.ar||x.w.ar,pl:s.pl||x.patch.pl,...(it.native?{nat:it.native}:{}),enriched:1});
