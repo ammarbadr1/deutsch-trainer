@@ -559,7 +559,7 @@ function dictKO(){
     DICT.ko=null;return null})();
   return DICT.koP;
 }
-D.dictKO=dictKO;
+D.dictKO=dictKO;D.dictHead=(e,p)=>headOf(e,p);D.dictOrder=(e,w)=>orderParts(e,w);
 D.dictLookup=async w=>{try{const ko=await dictKO();return ko?await ko.d.lookup(w):[]}catch{return[]}};
 const orderParts=(e,word)=>{const low=word[0]===word[0].toLowerCase();const ps=[...(e.parts||[])];ps.sort((a,b)=>low?((a.pos==='Substantiv')-(b.pos==='Substantiv')):((b.pos==='Substantiv')-(a.pos==='Substantiv')));return{...e,parts:ps}};
 const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&part.pos==='Verb')?e.word.toLowerCase():(part&&part.genus&&/^(der|die|das)$/.test(part.genus)?part.genus+' ':'')+e.word);
