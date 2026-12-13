@@ -4,9 +4,9 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','path','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
 /* five hubs for the bottom navigation (mobile): each hub remembers its last view */
-const HUBS={today:['today'],learn:['path','skills','stories','learn','bridge','graph'],speak:['chat','live','pron','exam'],review:['review','book'],progress:['progress']};
+const HUBS={today:['today'],learn:['grammar','path','skills','stories','learn','bridge','graph'],speak:['chat','live','pron','exam'],review:['review','book'],progress:['progress']};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||'';
 let navFromPop=false;
 /* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
@@ -49,6 +49,7 @@ function show(v,sub,opt={}){
   if(v==='settings')renderSettings();
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
+  if(v==='grammar'&&D.grammarShow)D.grammarShow();
   if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
   if(v==='graph'&&D.graphShow)D.graphShow();
   if(v==='stories'&&D.storiesShow)D.storiesShow();
@@ -86,6 +87,10 @@ function renderToday(){
   let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
   const dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
   if(dt.intro)dl.append(`كلمات اليوم: ${dt.done} من ${dt.intro}`,dt.done<dt.intro?tipBtn('بطاقاتي',()=>{show('review','cards');D.memStartDict()}):null);
+  // a mistake type that keeps coming back → its focused lesson in «القواعد»
+  let gl=$('#t-gram');if(!gl){gl=h('p',{id:'t-gram',class:'why'});dl.after(gl)}
+  const rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
+  if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
   // plan + challenges
   renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
   // skills
