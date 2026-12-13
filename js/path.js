@@ -139,14 +139,13 @@ function exercisesBlock(items,onScore,opts={}){
 const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben.';
 D.GAP_RULE=GAP_RULE;
 const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":""}]}`;
-/* the key part of grammar examples in colour (ending, article, case ending …). Gemini marks it as [[…]];
-   older lessons without marks: a conjugation table (pronoun + verb) gets the endings after the shared stem.
-   The same piece keeps the same colour within a lesson, so -e, -st, -t, -en are told apart at a glance. */
+/* the part of an example the rule is about (ending, article, case ending …) in ONE colour used across the app,
+   so the learner sees at once «this is the rule». Gemini marks it as [[…]]; older lessons without marks:
+   a conjugation table (pronoun + verb) gets the endings after the shared stem. Gender colours stay separate. */
 const MARK=/\[\[([^\]]+)\]\]/g,hasMark=s=>/\[\[[^\]]+\]\]/.test(String(s||'')),unmark=s=>String(s||'').replace(MARK,'$1');
 function marker(){
-  const seen=new Map();
   return(tag,text,cls='')=>{const s=String(text||'');const el=h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'});let i=0;
-    for(const m of s.matchAll(MARK)){if(m.index>i)el.append(s.slice(i,m.index));const k=m[1].toLowerCase();if(!seen.has(k))seen.set(k,seen.size%6);el.append(h('span',{class:'gmk c'+seen.get(k),text:m[1]}));i=m.index+m[0].length}
+    for(const m of s.matchAll(MARK)){if(m.index>i)el.append(s.slice(i,m.index));el.append(h('span',{class:'gmk',text:m[1]}));i=m.index+m[0].length}
     if(i<s.length)el.append(s.slice(i));return el};
 }
 const PRON=/^(ich|du|er|sie|es|man|wir|ihr)\s+(\p{L}+)(.*)$/iu;
