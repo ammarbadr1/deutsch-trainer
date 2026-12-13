@@ -21,7 +21,8 @@ function masc(s){
   return out;
 }
 const isMale=()=>(D.genderPreview||(D.S.profile&&D.S.profile.gender)||'f')==='m';
-D.g=s=>isMale()?masc(s):s;
+const arUI=()=>!D.lang||D.lang()==='ar';
+D.g=s=>isMale()&&arUI()?masc(s):s;
 D.masc=masc;D.isMale=isMale;
 
 /* DOM conversion with originals kept */
@@ -33,6 +34,7 @@ function walk(root){if(root.nodeType===3){convNode(root);return}if(root.nodeType
 function revert(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n=root;do{if(n.nodeType===3){const o=orig.get(n);if(o!==undefined&&masc(o)===n.nodeValue)n.nodeValue=o;orig.delete(n)}else if(n.nodeType===1){const m=origAttr.get(n);if(m){for(const[a,v]of Object.entries(m))n.setAttribute(a,v);origAttr.delete(n)}}}while((n=tw.nextNode()))}
 let obs=null;
 function apply(){
+  if(!arUI())return;
   if(isMale()){walk(document.body);if(!obs){obs=new MutationObserver(ms=>{if(!isMale())return;for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}});obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
     document.title=masc(document.title)}
   else{if(obs){obs.disconnect();obs=null}revert(document.body)}

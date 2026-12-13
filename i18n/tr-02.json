@@ -1,0 +1,642 @@
+{
+"170": [
+"No internet connection, or Google could not be reached.",
+"Keine Internetverbindung oder Google ist nicht erreichbar."
+],
+"171": [
+"Couldn't get a reply right now. Please try again.",
+"Gerade kam keine Antwort. Versuch es noch einmal."
+],
+"172": [
+"Listen",
+"Anhören"
+],
+"173": [
+"A better way to say it",
+"Besser formuliert"
+],
+"174": [
+"Practise saying it",
+"Aussprache üben"
+],
+"175": [
+"Add to cards",
+"Zu den Karten"
+],
+"176": [
+"Added ✓",
+"Hinzugefügt ✓"
+],
+"177": [
+"Your sentence is correct ✓ and can be said more nicely:",
+"Dein Satz ist richtig ✓ und geht noch schöner:"
+],
+"178": [
+"Well done! Your sentence is correct",
+"Super! Dein Satz ist richtig"
+],
+"179": [
+"One correction",
+"Eine Korrektur"
+],
+"180": [
+"{0} corrections",
+"{0} Korrekturen"
+],
+"181": [
+"Explain more",
+"Mehr erklären"
+],
+"182": [
+"Language bridge:",
+"Sprachbrücke:"
+],
+"183": [
+"Compare",
+"Vergleichen"
+],
+"184": [
+"Repeat the correct sentence out loud:",
+"Sprich den richtigen Satz laut nach:"
+],
+"185": [
+"Practise pronunciation",
+"Aussprache üben"
+],
+"186": [
+"What you did well:",
+"Das war gut:"
+],
+"187": [
+"Sun",
+"So"
+],
+"188": [
+"Mon",
+"Mo"
+],
+"189": [
+"Tue",
+"Di"
+],
+"190": [
+"Wed",
+"Mi"
+],
+"191": [
+"Thu",
+"Do"
+],
+"192": [
+"Fri",
+"Fr"
+],
+"193": [
+"Sat",
+"Sa"
+],
+"194": [
+"Hello {0}!",
+"Hallo {0}!"
+],
+"195": [
+"Hello!",
+"Hallo!"
+],
+"196": [
+"training day",
+"Trainingstag"
+],
+"197": [
+"training days in a row",
+"Trainingstage am Stück"
+],
+"198": [
+"training days in a row",
+"Trainingstage am Stück"
+],
+"199": [
+"training days in a row",
+"Trainingstage am Stück"
+],
+"200": [
+"Today's goal: {0}",
+"Tagesziel: {0}"
+],
+"201": [
+"Well done! {0} today — goal reached.",
+"Super! {0} heute — Ziel erreicht."
+],
+"202": [
+"{0} of {1}",
+"{0} von {1}"
+],
+"203": [
+"Start by adding your free Gemini key.",
+"Füge zuerst deinen kostenlosen Gemini-Schlüssel hinzu."
+],
+"204": [
+"Settings",
+"Einstellungen"
+],
+"205": [
+"Your next step:",
+"Dein nächster Schritt:"
+],
+"206": [
+"Go",
+"Los"
+],
+"207": [
+"You have {0} to review today — it only takes a few minutes.",
+"Du hast heute {0} zum Wiederholen — das dauert nur ein paar Minuten."
+],
+"208": [
+"Review now",
+"Jetzt wiederholen"
+],
+"209": [
+"Today's idea: a conversation about “{0}”.",
+"Idee für heute: ein Gespräch über „{0}“."
+],
+"210": [
+"Start",
+"Starten"
+],
+"211": [
+"You reached today's goal! Want more? Try a {0} exercise.",
+"Tagesziel erreicht! Lust auf mehr? Eine Übung zu {0}."
+],
+"212": [
+"{0} points to “{1}”",
+"Noch {0} Punkte bis „{1}“"
+],
+"213": [
+"You reached the highest rank!",
+"Du hast den höchsten Rang erreicht!"
+],
+"214": [
+"Today",
+"Heute"
+],
+"215": [
+"Your plan based on your goals",
+"Dein Plan nach deinen Zielen"
+],
+"216": [
+"Every day: {0} in conversation + the cards due for review.",
+"Jeden Tag: {0} im Gespräch + fällige Karten wiederholen."
+],
+"217": [
+"Your most important topics:",
+"Deine wichtigsten Themen:"
+],
+"218": [
+",",
+","
+],
+"219": [
+"Twice a week: one part of the DTZ exam simulation and a letter-writing exercise.",
+"Zweimal pro Woche: ein Teil der DTZ-Simulation und eine Schreibübung (Brief)."
+],
+"220": [
+"Daily: a short voice call and pronunciation practice on at least one sentence.",
+"Täglich: ein kurzes Telefonat und Ausspracheübung mit mindestens einem Satz."
+],
+"221": [
+"Twice a week: reading practice with an everyday letter or notice.",
+"Zweimal pro Woche: Leseübung mit einem Brief oder einer Anzeige aus dem Alltag."
+],
+"222": [
+"Once a week: a listening and a writing exercise to balance your skills.",
+"Einmal pro Woche: eine Hör- und eine Schreibübung für ausgewogene Fertigkeiten."
+],
+"223": [
+"Start the level test",
+"Einstufungstest starten"
+],
+"224": [
+"Start practising",
+"Mit dem Training beginnen"
+],
+"225": [
+"Next",
+"Weiter"
+],
+"226": [
+"Welcome! What's your name?",
+"Willkommen! Wie heißt du?"
+],
+"227": [
+"Your coach will call you by your name.",
+"Dein Coach spricht dich mit deinem Namen an."
+],
+"228": [
+"Name",
+"Name"
+],
+"229": [
+"How should we address you?",
+"Wie sollen wir dich ansprechen?"
+],
+"230": [
+"So that every text and correction in the app fits you.",
+"Damit jeder Text und jede Korrektur zu dir passt."
+],
+"231": [
+"Feminine forms",
+"Weibliche Form"
+],
+"232": [
+"I'm a woman",
+"Ich bin eine Frau"
+],
+"233": [
+"Masculine forms",
+"Männliche Form"
+],
+"234": [
+"I'm a man",
+"Ich bin ein Mann"
+],
+"235": [
+"{0}Why are you learning German?",
+"{0}Warum lernst du Deutsch?"
+],
+"236": [
+"Choose everything that applies. The app adapts to your goals.",
+"Wähle alles, was passt. Die App passt sich deinen Zielen an."
+],
+"237": [
+"Related goals that may also help you:",
+"Verwandte Ziele, die dir auch helfen könnten:"
+],
+"238": [
+"Another goal? Type it here (optional)",
+"Anderes Ziel? Hier eintragen (optional)"
+],
+"239": [
+"What is your profession or field? (e.g. nurse, engineer, teacher)",
+"Was ist dein Beruf oder Fachgebiet? (z. B. Pflegekraft, Ingenieurin, Lehrer)"
+],
+"240": [
+"What do you need most?",
+"Was brauchst du am meisten?"
+],
+"241": [
+"Pick what matters to you and we'll give it more weight in your path.",
+"Wähle, was dir wichtig ist – wir gewichten es in deinem Lernpfad stärker."
+],
+"242": [
+"Speaking with confidence",
+"Sicher sprechen"
+],
+"243": [
+"Understanding what I hear",
+"Gehörtes verstehen"
+],
+"244": [
+"Reading letters and texts",
+"Briefe und Texte lesen"
+],
+"245": [
+"Writing letters",
+"Briefe schreiben"
+],
+"246": [
+"Grammar",
+"Grammatik"
+],
+"247": [
+"Pronunciation",
+"Aussprache"
+],
+"248": [
+"How many minutes a day can you practise?",
+"Wie viele Minuten pro Tag kannst du üben?"
+],
+"249": [
+"Even 10 minutes a day makes a big difference if you do it every day.",
+"Schon 10 Minuten täglich machen einen großen Unterschied – wenn es jeden Tag ist."
+],
+"250": [
+"Roughly what is your current level?",
+"Welches Niveau hast du ungefähr?"
+],
+"251": [
+"I know a few very simple words and sentences",
+"Ich kenne sehr einfache Wörter und Sätze"
+],
+"252": [
+"I talk about everyday things in simple sentences",
+"Ich spreche in einfachen Sätzen über Alltägliches"
+],
+"253": [
+"I manage most everyday situations",
+"Ich komme in den meisten Alltagssituationen zurecht"
+],
+"254": [
+"I speak fairly fluently about many topics",
+"Ich spreche ziemlich flüssig über viele Themen"
+],
+"255": [
+"I understand difficult texts and express myself precisely",
+"Ich verstehe schwierige Texte und drücke mich genau aus"
+],
+"256": [
+"Close to native level",
+"Fast muttersprachlich"
+],
+"257": [
+"I don't know / test me",
+"Weiß nicht / teste mich"
+],
+"258": [
+"A short test that adapts to your answers and finds your level from A1 to C2",
+"Ein kurzer Test, der sich deinen Antworten anpasst und dein Niveau von A1 bis C2 bestimmt"
+],
+"259": [
+"How many sentences do you want to speak each day?",
+"Wie viele Sätze möchtest du täglich sprechen?"
+],
+"260": [
+"(suggested)",
+"(empfohlen)"
+],
+"261": [
+"Daily practice beats quantity: 10 sentences a day is better than 70 once a week.",
+"Regelmäßigkeit schlägt Menge: 10 Sätze täglich sind besser als 70 einmal pro Woche."
+],
+"262": [
+"my friend",
+"du"
+],
+"263": [
+"Ready, {0}!",
+"Bereit, {0}!"
+],
+"264": [
+"Your goals:",
+"Deine Ziele:"
+],
+"265": [
+"You didn't choose any goals; you can add them later in Settings.",
+"Du hast keine Ziele gewählt – du kannst sie später in den Einstellungen ergänzen."
+],
+"266": [
+"We'll find it with a short test now",
+"Wir bestimmen es jetzt mit einem kurzen Test"
+],
+"267": [
+"per day",
+"pro Tag"
+],
+"268": [
+"Level: {0} · Today's goal: {1}{2}.",
+"Niveau: {0} · Tagesziel: {1}{2}."
+],
+"269": [
+"Last step: your free Gemini key",
+"Letzter Schritt: dein kostenloser Gemini-Schlüssel"
+],
+"270": [
+"Get it at aistudio.google.com/apikey and paste it here (it is stored only on your device):",
+"Hol ihn dir auf aistudio.google.com/apikey und füge ihn hier ein (er bleibt nur auf deinem Gerät):"
+],
+"271": [
+"Enter your name first",
+"Gib zuerst deinen Namen ein"
+],
+"272": [
+"Choose how we should address you",
+"Wähle die Anrede"
+],
+"273": [
+"Add your key, then start the level test from “My path”",
+"Füge den Schlüssel hinzu und starte dann den Einstufungstest unter „Mein Pfad“"
+],
+"274": [
+"Examiner",
+"Prüferin"
+],
+"275": [
+"Coach",
+"Coach"
+],
+"276": [
+"Translation",
+"Übersetzung"
+],
+"277": [
+"You",
+"Du"
+],
+"278": [
+"Typing …",
+"Schreibt …"
+],
+"279": [
+"Finish and summary",
+"Beenden und Zusammenfassung"
+],
+"280": [
+"New conversation:",
+"Neues Gespräch:"
+],
+"281": [
+"— level",
+"— Niveau"
+],
+"282": [
+"New conversation",
+"Neues Gespräch"
+],
+"283": [
+"The conversation hasn't started",
+"Das Gespräch hat noch nicht begonnen"
+],
+"284": [
+"Finish and evaluate",
+"Beenden und bewerten"
+],
+"285": [
+"The exam hasn't started",
+"Die Prüfung hat noch nicht begonnen"
+],
+"286": [
+"No reply received",
+"Keine Antwort erhalten"
+],
+"287": [
+"Couldn't prepare the summary",
+"Zusammenfassung nicht möglich"
+],
+"288": [
+"Session summary",
+"Zusammenfassung der Sitzung"
+],
+"289": [
+"Evaluation failed",
+"Bewertung nicht möglich"
+],
+"290": [
+"Result:",
+"Ergebnis:"
+],
+"291": [
+"Overall score: {0}/100 (an estimate, not an official result)",
+"Gesamtbewertung: {0}/100 (Schätzung, kein offizielles Ergebnis)"
+],
+"292": [
+"Your strengths:",
+"Deine Stärken:"
+],
+"293": [
+"Your level has been set to",
+"Dein Niveau wurde gesetzt auf"
+],
+"294": [
+"Your level has been set to A1",
+"Dein Niveau wurde auf A1 gesetzt"
+],
+"295": [
+"Ideas for your answer (say them in your own words)",
+"Ideen für deine Antwort (sag es mit eigenen Worten)"
+],
+"296": [
+"” in German:",
+"“ auf Deutsch:"
+],
+"297": [
+"Put it in the text box",
+"Ins Textfeld übernehmen"
+],
+"298": [
+"Stop microphone",
+"Mikrofon stoppen"
+],
+"299": [
+"Speak with the microphone",
+"Mit dem Mikrofon sprechen"
+],
+"300": [
+"Microphone not allowed",
+"Mikrofon nicht erlaubt"
+],
+"301": [
+"Allow the browser to use the microphone for this page, or use your keyboard's microphone.",
+"Erlaube dem Browser das Mikrofon für diese Seite oder nutze das Mikrofon deiner Tastatur."
+],
+"302": [
+"Start the conversation first",
+"Starte zuerst das Gespräch"
+],
+"303": [
+"Tap “Start conversation”, then use the microphone.",
+"Tippe auf „Gespräch starten“ und nutze dann das Mikrofon."
+],
+"304": [
+"This browser doesn't support the microphone inside the page: use your keyboard's microphone with German selected, or open the page in Chrome.",
+"Dieser Browser unterstützt das Mikrofon auf der Seite nicht: Nutze das Tastaturmikrofon mit Deutsch oder öffne die Seite in Chrome."
+],
+"305": [
+"(about {0} minutes)",
+"(etwa {0} Minuten)"
+],
+"306": [
+"I heard:",
+"Gehört:"
+],
+"307": [
+"Done",
+"Fertig"
+],
+"308": [
+"Start reading",
+"Vorlesen starten"
+],
+"309": [
+"Allow microphone access",
+"Erlaube den Mikrofonzugriff"
+],
+"310": [
+"This browser doesn't support speech recognition. Try Chrome.",
+"Dieser Browser unterstützt keine Spracherkennung. Probier Chrome."
+],
+"311": [
+"Listening…",
+"Ich höre zu…"
+],
+"312": [
+"No cards yet. Every mistake and every new word from your conversations becomes a card automatically.",
+"Noch keine Karten. Jeder Fehler und jedes neue Wort aus deinen Gesprächen wird automatisch zur Karte."
+],
+"313": [
+"No cards due today. You have {0}, and each one comes back on time.",
+"Heute sind keine Karten fällig. Du hast {0}, jede kommt zur richtigen Zeit wieder."
+],
+"314": [
+"{0} due today",
+"{0} heute fällig"
+],
+"315": [
+"Cards you remember come back later and later (1, 2, 4, 8… days); the ones you forget come back tomorrow.",
+"Karten, die du weißt, kommen immer später wieder (1, 2, 4, 8 … Tage); vergessene kommen morgen wieder."
+],
+"316": [
+"Start reviewing",
+"Wiederholung starten"
+],
+"317": [
+"Review finished! Well done.",
+"Wiederholung fertig! Gut gemacht."
+],
+"318": [
+"Back",
+"Zurück"
+],
+"319": [
+"Expression",
+"Ausdruck"
+],
+"320": [
+"What is it in German? Say it out loud, then reveal the answer.",
+"Wie heißt das auf Deutsch? Sag es laut und deck dann die Antwort auf."
+],
+"321": [
+"Fix the mistake ·",
+"Korrigiere den Fehler ·"
+],
+"322": [
+"How does it become correct? Say it, then reveal the answer.",
+"Wie wird es richtig? Sag es und deck dann die Antwort auf."
+],
+"323": [
+"Pronounce",
+"Aussprechen"
+],
+"324": [
+"I didn't remember",
+"Nicht gewusst"
+],
+"325": [
+"I remembered",
+"Gewusst"
+],
+"326": [
+"Show the answer",
+"Antwort zeigen"
+],
+"327": [
+"You mastered all your saved mistakes. Talk more so new ones show up.",
+"Du hast alle gespeicherten Fehler gemeistert. Sprich mehr, damit neue auftauchen."
+],
+"328": [
+"No saved mistakes yet. Start a conversation first.",
+"Noch keine gespeicherten Fehler. Starte zuerst ein Gespräch."
+],
+"329": [
+"Mistake",
+"Fehler"
+]
+}

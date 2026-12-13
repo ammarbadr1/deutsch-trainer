@@ -15,7 +15,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let toastT;
 const NF={jumla:['جملة واحدة','جملتان','جمل','جملة'],yawm:['يوم واحد','يومان','أيام','يوماً'],tamrin:['تمرين واحد','تمرينان','تمارين','تمريناً'],kalima:['كلمة واحدة','كلمتان','كلمات','كلمة'],khata:['خطأ واحد','خطآن','أخطاء','خطأً'],daqiqa:['دقيقة واحدة','دقيقتان','دقائق','دقيقة'],bitaqa:['بطاقة واحدة','بطاقتان','بطاقات','بطاقة'],marra:['مرة واحدة','مرتان','مرات','مرة'],wahda:['وحدة واحدة','وحدتان','وحدات','وحدة'],nuqta:['نقطة واحدة','نقطتان','نقاط','نقطة'],saa:['ساعة واحدة','ساعتان','ساعات','ساعة'],shahr:['شهر واحد','شهران','أشهر','شهراً']};
-const n=(x,k)=>{const f=NF[k];x=Math.round(x);if(x===1)return f[0];if(x===2)return f[1];const m=x%100;return x+' '+(m>=3&&m<=10?f[2]:f[3])};
+const n=(x,k)=>{if(window.DT&&window.DT.n&&window.DT.n!==n)return window.DT.n(x,k);const f=NF[k];x=Math.round(x);if(x===1)return f[0];if(x===2)return f[1];const m=x%100;return x+' '+(m>=3&&m<=10?f[2]:f[3])};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)};
 
 /* ---------- content ---------- */
@@ -150,11 +150,11 @@ const P=()=>S.profile||{name:'',goals:[],other:'',prof:'',level:'A2',goal:10,nee
 const profGoals=()=>P().goals.map(id=>GOALS.find(g=>g.id===id)).filter(Boolean);
 function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.topics)if(!t.includes(x))t.push(x);return t}
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
-const personaGeneric=()=>'Die Lernerin hat Arabisch als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).';
+const personaGeneric=()=>'Die Lernerin hat '+(window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch')+' als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).';
 const personaFor=shared=>shared?personaGeneric():persona();
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${p.name||'(Name unbekannt)'}, Muttersprache Arabisch, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
+  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -189,6 +189,9 @@ const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.las
 async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false}={}){
   if(!S.key)throw{code:'no_key'};
   if(!neutral&&(S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
+  const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
+  if(UL==='en')prompt+='\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.';
+  else if(UL==='de')prompt+=`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`;
   const model=mOverride||S.model||'gemini-flash-lite-latest';
   const known=store.get('dt_think_v1',{});let res,j;
   for(let i=known[model]||0;i<THINK.length;i++){
@@ -312,7 +315,7 @@ function fixCard(r,{pron=true}={}){
   }
   return{card,cs};
 }
-const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|woertlich|andere","bridge_ar":"nur bei woertlich (wörtlich aus dem Arabischen gedacht: arabische Struktur, Lehnübersetzung, arabische Redewendung): warum man das auf Deutsch anders denkt, 1 Satz Arabisch; sonst leer"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
+const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|woertlich|andere","bridge_ar":"nur bei woertlich (wörtlich aus der Muttersprache gedacht: deren Satzstruktur, Lehnübersetzung, Redewendung): warum man das auf Deutsch anders denkt, 1 Satz Arabisch; sonst leer"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
 const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
 
 /* ---------- backup ---------- */

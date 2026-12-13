@@ -1,0 +1,206 @@
+{
+"أكملي:": [
+"Continue:",
+"Weiter:"
+],
+"ارجعي إلى:": [
+"Back to:",
+"Zurück zu:"
+],
+"إخفاء": [
+"Hide",
+"Ausblenden"
+],
+"النص الأصلي": [
+"Original text",
+"Originaltext"
+],
+"لم يُسجَّل مصدر لهذه الكلمة": [
+"No source was recorded for this word",
+"Für dieses Wort wurde keine Quelle gespeichert"
+],
+"النص الأصلي لم يعد محفوظاً": [
+"The original text is no longer saved",
+"Der Originaltext ist nicht mehr gespeichert"
+],
+"الجملة:": [
+"Sentence:",
+"Satz:"
+],
+"افتحي المصدر": [
+"Open the source",
+"Quelle öffnen"
+],
+"المعجم": [
+"Dictionary",
+"Wörterbuch"
+],
+"لم أجد ترجمة.": [
+"No translation found.",
+"Keine Übersetzung gefunden."
+],
+"اكتبي كلمة بالألمانية أو بالعربية أو بالإنجليزية": [
+"Type a word in German, Arabic or English",
+"Gib ein Wort auf Deutsch, Arabisch oder Englisch ein"
+],
+"من الألمانية": [
+"From German",
+"Aus dem Deutschen"
+],
+"إلى الألمانية": [
+"Into German",
+"Ins Deutsche"
+],
+"كلمة ألمانية: تفتح في معجم DE-DE-AR. كلمة عربية أو إنجليزية: تُترجَم إلى الألمانية. ويمكنكِ تحديد أي كلمة في التطبيق ثم الضغط على «ترجمي».": [
+"A German word opens in the DE-DE-AR dictionary. An Arabic or English word is translated into German. You can also select any word in the app and tap “Translate”.",
+"Ein deutsches Wort öffnet sich im DE-DE-AR-Wörterbuch. Ein arabisches oder englisches Wort wird ins Deutsche übersetzt. Du kannst auch jedes Wort in der App markieren und auf „Übersetzen“ tippen."
+],
+"بحثتِ مؤخراً": [
+"Recent searches",
+"Zuletzt gesucht"
+],
+"ترجمي:": [
+"Translate:",
+"Übersetzen:"
+],
+"إظهار النص الآن ينهي التمرين، وتُحسب الأسئلة التي لم تُجيبي عنها ({0}) خاطئة. هل تريدين المتابعة؟": [
+"Showing the text now ends the exercise, and the questions you haven't answered ({0}) count as wrong. Continue?",
+"Wenn du den Text jetzt zeigst, endet die Übung, und unbeantwortete Fragen ({0}) zählen als falsch. Fortfahren?"
+],
+"إظهار النص الآن ينهي التمرين وتُصحَّح إجاباتكِ كما هي. هل تريدين المتابعة؟": [
+"Showing the text now ends the exercise and your answers are graded as they are. Continue?",
+"Wenn du den Text jetzt zeigst, endet die Übung und deine Antworten werden so bewertet. Fortfahren?"
+],
+"هذا الدرس لم يعد في مكتبتكِ": [
+"This lesson is no longer in your library",
+"Diese Lektion ist nicht mehr in deiner Bibliothek"
+],
+"قرأتِه وتحقّقتِ من فهمه ✓": [
+"Read and comprehension checked ✓",
+"Gelesen und Verständnis geprüft ✓"
+],
+"قرأتُه: تحقّقي من فهمي": [
+"I've read it: check my understanding",
+"Gelesen: Verständnis prüfen"
+],
+"أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً": [
+"Answer the comprehension questions so the text counts as read",
+"Beantworte die Verständnisfragen, damit der Text als gelesen zählt"
+],
+"راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً": [
+"Review the text, then redo the questions so it counts as read",
+"Lies den Text noch einmal und wiederhole die Fragen, damit er als gelesen zählt"
+],
+"اختبار التحدّث": [
+"Speaking check",
+"Sprechtest"
+],
+"اختبار الكفاءة": [
+"Competence check",
+"Kompetenztest"
+],
+"قصة:": [
+"Story:",
+"Geschichte:"
+],
+"قبل {0}": [
+"{0} ago",
+"vor {0}"
+],
+"الأقسام الرئيسية": [
+"Main sections",
+"Hauptbereiche"
+],
+"تعلّمي": [
+"Learn",
+"Lernen"
+],
+"تكلّمي": [
+"Speak",
+"Sprechen"
+],
+"راجعي": [
+"Review",
+"Wiederholen"
+],
+"تقدّمي": [
+"Progress",
+"Fortschritt"
+],
+"{0} للمراجعة": [
+"{0} to review",
+"{0} zu wiederholen"
+],
+"لا بطاقات مستحقّة اليوم. لديكِ {0}، وستعود كل واحدة في موعدها.": [
+"No cards due today. You have {0}, and each one comes back on time.",
+"Heute sind keine Karten fällig. Du hast {0}, jede kommt zur richtigen Zeit wieder."
+],
+"لغة الواجهة": [
+"Interface language",
+"Sprache der Oberfläche"
+],
+"لغتي الأم": [
+"My native language",
+"Meine Muttersprache"
+],
+"تُكتب الشروحات والتصحيحات والترجمات بلغة الواجهة.": [
+"Explanations, corrections and translations are written in the interface language.",
+"Erklärungen, Korrekturen und Übersetzungen erscheinen in der Sprache der Oberfläche."
+],
+"لغة أخرى": [
+"Another language",
+"Andere Sprache"
+],
+"اكتبي اسم لغتكِ": [
+"Type the name of your language",
+"Gib den Namen deiner Sprache ein"
+],
+"تغيير اللغة يعيد تحميل التطبيق.": [
+"Changing the language reloads the app.",
+"Ein Sprachwechsel lädt die App neu."
+],
+"اللغة": [
+"Language",
+"Sprache"
+],
+"اكتشفتِ {0} من {1}": [
+"You discovered {0} of {1}",
+"{0} von {1} entdeckt"
+],
+"كلمة": [
+"Word",
+"Wort"
+],
+"تمارين": [
+"Exercises",
+"Übungen"
+],
+"دقائق": [
+"minutes",
+"Minuten"
+],
+"جمل": [
+"sentences",
+"Sätze"
+],
+"كلمات": [
+"words",
+"Wörter"
+],
+"أخطاء": [
+"mistakes",
+"Fehler"
+],
+"أيام": [
+"days",
+"Tage"
+],
+"بطاقات": [
+"cards",
+"Karten"
+],
+"مرة واحدة": [
+"once",
+"einmal"
+]
+}

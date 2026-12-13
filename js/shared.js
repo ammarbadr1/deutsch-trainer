@@ -76,7 +76,7 @@ function bump(k){const s=stats();s[k]=(s[k]||0)+1;store.set('dt_shared_stats_v1'
 /* get-or-generate. gen(shared) must build a neutral prompt when shared===true. */
 async function cached(kind,key,level,gen,{title='',src='',personal=false,variant=0}={}){
   if(personal||!enabled())return gen(false);
-  const k=variant?`${key}#${variant}`:key;
+  const UL=D.lang?D.lang():'ar';const k=(variant?`${key}#${variant}`:key)+(UL!=='ar'?'@'+UL:'');
   try{const hit=await get(kind,k,level);if(hit){bump('reused');Object.defineProperty(hit.data,'_shared',{value:{id:hit.id,created:hit.created,reused:true},enumerable:false});return hit.data}}catch(e){console.warn('shared get',e)}
   const data=await gen(true);
   try{const id=await Promise.race([put(kind,k,level,data,{title,src}),new Promise(r=>setTimeout(()=>r(null),5000))]);if(id)Object.defineProperty(data,'_shared',{value:{id,created:new Date().toISOString(),reused:false},enumerable:false,configurable:true})}catch(e){console.warn('shared put',e)}
@@ -101,7 +101,7 @@ D.communityView=(el,{onOpen}={})=>{
   async function load(){list0.replaceChildren(h('div',{class:'typing',text:'أحمّل…'}));
     try{const xs=await list(kind,{level});
       list0.replaceChildren(...(xs.length?xs.map(x=>h('div',{class:'wk'},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('b',{text:x.title||x.key}),h('span',{class:'badge de',text:x.level})),
-        h('p',{class:'why',style:'margin:4px 0'},`${KINDS[x.kind]||x.kind}${x.created?' · '+new Date(x.created).toLocaleDateString('ar'):''}`),
+        h('p',{class:'why',style:'margin:4px 0'},`${KINDS[x.kind]||x.kind}${x.created?' · '+new Date(x.created).toLocaleDateString(D.locale?D.locale():'ar'):''}`),
         h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{Object.defineProperty(x.data,'_shared',{value:{id:x.id,created:x.created,reused:true},enumerable:false,configurable:true});bump('reused');onOpen&&onOpen(x)}})))):[h('div',{class:'empty',text:'لا شيء هنا بعد. كل درس يولّده أي مستخدم يُضاف تلقائياً.'})]));
     }catch(e){list0.replaceChildren(h('div',{class:'empty',text:'تعذّر الاتصال بمكتبة المجتمع.'}))}}
   const s=stats();

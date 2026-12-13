@@ -71,7 +71,7 @@ function overview(){
     h('div',{class:'stats'},h('div',{class:'stat hot'},h('b',{text:due.length}),h('span',{text:'للمراجعة الآن'})),h('div',{class:'stat'},h('b',{text:weak.length}),h('span',{text:'ضعيفة'})),h('div',{class:'stat'},h('b',{text:isNaN(strength)?'—':strength+'%'}),h('span',{text:'قوة الذاكرة الآن'}))),
     h('p',{class:'why',text:'التطبيق يحسب لكل كلمة وخطأ احتمال أن تتذكّريه الآن، ويطلب المراجعة قبل أن ينخفض الاحتمال تحت 90%. ما تتقنينه يبتعد موعده، وما تنسينه يعود سريعاً.'}),
     h('h3',{text:'توقّع المراجعات (7 أيام)',style:'margin:12px 0 6px'}),
-    h('div',{class:'week',style:'height:110px'},fc.map((v,i)=>{const dt=new Date(Date.now()+i*DAY);return h('div',{class:'day'},h('small',{text:v||''}),h('i',{class:i===0&&v?'on':'',style:`height:${Math.max(3,v/mx*100)}%`}),h('span',{text:DN[i]||dt.toLocaleDateString('ar',{weekday:'short'})}))})),
+    h('div',{class:'week',style:'height:110px'},fc.map((v,i)=>{const dt=new Date(Date.now()+i*DAY);return h('div',{class:'day'},h('small',{text:v||''}),h('i',{class:i===0&&v?'on':'',style:`height:${Math.max(3,v/mx*100)}%`}),h('span',{text:DN[i]||dt.toLocaleDateString(D.locale?D.locale():'ar',{weekday:'short'})}))})),
     risky.length?h('div',{},h('h3',{text:'قد تنسينها قريباً',style:'margin:14px 0 6px'}),h('div',{class:'crit'},risky.map(it=>{const m=M(it.x),r=Math.round(R(m)*100);return h('div',{class:'crow'},de('b',label(it)),h('div',{class:'bar'},h('i',{style:`width:${r}%;background:${r<80?'var(--red)':r<90?'#e0a800':'var(--ok)'}`})),h('span',{text:r+'%'}))}))):null,
     h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',disabled:!due.length&&!weak.length,text:due.length?`ابدئي المراجعة (${due.length})`:'لا شيء مستحق الآن',onclick:()=>start(due.length?due:weak)}),

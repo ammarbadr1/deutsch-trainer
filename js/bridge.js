@@ -9,6 +9,8 @@ const KEY='dt_bridge_v1';
 const st=()=>store.get(KEY,{log:[],seen:{}});
 const put=x=>store.set(KEY,x);
 const lvl=()=>D.skillLevel?D.skillLevel('speak'):(D.P().level||'A2');
+const NL=()=>D.nativeName?D.nativeName():'Arabisch';const isAr=()=>!D.native||D.native()==='ar';
+const ausNL=()=>({Arabisch:'aus dem Arabischen',Englisch:'aus dem Englischen'})[NL()]||'aus der Muttersprache';
 const lvIdx=()=>Math.max(0,LV.indexOf(lvl()));
 
 /* ---------- Denk-Index (thinking in German) ---------- */
@@ -69,15 +71,15 @@ function compareView(pre){
   async function run(){const q=inp.value.trim();if(!q){inp.focus();return}if(!S.key){toast(D.failMsg({code:'no_key'}));return}
     go.disabled=true;out.replaceChildren(h('div',{class:'typing',text:'أقارن بين اللغات…'}));
     const personal=!!ctx.value.trim();
-    const gen=shared=>D.ask(`${D.personaFor(shared)} Du bist eine Sprachbrücke zwischen Arabisch, Deutsch und Englisch für Niveau ${lvl()}. Eingabe: """${q}"""${ctx.value.trim()?` Situation: ${ctx.value.trim()}`:''}
+    const gen=shared=>D.ask(`${D.personaFor(shared)} Du bist eine Sprachbrücke zwischen ${NL()}, Deutsch und Englisch für Niveau ${lvl()}. Eingabe: """${q}"""${ctx.value.trim()?` Situation: ${ctx.value.trim()}`:''}
 Erkläre nicht nur die Übersetzung, sondern das Denken dahinter. Gib NUR JSON:
-{"input_lang":"ar|de|en","literal":"wörtliche Übersetzung (arabische/englische Eingabe → wörtlich ins Deutsche; deutsche Eingabe → wörtlich ins Arabische)","literal_ok":false,"why_literal_ar":"warum die wörtliche Übersetzung nicht funktioniert oder seltsam klingt (1–2 Sätze); leer wenn sie funktioniert","natural":[{"de":"natürlicher deutscher Ausdruck","register":"neutral|formell|umgangssprachlich|herzlich","when_ar":"wann man ihn benutzt"}],"arabic":{"fusha":"","dialect":"levantinisch/syrisch, falls passend"},"english":"","compare_ar":"welches Bild oder Konzept benutzt jede der drei Sprachen (2–3 Sätze)","culture_ar":"kultureller Unterschied, sonst leer","think_ar":"wie man auf Deutsch über diese Situation denkt – ein Denkmuster, das sie übernehmen kann","examples":[{"de":"","ar":""}],"practice":{"situation_ar":"kleine Situation, in der sie den Ausdruck benutzen soll","answer_de":"mögliche Antwort"}}
+{"input_lang":"ar|de|en","literal":"wörtliche Übersetzung (Eingabe in ${NL()}/Englisch → wörtlich ins Deutsche; deutsche Eingabe → wörtlich ins ${NL()})","literal_ok":false,"why_literal_ar":"warum die wörtliche Übersetzung nicht funktioniert oder seltsam klingt (1–2 Sätze); leer wenn sie funktioniert","natural":[{"de":"natürlicher deutscher Ausdruck","register":"neutral|formell|umgangssprachlich|herzlich","when_ar":"wann man ihn benutzt"}],"arabic":${isAr()?'{"fusha":"","dialect":"levantinisch/syrisch, falls passend"}':`{"fusha":"Entsprechung auf ${NL()}","dialect":""}`},"english":"","compare_ar":"welches Bild oder Konzept benutzt jede der drei Sprachen (2–3 Sätze)","culture_ar":"kultureller Unterschied, sonst leer","think_ar":"wie man auf Deutsch über diese Situation denkt – ein Denkmuster, das sie übernehmen kann","examples":[{"de":"","ar":""}],"practice":{"situation_ar":"kleine Situation, in der sie den Ausdruck benutzen soll","answer_de":"mögliche Antwort"}}
 natural: 1–4 Einträge, vom häufigsten zum seltensten; examples: 2–3 auf Niveau ${lvl()}.`,{temp:.4,neutral:shared});
     try{const r=D.shared?await D.shared.cached('bridge',norm(q),lvl(),gen,{title:q,personal}):await gen(false);
       out.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,compareCard(q,r));
     }catch(e){out.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}finally{go.disabled=false}}
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'جسر بين اللغات'}),h('p',{style:'margin:0',text:'لا نكتفي بالترجمة الحرفية: نرى كيف تعبّر كل لغة عن الفكرة نفسها، ولماذا تفشل الترجمة كلمة بكلمة، وكيف يفكّر الألماني في الموقف.'})),
-    inp,ctx,h('div',{class:'chips'},EX_CHIPS.map(c=>h('button',{class:'chip',type:'button',text:c,onclick:()=>{inp.value=c;run()}}))),h('div',{class:'acts'},go),out,todayCard());
+    inp,ctx,h('div',{class:'chips'},EX_CHIPS.map(c=>h('button',{class:'chip',type:'button',text:c,onclick:ev=>{inp.value=ev.currentTarget.textContent;run()}}))),h('div',{class:'acts'},go),out,todayCard());
   if(pre){inp.value=pre;run()}
 }
 const REG_AR={neutral:'محايد',formell:'رسمي',umgangssprachlich:'عامّي',herzlich:'ودود'};
@@ -108,7 +110,7 @@ function practiceBox(q,r){
   return h('div',{class:'bsec'},h('h4',{text:'جرّبي بنفسكِ'}),h('p',{text:r.practice.situation_ar}),inp,h('div',{class:'acts'},b,h('button',{class:'mini',type:'button',text:'جواب ممكن',onclick:ev=>ev.currentTarget.replaceWith(de('span',r.practice.answer_de,'why'))})),res);
 }
 function todayCard(){
-  const x=st();const L=D.BRIDGE.L;const pool=L.filter(i=>!x.seen[i.id]&&LV.indexOf(i.lv)<=lvIdx()+1);const it=(pool.length?pool:L)[Math.floor(Date.now()/864e5)%(pool.length||L.length)];
+  const x=st();const L=D.BRIDGE.L;const pool=L.filter(i=>!x.seen[i.id]&&LV.indexOf(i.lv)<=lvIdx()+1&&(isAr()||!['ar2de','think'].includes(i.cat)));const it=(pool.length?pool:L)[Math.floor(Date.now()/864e5)%(pool.length||L.length)];
   return h('div',{},h('h3',{text:'جسر اليوم',style:'margin:18px 0 6px'}),itemCard(it,true));
 }
 
@@ -120,7 +122,7 @@ function itemCard(it,open){
   const body=h('div',{class:'bbody'},
     it.lit?h('div',{class:'litbox'},h('span',{class:'tag',text:it.cat==='en'?'الفخّ الإنجليزي ✗':'حرفياً ✗'}),it.tl==='de'||it.cat==='en'?h('span',{class:'lit',dir:it.cat==='en'?'ltr':null,text:it.lit}):de('span',it.lit,'lit')):null,
     it.mean?h('p',{style:'margin:6px 0 0'},h('b',{text:'المعنى: '}),it.mean):null,
-    it.ar?h('p',{style:'margin:4px 0 0'},h('b',{text:'بالعربية: '}),it.ar):null,
+    it.ar&&isAr()?h('p',{style:'margin:4px 0 0'},h('b',{text:'بالعربية: '}),it.ar):null,
     it.en&&it.cat!=='en'?h('p',{style:'margin:4px 0 0'},h('b',{text:'بالإنجليزية: '}),h('span',{dir:'ltr',lang:'en',text:it.en})):null,
     (it.de||[]).length?h('div',{class:'natlist',style:'margin-top:6px'},it.de.map(x=>h('div',{class:'nat acts',style:'margin:0;align-items:baseline'},de('span',x),D.sayBtn(x.replace(/\(.*?\)/g,''))))):null,
     h('p',{class:'bnote',text:it.note}),
@@ -132,16 +134,16 @@ function itemCard(it,open){
 }
 function libView(){
   const C=D.BRIDGE.CATS;const q=h('input',{type:'search',dir:'auto',placeholder:'ابحثي: Feierabend، معلش، Gift…','aria-label':'بحث'});const list=h('div',{class:'blist'});
-  const render=()=>{const s=norm(q.value);const items=D.BRIDGE.L.filter(i=>(libCat==='all'||i.cat===libCat)&&(!s||norm([i.t,i.mean,i.ar,i.note,(i.de||[]).join(' '),i.lit].join(' ')).includes(s)));
+  const render=()=>{const s=norm(q.value);const items=D.BRIDGE.L.filter(i=>(isAr()||!['ar2de','think'].includes(i.cat))&&(libCat==='all'||i.cat===libCat)&&(!s||norm([i.t,i.mean,i.ar,i.note,(i.de||[]).join(' '),i.lit].join(' ')).includes(s)));
     const seen=st().seen;list.replaceChildren(...items.map(i=>{const c=itemCard(i,false);if(seen[i.id])c.classList.add('seen');return c}),items.length?null:h('div',{class:'empty',text:'لا نتائج. جرّبي «قارني» لأي عبارة.'}))};
   q.addEventListener('input',render);
-  const chips=h('div',{class:'chips'},[['all','الكل'],...Object.entries(C)].map(([k,t])=>h('button',{class:'chip',type:'button','aria-pressed':String(libCat===k),text:t,onclick:ev=>{libCat=k;[...ev.currentTarget.parentNode.children].forEach(c=>c.setAttribute('aria-pressed',String(c===ev.currentTarget)));render()}})));
+  const chips=h('div',{class:'chips'},[['all','الكل'],...Object.entries(C).filter(([k])=>isAr()||!['ar2de','think'].includes(k))].map(([k,t])=>h('button',{class:'chip',type:'button','aria-pressed':String(libCat===k),text:t,onclick:ev=>{libCat=k;[...ev.currentTarget.parentNode.children].forEach(c=>c.setAttribute('aria-pressed',String(c===ev.currentTarget)));render()}})));
   const seenN=Object.keys(st().seen).length;
-  area.replaceChildren(h('div',{class:'skillstat',text:`اكتشفتِ ${D.n(seenN,'wahda')} من ${D.BRIDGE.L.length}`}),q,chips,h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'اختبري نفسكِ',onclick:()=>libQuiz()})),list);
+  area.replaceChildren(h('div',{class:'skillstat',text:`اكتشفتِ ${seenN} من ${D.BRIDGE.L.length}`}),q,chips,h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'اختبري نفسكِ',onclick:()=>libQuiz()})),list);
   render();
 }
 function libQuiz(){
-  const L=D.BRIDGE.L.filter(i=>(libCat==='all'||i.cat===libCat)&&i.cat!=='culture');const pool=shuffle(L).slice(0,8);if(pool.length<3){toast('اختاري فئة فيها عناصر أكثر');return}
+  const L=D.BRIDGE.L.filter(i=>(libCat==='all'||i.cat===libCat)&&i.cat!=='culture'&&(isAr()||!['ar2de','think'].includes(i.cat)));const pool=shuffle(L).slice(0,8);if(pool.length<3){toast('اختاري فئة فيها عناصر أكثر');return}
   const items=pool.map(it=>{
     const others=shuffle(D.BRIDGE.L.filter(o=>o.id!==it.id&&o.cat===it.cat));
     if(it.cat==='idiom'||it.cat==='en')return{q:it.t,qLang:'de',instr:h('p',{class:'why',style:'margin:2px 0',text:it.cat==='en'?'ماذا تعني بالألمانية؟ انتبهي للفخّ الإنجليزي':'ماذا تعني هذه العبارة؟'}),opts:[{t:it.mean},...others.slice(0,2).map(o=>({t:o.mean}))],ans:0,why:it.note,say:it.ex};
@@ -176,18 +178,19 @@ async function trapMode(){
   const box=h('div');area.replaceChildren(back(),box);
   let items=null;
   if(S.key){box.replaceChildren(h('div',{class:'typing',text:'أجهّز الجمل…'}));
-    try{const r=await D.ask(`${D.persona()} Erstelle 6 Aufgaben gegen "Denken auf Arabisch", Niveau ${lvl()}. Jede Aufgabe: ein arabischer Alltagssatz (levantinisch oder Hocharabisch) und drei deutsche Varianten: "natural" (was Deutsche wirklich sagen), "literal" (eine typische wörtliche Übersetzung, die arabische Muttersprachler wirklich bilden – Lehnübersetzung oder arabische Struktur), "other" (eine andere unpassende Variante). Wähle verschiedene Bereiche: Gefühle, Höflichkeit, Zeit, Wohnen, Arbeit, Einkaufen. Gib NUR JSON: {"items":[{"ar":"","natural":"","literal":"","other":"","why_ar":"warum Deutsche es so sagen (1 Satz)"}]}`,{temp:.9});
+    try{const r=await D.ask(`${D.persona()} Erstelle 6 Aufgaben gegen "Denken in der Muttersprache (${NL()})", Niveau ${lvl()}. Jede Aufgabe: ein Alltagssatz auf ${NL()}${isAr()?' (levantinisch oder Hocharabisch)':''} und drei deutsche Varianten: "natural" (was Deutsche wirklich sagen), "literal" (eine typische wörtliche Übersetzung, die Muttersprachler von ${NL()} wirklich bilden – Lehnübersetzung oder arabische Struktur), "other" (eine andere unpassende Variante). Wähle verschiedene Bereiche: Gefühle, Höflichkeit, Zeit, Wohnen, Arbeit, Einkaufen. Gib NUR JSON: {"items":[{"ar":"","natural":"","literal":"","other":"","why_ar":"warum Deutsche es so sagen (1 Satz)"}]}`,{temp:.9});
       items=(r.items||[]).filter(x=>x.ar&&x.natural&&x.literal).map(x=>({q:x.ar,qLang:'ar',opts:[{t:x.natural,lang:'de'},{t:x.literal,lang:'de'},{t:x.other||'—',lang:'de'}],ans:0,why:x.why_ar,say:x.natural}))}
     catch(e){toast(D.failMsg(e))}}
-  if(!items||!items.length){const pool=shuffle(D.BRIDGE.L.filter(i=>(i.cat==='think'||i.cat==='ar2de')&&i.lit)).slice(0,6);
+  if((!items||!items.length)&&isAr()){const pool=shuffle(D.BRIDGE.L.filter(i=>(i.cat==='think'||i.cat==='ar2de')&&i.lit)).slice(0,6);
     items=pool.map(it=>{const o=shuffle(D.BRIDGE.L.filter(x=>x.id!==it.id&&x.de&&x.cat===it.cat))[0];const c=s=>s.replace(/\(.*?\)/g,'').trim();return{q:it.t.split('←')[0].trim(),qLang:'ar',opts:[{t:c(it.de[0]),lang:'de'},{t:it.lit,lang:'de'},{t:c(o.de[0]),lang:'de'}],ans:0,why:it.note,say:c(it.de[0])}})}
+  if(!items||!items.length){box.replaceChildren(h('div',{class:'empty',text:D.failMsg({code:'no_key'})}));return}
   items.forEach(x=>x.instr=instr('Welchen Satz würde eine Deutsche wirklich sagen?','أيّ جملة يقولها الألمان فعلاً؟'));
   mcRun(box,items,{mode:'trap',onDone:sc=>{D.gainXP&&D.gainXP(Math.round(sc/10))}});
 }
 
 async function reformMode(){
   if(!need())return;const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز الجمل…'}));
-  let r;try{r=await D.ask(`${D.persona()} Erstelle 5 deutsche Sätze auf Niveau ${lvl()}, wie sie Lernende mit Muttersprache Arabisch typischerweise bilden: verständlich, aber wörtlich aus dem Arabischen gedacht (arabische Struktur, Lehnübersetzung, arabische Redewendung, falsche Verbwahl wie "Ich bin kalt", "Mein Alter ist 30", "Ich habe gesagt ihm die Wahrheit"). Jeweils verschiedene Phänomene. Gib NUR JSON: {"items":[{"calque_de":"","arabic_source":"der arabische Gedanke dahinter (auf Arabisch)","natural_de":"","why_ar":"1 Satz"}]}`,{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let r;try{r=await D.ask(`${D.persona()} Erstelle 5 deutsche Sätze auf Niveau ${lvl()}, wie sie Lernende mit Muttersprache ${NL()} typischerweise bilden: verständlich, aber wörtlich ${ausNL()} gedacht (Struktur der Muttersprache, Lehnübersetzung, Redewendung, falsche Verbwahl wie "Ich bin kalt", "Mein Alter ist 30", "Ich habe gesagt ihm die Wahrheit"). Jeweils verschiedene Phänomene. Gib NUR JSON: {"items":[{"calque_de":"","arabic_source":"der Gedanke dahinter auf ${NL()}","natural_de":"","why_ar":"1 Satz"}]}`,{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
   area.lastChild.remove();
   const items=(r.items||[]).filter(x=>x.calque_de&&x.natural_de);const ins=[];const helps=items.map(()=>false);
   box.append(instr('So denkt man auf Arabisch. Schreib die Sätze so, wie Deutsche sie sagen.','هكذا يفكّر من يترجم من العربية. أعيدي كتابة الجمل كما يقولها الألمان.'));
@@ -211,7 +214,7 @@ async function defineMode(){
   const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز التعريفات…'}));
   const mine=shuffle([...S.words.values()].filter(w=>w.de&&w.de.split(' ').length<=3)).slice(0,6);
   let items=[];
-  if(S.key){try{const r=await D.ask(`Schreibe einfache deutsche Definitionen auf Niveau ${lvl()} (ohne das Wort selbst, ohne Wörter derselben Wortfamilie, ohne Arabisch). ${mine.length?`Nimm diese Wörter: ${mine.map(w=>w.de).join(', ')}${mine.length<6?` und ergänze nützliche Wörter auf Niveau ${lvl()} bis 6`:''}.`:`Wähle 6 nützliche Alltagswörter auf Niveau ${lvl()}.`} Gib NUR JSON: {"items":[{"word":"Grundform, bei Nomen mit Artikel","def_de":"","gap_de":"Beispielsatz, in dem das Wort durch ___ ersetzt ist","ar":"arabische Bedeutung"}]}`,{temp:.5});items=(r.items||[]).filter(x=>x.word&&x.def_de)}catch(e){toast(D.failMsg(e))}}
+  if(S.key){try{const r=await D.ask(`Schreibe einfache deutsche Definitionen auf Niveau ${lvl()} (ohne das Wort selbst, ohne Wörter derselben Wortfamilie, ohne Übersetzung). ${mine.length?`Nimm diese Wörter: ${mine.map(w=>w.de).join(', ')}${mine.length<6?` und ergänze nützliche Wörter auf Niveau ${lvl()} bis 6`:''}.`:`Wähle 6 nützliche Alltagswörter auf Niveau ${lvl()}.`} Gib NUR JSON: {"items":[{"word":"Grundform, bei Nomen mit Artikel","def_de":"","gap_de":"Beispielsatz, in dem das Wort durch ___ ersetzt ist","ar":"arabische Bedeutung"}]}`,{temp:.5});items=(r.items||[]).filter(x=>x.word&&x.def_de)}catch(e){toast(D.failMsg(e))}}
   if(!items.length){for(const w of mine){const e=(await D.dictLookup(w.de.replace(/^(der|die|das) /,'')))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de);if(s)items.push({word:w.de,def_de:s.de,gap_de:s.ex?s.ex.replace(new RegExp(w.de.replace(/^(der|die|das) /,''),'i'),'___'):'',ar:w.ar})}}
   area.lastChild.remove();
   if(!items.length){box.replaceChildren(h('div',{class:'empty',text:'أضيفي كلمات إلى بطاقاتكِ أو مفتاح Gemini أولاً.'}));return}
@@ -257,8 +260,8 @@ async function monoMode(){
   const arBtn=h('button',{class:'mini',type:'button',text:'بالعربية',onclick:()=>{help=true;arBtn.replaceWith(h('p',{class:'why',style:'margin:2px 0 0',text:qar}))}});
   const b=h('button',{class:'btn',type:'button',text:'أرسلي',onclick:async()=>{const t=inp.ta.value.trim();if(t.split(/\s+/).length<5){toast('اكتبي أو قولي جملتين على الأقل');return}inp.stop&&inp.stop();b.disabled=true;res.replaceChildren(h('div',{class:'typing',text:'أقرأ أفكاركِ الألمانية…'}));
     try{const r=await D.ask(`${D.persona()} Innerer Monolog auf Deutsch, Niveau ${lvl()}. Frage: ${qde} Text: """${t}"""
-1) Korrigiere Fehler. 2) Finde Stellen, an denen sie auf Arabisch gedacht und wörtlich übersetzt hat (arabische Satzstruktur, Lehnübersetzung, arabische Redewendung, falsche Verbwahl) – nur echte Fälle. 3) Schreibe eine kurze, warme Rückmeldung NUR auf einfachem Deutsch (Niveau ${lvl()}), mit einer Anschlussfrage, die zum Weiterdenken auf Deutsch anregt.
-Gib NUR JSON: {${D.CORR_SCHEMA},"corrected":"","interference":[{"arabic_thought":"der arabische Gedanke (auf Arabisch)","literal_de":"ihre Formulierung","natural_de":"wie Deutsche es sagen","why_ar":"1 Satz"}],"feedback_de":"","feedback_ar":"dieselbe Rückmeldung auf Arabisch","score":0} — score 0–100 für Verständlichkeit und Natürlichkeit. ${D.BETTER_RULE}`,{temp:.3});
+1) Korrigiere Fehler. 2) Finde Stellen, an denen sie in der Muttersprache (${NL()}) gedacht und wörtlich übersetzt hat (deren Satzstruktur, Lehnübersetzung, Redewendung, falsche Verbwahl) – nur echte Fälle. 3) Schreibe eine kurze, warme Rückmeldung NUR auf einfachem Deutsch (Niveau ${lvl()}), mit einer Anschlussfrage, die zum Weiterdenken auf Deutsch anregt.
+Gib NUR JSON: {${D.CORR_SCHEMA},"corrected":"","interference":[{"arabic_thought":"der Gedanke in der Muttersprache (auf ${NL()})","literal_de":"ihre Formulierung","natural_de":"wie Deutsche es sagen","why_ar":"1 Satz"}],"feedback_de":"","feedback_ar":"dieselbe Rückmeldung auf Arabisch","score":0} — score 0–100 für Verständlichkeit und Natürlichkeit. ${D.BETTER_RULE}`,{temp:.3});
       const{card,cs}=D.fixCard(r,{pron:false});cs.forEach(c=>D.addMistake(c));
       const inter=(r.interference||[]).filter(x=>x.literal_de&&x.natural_de);
       inter.forEach(x=>D.addMistake({wrong:x.literal_de,right:x.natural_de,explain_ar:x.why_ar,category:'woertlich'}));

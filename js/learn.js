@@ -129,7 +129,7 @@ function fail(e){area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)
 async function fromLink(u,seg){
   if(!S.key){toast(D.failMsg({code:'no_key'}));return}
   const yt=ytNorm(u);
-  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0`,D.P().level||'A2');if(hit){openShared(hit);return}}catch{}}
+  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,D.P().level||'A2');if(hit){openShared(hit);return}}catch{}}
   busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
   try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(!x||!x.text||x.text.split(/\s+/).length<15)throw{code:'empty',message:'لم أجد محتوى كافياً'};
     await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
@@ -176,14 +176,15 @@ async function fromText(src){
 }
 async function nextPart(l){
   const p=l.part+1;
-  if(l.url&&D.shared&&D.shared.enabled()){try{const hit=await D.shared.get('learn',`${l.url}|${l.seg||''}|${p}`,l.level);if(hit){openShared(hit);return}}catch{}}
+  if(l.url&&D.shared&&D.shared.enabled()){try{const hit=await D.shared.get('learn',`${l.url}|${l.seg||''}|${p}${LK()}`,l.level);if(hit){openShared(hit);return}}catch{}}
   const src=await idb.get(l.srcKey);if(!src||!src.parts){toast('المصدر الأصلي غير محفوظ على هذا الجهاز. أدخليه مرة أخرى.');return}
   busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);const pub=isPublic(src);
   try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
 }
 /* ---------------- community library ---------------- */
+const LK=()=>D.lang&&D.lang()!=='ar'?'@'+D.lang():'';
 const isPublic=src=>!!src.url&&(src.type==='youtube'||src.type==='web'||src.type==='pdf')&&/^https?:\/\//.test(src.url);
-function shareLesson(l){D.shared&&D.shared.enabled()&&D.shared.put('learn',`${l.url}|${l.seg||''}|${l.part}`,l.level,{type:l.type,title:l.title,url:l.url,seg:l.seg||'',part:l.part,partCount:l.partCount,lang:l.lang,lesson:l.lesson},{title:l.lesson.title_ar||l.title,src:l.url}).catch(e=>console.warn(e))}
+function shareLesson(l){D.shared&&D.shared.enabled()&&D.shared.put('learn',`${l.url}|${l.seg||''}|${l.part}${LK()}`,l.level,{type:l.type,title:l.title,url:l.url,seg:l.seg||'',part:l.part,partCount:l.partCount,lang:l.lang,lesson:l.lesson},{title:l.lesson.title_ar||l.title,src:l.url}).catch(e=>console.warn(e))}
 function openShared(x){const d=x.data;const ex=lessons().find(y=>y.url===d.url&&y.part===d.part&&(y.seg||'')===(d.seg||''));if(ex){cur=ex;renderLesson(ex);return}
   const l={id:'l'+Date.now().toString(36),srcKey:'',type:d.type,title:d.title,url:d.url,seg:d.seg||'',level:x.level,part:d.part||0,partCount:d.partCount||1,excerpt:'',lang:d.lang||'de',lesson:d.lesson,done:{},created:Date.now(),shared:x.id};
   saveLessons([...lessons(),l]);cur=l;D.act('read');renderLesson(l);toast('من مكتبة المجتمع: جاهز فوراً')}

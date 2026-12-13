@@ -124,7 +124,8 @@ function renderOnb(){
   const N=5;$('#onb-dots').replaceChildren(...[...Array(N)].map((_,i)=>h('i',{class:i<=onb.step?'on':''})));
   $('#onb-back').hidden=onb.step===0;$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
   if(onb.step===0){
-    body.append(h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
+    if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
+    body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
       h('input',{type:'text',id:'o-name',value:x.name,placeholder:'الاسم',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}),
       h('h2',{text:'كيف نخاطبك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))));
@@ -616,8 +617,9 @@ function koView(res,context,close){
     const ph=h('div',{class:'kpart'},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',head,'khead'),p.plural?h('span',{class:'de why',style:'margin:0',text:'Pl. '+p.plural}):null,p.ipa?h('span',{class:'de why',style:'margin:0',text:'['+p.ipa+']'}):null,h('span',{class:'badge',text:POS_AR[p.pos]||p.pos||''}),D.sayBtn(head)));
     const senses=(p.senses||[]).filter(s=>s.ar||s.de);
     const list=h('ol',{class:'ksenses'});
-    senses.forEach((s,i)=>{const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('span',{class:'kar',text:s.ar||'—'}),s.ar?addBtn(head,s.ar):null),
-      s.label?h('span',{class:'chip de',text:s.label}):null,s.de?de('div',s.de,'why'):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
+    const nat=!D.native||D.native()==='ar';
+    senses.forEach((s,i)=>{const mean=nat?s.ar:(s.de||s.ar);const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},nat?h('span',{class:'kar',text:s.ar||'—'}):de('span',s.de||'—','kar'),mean?addBtn(head,mean):null),
+      s.label?h('span',{class:'chip de',text:s.label}):null,nat&&s.de?de('div',s.de,'why'):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
       allSenses.push({li,s,head});list.append(li)});
     ph.append(list);
     if(senses.length>4)ph.append(h('button',{class:'mini',type:'button',text:`كل المعاني (${senses.length})`,onclick:ev=>{list.classList.add('all');ev.currentTarget.remove()}}));
@@ -760,10 +762,24 @@ $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal
 $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value}));
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
+function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}
+D.setLang=setLang;
+const langPick=fromOnb=>h('div',{class:'langpick',role:'group','aria-label':'لغة الواجهة'},Object.entries(D.LANGS).map(([k,t])=>h('button',{type:'button',class:'gopt','aria-pressed':String(D.lang()===k),'data-noi18n':'',lang:k,onclick:()=>setLang(k,fromOnb)},h('b',{text:t}))));
+function langCard(){
+  const c=$('#langCard');if(!c)return;const p=D.P();const cur=p.native||'ar';
+  const nat=h('select',{'aria-label':'لغتي الأم'},h('option',{value:'ar',text:'العربية','data-noi18n':''}),h('option',{value:'en',text:'English','data-noi18n':''}),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
+  const other=h('input',{type:'text',value:p.nativeOther||'',placeholder:'اكتبي اسم لغتكِ','aria-label':'اكتبي اسم لغتكِ',hidden:cur!=='other'});
+  nat.addEventListener('change',()=>{other.hidden=nat.value!=='other';D.saveProfile({...D.P(),native:nat.value})});
+  other.addEventListener('change',()=>D.saveProfile({...D.P(),native:'other',nativeOther:other.value.trim()}));
+  c.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'اللغة'}),h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(false),
+    h('p',{class:'hint',text:'تُكتب الشروحات والتصحيحات والترجمات بلغة الواجهة.'}),h('p',{class:'hint',text:'تغيير اللغة يعيد تحميل التطبيق.'}),
+    h('label',{class:'fld'},h('span',{text:'لغتي الأم'}),nat),other);
+}
 function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goal||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
+  langCard();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'f';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
@@ -776,7 +792,7 @@ $('#dictForm').addEventListener('submit',async e=>{e.preventDefault();const u=$(
   if(/\{w\}/.test(u)){toast('تمّ: سيظهر زر «افتحي في معجمي»');return}
   const m=await loadDict();toast(m?`تمّ تحميل القائمة: ${m.size} كلمة`:'تعذّر تحميل الملف. تأكّدي من الرابط وصيغة الملف.')});
 async function dictStatus(notify){const el=$('#dictStatus');if(!el)return;el.textContent='يتحقّق…';el.className='status';const ko=await dictKO();
-  if(ko){el.textContent=`متصل ✓ ${ko.entries.toLocaleString('ar')} مدخلاً`;el.className='status ok';if(notify)toast('المعجم متصل')}
+  if(ko){el.textContent=`متصل ✓ ${ko.entries.toLocaleString(D.locale?D.locale():'ar')} مدخلاً`;el.className='status ok';if(notify)toast('المعجم متصل')}
   else{el.textContent='غير متاح';el.className='status no';if(notify)toast('تعذّر الوصول إلى بيانات المعجم')}}
 
 /* =================== init =================== */
