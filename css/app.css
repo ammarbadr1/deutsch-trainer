@@ -524,3 +524,13 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .fixnote{margin:0;font-size:14px;color:var(--mut)}.fixnote b{color:var(--ink);font-weight:600}
 .mini.dispute{justify-self:start;margin-top:6px}
 .lesson .ex-row .verdict{border:1px solid var(--line)}
+
+/* dictionary flashcards */
+.fc .fhints{display:grid;gap:8px}
+.fc .fhint{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:18px;line-height:1.5}
+.fc .fhint.ar{font-weight:700}
+.fc mark.fmark{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px}
+.fc .fans{display:grid;gap:4px;padding-top:6px;border-top:1px solid var(--line)}
+.fc .fans .far{font-size:20px;font-weight:700}
+.fc .fbtns{justify-content:center;flex-wrap:wrap}
+.fc>.mini{align-self:center}
