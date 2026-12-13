@@ -242,5 +242,77 @@
  "{0} من {1}. راجعي وحداتكِ وتدرّبي أكثر، ثم أعيدي المحاولة.": [
   "{0} of {1}. Review your units, practise more, then try again.",
   "{0} von {1}. Wiederhole deine Einheiten, übe mehr und versuche es dann noch einmal."
+ ],
+ "بطاقة": [
+  "Card",
+  "Karte"
+ ],
+ "أعرفها تماماً": [
+  "I know it well",
+  "Kenne ich sicher"
+ ],
+ "أعرفها لكن لستُ متأكدة": [
+  "I think so, not sure",
+  "Glaube schon, bin unsicher"
+ ],
+ "لا أعرف": [
+  "I don't know",
+  "Weiß ich nicht"
+ ],
+ "لا أريد تعلّمها": [
+  "Don't learn this word",
+  "Dieses Wort nicht lernen"
+ ],
+ "عرفتها": [
+  "I knew it",
+  "Jetzt weiß ich es"
+ ],
+ "تلميح آخر": [
+  "Another hint",
+  "Noch ein Hinweis"
+ ],
+ "نعم، هذا ما قصدته": [
+  "Yes, that's what I meant",
+  "Ja, das meinte ich"
+ ],
+ "لا، أخطأت": [
+  "No, I was wrong",
+  "Nein, ich lag falsch"
+ ],
+ "بطاقاتي ({0})": [
+  "My cards ({0})",
+  "Meine Karten ({0})"
+ ],
+ "بطاقاتي": [
+  "My cards",
+  "Meine Karten"
+ ],
+ "لا بطاقات مستحقة الآن": [
+  "No cards due right now",
+  "Gerade sind keine Karten fällig"
+ ],
+ "مفرداتي": [
+  "My vocabulary",
+  "Mein Wortschatz"
+ ],
+ "لا كلمات جديدة اليوم بعد. اضغطي على أي كلمة ألمانية في النصوص لتدخل بطاقاتكِ.": [
+  "No new words today yet. Tap any German word in a text to add it to your cards.",
+  "Heute noch keine neuen Wörter. Tippe in einem Text auf ein deutsches Wort, dann kommt es in deine Karten."
+ ],
+ "الكلمات المعروفة: {0}": [
+  "Words you know: {0}",
+  "Bekannte Wörter: {0}"
+ ],
+ "الجرعة اليومية:": [
+  "Daily dose:",
+  "Tägliche Menge:"
+ ],
+ "كل يوم تنتقل إلى بطاقاتكِ كلماتٌ بحثتِ عنها، بقدر الجرعة اليومية، والأكثر بحثاً أولاً.": [
+  "Each day, words you looked up move into your cards, up to the daily dose, most looked-up first.",
+  "Jeden Tag kommen nachgeschlagene Wörter in deine Karten, so viele wie die tägliche Menge, die häufigsten zuerst."
+ ],
+ "كلمات اليوم: {0} من {1}": [
+  "Today's words: {0} of {1}",
+  "Wörter heute: {0} von {1}"
  ]
 }
