@@ -93,9 +93,9 @@ Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared});
 
 /* ---------------- UI ---------------- */
 const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'كتاب PDF',epub:'كتاب إلكتروني',audio:'بودكاست / صوت',text:'نص'};
-let view='home',cur=null;
-D.learnShow=()=>{view==='lesson'&&cur?renderLesson(cur):home()};
-D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:null);
+let view='home',cur=null,curRead=null,curText='';
+D.learnShow=()=>{view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
+D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:view==='reader'&&curRead?{title:'قراءة: '+curRead.title,ref:{t:'read',id:curRead.id}}:null);
 D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
 function home(){
@@ -104,7 +104,14 @@ function home(){
   const segIn=h('input',{type:'text',dir:'ltr',placeholder:'اختياري: 02:00–08:30','aria-label':'الدقائق'});
   const fileIn=h('input',{type:'file',accept:'.pdf,.epub,.txt,.md,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*,application/pdf,application/epub+zip,text/plain',hidden:true});
   const ta=h('textarea',{rows:'5',dir:'auto',placeholder:'الصقي هنا نصاً بالألمانية (أو بلغة أخرى وسيُحوَّل إلى الألمانية)…','aria-label':'نص'});
+  const rIn=h('textarea',{rows:'3',dir:'auto',placeholder:'الصقي رابط مقالة أو نصاً بالألمانية','aria-label':'رابط أو نص'});
+  const rs=reads().slice().reverse();
   a.append(
+    h('div',{class:'task-card reader-in'},h('h3',{text:'القارئ: اقرئي أي نص كما هو'}),h('p',{class:'why',style:'margin:0 0 6px',text:'كل كلمة تضغطين عليها تُترجم وتُحفظ جملتها لبطاقاتكِ، بلا تبسيط.'}),rIn,
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اقرئي',onclick:()=>readerStart(rIn.value)}))),
+    rs.length?h('div',{},h('h2',{class:'h2',text:'نصوصي المقروءة'}),h('div',{class:'weak reads'},rs.map(r=>h('div',{class:'wk'},de('b',r.title),
+      h('p',{class:'why',style:'margin:4px 0',text:`${new Date(r.created).toLocaleDateString(D.locale?D.locale():'ar')} · ${r.words} كلمة`}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اقرئي',onclick:()=>D.readerOpen(r.id)}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);home()}})))))):null,
     h('div',{class:'note'},h('h3',{text:'تعلّمي من أي شيء'}),h('p',{style:'margin:0',text:'أدخلي فيديو أو مقالة أو كتاباً أو بودكاست يهمّكِ، فيتحوّل إلى درس بمستواكِ: نص مبسّط، مفردات تدخل ذاكرتكِ، أسئلة فهم، تمارين، محادثة ومكالمة عن المحتوى، ومهمة كتابة.'})),
     h('div',{class:'task-card'},h('h3',{text:'رابط: فيديو YouTube أو مقالة أو PDF على الإنترنت'}),h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();const u=urlIn.value.trim();if(u)fromLink(u,segIn.value.trim())}},urlIn,h('button',{class:'btn',type:'submit',text:'حوّليه إلى درس'})),
       h('label',{class:'f',style:'max-width:260px'},'للفيديو الطويل: أيّ دقائق؟',segIn),h('p',{class:'hint',text:'الفيديو يجب أن يكون عاماً. المواقع التي تحتاج اشتراكاً لا يمكن قراءتها: الصقي نصها بدلاً من ذلك.'})),
@@ -182,6 +189,50 @@ async function nextPart(l){
   busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);const pub=isPublic(src);
   try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
 }
+/* ---------------- reader: a text or an article exactly as it is, every word tappable ---------------- */
+const RKEY='dt_reads_v1',reads=()=>store.get(RKEY,[]),saveReads=a=>store.set(RKEY,a.slice(-30));
+const URL_RE=/https?:\/\/[^\s"'<>]+/i;
+async function readerStart(input,title=''){
+  const s=String(input||'').trim();const m=s.match(URL_RE);
+  if(m&&s.split(/\s+/).length<=12){ // a link, alone or inside a short shared note
+    if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+    const url=m[0].replace(/[),.;]+$/,'');busy('أقرأ الصفحة…');
+    try{const x=await fromUrl(url,'');if(!x||!x.text||x.text.split(/\s+/).length<5)throw{code:'empty',message:'لم أجد محتوى كافياً'};
+      await readerSave({title:x.title||title||url,url,text:x.text,more:!!x.more})}catch(e){fail(e)}
+    return;
+  }
+  if(s.split(/\s+/).length<3){toast('الصقي نصاً أطول قليلاً');return}
+  await readerSave({title:title||s.split('\n')[0].slice(0,70),text:s});
+}
+async function readerSave(r){
+  const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
+  await idb.put('read_'+id,{text:r.text});const old=reads();for(const x of old.slice(0,Math.max(0,old.length+1-30)))idb.del('read_'+x.id);
+  saveReads([...old,meta]);D.act('read');renderReader(meta,r.text);
+}
+async function readerMore(meta,text){
+  if(!S.key){toast(D.failMsg({code:'no_key'}));return}busy('أقرأ الجزء التالي…');
+  try{const x=await fromUrl(meta.url,`ab der Stelle direkt nach: „${text.split(/\s+/).slice(-12).join(' ')}“`);if(!x||!x.text)throw{code:'empty'};
+    const t2=text+'\n\n'+x.text;const m2={...meta,more:!!x.more,words:t2.split(/\s+/).length};
+    await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
+}
+function renderReader(meta,text){
+  view='reader';curRead=meta;curText=text;const a=area();
+  a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
+    h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
+      meta.url?h('a',{href:meta.url,target:'_blank',rel:'noopener',class:'why',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null,
+      h('div',{class:'acts'},D.sayBtn(text.slice(0,3000),'استمعي للنص'),h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url})}})),
+      h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'}),
+      de('div',text,'text'),
+      meta.more?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'الجزء التالي',onclick:()=>readerMore(meta,text)})):null));
+  D.activityStart&&D.activityStart('learn','قراءة: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,text)});
+  a.scrollIntoView({block:'start'});
+}
+D.readerOpen=async id=>{const meta=reads().find(x=>x.id===id);const r=meta&&await idb.get('read_'+id);
+  if(!meta||!r){toast('هذا النص لم يعد محفوظاً');return}curRead=meta;curText=r.text;view='reader';D.show('learn')};
+/* shared to the installed app (Android share sheet): ?title=&text=&url= */
+{const q=new URLSearchParams(location.search);const t=q.get('text')||'',u=q.get('url')||'',ti=q.get('title')||'';
+  if(t||u){try{history.replaceState(null,'',location.pathname+'#learn')}catch{}setTimeout(()=>{D.show('learn');readerStart(u||t,ti)},60)}}
+
 /* ---------------- community library ---------------- */
 const LK=()=>D.lang&&D.lang()!=='ar'?'@'+D.lang():'';
 const isPublic=src=>!!src.url&&(src.type==='youtube'||src.type==='web'||src.type==='pdf')&&/^https?:\/\//.test(src.url);
