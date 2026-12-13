@@ -449,3 +449,10 @@ button.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 #br-area textarea,#st-area textarea{margin:6px 0}
 .shared-badge{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:6px 10px;border-radius:10px;background:var(--okbg);font-size:14px}
 #sharedCard textarea{font-size:14px;font-family:ui-monospace,monospace}
+
+/* words from "كلماتي" are highlighted everywhere (colour + dotted underline, not colour alone) */
+mark.kw{background:light-dark(#ffe680,#4d4000);color:inherit;border-radius:4px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  text-decoration:underline dotted 2px;text-decoration-color:light-dark(#7a6200,#ffd84d);text-underline-offset:4px}
+mark.kw.new{animation:kwflash 1.6s ease-out}
+@keyframes kwflash{0%{background:var(--gold);box-shadow:0 0 0 4px var(--gold)}60%{box-shadow:0 0 0 2px var(--gold)}100%{box-shadow:none}}
+@media print{mark.kw{background:none;text-decoration:underline}}

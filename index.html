@@ -277,6 +277,7 @@
     <div id="book"></div>
   </div>
   <div id="b-words" hidden>
+    <p class="hint">كل كلمة هنا تظهر <mark class="kw">مميّزة هكذا</mark> أينما وردت في نصوص التطبيق، حتى بصيغها المختلفة (ging ← gehen).</p>
     <form class="howbox" id="addWord">
       <input id="aw-de" class="de" dir="ltr" lang="de" placeholder="der Termin" aria-label="الكلمة بالألمانية">
       <input id="aw-ar" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية">
@@ -386,6 +387,7 @@
 <script src="js/bridge-data.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/stories.js"></script>
+<script src="js/highlight.js"></script>
 <script src="js/live.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
