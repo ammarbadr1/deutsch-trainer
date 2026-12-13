@@ -86,6 +86,9 @@ function addMistake(c){
 }
 const updateMistake=m=>{const o=S.mistakes.get(m.id);if(m.mastered&&!(o&&o.mastered))m={...m,masteredAt:Date.now()};S.mistakes.set(m.id,m);persistM()};
 const removeMistake=id=>{S.mistakes.delete(id);persistM()};
+/* noun gender from the dictionary's genus, else from the article the word was saved with: 'm'|'f'|'n'|null */
+const genderOf=(t,genus)=>({der:'m',die:'f',das:'n'})[String(genus||(String(t||'').match(/^(der|die|das)\s/i)||[])[1]||'').toLowerCase()]||null;
+const gcls=(t,genus)=>{const g=genderOf(t,genus);return g?' g-'+g:''};
 function addWord(w,kind='w'){
   if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
   const x={id,de:String(w.de).trim(),ar:String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};
@@ -351,7 +354,7 @@ function importAll(obj){
 }
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
-  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,skillAvg,sum,BADGES,
+  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   P,profGoals,goalTopics,topicText,persona,personaFor,deVoicesSafe,native,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

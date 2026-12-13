@@ -374,5 +374,49 @@
  "درس قصير": [
   "Short lesson",
   "Kurze Lektion"
+ ],
+ "مذكّر": [
+  "masculine",
+  "maskulin"
+ ],
+ "مؤنّث": [
+  "feminine",
+  "feminin"
+ ],
+ "محايد": [
+  "neuter",
+  "neutral"
+ ],
+ "ترجمات كلماتي": [
+  "Translations of my words",
+  "Übersetzungen meiner Wörter"
+ ],
+ "{0} من كلماتكِ المحفوظة بلا ترجمة عربية أو محفوظة بمعنى خاطئ.": [
+  "{0} of your saved words have no Arabic translation or a wrong meaning.",
+  "{0} deiner gespeicherten Wörter haben keine arabische Übersetzung oder eine falsche Bedeutung."
+ ],
+ "كل كلماتكِ المحفوظة لها ترجمة عربية.": [
+  "All your saved words have an Arabic translation.",
+  "Alle gespeicherten Wörter haben eine arabische Übersetzung."
+ ],
+ "حدّثي الترجمات": [
+  "Update translations",
+  "Übersetzungen aktualisieren"
+ ],
+ "أحدّث الترجمات…": [
+  "Updating translations…",
+  "Übersetzungen werden aktualisiert…"
+ ],
+ "حُدّثت الترجمات: {0}": [
+  "Translations updated: {0}",
+  "Aktualisierte Übersetzungen: {0}"
+ ],
+ "بقيت بلا ترجمة: {0}": [
+  "Still without translation: {0}",
+  "Noch ohne Übersetzung: {0}"
+ ],
+ "أضيفي مفتاح Gemini لتحديث الباقي.": [
+  "Add a Gemini key to update the rest.",
+  "Füge einen Gemini-Schlüssel hinzu, um den Rest zu aktualisieren."
  ]
 }
