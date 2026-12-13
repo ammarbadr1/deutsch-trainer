@@ -85,8 +85,9 @@ Inhalt:
 Regeln: Bleib inhaltlich treu, erfinde nichts dazu. Wähle Wortschatz, der im Inhalt wichtig UND für ihr Niveau und ihre Ziele nützlich ist. Beispielsätze möglichst aus dem Text.
 Gib NUR JSON:
 {"title_de":"","title_ar":"","summary_ar":"3 Sätze","source_level":"A1|A2|B1|B2|C1|C2","adapted_text_de":"Text auf Niveau ${lvl}, 150–350 Wörter, Absätze mit \\n","vocab":[{"de":"Nomen mit Artikel / Verb im Infinitiv","ar":"","example_de":""}],"expressions":[{"de":"","ar":""}],"grammar":[{"point_de":"aus der Liste","ar":"wie es im Text vorkommt","example_de":"Satz aus dem Text"}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}],"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}],"discussion_de":["offene Frage zum Inhalt"],"roleplay_de":"kurze Beschreibung einer Gesprächssituation zum Inhalt, in der du (Trainer) eine Rolle spielst","writing":{"situation_ar":"","situation_de":"","points_de":["",""]}}
-Mengen: vocab 12, expressions 4, grammar 2, questions 6 (4 mc, 2 tf), exercises 6 (zum Wortschatz der Lektion), discussion 4.
+Mengen: vocab 12, expressions 4, grammar 2, questions 6 (4 mc, 2 tf), exercises 6 (zum Wortschatz der Lektion, eindeutige Lösungen), discussion 4. ${D.GAP_RULE||''}
 Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared});
+  if(shared&&Array.isArray(r.exercises)&&D.checkExercises)try{r.exercises=(await D.checkExercises(r.exercises,{level:lvl,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}
   return r;
 }
 
@@ -194,6 +195,16 @@ function community(){view='community';const a=area();const box=h('div');a.replac
 function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
 
 /* ---------------- lesson view ---------------- */
+/* after a check: update badges in place, so the results and explanations stay on screen */
+function refresh(l){
+  const a=area(),L=l.lesson;
+  for(const d of a.querySelectorAll('details.lsec')){const k=d.dataset.k,sm=d.querySelector('summary');let b=sm&&sm.querySelector('.badge.m');if(!sm)continue;
+    if(l.done[k]==null){b&&b.remove();continue}
+    if(!b)sm.append(b=h('span',{class:'badge m'}));b.textContent=typeof l.done[k]==='number'?l.done[k]+'%':'✓'}
+  const rb=l.done.text!=null&&a.querySelector('details.lsec[data-k=text] [data-read]');if(rb)rb.replaceWith(h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}));
+  const need=['text','questions','exercises'].filter(k=>k!=='questions'||(L.questions||[]).length).filter(k=>k!=='exercises'||(L.exercises||[]).length);
+  if(need.every(k=>l.done[k]!=null))D.activityDone&&D.activityDone('learn');
+}
 function renderLesson(l,keep){
   const y=window.scrollY,opened=new Set([...area().querySelectorAll('details.lsec[open]')].map(d=>d.dataset.k));
   view='lesson';cur=l;const L=l.lesson,a=area();a.replaceChildren();
@@ -204,15 +215,16 @@ function renderLesson(l,keep){
   a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),l.shared&&D.sharedBadgeId?D.sharedBadgeId(l.shared):null,
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar||l.title}),de('p',L.title_de||'',''),h('p',{style:'opacity:.85;margin-top:6px',text:L.summary_ar||''})),
       h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
-    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
+    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button','data-read':'1',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'}),
       l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':''))):null)),
     sec('vocab','٢. المفردات',h('div',{},h('div',{class:'examples'},words.map(v=>h('div',{class:'exm'},h('div',{},de('b',v.de),h('span',{text:' — '+v.ar}),v.example_de?de('div',v.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(v.de),h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen&&D.graphOpen(v.de)}))))),
       (L.expressions||[]).length?h('div',{},h('h4',{text:'تعابير',style:'margin:12px 0 6px'}),h('div',{class:'examples'},L.expressions.map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de))))):null,
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل المفردات إلى ذاكرتي',onclick:e=>{let n=0;for(const v of words)if(D.addWord(v))n++;for(const x of L.expressions||[])if(D.addWord(x,'p'))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'vocab')}})))),
     (L.grammar||[]).length?sec('grammar','٣. القواعد في هذا المحتوى',h('div',{class:'examples'},L.grammar.map(g=>h('div',{class:'exm'},h('div',{},de('b',g.point_de),h('div',{class:'why',style:'margin:0',text:g.ar}),g.example_de?de('div',g.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>{mark(l,'grammar');D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:g.point_de,level:l.level,topic:`Inhalt: ${L.title_de}. ${L.adapted_text_de.slice(0,400)}`,title:'درس من: '+(L.title_ar||l.title),onDone:()=>{}}),0)}}))))):h('span'),
-    sec('questions','٤. أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc)=>{mark(l,'questions',sc);if(sc>=50){mark(l,'text');D.act('read')}else toast('راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً');D.addScore('read',sc,{lesson:l.id});setTimeout(()=>renderLesson(l,true),1500)}):h('p',{text:'—'})),
-    sec('exercises','٥. تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc)=>{mark(l,'exercises',sc);D.addScore('vocab',sc,{lesson:l.id});setTimeout(()=>renderLesson(l,true),1500)}):h('p',{text:'—'})),
+    sec('questions','٤. أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc,ok,{prev}={})=>{const wasRead=l.done.text!=null;mark(l,'questions',sc);if(sc>=50){mark(l,'text');if(!(prev&&wasRead))D.act('read')}else if(!prev)toast('راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً');if(prev)D.reviseScore('read',prev.sc,sc);else D.addScore('read',sc,{lesson:l.id});refresh(l)},{text:L.adapted_text_de,level:l.level,sharedId:l.shared}):h('p',{text:'—'})),
+    sec('exercises','٥. تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc,ok,n,rev)=>{mark(l,'exercises',sc);if(rev)D.reviseScore('vocab',rev.prev.sc,sc);else D.addScore('vocab',sc,{lesson:l.id});refresh(l)},
+      {level:l.level,sharedId:l.shared,onChecked:its=>{L.exercises=its;const ls=lessons();const x=ls.find(y=>y.id===l.id);if(x){x.lesson={...x.lesson,exercises:its};saveLessons(ls)}}}):h('p',{text:'—'})),
     sec('talk','٦. تحدّثي عن المحتوى',h('div',{},h('ol',{},(L.discussion_de||[]).map(q=>de('li',q))),h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'محادثة مكتوبة عنه',onclick:()=>talk(l,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية عنه',onclick:()=>talk(l,'live')})),
       h('p',{class:'hint',text:'المدرّب سيناقشكِ في المحتوى، ويطرح أسئلة تحتاجين فيها مفردات هذا الدرس.'}))),

@@ -133,6 +133,18 @@ function addScore(skill,score,extra={}){
   for(const f of scoreHooks)try{f(skill,score,extra)}catch(e){console.error(e)}
   emit();return a;
 }
+/* a disputed answer turned out right (or the item itself was faulty): update the score that was just recorded */
+function reviseScore(skill,prev,score){
+  score=Math.max(0,Math.min(100,Math.round(score)));prev=Math.round(prev);
+  for(let i=S.scores.length-1;i>=Math.max(0,S.scores.length-40);i--){const s=S.scores[i];
+    if(s.skill!==skill||s.score!==prev||Date.now()-(s.t||0)>12*3600e3)continue;
+    s.score=score;s.revised=true;store.set('dt_scores_v1',S.scores);gainXP(Math.round(score/10)-Math.round(prev/10));
+    const a=skill in SKILLS?adapt(skill):null;
+    if(a)setTimeout(()=>toast(a.up?`أحسنتِ! رفعنا صعوبة ${SKILLS[skill]} إلى ${a.to}`:`خفّفنا صعوبة ${SKILLS[skill]} إلى ${a.to} حتى تتقدّمي بثقة`),400);
+    const {skill:_s,score:_sc,...ex}=s;for(const f of scoreHooks)try{f(skill,score,{...ex,revised:true})}catch(e){console.error(e)}
+    emit();return true}
+  return false;
+}
 const skillAvg=skill=>{const xs=S.scores.filter(s=>s.skill===skill&&!s.pron).slice(-5);return xs.length?Math.round(xs.reduce((a,b)=>a+b.score,0)/xs.length):null};
 const sum=f=>Object.values(S.days).reduce((a,d)=>a+(d[f]||0),0);
 const BADGES=[
@@ -185,22 +197,23 @@ const EXAM=[
 /* ---------- Gemini ---------- */
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
+const THINK_DEEP=[{thinkingLevel:'medium'},{thinkingLevel:'low'},{thinkingBudget:2048},null]; // careful checks (exercise review, disputes)
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
-async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false}={}){
+async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
   if(!neutral&&(S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
   if(UL==='en')prompt+='\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.';
   else if(UL==='de')prompt+=`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`;
   const model=mOverride||S.model||'gemini-flash-lite-latest';
-  const known=store.get('dt_think_v1',{});let res,j;
-  for(let i=known[model]||0;i<THINK.length;i++){
-    const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(THINK[i])gc.thinkingConfig=THINK[i];
+  const known=store.get('dt_think_v1',{});let res,j;const TH=deep?THINK_DEEP:THINK,tk=deep?model+'|deep':model;
+  for(let i=known[tk]||0;i<TH.length;i++){
+    const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(TH[i])gc.thinkingConfig=TH[i];
     try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})})}
     catch{throw{code:'network'}}
     j=await res.json().catch(()=>({}));
-    if(res.status===400&&THINK[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
-    if(res.ok&&known[model]!==i){known[model]=i;store.set('dt_think_v1',known)}
+    if(res.status===400&&TH[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
+    if(res.ok&&known[tk]!==i){known[tk]=i;store.set('dt_think_v1',known)}
     break;
   }
   if(!res.ok)throw{code:res.status===429?'rate_limited':[400,401,403,404].includes(res.status)?'bad_key':'http',message:j.error&&j.error.message};
@@ -318,7 +331,7 @@ function importAll(obj){
 }
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
-  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,skillAvg,sum,BADGES,
+  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,skillAvg,sum,BADGES,
   P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
