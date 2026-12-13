@@ -227,13 +227,13 @@ async function readerMore(meta,text){
     await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
 }
 function renderReader(meta,text){
-  view='reader';curRead=meta;curText=text;const a=area();
+  view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');
   a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
     h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
       meta.url?h('a',{href:meta.url,target:'_blank',rel:'noopener',class:'why',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null,
-      h('div',{class:'acts'},D.sayBtn(text.slice(0,3000),'استمعي للنص'),h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url})}})),
+      h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url})}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'}),
-      de('div',text,'text'),
+      D.readAloud?D.readAloud(tEl,{key:'read_'+meta.id}):null,tEl,
       meta.more?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'الجزء التالي',onclick:()=>readerMore(meta,text)})):null));
   D.activityStart&&D.activityStart('learn','قراءة: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,text)});
   a.scrollIntoView({block:'start'});
@@ -273,11 +273,11 @@ function renderLesson(l,keep){
   const need=['text','questions','exercises'].filter(k=>k!=='questions'||(L.questions||[]).length).filter(k=>k!=='exercises'||(L.exercises||[]).length);
   if(need.every(k=>l.done[k]!=null))D.activityDone&&D.activityDone('learn');else D.activityStart&&D.activityStart('learn','درس: '+(L.title_ar||l.title),()=>{if(view!=='lesson'||cur!==l)renderLesson(l)});
   const sec=(k,title,body)=>h('details',{class:'lsec','data-k':k,open:keep?(opened.has(k)?'':null):(k==='text'?'':null)},h('summary',{},h('span',{text:title}),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
-  const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar);
+  const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar);const lTxt=h('div',{class:'text de'},L.adapted_text_de||'');
   a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),l.shared&&D.sharedBadgeId?D.sharedBadgeId(l.shared):null,
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar||l.title}),de('p',L.title_de||'',''),h('p',{style:'opacity:.85;margin-top:6px',text:L.summary_ar||''})),
       h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
-    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button','data-read':'1',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
+    sec('text','١. النص بمستواكِ',h('div',{},D.readAloud?D.readAloud(lTxt,{key:'lesson_'+l.id}):null,lTxt,h('div',{class:'acts'},l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button','data-read':'1',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'}),
       l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':''))):null)),
     sec('vocab','٢. المفردات',h('div',{},h('div',{class:'examples'},words.map(v=>h('div',{class:'exm'},h('div',{},de('b',v.de),h('span',{text:' — '+v.ar}),v.example_de?de('div',v.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(v.de),h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen&&D.graphOpen(v.de)}))))),

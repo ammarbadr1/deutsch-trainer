@@ -253,11 +253,12 @@ async function loadModels(){
 
 /* ---------- speech out ---------- */
 const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
-function speak(text,{rate,voice}={}){
+function speak(text,{rate,voice,onWord}={}){
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
+      if(onWord)u.onboundary=e=>{if(e.name==='word')onWord(e.charIndex,e.charLength||0)};
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
   });
 }
