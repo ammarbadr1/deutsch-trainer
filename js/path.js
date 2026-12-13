@@ -111,6 +111,8 @@ async function lessonView(area,{grammar,level,topic,title,extra='',onDone,varian
 table: 0–6 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen.
 Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared});
     const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
+    const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';
+    D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       (r.table||[]).length?h('div',{class:'examples'},r.table.map(t=>h('div',{class:'exm'},de('b',t.de),h('span',{text:t.ar})))):null,
       r.tip_ar?h('p',{class:'tip',text:r.tip_ar}):null),
@@ -119,7 +121,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared});
       exercisesBlock(r.exercises||[],(sc,ok,n)=>{
         area.append(h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
           h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}))));
-        D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
+        D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
       }));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   delete area.dataset.busy;

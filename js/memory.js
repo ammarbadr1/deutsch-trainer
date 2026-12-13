@@ -110,7 +110,7 @@ function renderQ(){
   const done=(ok,g,extra)=>{
     if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
     function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget))}
-    fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null)),adjRow,
+    fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null)),adjRow,
       h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;renderQ()}}));
   };
   const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};

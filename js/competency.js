@@ -45,7 +45,7 @@ D.onScore((skill,score,extra)=>{
   if(extra&&extra.story&&(skill==='write'||skill==='speak'))practice('adapt',score,lvl,.6);
   if(skill==='speak'&&!(extra&&extra.pron)){practice('speak',score,lvl,extra&&extra.live?1.3:1);if(extra&&(extra.live||extra.exam==='dtz3'))practice('adapt',score,lvl,.7)}
 });
-function check(dim,theta,details){const c=load();const d=c.dims[dim];const prior=d.checks.length||!d.seed?d.theta:theta;push(c,dim,d.checks.length?0.3*prior+0.7*theta:0.15*prior+0.85*theta);d.checks.push({t:Date.now(),theta:+theta.toFixed(2),details});d.seed=false;if(d.checks.length>30)d.checks=d.checks.slice(-30);save(c);D.addScore(dim==='adapt'?'speak':dim,Math.round(Math.min(100,theta/6*100)),{comp:true,dim});D.gainXP(25)}
+function check(dim,theta,details){D.activityDone&&D.activityDone('progress');const c=load();const d=c.dims[dim];const prior=d.checks.length||!d.seed?d.theta:theta;push(c,dim,d.checks.length?0.3*prior+0.7*theta:0.15*prior+0.85*theta);d.checks.push({t:Date.now(),theta:+theta.toFixed(2),details});d.seed=false;if(d.checks.length>30)d.checks=d.checks.slice(-30);save(c);D.addScore(dim==='adapt'?'speak':dim,Math.round(Math.min(100,theta/6*100)),{comp:true,dim});D.gainXP(25)}
 const thetaFrom=(level,sub)=>{const i=Math.max(0,LV.indexOf(String(level).slice(0,2)));const s=Math.max(1,Math.min(3,+sub||+(String(level).split('.')[1])||2));return i+(s-.5)/3};
 
 /* =================== views =================== */
@@ -101,7 +101,7 @@ const need=()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return false}return
 
 /* 1) speaking: 60–90 s spontaneous monologue, local fluency metrics + Gemini rubric */
 async function speakCheck(){
-  if(!need())return;if(!D.rec){toast('افتحي تبويب النطق مرة واحدة أولاً');return}
+  if(!need())return;D.activityStart&&D.activityStart('progress','اختبار التحدّث');if(!D.rec){toast('افتحي تبويب النطق مرة واحدة أولاً');return}
   const lv=curLv('speak');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موضوعاً…'}));
   let task;try{task=await D.ask(`${D.persona()} Erstelle eine Sprechaufgabe für einen freien Monolog (60–90 Sekunden), die Niveau ${lv} und eine Stufe darüber sichtbar macht. Thema aus ihrem Alltag oder ihren Zielen, aber nicht auswendig lernbar. Gib NUR JSON: {"task_ar":"","task_de":"","points_de":["3 Leitpunkte"]}`,{temp:.9})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
   const time=h('span',{class:'calltime de',text:'0 s'}),status=h('p',{class:'callstate',text:'خذي 20 ثانية للتفكير، ثم اضغطي وتكلّمي دون توقّف طويل'});
@@ -131,7 +131,7 @@ Gib NUR JSON: {"audio_ok":true,"transcript":"","level":"A1|A2|B1|B2|C1|C2","sub"
 
 /* adaptive staged check (listening & reading) */
 async function staged(dim){
-  if(!need())return;const a=area();const st={L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
+  if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكفاءة');const a=area();const st={L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
   a.replaceChildren(back(),dim==='listen'?head('اختبار فهم المتحدّثين الأصليين','مقاطع بسرعة الكلام الطبيعية، مع لغة عامية وتردّد كما في الحياة. لا إبطاء، ويُسمح بالاستماع مرتين فقط. تصبح المقاطع أصعب أو أسهل حسب إجاباتكِ.'):head('اختبار القراءة','نصوص حقيقية الطابع تزداد صعوبة. نقيس الفهم وسرعة القراءة معاً.'));
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
@@ -171,7 +171,7 @@ Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","o
 
 /* writing: level-targeted task, CEFR rubric */
 async function writeCheck(){
-  if(!need())return;const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));
+  if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكتابة');const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));
   let t;try{t=await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe, die zwischen ${lv} und ${nx} trennt (realistische Kommunikationssituation, 3–4 Leitpunkte, darunter einer, der eine Begründung oder Meinung verlangt). Gib NUR JSON: {"situation_ar":"","situation_de":"","points_de":[""],"words":"z. B. 80–120"}`,{temp:.8})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',rows:'9','aria-label':'نصّكِ'});const wc=h('div',{class:'wc'});ta.addEventListener('input',()=>wc.textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+' كلمة');
   const btn=h('button',{class:'btn',type:'button',text:'قيّمي مستواي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<25){toast('اكتبي 25 كلمة على الأقل');return}btn.disabled=true;btn.textContent='…';
@@ -185,7 +185,7 @@ Gib NUR JSON: {"level":"A1|A2|B1|B2|C1|C2","sub":1,"criteria":{"task":0,"coheren
 
 /* novel situations: unexpected role-play with a complication */
 async function adaptCheck(){
-  if(!need())return;const lv=curLv('adapt');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موقفاً جديداً…'}));
+  if(!need())return;D.activityStart&&D.activityStart('progress','اختبار المواقف الجديدة');const lv=curLv('adapt');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موقفاً جديداً…'}));
   const practiced=[...new Set(S.scores.map(s=>s.topic).filter(Boolean))].join(', ');
   let sc;try{sc=await D.ask(`${D.persona()} Erfinde eine realistische Alltagssituation in Deutschland, die sie wahrscheinlich NOCH NIE geübt hat (nicht: ${practiced||'—'}), mit einer unerwarteten Komplikation, die sie lösen muss (z. B. Missverständnis, Problem, Planänderung). Niveau ${lv}. Du spielst die andere Person.
 Gib NUR JSON: {"situation_ar":"Situation und ihr Ziel auf Arabisch","role_de":"wer du bist","goal_de":"ihr Ziel","complication_de":"die Komplikation, die du im 2. oder 3. Beitrag einbringst","opening_de":"dein erster Satz"}`,{temp:1})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
