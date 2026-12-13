@@ -531,3 +531,11 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 .trbtn:hover,.trbtn:focus-visible{opacity:1}
 .trbtn:disabled{opacity:.5;cursor:default}
 .trnote{flex-basis:100%;margin:2px 0 0;font-size:13px;color:light-dark(#166534,#86efac)}
+
+/* exercise hints */
+.hintbtn{margin-top:6px}
+.exhints:empty{display:none}
+.exhints{margin-top:4px;display:grid;gap:4px}
+.exhint{margin:0;padding:6px 10px;border-radius:8px;background:light-dark(#fef9c3,#3a3410);font-size:14.5px}
+.opt.elim{text-decoration:line-through;opacity:.45}
+.withhint{margin:2px 0 0;font-size:13px;color:light-dark(#92400e,#fcd34d)}
