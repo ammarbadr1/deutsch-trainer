@@ -89,7 +89,7 @@ const removeMistake=id=>{S.mistakes.delete(id);persistM()};
 function addWord(w,kind='w'){
   if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
   const x={id,de:String(w.de).trim(),ar:String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};
-  try{const src=w.src||(window.DT&&window.DT.wordSource?window.DT.wordSource(x.de):null);if(src)x.src=src}catch(e){console.warn(e)}
+  try{const src='src' in w?w.src:(window.DT&&window.DT.wordSource?window.DT.wordSource(x.de):null);if(src)x.src=src}catch(e){console.warn(e)}
   S.words.set(id,x);persistW();gainXP(1);return x;
 }
 const updateWord=w=>{S.words.set(w.id,w);persistW()};

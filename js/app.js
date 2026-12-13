@@ -643,7 +643,7 @@ D.wordSource=word=>{
   let text=parts.join('\n').slice(0,4000);if(text.split(/\s+/).length<3)return null;
   const ref=D.srcRef[v]?D.srcRef[v]():null;const title=(ref&&ref.title)||D.activityLabel(v)||viewName(v);
   const hsh='s'+D.hid(text);const all=store.get(SRCK,{});if(!all[hsh]){all[hsh]={title,text,t:Date.now(),view:v,ref:ref&&ref.ref||null};
-    const used=new Set([...S.words.values()].map(w=>w.src&&w.src.h).filter(Boolean));used.add(hsh);for(const k of Object.keys(all))if(!used.has(k))delete all[k];store.set(SRCK,all)}
+    const used=new Set([...[...S.words.values()].map(w=>w.src&&w.src.h),...Object.values(store.get('dt_lookups_v1',{})).map(x=>x.from&&x.from.h)].filter(Boolean));used.add(hsh);for(const k of Object.keys(all))if(!used.has(k))delete all[k];store.set(SRCK,all)}
   return{h:hsh,title,ctx:sentOf(text,word),view:v,t:Date.now()};
 };
 const findSaved=word=>{const k=norm(String(word).replace(/^(der|die|das)\s+/i,''));for(const w of S.words.values())if(norm(w.de.replace(/^(der|die|das)\s+/i,''))===k)return w;return null};
@@ -675,8 +675,11 @@ async function dictOpen(w,context=''){
   const close=()=>pop.hidden=true;
   const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),h('p',{class:'why',text:'أبحث…'}));
   pop.replaceChildren(inner);pop.hidden=false;
+  /* where she met the word (only right after a tap on German text): kept for the dictionary flashcards */
+  let from=null;try{if(lastTap.el&&lastTap.el.isConnected&&lastTap.view===curView&&Date.now()-lastTap.t<5000)from=D.wordSource(w)}catch(e){console.warn(e)}
   try{
     const res=await lookup(w,context);
+    if(from){const c=store.get('dt_lookups_v1',{}),k=norm(w);if(c[k]){c[k].from=from;store.set('dt_lookups_v1',c)}}
     if(res.kind==='ko'){inner.replaceChildren(koView(res,context,close));return}
     const r=res.r;const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
     inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
