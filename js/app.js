@@ -594,7 +594,8 @@ async function loadDict(){
     DICT.map=m;return m}catch{return null}finally{DICT.loading=null}})();
   return DICT.loading;
 }
-function wordAt(e){
+let tapAt=null;
+function wordAt(e){tapAt=null;
   let node,off;
   if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(!r)return'';node=r.startContainer;off=r.startOffset}
   else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(!p)return'';node=p.offsetNode;off=p.offset}
@@ -603,28 +604,67 @@ function wordAt(e){
   const box=node.parentElement&&node.parentElement.closest('.de');let t=node.textContent;
   if(box){const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=box.textContent;off+=pre}}
   const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
+  while(t[a]==='-')a++;
+  tapAt={text:t,pos:a,el:box||node.parentElement};
   return t.slice(a,b).replace(/^-+|-+$/g,'');
 }
 const NOUNISH=new Set(['Substantiv','Toponym','Nachname','Vorname','Eigenname','Familienname']);
 const wrongCase=(e,w)=>/^[a-zäöüß]/.test(w)&&/^[A-ZÄÖÜ]/.test(e.word||'')&&(e.parts||[]).length>0&&(e.parts||[]).every(p=>NOUNISH.has(p.pos));
 const hasArabic=e=>(e.parts||[]).some(p=>(p.senses||[]).some(s=>s.ar));
 function remember(k,de0,ar){const cache=store.get('dt_lookups_v1',{});cache[k]={...(cache[k]||{}),de:de0,ar,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache)}
-async function lookup(word,context){
+/* separable verbs: «Ich stehe früh auf» → aufstehen, whether she taps «stehe» or «auf». The clause must end with the
+   particle and particle+verb must be a dictionary verb, so «Ich warte auf dich» stays «warten». All local, no Gemini. */
+const SEP_PARTS=new Set('ab an auf aus bei dabei dagegen dazu durch ein empor entgegen fern fest fort frei her herab heran herauf heraus herbei herein herüber herum herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinweg hinzu kennen los mit nach nieder statt teil um vor voran voraus vorbei weg weiter wieder zu zurecht zurück zusammen übrig'.split(' '));
+const isVerbPart=p=>p.pos!=='Adverb'&&/verb$/i.test(p.pos||'');
+async function verbLemmas(t,ko){ // infinitives a form can belong to: the form index, else regular endings (warte → warten)
+  const w=t.toLowerCase(),out=[];
+  for(const e of await ko.d.lookup(w))if((e.parts||[]).some(isVerbPart)){const l=String(e.word||'').toLowerCase();if(!out.includes(l))out.push(l)}
+  for(const c of[w+'n',w.replace(/(est|st|et|t|e|en|n)$/,'')+'en'])if(c.length>3&&!out.includes(c)&&(await ko.d.lookup(c)).some(e=>String(e.word||'').toLowerCase()===c&&(e.parts||[]).some(isVerbPart)))out.push(c);
+  return out;
+}
+function clauseOf(text,pos){
+  const B=/[.!?;:,„“"»«()\n]|\s(?:und|oder|aber|denn|sondern|doch)\s/gi;let a=0,b=text.length,m;
+  while((m=B.exec(text))){if(m.index+m[0].length<=pos)a=m.index+m[0].length;else if(m.index>=pos){b=m.index;break}}
+  return[...text.slice(a,b).matchAll(/[\p{L}-]+/gu)].map(x=>({w:x[0],i:a+x.index}));
+}
+async function sepVerb(at,ko){
+  const toks=clauseOf(at.text,at.pos);if(toks.length<2)return null;
+  const last=toks[toks.length-1],part=last.w.toLowerCase();if(!SEP_PARTS.has(part))return null;
+  const me=toks.find(t=>t.i===at.pos);if(!me)return null;
+  const rest=toks.slice(0,-1);const cands=me===last?[rest[1],rest[0],...rest.slice(2)].filter(Boolean).slice(0,8):[me];
+  for(const t of cands)for(const lem of await verbLemmas(t.w,ko)){
+    const comp=part+lem;
+    const es=(await ko.d.lookup(comp)).filter(e=>String(e.word||'').toLowerCase()===comp&&(e.parts||[]).some(isVerbPart)&&hasArabic(e));
+    if(es.length)return{entries:es.map(e=>orderParts(e,comp)),verb:comp,finite:t.w,particle:last.w,pos:[[t.i,t.w.length],[last.i,last.w.length]]};
+  }
+  return null;
+}
+/* a capitalised first word that is a verb: «Kommst du …?», «Hast du …», «Geh …!» */
+function verbFirst(at){
+  if(!at||!at.text)return false;const t=at.text,pos=at.pos;let a=0;const re=/[.!?\n]/g;let m;while((m=re.exec(t))&&m.index<pos)a=m.index+1;
+  if(/\p{L}/u.test(t.slice(a,pos)))return false;
+  const end=t.slice(pos).search(/[.!?\n]/),tail=end<0?'':t[pos+end];const next=(t.slice(pos).match(/^[\p{L}-]+\s+(\p{L}+)/u)||[])[1]||'';
+  return tail==='?'||tail==='!'||/^(ich|du|er|sie|es|wir|ihr|man)$/i.test(next);
+}
+async function lookup(word,context,at){
   const k=norm(word);
   const ko=await dictKO();
-  if(ko){try{let entries=(await ko.d.lookup(word)).map(e=>orderParts(e,word));
+  if(ko&&at&&at.text){try{const sv=await sepVerb(at,ko);if(sv){const e=sv.entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(norm(sv.verb),headOf(e,p),s.ar||'');return{kind:'ko',entries:sv.entries,word:sv.verb,sep:sv}}}catch(e){console.warn('sep',e)}}
+  if(ko){try{const ow=/^[A-ZÄÖÜ]/.test(word)&&verbFirst(at)?word.toLowerCase():word;let entries=(await ko.d.lookup(word)).map(e=>orderParts(e,ow));
     /* a lowercase word inside a sentence is not a noun or a name: the dictionary's form index sometimes maps
        it to one (sind → das Sind, hast → die Hast, schöne → Schöne). Such entries, and entries without any
        Arabic meaning, are skipped so the meaning comes from her sentence instead (Gemini). */
     const inSentence=String(context||'').trim().split(/\s+/).length>=3;
     const fit=entries.filter(e=>!(inSentence&&wrongCase(e,word))&&hasArabic(e));
+    if(!fit.length&&inSentence&&!S.key&&/^[a-zäöüß]/.test(word))for(const lem of await verbLemmas(word,ko)){ // no Gemini: «warte» → warten (a guess; with a key Gemini reads the sentence)
+      const es=(await ko.d.lookup(lem)).filter(e=>String(e.word||'').toLowerCase()===lem&&hasArabic(e)&&(e.parts||[]).some(isVerbPart));if(es.length){fit.push(...es.map(e=>orderParts(e,lem)));break}}
     if(fit.length||!S.key)entries=fit.length?fit:entries;else entries=[];
     if(entries.length){const e=entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||'');return{kind:'ko',entries,word}}}catch{}}
   const map=await loadDict();let r=null;
   if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
   const cache=store.get('dt_lookups_v1',{});
   if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
-  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
+  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Ist es im Satz Teil eines trennbaren Verbs (z. B. „stehe … auf“), dann gib als lemma das ganze Verb (aufstehen) und dessen Bedeutung. Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
   /* Gemini named the dictionary form (sind → sein): show that dictionary entry, so the word is treated like any
      dictionary word (senses, gender, «+ كلماتي» per meaning, all its forms highlighted) */
   if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(/^(der|die|das)\s+/i,'').trim();
@@ -757,19 +797,30 @@ document.addEventListener('click',async e=>{
   if(window.getSelection&&String(window.getSelection()).length>1)return;
   const w=wordAt(e);if(!w||w.length<2)return;
   const now=Date.now();if(now-tapT<400)return;tapT=now;
-  dictOpen(w,el.textContent.slice(0,300));
+  dictOpen(w,el.textContent.slice(0,300),tapAt);
 });
-async function dictOpen(w,context=''){
-  const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop')pop.hidden=true}}));
-  const close=()=>pop.hidden=true;
+const sepClear=()=>{try{CSS.highlights&&CSS.highlights.delete('dt-sep')}catch{}};
+function sepPaint(el,sv){
+  try{if(!el||!window.Highlight||!CSS.highlights)return;const rs=[];
+    for(const[a,n]of sv.pos){const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let x,p=0,r=null;
+      while((x=tw.nextNode())){const L=x.nodeValue.length;if(!r&&a<p+L){r=document.createRange();r.setStart(x,a-p)}if(r&&a+n<=p+L){r.setEnd(x,a+n-p);break}p+=L}
+      if(r)rs.push(r)}
+    if(rs.length)CSS.highlights.set('dt-sep',new Highlight(...rs))}catch{}
+}
+async function dictOpen(w,context='',at=null){
+  sepClear();
+  const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop'){pop.hidden=true;sepClear()}}}));
+  const close=()=>{pop.hidden=true;sepClear()};
   const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),h('p',{class:'why',text:'أبحث…'}));
   pop.replaceChildren(inner);pop.hidden=false;
   /* where she met the word (only right after a tap on German text): kept for the dictionary flashcards */
   let from=null;try{if(lastTap.el&&lastTap.el.isConnected&&lastTap.view===curView&&Date.now()-lastTap.t<5000)from=D.wordSource(w)}catch(e){console.warn(e)}
   try{
-    const res=await lookup(w,context);
-    if(from){const c=store.get('dt_lookups_v1',{}),k=norm(w);if(c[k]){c[k].from=from;store.set('dt_lookups_v1',c)}}
-    if(res.kind==='ko'){inner.replaceChildren(koView(res,context,close));return}
+    const res=await lookup(w,context,at);
+    if(from){const c=store.get('dt_lookups_v1',{}),k=norm(res.sep?res.word:w);if(c[k]){c[k].from=from;store.set('dt_lookups_v1',c)}}
+    if(res.kind==='ko'){const v=koView(res,context,close);
+      if(res.sep){v.firstChild.after(h('p',{class:'sepnote'},h('span',{text:'فعل منفصل:'}),' ',h('span',{class:'de',dir:'ltr',lang:'de',text:res.sep.finite+' … '+res.sep.particle})));if(at)sepPaint(at.el,res.sep)}
+      inner.replaceChildren(v);return}
     const r=res.r;const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
     inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w,D.gcls(r.lemma||w).trim()),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
