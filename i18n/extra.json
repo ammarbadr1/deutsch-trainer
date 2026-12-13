@@ -462,5 +462,17 @@
  "{0} · {1} كلمة": [
   "{0} · {1} words",
   "{0} · {1} Wörter"
+ ],
+ "تعذّرت قراءة هذه الصفحة": [
+  "This page couldn't be read",
+  "Diese Seite konnte nicht gelesen werden"
+ ],
+ "الموقع لا يسمح بقراءة صفحاته آلياً، أو يحتاج اشتراكاً. افتحي الصفحة في المتصفح، وحدّدي نص المقال، ثم شاركيه مع التطبيق أو انسخيه والصقيه في «القارئ».": [
+  "The site doesn't allow its pages to be read automatically, or it needs a subscription. Open the page in your browser, select the article text, then share it with the app or copy and paste it into the Reader.",
+  "Die Website erlaubt kein automatisches Lesen oder braucht ein Abo. Öffne die Seite im Browser, markiere den Artikeltext und teile ihn mit der App oder kopiere ihn in den Reader."
+ ],
+ "افتحي الصفحة": [
+  "Open the page",
+  "Seite öffnen"
  ]
 }
