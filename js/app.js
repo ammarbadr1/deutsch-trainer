@@ -596,11 +596,21 @@ function wordAt(e){
   const t=node.textContent;const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   return t.slice(a,b).replace(/^-+|-+$/g,'');
 }
+const NOUNISH=new Set(['Substantiv','Toponym','Nachname','Vorname','Eigenname','Familienname']);
+const wrongCase=(e,w)=>/^[a-zäöüß]/.test(w)&&/^[A-ZÄÖÜ]/.test(e.word||'')&&(e.parts||[]).length>0&&(e.parts||[]).every(p=>NOUNISH.has(p.pos));
+const hasArabic=e=>(e.parts||[]).some(p=>(p.senses||[]).some(s=>s.ar));
 function remember(k,de0,ar){const cache=store.get('dt_lookups_v1',{});cache[k]={...(cache[k]||{}),de:de0,ar,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache)}
 async function lookup(word,context){
   const k=norm(word);
   const ko=await dictKO();
-  if(ko){try{const entries=(await ko.d.lookup(word)).map(e=>orderParts(e,word));if(entries.length){const e=entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||'');return{kind:'ko',entries,word}}}catch{}}
+  if(ko){try{let entries=(await ko.d.lookup(word)).map(e=>orderParts(e,word));
+    /* a lowercase word inside a sentence is not a noun or a name: the dictionary's form index sometimes maps
+       it to one (sind → das Sind, hast → die Hast, schöne → Schöne). Such entries, and entries without any
+       Arabic meaning, are skipped so the meaning comes from her sentence instead (Gemini). */
+    const inSentence=String(context||'').trim().split(/\s+/).length>=3;
+    const fit=entries.filter(e=>!(inSentence&&wrongCase(e,word))&&hasArabic(e));
+    if(fit.length||!S.key)entries=fit.length?fit:entries;else entries=[];
+    if(entries.length){const e=entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||'');return{kind:'ko',entries,word}}}catch{}}
   const map=await loadDict();let r=null;
   if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
   const cache=store.get('dt_lookups_v1',{});
@@ -771,15 +781,15 @@ $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal
 $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value}));
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
-function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}
+function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}
 D.setLang=setLang;
 const langPick=fromOnb=>h('div',{class:'langpick',role:'group','aria-label':'لغة الواجهة'},Object.entries(D.LANGS).map(([k,t])=>h('button',{type:'button',class:'gopt','aria-pressed':String(D.lang()===k),'data-noi18n':'',lang:k,onclick:()=>setLang(k,fromOnb)},h('b',{text:t}))));
 function langCard(){
   const c=$('#langCard');if(!c)return;const p=D.P();const cur=p.native||'ar';
   const nat=h('select',{'aria-label':'لغتي الأم'},h('option',{value:'ar',text:'العربية','data-noi18n':''}),h('option',{value:'en',text:'English','data-noi18n':''}),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
   const other=h('input',{type:'text',value:p.nativeOther||'',placeholder:'اكتبي اسم لغتكِ','aria-label':'اكتبي اسم لغتكِ',hidden:cur!=='other'});
-  nat.addEventListener('change',()=>{other.hidden=nat.value!=='other';D.saveProfile({...D.P(),native:nat.value})});
-  other.addEventListener('change',()=>D.saveProfile({...D.P(),native:'other',nativeOther:other.value.trim()}));
+  nat.addEventListener('change',()=>{other.hidden=nat.value!=='other';D.saveProfile({...D.P(),native:nat.value,nativeSet:true})});
+  other.addEventListener('change',()=>D.saveProfile({...D.P(),native:'other',nativeOther:other.value.trim(),nativeSet:true}));
   c.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'اللغة'}),h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(false),
     h('p',{class:'hint',text:'تُكتب الشروحات والتصحيحات والترجمات بلغة الواجهة.'}),h('p',{class:'hint',text:'تغيير اللغة يعيد تحميل التطبيق.'}),
     h('label',{class:'fld'},h('span',{text:'لغتي الأم'}),nat),other);
