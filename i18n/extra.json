@@ -269,7 +269,7 @@
  ],
  "تلميح آخر": [
   "Another hint",
-  "Noch ein Hinweis"
+  "Noch ein Tipp"
  ],
  "نعم، هذا ما قصدته": [
   "Yes, that's what I meant",
@@ -534,5 +534,21 @@
  "صُحّحت الترجمة: {0}": [
   "The translation was corrected: {0}",
   "Die Übersetzung wurde korrigiert: {0}"
+ ],
+ "تلميح": [
+  "Hint",
+  "Tipp"
+ ],
+ "صحيح بتلميح": [
+  "Right, with a hint",
+  "Richtig, mit Tipp"
+ ],
+ "حذفتُ إجابة خاطئة.": [
+  "I removed one wrong answer.",
+  "Ich habe eine falsche Antwort entfernt."
+ ],
+ "أول حرف وعدد الحروف: ": [
+  "First letter and number of letters: ",
+  "Erster Buchstabe und Anzahl der Buchstaben: "
  ]
 }

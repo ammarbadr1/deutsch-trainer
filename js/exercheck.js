@@ -32,6 +32,7 @@ function fixOk(f){
   if(!f||typeof f!=='object')return null;
   const y={type:f.type==='mc'?'mc':'gap',q_ar:String(f.q_ar||''),prompt_de:String(f.prompt_de||''),explain_ar:String(f.explain_ar||'')};
   if(y.type==='mc'){y.options=Array.isArray(f.options)?f.options.map(String):[];y.answer=+f.answer}else y.answer_de=String(f.answer_de||'');
+  for(const k of['hint_ar','sentence_ar'])if(f[k])y[k]=String(f[k]);
   return sane(y)==='ok'?y:null;
 }
 
@@ -46,7 +47,10 @@ async function review(items,{level,neutral,trans=[]}={}){
 Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
     return{items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
   }
-  const list=items.map((x,i)=>isMc(x)?{i,type:'mc',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',options:x.options,answer:+x.answer}:{i,type:'gap',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',answer_de:x.answer_de||''});
+  const hs=x=>({...(x.hint_ar?{hint_ar:x.hint_ar}:{}),...(x.sentence_ar?{sentence_ar:x.sentence_ar}:{})});
+  const list=items.map((x,i)=>isMc(x)?{i,type:'mc',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',options:x.options,answer:+x.answer,...hs(x)}:{i,type:'gap',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',answer_de:x.answer_de||'',...hs(x)});
+  const hintNote=list.some(x=>x.hint_ar||x.sentence_ar)?`
+- hint_ar / sentence_ar (falls vorhanden): hint_ar ist ein Denkanstoß, der die Lösung NICHT verrät und zur Aufgabe passt; sentence_ar ist die richtige Übersetzung des vollständigen Satzes mit der Lösung. Ist nur eines davon falsch oder verrät der Hinweis die Lösung: status "fixed" mit korrigierten Feldern.`:'';
   const r=await D.ask(`Du bist eine sehr genaue Prüferin für Deutschübungen (deutsche Muttersprachlerin, erfahrene DaF-Lehrerin). Eine KI hat die folgenden Übungen${level?` für Niveau ${level}`:''} erstellt; sie enthalten manchmal Fehler. Prüfe jede Aufgabe einzeln und streng:
 - gap: Setze answer_de (jede Alternative, getrennt mit /) anstelle von ___ in prompt_de ein und lies den ganzen Satz.
   (1) Ist der Satz vollständig und grammatisch korrekt (Wortstellung, Verbposition, Kasus, Endungen, Rechtschreibung)?
@@ -54,9 +58,10 @@ Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
   (3) Ist die Lösung eindeutig? Gibt es weitere richtige Lösungen, ergänze sie in answer_de, getrennt mit /.
 - mc: Setze jede Option ein. Genau eine Option darf richtig sein, und answer muss ihr Index sein (ab 0).
 status "ok": alles stimmt. status "fixed": etwas ist falsch, unvollständig oder mehrdeutig – gib in fix die vollständige korrigierte Aufgabe (gleiche Felder, möglichst gleicher Typ; bei gap ersetzt ___ genau das fehlende Stück, alle anderen nötigen Wörter stehen im Satz; explain_ar passend zur korrigierten Lösung, kurz). status "drop": nur wenn die Aufgabe nicht sinnvoll zu retten ist.
+${hintNote}
 Aufgaben:
 ${JSON.stringify(list)}${trans.length?TRCHK(trans,true):''}
-Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":""}}]}`,{temp:.1,neutral,deep:true});
+Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}}]}`,{temp:.1,neutral,deep:true});
   return{items:Array.isArray(r&&r.items)?r.items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
 }
 
@@ -83,7 +88,7 @@ D.checkExercises=async(items,ctx={})=>{
   const kept=[],changes=[],trans=[];
   if(ex.length)items.forEach((x,i)=>{const c=res.ex[i]||{s:'ok'};
     if(c.s==='drop'){changes.push({x,status:'drop',problem:c.p});return}
-    if(c.s==='fixed'){for(const k of['type','q_ar','prompt_de','answer_de','options','answer','explain_ar'])delete x[k];Object.assign(x,c.f);changes.push({x,status:'fixed',problem:c.p})}
+    if(c.s==='fixed'){for(const k of['type','q_ar','prompt_de','answer_de','options','answer','explain_ar','hint_ar','sentence_ar'])delete x[k];Object.assign(x,c.f);changes.push({x,status:'fixed',problem:c.p})}
     x.chk=1;kept.push(x)});
   (res.tr||[]).forEach((c,i)=>{if(c&&tr[i]){if(D.trFix(tr[i].de,tr[i].ar)===tr[i].ar)D.trSet(tr[i].de,tr[i].ar,c.ar);trans.push({i,ar:c.ar,problem:c.p})}});
   return{items:ex.length?kept:items,changes,trans};
