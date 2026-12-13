@@ -507,3 +507,10 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .gt-row>div{flex:1;min-width:0}
 .gt-row .gt-ar{display:block;color:var(--mut);font-size:14px}
 .gt-weak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:6px}
+
+/* noun gender colours: der blue, die red, das green (article stays written) */
+.g-m{color:light-dark(#1d5fd6,#8ab4ff)!important}
+.g-f{color:light-dark(#c8102e,#ff8a95)!important}
+.g-n{color:light-dark(#0f7a3a,#6fd99b)!important}
+.glegend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:2px 0 8px;font-size:14px;color:var(--mut)}
+.glegend b{margin-inline-start:6px}

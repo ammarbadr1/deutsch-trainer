@@ -128,13 +128,15 @@ function renderQ(){
     const hintEl=v=>v.ar?h('div',{class:'fhint ar',text:v.t}):v.s?h('div',{class:'de fhint',lang:'de',dir:'ltr'},...String(v.t).split(re).map((p,i)=>i%2?h('mark',{class:'fmark',text:p}):p)):de('div',v.t,'fhint');
     const hb=h('div',{class:'fhints'}),acts=h('div',{class:'acts fbtns'});let used=0;
     const btn=(t,f,cls='btn ghost')=>h('button',{class:cls,type:'button',text:t,onclick:f});
-    const answer=()=>h('div',{class:'fans'},de('div',x.de+(x.pl?' · Pl. '+x.pl:''),'back'),x.def?de('div',x.def,'why'):null,h('div',{class:'far',text:x.ar||''}),x.nat&&x.nat!==x.ar?h('div',{class:'far',text:x.nat}):null);
+    const gc=D.gcls?D.gcls(x.de).trim():'';
+    const answer=()=>h('div',{class:'fans'},de('div',x.de+(x.pl?' · Pl. '+x.pl:''),'back'+(gc?' '+gc:'')),x.def?de('div',x.def,'why'):null,h('div',{class:'far',text:x.ar||''}),x.nat&&x.nat!==x.ar?h('div',{class:'far',text:x.nat}):null);
     const finish=(ok,g)=>{acts.replaceChildren();skipB.remove();done(ok,g,null,{noAdj:true})};
     const reveal=()=>{const g=used?2:4;hb.after(answer());acts.replaceChildren(btn('نعم، هذا ما قصدته',()=>finish(true,g),'btn'),btn('لا، أخطأت',()=>finish(false,1)))};
-    const hint=()=>{const v=hints[used++];hb.append(hintEl(v));if(used>=hints.length){hb.after(answer());finish(false,1);return}acts.replaceChildren(btn('عرفتها',reveal,'btn'),btn('تلميح آخر',hint))};
+    const hint=()=>{const v=hints[used++];if(gc)front.classList.add(gc);hb.append(hintEl(v)); /* the gender colour is the first, gentlest hint */if(used>=hints.length){hb.after(answer());finish(false,1);return}acts.replaceChildren(btn('عرفتها',reveal,'btn'),btn('تلميح آخر',hint))};
     const skipB=h('button',{class:'mini',type:'button',text:'لا أريد تعلّمها',onclick:()=>{D.dictCards.skip(x.id);s.q.splice(s.i,1);renderQ()}});
     acts.append(btn('أعرفها تماماً',reveal,'btn'),btn('أعرفها لكن لستُ متأكدة',hint),btn('لا أعرف',hint));
-    card.append(de('div',word,'front'),h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(word)),hb,acts,skipB);
+    const front=de('div',word,'front');
+    card.append(front,h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(word)),hb,acts,skipB);
   }
   if(it.mode==='recall'||it.mode==='fix'){
     if(it.mode==='recall')card.append(h('div',{class:'front',text:x.ar}),h('p',{class:'why',text:'اكتبيها بالألمانية (مع der/die/das للأسماء)، أو قوليها.'}));

@@ -547,13 +547,14 @@ function renderWords(){
   const ls=Object.entries(store.get('dt_lookups_v1',{})).sort((a,b)=>b[1].n-a[1].n);
   if(ls.length){const sec=h('div',{class:'cat'},h('h3',{},'كلمات بحثتِ عنها',h('small',{text:'('+ls.length+')'})));
     for(const[w,x]of ls.slice(0,60)){const saved=S.words.has('w'+D.hid(norm(x.de||w)));
-      sec.append(h('div',{class:'wrow'},de('div',x.de||w),h('div',{text:x.ar||''}),h('div',{class:'meta'},h('span',{class:'badge',text:`بحثتِ ${D.n(x.n,'marra')}`}),D.sayBtn(x.de||w),
+      sec.append(h('div',{class:'wrow'},de('div',x.de||w,D.gcls(x.de||w).trim()),h('div',{text:x.ar||''}),h('div',{class:'meta'},h('span',{class:'badge',text:`بحثتِ ${D.n(x.n,'marra')}`}),D.sayBtn(x.de||w),
         saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'أضيفي لكلماتي',onclick:()=>{D.addWord({de:x.de||w,ar:x.ar});renderWords()}}))))}
     box.append(sec)}
   const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
-  const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})));
+  const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})),
+    h('p',{class:'glegend'},h('b',{class:'de g-m',text:'der'}),h('span',{text:'مذكّر'}),h('b',{class:'de g-f',text:'die'}),h('span',{text:'مؤنّث'}),h('b',{class:'de g-n',text:'das'}),h('span',{text:'محايد'})));
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
-  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
+  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
   box.append(sec);
 }
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
@@ -630,7 +631,7 @@ function koView(res,context,close){
   const allSenses=[];
   for(const e of res.entries.slice(0,3))for(const p of e.parts||[]){
     const head=headOf(e,p);
-    const ph=h('div',{class:'kpart'},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',head,'khead'),p.plural?h('span',{class:'de why',style:'margin:0',text:'Pl. '+p.plural}):null,p.ipa?h('span',{class:'de why',style:'margin:0',text:'['+p.ipa+']'}):null,h('span',{class:'badge',text:POS_AR[p.pos]||p.pos||''}),D.sayBtn(head)));
+    const ph=h('div',{class:'kpart'},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',head,'khead'+D.gcls(head,p.pos==='Substantiv'?p.genus:'')),p.plural?h('span',{class:'de why',style:'margin:0',text:'Pl. '+p.plural}):null,p.ipa?h('span',{class:'de why',style:'margin:0',text:'['+p.ipa+']'}):null,h('span',{class:'badge',text:POS_AR[p.pos]||p.pos||''}),D.sayBtn(head)));
     const senses=(p.senses||[]).filter(s=>s.ar||s.de);
     const list=h('ol',{class:'ksenses'});
     const nat=!D.native||D.native()==='ar';
@@ -647,7 +648,7 @@ function koView(res,context,close){
     try{const r=await D.ask(`Satz: "${context}". Welche Bedeutung hat "${res.word}" in diesem Satz? Bedeutungen:\n${allSenses.map((x,i)=>`${i}: ${x.s.de||''} | ${x.s.ar||''}`).join('\n')}\nGib NUR JSON: {"index":0,"why_ar":"kurz auf Arabisch"}`,{temp:0});
       const x=allSenses[+r.index];if(x){x.li.classList.add('hit','show');x.li.scrollIntoView({block:'center'});b.replaceWith(h('p',{class:'tip',text:'المعنى في جملتكِ: '+(x.s.ar||'')+(r.why_ar?' — '+r.why_ar:'')}))}else{b.textContent='لم أحدّد المعنى'}}
     catch(err){b.disabled=false;b.textContent='أيّ معنى هنا؟';toast(D.failMsg(err))}}}):null;
-  return h('div',{},h('div',{class:'sheet-top'},de('h3',headOf(first,fp)),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+  return h('div',{},h('div',{class:'sheet-top'},de('h3',headOf(first,fp),D.gcls(headOf(first,fp),fp.pos==='Substantiv'?fp.genus:'').trim()),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     res.word.toLowerCase()!==first.word.toLowerCase()?h('p',{class:'why',text:`«${res.word}» صيغة من «${first.word}»`}):null,
     which,box,
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(first.word)}}),D.wordHasSource(first.word)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(first.word)}}):null),
@@ -709,7 +710,7 @@ async function dictOpen(w,context=''){
     if(from){const c=store.get('dt_lookups_v1',{}),k=norm(w);if(c[k]){c[k].from=from;store.set('dt_lookups_v1',c)}}
     if(res.kind==='ko'){inner.replaceChildren(koView(res,context,close));return}
     const r=res.r;const saved=S.words.has('w'+D.hid(norm(r.lemma||w)));
-    inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+    inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w,D.gcls(r.lemma||w).trim()),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
@@ -728,7 +729,7 @@ async function toGerman(q,box){
   box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
   try{const r=await D.ask(`Übersetze ins Deutsche: "${q}" (Sprache automatisch erkennen). Gib die häufigsten deutschen Entsprechungen, vom üblichsten zum seltensten. Gib NUR JSON: {"items":[{"de":"Nomen mit Artikel, Verben im Infinitiv, oder kurze Wendung","pos":"Nomen|Verb|Adjektiv|Adverb|Wendung|andere","when_ar":"wann man es benutzt, kurz auf Arabisch","example_de":"kurzer Beispielsatz"}]} – höchstens 4 Einträge.`,{temp:.2});
     const items=(r.items||[]).filter(x=>x&&x.de);
-    box.replaceChildren(...(items.length?items.map(x=>{const saved=S.words.has('w'+D.hid(norm(x.de)));return h('div',{class:'exm'},h('div',{},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.de),x.pos?h('span',{class:'badge',text:x.pos}):null),x.when_ar?h('div',{class:'why',style:'margin:0',text:x.when_ar}):null,x.example_de?de('div',x.example_de,'why'):null),
+    box.replaceChildren(...(items.length?items.map(x=>{const saved=S.words.has('w'+D.hid(norm(x.de)));return h('div',{class:'exm'},h('div',{},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.de,D.gcls(x.de).trim()),x.pos?h('span',{class:'badge',text:x.pos}):null),x.when_ar?h('div',{class:'why',style:'margin:0',text:x.when_ar}):null,x.example_de?de('div',x.example_de,'why'):null),
       h('div',{class:'acts',style:'margin:0'},D.sayBtn(x.de),h('button',{class:'mini',type:'button',text:'المعجم',onclick:()=>{dictSearchClose();dictOpen(x.de.replace(/^(der|die|das)\s+/i,''),x.example_de||'')}}),saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',onclick:ev=>{D.addWord({de:x.de,ar:q});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})))}):[h('p',{class:'why',text:'لم أجد ترجمة.'})]));
   }catch(e){box.replaceChildren(h('p',{class:'why',text:D.failMsg(e)}))}
 }

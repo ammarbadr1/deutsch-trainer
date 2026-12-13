@@ -374,5 +374,17 @@
  "درس قصير": [
   "Short lesson",
   "Kurze Lektion"
+ ],
+ "مذكّر": [
+  "masculine",
+  "maskulin"
+ ],
+ "مؤنّث": [
+  "feminine",
+  "feminin"
+ ],
+ "محايد": [
+  "neuter",
+  "neutral"
  ]
 }
