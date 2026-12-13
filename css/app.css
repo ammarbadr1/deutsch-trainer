@@ -488,3 +488,9 @@ button,.btn,.mini,.chip,.opt,.choice,.world,[role=button]{touch-action:manipulat
 }
 .sthead{top:var(--tabs-h,0px)}
 @media (max-width:899px){.sthead{top:52px}}
+/* words from "كلماتي" are highlighted everywhere (colour + dotted underline, not colour alone) */
+mark.kw{background:light-dark(#ffe680,#4d4000);color:inherit;border-radius:4px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  text-decoration:underline dotted 2px;text-decoration-color:light-dark(#7a6200,#ffd84d);text-underline-offset:4px}
+mark.kw.new{animation:kwflash 1.6s ease-out}
+@keyframes kwflash{0%{background:var(--gold);box-shadow:0 0 0 4px var(--gold)}60%{box-shadow:0 0 0 2px var(--gold)}100%{box-shadow:none}}
+@media print{mark.kw{background:none;text-decoration:underline}}
