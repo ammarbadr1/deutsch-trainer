@@ -92,6 +92,7 @@ const gcls=(t,genus)=>{const g=genderOf(t,genus);return g?' g-'+g:''};
 function addWord(w,kind='w'){
   if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
   const x={id,de:String(w.de).trim(),ar:String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};
+  if(Array.isArray(w.forms)){const f=[...new Set(w.forms.map(s=>String(s||'').toLowerCase().trim()).filter(s=>s.length>1&&!/\s/.test(s)))].slice(0,20);if(f.length)x.forms=f} // forms she met (sind → sein) for highlighting
   try{const src='src' in w?w.src:(window.DT&&window.DT.wordSource?window.DT.wordSource(x.de):null);if(src)x.src=src}catch(e){console.warn(e)}
   S.words.set(id,x);persistW();gainXP(1);return x;
 }
