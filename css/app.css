@@ -577,3 +577,8 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 .exhint{margin:0;padding:6px 10px;border-radius:8px;background:light-dark(#fef9c3,#3a3410);font-size:14.5px}
 .opt.elim{text-decoration:line-through;opacity:.45}
 .withhint{margin:2px 0 0;font-size:13px;color:light-dark(#92400e,#fcd34d)}
+
+/* separable verb: both parts in the sentence, and the note in the popup */
+::highlight(dt-sep){background-color:light-dark(#fde68a,#78591a);color:light-dark(#111,#fff)}
+.sepnote{margin:2px 0 8px;font-size:14.5px}
+.sepnote .de{font-weight:700}
