@@ -1,0 +1,682 @@
+{
+"330": [
+"You have {0} {1} in training. The coach will pick up to 5 of them and make an exercise for each.",
+"Du hast {0} {1} im Training. Der Coach wählt bis zu 5 aus und macht für jeden eine Übung."
+],
+"331": [
+"Start the test",
+"Test starten"
+],
+"332": [
+"Preparing the exercises …",
+"Übungen werden vorbereitet …"
+],
+"333": [
+"Excellent! All answers are correct.",
+"Ausgezeichnet! Alles richtig."
+],
+"334": [
+"Good effort. Whatever isn't mastered yet will come back in your next review.",
+"Gut versucht. Was noch nicht sitzt, kommt bei der nächsten Wiederholung wieder."
+],
+"335": [
+"New test",
+"Neuer Test"
+],
+"336": [
+"Your answer",
+"Deine Antwort"
+],
+"337": [
+"Check",
+"Prüfen"
+],
+"338": [
+"Completely correct.",
+"Völlig richtig."
+],
+"339": [
+"Correct!",
+"Richtig!"
+],
+"340": [
+"Not quite",
+"Nicht ganz"
+],
+"341": [
+"Result",
+"Ergebnis"
+],
+"342": [
+"Exercise {0} of {1}",
+"Übung {0} von {1}"
+],
+"343": [
+"Nothing in this section.",
+"Nichts in diesem Bereich."
+],
+"344": [
+"No mistakes yet. Start a conversation and your mistakes will appear here automatically.",
+"Noch keine Fehler. Starte ein Gespräch – deine Fehler erscheinen hier automatisch."
+],
+"345": [
+"Mastered",
+"Gemeistert"
+],
+"346": [
+"Repeated {0} times",
+"{0}-mal wiederholt"
+],
+"347": [
+"Practise it again",
+"Wieder üben"
+],
+"348": [
+"I've mastered it",
+"Kann ich"
+],
+"349": [
+"Delete",
+"Löschen"
+],
+"350": [
+"Words you looked up",
+"Nachgeschlagene Wörter"
+],
+"351": [
+"You looked it up {0}",
+"{0} nachgeschlagen"
+],
+"352": [
+"In my words",
+"In meinen Wörtern"
+],
+"353": [
+"Add to my words",
+"Zu meinen Wörtern"
+],
+"354": [
+"My words and phrases",
+"Meine Wörter und Ausdrücke"
+],
+"355": [
+"New words from conversations and exercises are added here automatically, and you can add your own.",
+"Neue Wörter aus Gesprächen und Übungen landen automatisch hier; du kannst auch selbst welche hinzufügen."
+],
+"356": [
+"Saved",
+"Gespeichert"
+],
+"357": [
+"Stage {0} of 6",
+"Stufe {0} von 6"
+],
+"358": [
+"Map",
+"Karte"
+],
+"359": [
+"Added to your cards",
+"Zu den Karten hinzugefügt"
+],
+"360": [
+"The word is already there",
+"Das Wort ist schon vorhanden"
+],
+"361": [
+"Noun",
+"Nomen"
+],
+"362": [
+"Verb",
+"Verb"
+],
+"363": [
+"Adjective",
+"Adjektiv"
+],
+"364": [
+"Adverb",
+"Adverb"
+],
+"365": [
+"Preposition",
+"Präposition"
+],
+"366": [
+"Conjunction",
+"Konjunktion"
+],
+"367": [
+"Pronoun",
+"Pronomen"
+],
+"368": [
+"Article",
+"Artikel"
+],
+"369": [
+"Numeral",
+"Zahlwort"
+],
+"370": [
+"Interjection",
+"Interjektion"
+],
+"371": [
+"Proper noun",
+"Eigenname"
+],
+"372": [
+"Place name",
+"Ortsname"
+],
+"373": [
+"Abbreviation",
+"Abkürzung"
+],
+"374": [
+"Expression",
+"Redewendung"
+],
+"375": [
+"Proverb",
+"Sprichwort"
+],
+"376": [
+"Phrase",
+"Wortverbindung"
+],
+"377": [
+"Auxiliary verb",
+"Hilfsverb"
+],
+"378": [
+"My list",
+"Meine Liste"
+],
+"379": [
+"Saved",
+"Gespeichert"
+],
+"380": [
+"+ My words",
+"+ Meine Wörter"
+],
+"381": [
+"Add this meaning to my cards",
+"Diese Bedeutung zu meinen Karten"
+],
+"382": [
+"All meanings ({0})",
+"Alle Bedeutungen ({0})"
+],
+"383": [
+"Which meaning here?",
+"Welche Bedeutung hier?"
+],
+"384": [
+"Meaning in your sentence:",
+"Bedeutung in deinem Satz:"
+],
+"385": [
+"Couldn't determine the meaning",
+"Bedeutung nicht bestimmt"
+],
+"386": [
+"Close",
+"Schließen"
+],
+"387": [
+"“{0}” is a form of “{1}”",
+"„{0}“ ist eine Form von „{1}“"
+],
+"388": [
+"Word map",
+"Wortkarte"
+],
+"389": [
+"DE-DE-AR dictionary",
+"DE-DE-AR-Wörterbuch"
+],
+"390": [
+"Source: {0} · Wiktionary contributors, CC BY-SA 4.0. Some translations may contain errors.",
+"Quelle: {0} · Wiktionary-Autoren, CC BY-SA 4.0. Einzelne Übersetzungen können Fehler enthalten."
+],
+"391": [
+"Searching…",
+"Suche…"
+],
+"392": [
+"Already in my words",
+"Schon in meinen Wörtern"
+],
+"393": [
+"Add to my words",
+"Zu meinen Wörtern"
+],
+"394": [
+"Open in my dictionary",
+"Im Wörterbuch öffnen"
+],
+"395": [
+"Source:",
+"Quelle:"
+],
+"396": [
+"(DE-DE-AR dictionary currently unavailable)",
+"(DE-DE-AR-Wörterbuch derzeit nicht verfügbar)"
+],
+"397": [
+"(word not found in the dictionary)",
+"(Wort nicht im Wörterbuch)"
+],
+"398": [
+"Connected ✓",
+"Verbunden ✓"
+],
+"399": [
+"Saved and connected",
+"Gespeichert und verbunden"
+],
+"400": [
+"Invalid key",
+"Ungültiger Schlüssel"
+],
+"401": [
+"Checking …",
+"Prüfe …"
+],
+"402": [
+"Automatic",
+"Automatisch"
+],
+"403": [
+"No name",
+"Ohne Namen"
+],
+"404": [
+"· Goals:",
+"· Ziele:"
+],
+"405": [
+"{0} · Level {1}{2}{3}{4}",
+"{0} · Niveau {1}{2}{3}{4}"
+],
+"406": [
+"Feminine (e.g. Lernerin)",
+"Weiblich (z. B. Lernerin)"
+],
+"407": [
+"Masculine (e.g. Lerner)",
+"Männlich (z. B. Lerner)"
+],
+"408": [
+"I'll use masculine forms for you",
+"Ich verwende für dich die männliche Form"
+],
+"409": [
+"I'll use feminine forms for you",
+"Ich verwende für dich die weibliche Form"
+],
+"410": [
+"Imported ({0} items).",
+"Importiert ({0} Einträge)."
+],
+"411": [
+"The file is not valid.",
+"Die Datei ist ungültig."
+],
+"412": [
+"Done: the “Open in my dictionary” button will appear",
+"Fertig: Der Knopf „Im Wörterbuch öffnen“ erscheint"
+],
+"413": [
+"List loaded: {0} words",
+"Liste geladen: {0} Wörter"
+],
+"414": [
+"Couldn't load the file. Check the link and the file format.",
+"Datei konnte nicht geladen werden. Prüfe Link und Format."
+],
+"415": [
+"Checking…",
+"Prüfe…"
+],
+"416": [
+"Connected ✓ {0} entries",
+"Verbunden ✓ {0} Einträge"
+],
+"417": [
+"Dictionary connected",
+"Wörterbuch verbunden"
+],
+"418": [
+"Unavailable",
+"Nicht verfügbar"
+],
+"419": [
+"Couldn't reach the dictionary data",
+"Wörterbuchdaten nicht erreichbar"
+],
+"420": [
+"Connected",
+"Verbunden"
+],
+"421": [
+"Add your key",
+"Schlüssel hinzufügen"
+],
+"422": [
+"Dialogue between two people",
+"Dialog zwischen zwei Personen"
+],
+"423": [
+"Announcement or voicemail",
+"Durchsage oder Sprachnachricht"
+],
+"424": [
+"Short story",
+"Kurzgeschichte"
+],
+"425": [
+"Dictation",
+"Diktat"
+],
+"426": [
+"Letter or email",
+"Brief oder E-Mail"
+],
+"427": [
+"Short ads",
+"Kleinanzeigen"
+],
+"428": [
+"Information text",
+"Informationstext"
+],
+"429": [
+"Formal or semi-formal letter (like DTZ)",
+"Formeller oder halbformeller Brief (wie DTZ)"
+],
+"430": [
+"Short message to a friend or neighbour",
+"Kurze Nachricht an Freundin oder Nachbarin"
+],
+"431": [
+"Describing a day or an experience",
+"Einen Tag oder ein Erlebnis beschreiben"
+],
+"432": [
+"My opinion on a topic (B1+)",
+"Meine Meinung zu einem Thema (B1+)"
+],
+"433": [
+"Exercises:",
+"Übungen:"
+],
+"434": [
+"Average of last 5:",
+"Schnitt der letzten 5:"
+],
+"435": [
+"Best result:",
+"Bestes Ergebnis:"
+],
+"436": [
+"Today:",
+"Heute:"
+],
+"437": [
+"Listening exercise",
+"Hörübung"
+],
+"438": [
+"You hear a text read by a German voice without seeing it, then answer questions. Afterwards the text appears with a translation and new words are saved.",
+"Du hörst einen Text, ohne ihn zu sehen, und beantwortest Fragen. Danach erscheint der Text mit Übersetzung, neue Wörter werden gespeichert."
+],
+"439": [
+"Reading exercise",
+"Leseübung"
+],
+"440": [
+"A short text at your level from real situations (letters, ads, information). Tap any word to translate it, then answer the questions.",
+"Ein kurzer Text auf deinem Niveau aus echten Situationen (Briefe, Anzeigen, Infos). Tippe auf ein Wort, um es nachzuschlagen, und beantworte dann die Fragen."
+],
+"441": [
+"Writing exercise",
+"Schreibübung"
+],
+"442": [
+"A writing task with set points, like in the exam. You write, then get detailed corrections, a score and a model answer.",
+"Eine Schreibaufgabe mit Leitpunkten wie in der Prüfung. Danach bekommst du Korrekturen, eine Bewertung und eine Musterlösung."
+],
+"443": [
+"Preparing a new exercise…",
+"Neue Übung wird vorbereitet…"
+],
+"444": [
+"richtig — true",
+"richtig — wahr"
+],
+"445": [
+"falsch — false",
+"falsch — nicht wahr"
+],
+"446": [
+"Check my answers",
+"Antworten prüfen"
+],
+"447": [
+"Answer all the questions first",
+"Beantworte zuerst alle Fragen"
+],
+"448": [
+"Full marks!",
+"Volle Punktzahl!"
+],
+"449": [
+"Excellent!",
+"Ausgezeichnet!"
+],
+"450": [
+"Good, keep going!",
+"Gut, weiter so!"
+],
+"451": [
+"That's okay — practice makes the difference.",
+"Kein Problem – Übung macht den Unterschied."
+],
+"452": [
+"New exercise",
+"Neue Übung"
+],
+"453": [
+"+{0} points",
+"+{0} Punkte"
+],
+"454": [
+"New words added to your cards:",
+"Neue Wörter in deinen Karten:"
+],
+"455": [
+"▶ Listen",
+"▶ Anhören"
+],
+"456": [
+"Playing…",
+"Wird gelesen…"
+],
+"457": [
+"▶ Listen again",
+"▶ Noch einmal hören"
+],
+"458": [
+"Listened {0}",
+"{0} gehört"
+],
+"459": [
+"Slow",
+"Langsam"
+],
+"460": [
+"Stop",
+"Stopp"
+],
+"461": [
+"The text is hidden. Listen once or twice, then answer.",
+"Der Text ist verborgen. Hör ein- oder zweimal zu und antworte dann."
+],
+"462": [
+"{0} of {1} correct · listened {2}",
+"{0} von {1} richtig · {2} gehört"
+],
+"463": [
+"Text",
+"Text"
+],
+"464": [
+"Translation",
+"Übersetzung"
+],
+"465": [
+"Listen to each sentence and write it as you hear it. You can replay it.",
+"Hör jeden Satz und schreib ihn so, wie du ihn hörst. Du kannst ihn wiederholen."
+],
+"466": [
+"Sentence",
+"Satz"
+],
+"467": [
+"Check my dictation",
+"Diktat prüfen"
+],
+"468": [
+"{0} of {1} words written perfectly (including capitals for nouns)",
+"{0} von {1} Wörtern perfekt geschrieben (inkl. Großschreibung)"
+],
+"469": [
+"Word help",
+"Worthilfe"
+],
+"470": [
+"Listen to the text",
+"Text anhören"
+],
+"471": [
+"Tap any word in the text to see its translation and add it to your words.",
+"Tippe auf ein Wort im Text, um die Übersetzung zu sehen und es zu speichern."
+],
+"472": [
+"{0} of {1} correct",
+"{0} von {1} richtig"
+],
+"473": [
+"Your text",
+"Dein Text"
+],
+"474": [
+"{0} words · about {1}–{2} required",
+"{0} Wörter · etwa {1}–{2} gefordert"
+],
+"475": [
+"Task",
+"Aufgabe"
+],
+"476": [
+"Useful phrases",
+"Nützliche Redemittel"
+],
+"477": [
+"Correct my text",
+"Text korrigieren"
+],
+"478": [
+"Write a little more first",
+"Schreib zuerst noch etwas mehr"
+],
+"479": [
+"Correcting…",
+"Korrigiere…"
+],
+"480": [
+"Your corrected text",
+"Dein korrigierter Text"
+],
+"481": [
+"Model answer",
+"Musterlösung"
+],
+"482": [
+"Listen to the model",
+"Musterlösung anhören"
+],
+"483": [
+"Present tense conjugation",
+"Konjugation im Präsens"
+],
+"484": [
+"Definite and indefinite articles",
+"Bestimmte und unbestimmte Artikel"
+],
+"485": [
+"The accusative case",
+"Der Akkusativ"
+],
+"486": [
+"Forming questions",
+"Fragen bilden"
+],
+"487": [
+"Modal verbs (können, müssen…)",
+"Modalverben (können, müssen …)"
+],
+"488": [
+"Separable verbs",
+"Trennbare Verben"
+],
+"489": [
+"Possessive pronouns",
+"Possessivpronomen"
+],
+"490": [
+"Negation with nicht and kein",
+"Verneinung mit nicht und kein"
+],
+"491": [
+"The Perfekt (present perfect)",
+"Das Perfekt"
+],
+"492": [
+"The dative case",
+"Der Dativ"
+],
+"493": [
+"Two-way prepositions",
+"Wechselpräpositionen"
+],
+"494": [
+"Subordinate clauses with weil and dass",
+"Nebensätze mit weil und dass"
+],
+"495": [
+"Conditional clauses with wenn",
+"Konditionalsätze mit wenn"
+],
+"496": [
+"Comparative and superlative",
+"Komparativ und Superlativ"
+],
+"497": [
+"Reflexive verbs",
+"Reflexive Verben"
+],
+"498": [
+"Simple past of sein and haben",
+"Präteritum von sein und haben"
+],
+"499": [
+"The simple past (Präteritum)",
+"Das Präteritum"
+]
+}

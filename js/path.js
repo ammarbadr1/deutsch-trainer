@@ -305,7 +305,7 @@ function friendsView(){
   const a=$('#g-area');a.replaceChildren();
   const fr=store.get('dt_friends_v1',{});const wk=weekStart();
   const rows=[{i:uid(),n:(D.P().name||'أنا')+' (أنا)',w:weekXP(),s:D.streak(),me:true},...Object.values(fr).map(f=>({...f,w:f.wk===wk?f.w:0,old:f.wk!==wk}))].sort((x,y)=>y.w-x.w);
-  a.append(h('h3',{text:'ترتيب هذا الأسبوع (نقاط XP)',style:'margin:0'}),h('div',{class:'board'},rows.map((r,i)=>h('div',{class:'brow'+(r.me?' me':'')},h('span',{class:'pos',text:i+1}),h('div',{},h('b',{text:r.n}),h('div',{class:'why',style:'margin:0;font-size:13px;color:inherit;opacity:.75',text:`سلسلة ${D.n(r.s||0,'yawm')}${r.l?' · '+r.l:''}${r.old?' · لم ترسل كوداً هذا الأسبوع':''}${!r.me&&r.t?' · آخر تحديث '+new Date(r.t).toLocaleDateString('ar'):''}`})),h('b',{text:r.w}),
+  a.append(h('h3',{text:'ترتيب هذا الأسبوع (نقاط XP)',style:'margin:0'}),h('div',{class:'board'},rows.map((r,i)=>h('div',{class:'brow'+(r.me?' me':'')},h('span',{class:'pos',text:i+1}),h('div',{},h('b',{text:r.n}),h('div',{class:'why',style:'margin:0;font-size:13px;color:inherit;opacity:.75',text:`سلسلة ${D.n(r.s||0,'yawm')}${r.l?' · '+r.l:''}${r.old?' · لم ترسل كوداً هذا الأسبوع':''}${!r.me&&r.t?' · آخر تحديث '+new Date(r.t).toLocaleDateString(D.locale?D.locale():'ar'):''}`})),h('b',{text:r.w}),
     r.me?h('span'):h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{const f=store.get('dt_friends_v1',{});delete f[r.i];store.set('dt_friends_v1',f);friendsView()}})))));
   const code=myCode();
   a.append(h('div',{class:'card'},h('h3',{text:'شاركي تقدّمكِ',style:'margin:0 0 6px'}),h('p',{class:'why',text:'لا يوجد خادم ولا حسابات: كل صديقة ترسل «كود التقدّم» الخاص بها (عبر واتساب مثلاً)، والأخرى تلصقه هنا. يتحدّث الترتيب كلما وصل كود جديد.'}),
@@ -332,7 +332,7 @@ function monthStats(ym){
 function reportView(){
   const a=$('#g-area');a.replaceChildren();
   const months=[...new Set([today().slice(0,7),...Object.keys(S.days).map(k=>k.slice(0,7))])].sort().reverse();
-  const sel=h('select',{'aria-label':'الشهر',onchange:e=>{rmonth=e.target.value;reportView()}},months.map(m=>h('option',{value:m,text:new Date(m+'-15').toLocaleDateString('ar',{month:'long',year:'numeric'})})));sel.value=rmonth;
+  const sel=h('select',{'aria-label':'الشهر',onchange:e=>{rmonth=e.target.value;reportView()}},months.map(m=>h('option',{value:m,text:new Date(m+'-15').toLocaleDateString(D.locale?D.locale():'ar',{month:'long',year:'numeric'})})));sel.value=rmonth;
   const prevD=new Date(rmonth+'-15');prevD.setMonth(prevD.getMonth()-1);const prev=today(prevD).slice(0,7);
   const m=monthStats(rmonth),p=monthStats(prev);
   const kpi=(v,lab,pv)=>{const d=v-pv;return h('div',{class:'kpi'},h('b',{text:v}),h('span',{text:lab}),pv||v?h('small',{class:d>0?'up':d<0?'down':'',text:d>0?`▲ ${d} عن الشهر السابق`:d<0?`▼ ${-d} عن الشهر السابق`:'مثل الشهر السابق'}):null)};
