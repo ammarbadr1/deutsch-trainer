@@ -34,15 +34,19 @@ async function gen(){
   if(busy)return;busy=true;$('#s-go').disabled=true;D.stopSpeak();
   if(D.CTX.step!==cur){D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar=''}
   const lvl=$('#s-level').value,topic=D.topicText($('#s-topic').value)+D.focusText(),kind=$('#s-kind').value;
-  spin('يجهّز تمريناً جديداً…');
+  spin(redoPrev?'أكتب نصاً جديداً أوضح…':'يجهّز تمريناً جديداً…');
   try{
     if(cur==='listen')await genListen(lvl,topic,kind);
     if(cur==='read')await genRead(lvl,topic,kind);
     if(cur==='write')await genWrite(lvl,topic,kind);
   }catch(e){$('#s-area').replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
-  busy=false;$('#s-go').disabled=false;
+  busy=false;$('#s-go').disabled=false;redoPrev='';
 }
 $('#s-go').addEventListener('click',gen);
+/* «the text makes no sense»: a new exercise with the same settings, told what was wrong */
+let redoPrev='';
+const redoBtn=prev=>h('button',{class:'mini',type:'button',text:'النص غير منطقي',title:'اكتب نصاً جديداً أوضح وأكثر منطقية',onclick:()=>{redoPrev=prev;gen()}});
+const TEXT_OPT={deep:true,temp:.6};
 
 /* ---------- shared: questions ---------- */
 /* opts: {text, level, sharedId}. onDone(score,ok,{n}) — called again with {n,prev} after a successful dispute */
@@ -98,12 +102,14 @@ async function readLines(lines,rate){
 }
 async function genListen(lvl,topic,kind){
   if(kind==='diktat'){
-    const r=await D.ask(`${D.persona()} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter). Gib NUR JSON: {"title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
+    const r=await D.ask(`${D.persona()} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter).${D.textRules(lvl)}${D.redoNote(redoPrev)}
+Gib NUR JSON: {"plan":"","title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`,TEXT_OPT);
     return renderDiktat(r);
   }
   const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen (A und B), 8–12 kurze Beiträge',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
-  const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(3,true).join(', ')+'.':''} Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
-Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
+  const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.targetRule(D.memTargets?D.memTargets(3,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
+Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
+Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,TEXT_OPT);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren();
   let slow=S.prefs.slow!==false;
@@ -115,7 +121,7 @@ Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_
   const reveal=h('button',{class:'mini',type:'button',text:'أظهري النص',onclick:()=>{const u=qb.unanswered();
     if(!confirm(u?`إظهار النص الآن ينهي التمرين، وتُحسب الأسئلة التي لم تُجيبي عنها (${u}) خاطئة. هل تريدين المتابعة؟`:'إظهار النص الآن ينهي التمرين وتُصحَّح إجاباتكِ كما هي. هل تريدين المتابعة؟'))return;
     reveal.remove();qb.finish()}});
-  a.lastChild.append(' ',reveal);
+  a.lastChild.append(' ',reveal,' ',redoBtn((r.lines||[]).map(l=>l.de).join('\n')));
   let res=null;
   const qb=questions(r.questions||[],(score,ok,{n,prev}={})=>{
     const box=result(score,`${ok} من ${n} صحيحة · استمعتِ ${D.n(ex.plays,'marra')}`);
@@ -128,7 +134,7 @@ Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_
   a.append(qb);
 }
 function renderDiktat(r){
-  ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}));
+  ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}),h('div',{class:'acts'},redoBtn((r.sentences||[]).map(s=>s.de).join(' '))));
   const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
     a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini',type:'button',text:'▶ استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
@@ -145,13 +151,14 @@ function renderDiktat(r){
 /* ---------- reading ---------- */
 async function genRead(lvl,topic,kind){
   const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
-  const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(4,true).join(', ')+'.':''} Realistisch wie im Alltag in Deutschland. Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
-Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`);
+  const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland.${D.targetRule(D.memTargets?D.memTargets(4,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
+Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
+Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"used_words":[],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`,TEXT_OPT);
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren();
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
   a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt):null,rTxt,
-    h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden})),gl,
+    h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),redoBtn(r.text_de||'')),gl,
     h('p',{class:'hint',text:'اضغطي على أي كلمة في النص لترين ترجمتها وتضيفيها إلى كلماتكِ.'}));
   let res=null;
   a.append(questions(r.questions||[],(score,ok,{n,prev}={})=>{

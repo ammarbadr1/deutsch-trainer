@@ -226,6 +226,18 @@ async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:m
   if(!text)throw{code:'empty'};
   return json?parseJSON(text):text;
 }
+/* generated texts (stories, reading, listening, lessons): plan first, everyday words, target words only where they fit */
+const textRules=(lvl,{plan=true}={})=>`
+Qualität des Textes (sehr wichtig):${plan?`
+- Plane zuerst im Feld "plan" (1–3 Sätze, wird nicht gezeigt): Wer? Was will die Person? Welches Problem? Wie wird es logisch gelöst? Der Text folgt genau diesem Plan.
+- Logisch und glaubwürdig wie im echten Alltag in Deutschland: Jeder Satz folgt aus dem vorigen, Personen handeln nachvollziehbar, keine plötzlichen Zufälle, keine Widersprüche, nichts Absurdes.`:''}
+- Wortschatz: ${/^(B2|C1|C2)/.test(lvl)?`gebräuchliche Wörter, wie sie in Zeitungen, Ämtern und im Alltag auf Niveau ${lvl} wirklich vorkommen. Keine seltenen, literarischen, veralteten, regionalen oder unnötig gehobenen Wörter, keine selbst erfundenen Komposita.`:`nur häufige, alltägliche Wörter, die Lernende bis Niveau ${lvl} kennen oder im Alltag wirklich brauchen. Höchstens 3 Wörter über dem Niveau, und nur, wenn das Thema sie braucht. Keine seltenen, literarischen, veralteten, regionalen oder gehobenen Wörter, keine selbst erfundenen Komposita, keine Redewendungen über dem Niveau.`}
+- Natürliches Deutsch, wie Muttersprachler es wirklich sagen.`;
+const targetRule=w=>w&&w.length?`
+Wörter, die sie gerade wiederholt: ${w.join(', ')}. Verwende ein Wort NUR, wenn es ganz natürlich zum Thema und zum Niveau passt. Lass unpassende Wörter weg – biege niemals den Text oder die Handlung zurecht, um ein Wort unterzubringen. Lieber kein Wort als ein erzwungenes. Trage die wirklich verwendeten in "used_words" ein.`:'';
+const redoNote=prev=>prev?`
+WICHTIG: Der vorige Text war für die Lernende unlogisch oder unnatürlich (seltsame Handlung oder seltene Wörter). Schreibe einen NEUEN Text zum selben Thema, der logischer, glaubwürdiger und einfacher ist. Der vorige Text war:
+"""${String(prev).slice(0,1500)}"""`:'';
 function failMsg(e){
   const c=e&&e.code;
   if(c==='no_key')return'أضيفي مفتاح Gemini أولاً من تبويب «الإعدادات».';
@@ -337,6 +349,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

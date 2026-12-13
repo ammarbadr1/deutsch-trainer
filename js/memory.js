@@ -42,6 +42,7 @@ D.memTargets=(n=3,fresh)=>{
   const pickN=[...weak.slice(0,2),...soon].slice(0,n);targets=pickN.map(it=>it.x.de);targetUses=0;return targets;
 };
 D.memSetTargets=list=>{targets=list;targetUses=0};
+D.memTargetWords=(n=3)=>{const t=D.memTargets(n);targetUses++;return t};
 D.memTargetText=(n=3)=>{const t=D.memTargets(n);targetUses++;return t.length?`\nZielwörter aus ihrem Wortschatz, die sie gerade wiederholen soll: ${t.join(', ')}. Baue pro Antwort höchstens eines davon natürlich ein, am besten in eine Frage, deren Antwort genau dieses Wort braucht. Erkläre die Wörter nicht.`:''};
 /* implicit reviews: correct use counts as a successful review, a corrected use as a lapse */
 D.memUsage=(text,corrections)=>{

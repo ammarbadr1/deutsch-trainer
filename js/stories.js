@@ -78,12 +78,16 @@ function setup(w){
 /* =================== engine =================== */
 function arc(n,t){if(n===1)return'Einführung: Ort, Hauptfigur, eine erste Figur und ein kleines Problem';if(n===t)return'ENDE';if(n===t-1)return'Höhepunkt';if(n<=Math.ceil(t*.45))return'Entwicklung: neue Figur oder Komplikation';return'Zuspitzung'}
 const typeOf=(n,t)=>n===t?'end':n%3===0?'free':'choice';
-async function nextScene(s){
+async function nextScene(s,opt={}){
+  const redo=opt.redo;
+  if(redo&&s.scenes[s.scenes.length-1]===redo){s.scenes.pop();if(redo.before){s.summary=redo.before.summary;s.facts=redo.before.facts}} // rewrite the current scene
   const n=s.scenes.length+1;const type=typeOf(n,s.total);const last=s.scenes[s.scenes.length-1];const L=lvOf(s.th);
   showLoading(s,n);
   let dec='';
   if(last&&last.type==='choice'&&last.picked!=null){const c=last.decision.choices[last.picked];dec=c.understood!==false?`Ihre Entscheidung in der letzten Szene: "${c.de}". Führe die Geschichte konsequent in diese Richtung.`:`Ihre Entscheidung in der letzten Szene: "${c.de}". Sie beruht auf einem Missverständnis (${c.miss_ar}). Lass die Geschichte natürlich reagieren: Eine Figur bemerkt das Missverständnis und erklärt es noch einmal einfacher; es gibt eine kleine, nicht dramatische Konsequenz.`}
-  const freeEval=last&&last.type==='free'&&last.free;
+  const freeEval=last&&last.type==='free'&&last.free&&!last.eval; // already graded (scene rewritten): never grade twice
+  if(last&&last.type==='free'&&last.free&&last.eval){const ok=last.eval.understandable!==false&&last.eval.fits_situation!==false;
+    dec=`Die Hauptfigur hat in der letzten Szene selbst gesagt: """${last.free}""". ${ok?'Das war verständlich und passend: Es hat Erfolg.':'Das war unklar oder unpassend: Die Figuren reagieren verwirrt oder fragen nach.'}`}
   if(freeEval)dec=`Die Hauptfigur hat in der letzten Szene selbst gesagt: """${last.free}""" (Ziel: ${last.decision.goal_ar||last.decision.prompt_de}). Bewerte das zuerst im Feld "eval". Dann reagieren die Figuren genau auf das, was sie wirklich gesagt hat: Wenn es unverständlich oder unpassend war, reagieren sie verwirrt oder fragen nach; wenn es gut war, hat es Erfolg. ${D.BETTER_RULE}`;
   const lastText=last?`Letzte Szene: ${last.narration_de} ${(last.dialogue||[]).map(l=>l.speaker+': '+l.de).join(' ')}`:'';
   const decSchema=type==='choice'?'{"type":"choice","prompt_de":"kurze Frage, z. B. Was machst du?","choices":[{"de":"","understood":true,"miss_ar":""}]}':type==='free'?'{"type":"free","prompt_de":"","goal_ar":"","example_de":""}':'null';
@@ -99,7 +103,7 @@ Szene ${n} von ${s.total} – ${arc(n,s.total)}.
 ${s.summary?'Bisher: '+s.summary:''}
 ${s.facts.length?'Feste Fakten: '+s.facts.join('; '):''}
 ${lastText}
-${dec}${D.memTargetText?D.memTargetText(2):''}
+${dec}${D.targetRule(D.memTargetWords?D.memTargetWords(2):[])}${D.textRules(L.lv)}${redo?D.redoNote([redo.narration_de,...(redo.dialogue||[]).map(l=>l.speaker+': '+l.de)].join('\n')):''}
 Regeln:
 - narration_de: 2–4 Sätze Erzählung in der du-Form. dialogue: 2–5 Zeilen von Figuren, die natürlich Deutsch sprechen und die Hauptfigur direkt ansprechen. Namen bleiben konsistent.
 - Wichtige Informationen für die Entscheidung (Zeiten, Orte, Zahlen, Bitten, Warnungen) stehen im Dialog, so dass man ihn verstehen muss.
@@ -107,7 +111,7 @@ ${rule}
 - new_words: 2–4 wichtige Wörter der Szene mit arabischer Bedeutung (Nomen mit Artikel).
 - translation_ar: Übersetzung von Erzählung und Dialog ins Arabische (für die Hilfe).
 - summary_de: aktualisierte Zusammenfassung der ganzen Geschichte (höchstens 80 Wörter). facts: wichtige feste Fakten, höchstens 8.
-Gib NUR JSON: {${n===1?'"story_title_de":"kurzer, neugierig machender Titel der ganzen Geschichte",':''}${freeEval?`"eval":{${D.CORR_SCHEMA},"corrected":"","understandable":true,"fits_situation":true,"praise_ar":"","score":0},`:''}"title_de":"","narration_de":"","dialogue":[{"speaker":"","gender":"m|f","role_ar":"","de":""}],"decision":${decSchema},"new_words":[{"de":"","ar":""}],"translation_ar":"","summary_de":"","facts":[""],"ending":false,"epilogue_ar":""}`,{temp:.9});
+Gib NUR JSON: {"plan":"",${n===1?'"story_title_de":"kurzer, neugierig machender Titel der ganzen Geschichte",':''}${freeEval?`"eval":{${D.CORR_SCHEMA},"corrected":"","understandable":true,"fits_situation":true,"praise_ar":"","score":0},`:''}"title_de":"","narration_de":"","dialogue":[{"speaker":"","gender":"m|f","role_ar":"","de":""}],"decision":${decSchema},"new_words":[{"de":"","ar":""}],"translation_ar":"","summary_de":"","facts":[""],"ending":false,"epilogue_ar":"","used_words":[]}`,{temp:.6,deep:true});
     if(!r.narration_de&&!(r.dialogue||[]).length)throw new Error('empty');
     if(freeEval&&r.eval){const ev=r.eval;last.eval=ev;const cs=(ev.corrections||[]).filter(c=>c&&c.wrong&&c.right);cs.forEach(c=>D.addMistake(c));const sc=Math.max(0,Math.min(100,+ev.score||0));
       const good=ev.understandable!==false&&ev.fits_situation!==false;s.stats.freeOK+=good?1:0;
@@ -115,14 +119,14 @@ Gib NUR JSON: {${n===1?'"story_title_de":"kurzer, neugierig machender Titel der 
       D.addScore&&D.addScore(last.usedMic?'speak':'write',sc,{lvl:L.lv,story:true});D.memUsage&&D.memUsage(last.free,cs);D.thinkLog&&D.thinkLog(good,last.help,'story')}
     const dc=r.decision&&type!=='end'?r.decision:null;
     if(dc&&dc.type==='choice'){dc.choices=shuffle((dc.choices||[]).filter(c=>c&&c.de)).slice(0,3)}
-    const sc={n,type:dc?dc.type:'end',title_de:r.title_de||'',narration_de:r.narration_de||'',dialogue:(r.dialogue||[]).filter(l=>l&&l.de).slice(0,6),decision:dc,new_words:(r.new_words||[]).slice(0,4),translation_ar:r.translation_ar||'',epilogue_ar:r.epilogue_ar||'',picked:null,free:null,help:false,lvl:fmt(s.th)};
+    const sc={before:{summary:s.summary||'',facts:s.facts||[]},n,type:dc?dc.type:'end',title_de:r.title_de||'',narration_de:r.narration_de||'',dialogue:(r.dialogue||[]).filter(l=>l&&l.de).slice(0,6),decision:dc,new_words:(r.new_words||[]).slice(0,4),translation_ar:r.translation_ar||'',epilogue_ar:r.epilogue_ar||'',picked:null,free:null,help:false,lvl:fmt(s.th)};
     s.summary=r.summary_de||s.summary;s.facts=(r.facts||s.facts).slice(0,8);if(n===1)s.title_de=r.story_title_de||r.title_de||s.worldDe;
     s.scenes.push(sc);if(sc.type==='end')s.done=true;upd(s);render(s,true);
-  }catch(e){showError(s,e)}
+  }catch(e){showError(s,e,()=>nextScene(s,opt))}
 }
 const clampTh=(s,t)=>Math.max(Math.max(0,s.th0-.7),Math.min(6,Math.min(s.th0+2,t)));
 function showLoading(s,n){area.replaceChildren(storyHead(s),h('div',{class:'typing',text:n===1?'أكتب بداية قصتكِ…':'تتابع القصة…'}))}
-function showError(s,e){area.replaceChildren(storyHead(s),h('div',{class:'empty',text:D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حاولي مرة أخرى',onclick:()=>nextScene(s)}),h('button',{class:'mini',type:'button',text:'← القصص',onclick:home})))}
+function showError(s,e,retry){area.replaceChildren(storyHead(s),h('div',{class:'empty',text:D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حاولي مرة أخرى',onclick:retry||(()=>nextScene(s))}),h('button',{class:'mini',type:'button',text:'← القصص',onclick:home})))}
 function openStory(id){const s=all().find(x=>x.id===id);if(!s)return home();vmap.clear();if(!s.scenes.length)return nextScene(s);render(s,false)}
 
 function storyHead(s){
@@ -142,12 +146,14 @@ function render(s,fresh){
     h('div',{class:'dlg'},(sc.dialogue||[]).map(l=>h('div',{class:'line '+(l.gender==='m'?'m':'f')},h('span',{class:'who'},h('b',{class:'de',text:l.speaker}),l.role_ar?h('small',{text:' · '+l.role_ar}):null),de('div',l.de,'said')))));
   const playBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للمشهد',onclick:()=>playScene(sc,s.th,playBtn)});
   const tr=h('div');
+  const open=sc===s.scenes[s.scenes.length-1]&&((sc.type==='choice'&&sc.picked==null)||(sc.type==='free'&&sc.free==null));
+  const redoBtn=open?h('button',{class:'mini',type:'button',text:'النص غير منطقي',title:'اكتب هذا المشهد من جديد بشكل أوضح وأكثر منطقية',onclick:()=>{D.stopSpeak&&D.stopSpeak();nextScene(s,{redo:sc})}}):null;
   const helpBtn=h('button',{class:'mini',type:'button',text:'الترجمة',onclick:()=>{if(!sc.help){sc.help=true;s.stats.help++;upd(s)}tr.replaceChildren(h('div',{class:'bnote',text:sc.translation_ar||'—'}));helpBtn.remove()}});
   const reveal=listen&&!sc.revealed?h('button',{class:'mini',type:'button',text:'أظهري النص',onclick:ev=>{sc.revealed=true;sc.help=true;s.stats.help++;upd(s);text.classList.remove('veil');ev.currentTarget.remove()}}):null;
   const words=(sc.new_words||[]).length?h('div',{class:'chips'},h('span',{class:'why',style:'margin:0',text:'كلمات المشهد:'}),sc.new_words.map(w=>{const saved=S.words.has('w'+D.hid(D.norm(w.de)));return h('button',{class:'chip',type:'button','aria-pressed':String(saved),title:w.ar,onclick:ev=>{if(D.addWord({de:w.de,ar:w.ar})){ev.currentTarget.setAttribute('aria-pressed','true');toast('أُضيفت إلى كلماتي: '+w.de)}}},h('span',{class:'de',text:w.de}),' ',h('small',{text:w.ar}))})):null;
   area.replaceChildren(storyHead(s),
     prev&&prev.eval?evalCard(prev):null,
-    h('div',{class:'scene'},text,h('div',{class:'acts'},playBtn,reveal,sc.translation_ar&&!sc.help?helpBtn:null),sc.help&&!listen?h('div',{class:'bnote',text:sc.translation_ar}):null,tr,words),
+    h('div',{class:'scene'},text,h('div',{class:'acts'},playBtn,reveal,sc.translation_ar&&!sc.help?helpBtn:null,redoBtn),sc.help&&!listen?h('div',{class:'bnote',text:sc.translation_ar}):null,tr,words),
     decisionArea(s,sc));
   if(fresh&&listen&&!sc.revealed)setTimeout(()=>playScene(sc,s.th,playBtn),300);
   if(fresh)window.scrollTo({top:0});
