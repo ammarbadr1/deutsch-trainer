@@ -552,3 +552,8 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .g-n{color:light-dark(#0f7a3a,#6fd99b)!important}
 .glegend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:2px 0 8px;font-size:14px;color:var(--mut)}
 .glegend b{margin-inline-start:6px}
+
+/* key parts in grammar examples (endings, articles …): same piece, same colour */
+.gmk{font-weight:800}
+.gmk.c0{color:light-dark(#c8102e,#ff8a95)}.gmk.c1{color:light-dark(#1d5fd6,#8ab4ff)}.gmk.c2{color:light-dark(#0f7a3a,#6fd99b)}
+.gmk.c3{color:light-dark(#b45309,#fbbf24)}.gmk.c4{color:light-dark(#7c3aed,#c4b5fd)}.gmk.c5{color:light-dark(#0e7490,#67e8f9)}

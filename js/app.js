@@ -610,7 +610,10 @@ function wordAt(e){
   if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(!r)return'';node=r.startContainer;off=r.startOffset}
   else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(!p)return'';node=p.offsetNode;off=p.offset}
   if(!node||node.nodeType!==3)return'';
-  const t=node.textContent;const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
+  /* a word can be split over inline elements (coloured endings, highlights): read the whole German element */
+  const box=node.parentElement&&node.parentElement.closest('.de');let t=node.textContent;
+  if(box){const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=box.textContent;off+=pre}}
+  const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   return t.slice(a,b).replace(/^-+|-+$/g,'');
 }
 const NOUNISH=new Set(['Substantiv','Toponym','Nachname','Vorname','Eigenname','Familienname']);
