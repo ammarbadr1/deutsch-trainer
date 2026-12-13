@@ -7,8 +7,8 @@
       trusting the item. If the answer was right, or the item itself was faulty, the score is revised. */
 (()=>{
 'use strict';
-const D=window.DT,{h,de,store,norm,toast}=D;
-const CK='dt_exchk_v1';
+const D=window.DT,{h,de,store,norm,toast,S}=D;
+const CK='dt_exchk_v1';const isAr=t=>/[\u0600-\u06FF]/.test(String(t||''));
 const fnv=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
 const isMc=x=>Array.isArray(x.options)&&(x.type==='mc'||!x.answer_de);
 const setKey=items=>fnv(JSON.stringify(items.map(x=>[x.type,x.q_ar,x.prompt_de,x.answer_de,x.options,x.answer])));
@@ -35,7 +35,17 @@ function fixOk(f){
   return sane(y)==='ok'?y:null;
 }
 
-async function review(items,{level,neutral}={}){
+const TRCHK=(trans,also)=>`
+Prüfe ${also?'außerdem ':''}die Übersetzungen der folgenden deutschen Sätze (Liste "Übersetzungen"). Falsch ist eine Übersetzung, wenn sie ein Wort enthält, das es in der Sprache nicht gibt (Tippfehler, verstümmelte Wörter), wenn Sinn, Zeitform, Person oder Verneinung nicht stimmen oder wenn etwas fehlt oder hinzugefügt ist. Eine etwas wörtliche, aber richtige Übersetzung (z. B. ein zusätzliches Pronomen) ist KEIN Fehler. Bei Fehler: "ok": false, in "ar" die richtige, natürliche Übersetzung in derselben Sprache wie vorher (bei Arabisch: Hocharabisch), in "problem_ar" kurz, was falsch war.
+Übersetzungen:
+${JSON.stringify(trans.map((t,i)=>({i,de:t.de,ar:t.ar})))}`;
+const TRSCHEMA='"trans":[{"i":0,"ok":true,"ar":"nur bei Fehler: richtige Übersetzung","problem_ar":""}]';
+async function review(items,{level,neutral,trans=[]}={}){
+  if(!items.length){
+    const r=await D.ask(`Du bist eine sehr genaue Prüferin für Deutsch und für Übersetzungen (deutsche Muttersprachlerin, erfahrene DaF-Lehrerin, sehr gutes Arabisch).${TRCHK(trans,false)}
+Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
+    return{items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
+  }
   const list=items.map((x,i)=>isMc(x)?{i,type:'mc',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',options:x.options,answer:+x.answer}:{i,type:'gap',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',answer_de:x.answer_de||''});
   const r=await D.ask(`Du bist eine sehr genaue Prüferin für Deutschübungen (deutsche Muttersprachlerin, erfahrene DaF-Lehrerin). Eine KI hat die folgenden Übungen${level?` für Niveau ${level}`:''} erstellt; sie enthalten manchmal Fehler. Prüfe jede Aufgabe einzeln und streng:
 - gap: Setze answer_de (jede Alternative, getrennt mit /) anstelle von ___ in prompt_de ein und lies den ganzen Satz.
@@ -45,34 +55,62 @@ async function review(items,{level,neutral}={}){
 - mc: Setze jede Option ein. Genau eine Option darf richtig sein, und answer muss ihr Index sein (ab 0).
 status "ok": alles stimmt. status "fixed": etwas ist falsch, unvollständig oder mehrdeutig – gib in fix die vollständige korrigierte Aufgabe (gleiche Felder, möglichst gleicher Typ; bei gap ersetzt ___ genau das fehlende Stück, alle anderen nötigen Wörter stehen im Satz; explain_ar passend zur korrigierten Lösung, kurz). status "drop": nur wenn die Aufgabe nicht sinnvoll zu retten ist.
 Aufgaben:
-${JSON.stringify(list)}
-Gib NUR JSON: {"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":""}}]}`,{temp:.1,neutral,deep:true});
-  return Array.isArray(r&&r.items)?r.items:[];
+${JSON.stringify(list)}${trans.length?TRCHK(trans,true):''}
+Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":""}}]}`,{temp:.1,neutral,deep:true});
+  return{items:Array.isArray(r&&r.items)?r.items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
 }
 
 /* Reviews items in place. Returns {items:kept, changes:[{x,status:'fixed'|'drop',problem}]}. Throws if the review could not run. */
 D.checkExercises=async(items,ctx={})=>{
   items=(items||[]).filter(x=>x&&typeof x==='object');
-  if(!items.length||items.every(x=>x.chk))return{items,changes:[]};
-  const key=setKey(items);const cache=store.get(CK,{});
-  let res=cache[key];
+  const tr=(ctx.trans||[]).filter(t=>t&&t.de&&t.ar).map(t=>({de:String(t.de),ar:String(t.ar)}));
+  const ex=items.some(x=>!x.chk)?items:[];
+  if(!ex.length&&!tr.length)return{items,changes:[],trans:[]};
+  const key=(ex.length?setKey(ex):'')+(tr.length?'|t'+fnv(JSON.stringify(tr.map(t=>[t.de,t.ar]))):'');const cache=store.get(CK,{});
+  let res=cache[key];if(Array.isArray(res))res={ex:res,tr:[]};
   if(!res){
-    const pre=items.map(sane);const vs=await review(items,ctx);
-    res=items.map((x,i)=>{
+    const pre=ex.map(sane);const out=await review(ex,{...ctx,trans:tr});const vs=out.items;
+    res={ex:ex.map((x,i)=>{
       const v=vs.find(y=>+y.i===i)||{};const f=v.status==='fixed'?fixOk(v.fix):null;
       if(pre[i]==='drop'||v.status==='drop')return{s:'drop',p:String(v.problem_ar||'')};
       if(f)return{s:'fixed',f,p:String(v.problem_ar||'')};
       if(pre[i]==='review')return{s:'drop',p:String(v.problem_ar||'')};
       return{s:'ok'};
-    });
+    }),tr:tr.map((t,i)=>{const v=out.trans.find(y=>+y.i===i);const ar=v&&v.ok===false&&String(v.ar||'').trim();
+      return ar&&ar!==t.ar&&isAr(ar)===isAr(t.ar)?{ar,p:String(v.problem_ar||'')}:null})};
     cache[key]=res;const ks=Object.keys(cache);for(const k of ks.slice(0,Math.max(0,ks.length-120)))delete cache[k];store.set(CK,cache);
   }
-  const kept=[],changes=[];
-  items.forEach((x,i)=>{const c=res[i]||{s:'ok'};
+  const kept=[],changes=[],trans=[];
+  if(ex.length)items.forEach((x,i)=>{const c=res.ex[i]||{s:'ok'};
     if(c.s==='drop'){changes.push({x,status:'drop',problem:c.p});return}
     if(c.s==='fixed'){for(const k of['type','q_ar','prompt_de','answer_de','options','answer','explain_ar'])delete x[k];Object.assign(x,c.f);changes.push({x,status:'fixed',problem:c.p})}
     x.chk=1;kept.push(x)});
-  return{items:kept,changes};
+  (res.tr||[]).forEach((c,i)=>{if(c&&tr[i]){if(D.trFix(tr[i].de,tr[i].ar)===tr[i].ar)D.trSet(tr[i].de,tr[i].ar,c.ar);trans.push({i,ar:c.ar,problem:c.p})}});
+  return{items:ex.length?kept:items,changes,trans};
+};
+
+/* corrected translations, remembered per sentence (old translation → new), applied wherever the sentence is shown */
+const TK='dt_trfix_v1';const trKey=(de,ar)=>fnv(String(de).replace(/\[\[|\]\]/g,'')+'|'+ar);
+D.trFix=(de,ar)=>{if(!ar)return ar;const m=store.get(TK,{});return m[trKey(de,ar)]||ar};
+D.trSet=(de,ar,nu)=>{const m=store.get(TK,{});m[trKey(de,ar)]=nu;const ks=Object.keys(m);for(const k of ks.slice(0,Math.max(0,ks.length-600)))delete m[k];store.set(TK,m)};
+D.retranslate=async(de,ar)=>{
+  const r=await D.ask(`Prüfe diese Übersetzung eines deutschen Satzes sehr genau (du bist deutsche Muttersprachlerin und sprichst sehr gut Arabisch).
+Deutsch: "${de}"
+Übersetzung: "${ar}"
+Die Lernende meint, die Übersetzung sei falsch. Falsch ist sie, wenn ein Wort kein echtes Wort ist, wenn Sinn, Zeitform, Person oder Verneinung nicht stimmen oder etwas fehlt oder hinzugefügt ist. Ist sie falsch oder sehr unnatürlich: "ok": false und in "ar" eine richtige, natürliche Übersetzung in derselben Sprache (bei Arabisch: Hocharabisch). Ist sie richtig: "ok": true und in "problem_ar" kurz, warum sie stimmt.
+Gib NUR JSON: {"ok":true,"ar":"","problem_ar":""}`,{temp:.1,deep:true});
+  const nu=String(r&&r.ar||'').trim();
+  return r&&r.ok===false&&nu&&nu!==ar&&isAr(nu)===isAr(ar)?{ok:false,ar:nu,why:String(r.problem_ar||'')}:{ok:true,why:String(r&&r.problem_ar||'')};
+};
+/* «خطأ في الترجمة؟» next to a translated sentence. get() → {de,ar}; apply(newAr) shows it */
+D.transBtn=(get,apply)=>{
+  const b=h('button',{class:'trbtn',type:'button',text:'خطأ في الترجمة؟',title:'أعد ترجمة هذه الجملة بدقة'});
+  b.onclick=async()=>{const{de:g,ar}=get();const clean=String(g).replace(/\[\[|\]\]/g,'');if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+    b.disabled=true;b.textContent='أتحقّق…';
+    try{const v=await D.retranslate(clean,ar);if(v.ok){toast('الترجمة صحيحة'+(v.why?': '+v.why:''));b.textContent='خطأ في الترجمة؟';b.disabled=false;return}
+      D.trSet(g,ar,v.ar);apply(v.ar);toast('صحّحتُ الترجمة');b.remove()}
+    catch(e){toast(D.failMsg(e));b.textContent='خطأ في الترجمة؟';b.disabled=false}};
+  return b;
 };
 
 /* q: {instr, prompt, options?, answer(index)?, answer_de?, given, text?, level?} */

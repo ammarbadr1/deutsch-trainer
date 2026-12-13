@@ -502,5 +502,37 @@
  "أكتب نصاً جديداً أوضح…": [
   "Writing a new, clearer text…",
   "Ich schreibe einen neuen, klareren Text…"
+ ],
+ "خطأ في الترجمة؟": [
+  "Wrong translation?",
+  "Falsche Übersetzung?"
+ ],
+ "أعد ترجمة هذه الجملة بدقة": [
+  "Translate this sentence again, accurately",
+  "Diesen Satz noch einmal genau übersetzen"
+ ],
+ "أتحقّق…": [
+  "Checking…",
+  "Ich prüfe…"
+ ],
+ "الترجمة صحيحة": [
+  "The translation is correct",
+  "Die Übersetzung stimmt"
+ ],
+ "الترجمة صحيحة: {0}": [
+  "The translation is correct: {0}",
+  "Die Übersetzung stimmt: {0}"
+ ],
+ "صحّحتُ الترجمة": [
+  "I corrected the translation",
+  "Ich habe die Übersetzung korrigiert"
+ ],
+ "صُحّحت الترجمة.": [
+  "The translation was corrected.",
+  "Die Übersetzung wurde korrigiert."
+ ],
+ "صُحّحت الترجمة: {0}": [
+  "The translation was corrected: {0}",
+  "Die Übersetzung wurde korrigiert: {0}"
  ]
 }

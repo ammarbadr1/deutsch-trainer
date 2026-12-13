@@ -119,10 +119,12 @@ function exercisesBlock(items,onScore,opts={}){
   }});
   wrap.append(note,list,btn);
   /* review the generated items before she submits (runs while she reads the lesson; at most once per set) */
-  if(live.some(x=>!x.chk)){
-    btn.disabled=true;btn.textContent='لحظة، أراجع صحّة التمارين…';
+  const exNeed=live.some(x=>!x.chk);
+  if(exNeed||(opts.trans&&opts.trans.length)){
+    if(exNeed){btn.disabled=true;btn.textContent='لحظة، أراجع صحّة التمارين…'}
     const ready=()=>{if(btn.disabled){btn.disabled=false;btn.textContent='تحقّقي'}};const t=setTimeout(ready,30000);
-    D.checkExercises(live,{level:opts.level,neutral:opts.neutral}).then(r=>{
+    D.checkExercises(live,{level:opts.level,neutral:opts.neutral,trans:opts.trans}).then(r=>{
+      if(r.trans&&r.trans.length&&opts.onTrans)opts.onTrans(r.trans);
       if(wrap.dataset.done)return;
       for(const c of r.changes){
         if(c.status==='drop'){c.x._row.remove();note.hidden=false;continue}
@@ -143,6 +145,12 @@ const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabis
    so the learner sees at once «this is the rule». Gemini marks it as [[…]]; older lessons without marks:
    a conjugation table (pronoun + verb) gets the endings after the shared stem. Gender colours stay separate. */
 const MARK=/\[\[([^\]]+)\]\]/g,hasMark=s=>/\[\[[^\]]+\]\]/.test(String(s||'')),unmark=s=>String(s||'').replace(MARK,'$1');
+/* a translated line: shows a saved correction, offers «خطأ في الترجمة؟», and can be corrected by the review */
+function trLine(x,cls='why'){
+  const el=h('div',{class:cls,text:D.trFix?D.trFix(x.de,x.ar):x.ar,style:'margin:0'});
+  const box=h('div',{class:'trl'},el,D.transBtn&&x.ar?D.transBtn(()=>({de:x.de,ar:el.textContent}),nu=>{el.textContent=nu}):null);
+  box.fix=(nu,why)=>{el.textContent=nu;box.append(h('p',{class:'trnote',text:'صُحّحت الترجمة'+(why?': '+why:'.')}))};return box;
+}
 function marker(){
   return(tag,text,cls='')=>{const s=String(text||'');const el=h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'});let i=0;
     for(const m of s.matchAll(MARK)){if(m.index>i)el.append(s.slice(i,m.index));el.append(h('span',{class:'gmk',text:m[1]}));i=m.index+m[0].length}
@@ -161,18 +169,21 @@ async function lessonView(area,{grammar,level,topic,title,extra='',onDone,varian
   area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز الدرس…'}));area.scrollIntoView({block:'start'});
   try{
     const gen=shared=>D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.personaFor(shared)} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
-table: 0–6 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen. ${GAP_RULE}
+table: 0–8 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4.
+ALLE PERSONEN: Wenn sich die Regel nach der Person richtet oder mit jeder Person benutzt wird (z. B. Konjugation, Perfekt, Präteritum, Modalverben, trennbare oder reflexive Verben, Possessivartikel, Personalpronomen), zeigt table die Regel mit allen Personen in dieser Reihenfolge, je eine Zeile: ich, du, er/sie/es, wir, ihr, sie/Sie – jeweils mit arabischer Übersetzung (أنا، أنتَ/أنتِ، هو/هي، نحن، أنتم، هم/حضرتك). Dann gibt es genau 6 examples, jedes mit einer anderen Person. Bei Regeln ohne Personenbezug (z. B. Artikel, Kasus, Wortstellung) wie oben. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen. ${GAP_RULE}
 Markiere in table[].de und examples[].de jeweils den Teil, auf den es bei dieser Regel ankommt (z. B. Endung, Artikel, Kasusendung, Präposition, Verb an Position 2), mit doppelten eckigen Klammern, z. B. "du lern[[st]]", "mit [[dem]] Mann". Höchstens zwei Markierungen pro Eintrag, sonst nirgends.
-Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{r.exercises=(await D.checkExercises(r.exercises,{level,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}return r});
+${D.TRANS_RULE||''}
+Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{r.exercises=(await D.checkExercises(r.exercises,{level,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}return r});
     const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
     const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';let resBox=null;
     const mk=marker();const table=(r.table||[]).some(t=>hasMark(t.de))?(r.table||[]):autoMark(r.table||[]);
     for(const x of r.exercises||[]){for(const k of['prompt_de','answer_de'])if(x[k])x[k]=unmark(x[k]);if(Array.isArray(x.options))x.options=x.options.map(unmark)}
     D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
+    const trEls=[],trans=[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // checked with the exercises, in the same review
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
-      table.length?h('div',{class:'examples'},table.map(t=>h('div',{class:'exm'},mk('b',t.de),h('span',{text:t.ar})))):null,
+      table.length?h('div',{class:'examples'},table.map((t,i)=>h('div',{class:'exm'},mk('b',t.de),trEls[i]=trLine(t,'')))):null,
       r.tip_ar?h('p',{class:'tip',text:r.tip_ar}):null),
-      h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},mk('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(unmark(x.de))))),
+      h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map((x,i)=>h('div',{class:'exm'},h('div',{},mk('div',x.de),trEls[table.length+i]=trLine(x)),D.sayBtn(unmark(x.de))))),
       h('h3',{text:'تمارين',style:'margin:0'}),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         const box=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
@@ -180,7 +191,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared}).then(async r=>{if(shared&&Arra
         if(rev&&resBox&&resBox.isConnected){resBox.replaceWith(box);resBox=box;D.reviseScore('grammar',rev.prev.sc,sc);D.gainXP(Math.round(sc/20)-Math.round(rev.prev.sc/20));if(sc>rev.prev.sc)onDone&&onDone(sc);return}
         area.append(box);resBox=box;
         D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
-      },{level,sharedId:r._shared&&r._shared.id}));
+      },{level,sharedId:r._shared&&r._shared.id,trans,onTrans:fx=>fx.forEach(f=>trEls[f.i]&&trEls[f.i].fix(f.ar,f.problem))}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   delete area.dataset.busy;
 }
@@ -279,11 +290,11 @@ D.explainMistake=async m=>{
   try{
     const stored=m.id&&S.mistakes.get(m.id);
     const r=(stored&&stored.more)||await D.ask(`Erkläre einer arabischsprachigen Lernerin (Niveau ${D.P().level}) diesen Fehler sehr einfach: falsch "${m.wrong}" → richtig "${m.right}". ${m.explain?'Kurzhinweis: '+m.explain:''}
-Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE}`);
+Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE}${D.TRANS_RULE||''}`,{deep:true,temp:.5});
     if(stored&&!stored.more)D.updateMistake({...stored,more:r});
     inner.lastChild.remove();
     inner.append(h('p',{style:'font-weight:600',text:r.rule_ar||''}),r.why_ar?h('p',{class:'why',text:r.why_ar}):null,
-      h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
+      h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),trLine(x)),D.sayBtn(x.de)))),
       r.memory_ar?h('p',{class:'tip',text:r.memory_ar}):null,h('h3',{text:'جرّبي بنفسكِ',style:'margin:12px 0 6px'}),
       exercisesBlock(r.practice||[],(sc,ok,n,rev)=>{if(!rev)D.gainXP(sc>=100?3:1);if(stored&&sc>=100&&!(rev&&rev.prev.sc>=100)){const s2=(stored.streak||0)+1;D.updateMistake({...S.mistakes.get(stored.id),streak:s2,mastered:s2>=2})}},
         {level:D.P().level,onChecked:its=>{const m=stored&&S.mistakes.get(stored.id);if(m&&m.more)D.updateMistake({...m,more:{...m.more,practice:its}})}}));
