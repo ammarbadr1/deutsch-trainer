@@ -310,16 +310,25 @@ let gtab='comp';
 D.progressShow=sub=>{if(sub)gtab=sub;for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===gtab);({comp:()=>D.compShow&&D.compShow($('#g-area')),weak:weakView,chal:chalView,friends:friendsView,report:reportView})[gtab]()};
 for(const b of document.querySelectorAll('[data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
 
-function weakView(){
-  const a=$('#g-area');a.replaceChildren(h('p',{class:'why',text:'يحلّل التطبيق أخطاءكِ ونتائجكِ ويقترح تمارين مركّزة على ما يحتاج إلى تقوية.'}));
+/* her most frequent open mistake types: [[cat,{n,w,ex}],…] (w counts repeats) */
+function weakCats(){
   const open=[...S.mistakes.values()].filter(m=>!m.mastered);
   const by={};for(const m of open){const c=by[m.cat]||(by[m.cat]={n:0,w:0,ex:[]});c.n++;c.w+=m.count||1;if(c.ex.length<3)c.ex.push(m)}
-  const cats=Object.entries(by).sort((x,y)=>y[1].w-x[1].w).slice(0,3);
+  return Object.entries(by).sort((x,y)=>y[1].w-x[1].w).slice(0,3);
+}
+D.weakCats=weakCats;
+function focusLesson(area,cat,v,back=null){
+  lessonView(area,{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),extra:`Nutze diese echten Fehler der Lernerin als Ausgangspunkt: ${v.ex.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')}.`,onDone:()=>{},back});
+}
+D.focusLesson=focusLesson;
+function weakView(){
+  const a=$('#g-area');a.replaceChildren(h('p',{class:'why',text:'يحلّل التطبيق أخطاءكِ ونتائجكِ ويقترح تمارين مركّزة على ما يحتاج إلى تقوية.'}));
+  const cats=weakCats();
   const list=h('div',{class:'weak'});
   for(const[cat,v]of cats){
     list.append(h('div',{class:'wk'},h('h3',{text:CATS[cat]||cat}),h('p',{class:'why',text:`${v.n} ${v.n===1?'خطأ':'أخطاء'} قيد التدريب${v.w>v.n?`، تكرّر بعضها (${v.w} مرة إجمالاً)`:''}`}),
       ...v.ex.map(m=>h('div',{class:'pair',style:'font-size:16px'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right))),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز على هذا',onclick:()=>lessonView($('#g-area'),{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),extra:`Nutze diese echten Fehler der Lernerin als Ausgangspunkt: ${v.ex.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')}.`,onDone:()=>{}})}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز على هذا',onclick:()=>focusLesson($('#g-area'),cat,v)}),
         h('button',{class:'btn ghost',type:'button',text:'اختبريني في هذه الأخطاء',onclick:()=>D.show('review','quiz')}))));
   }
   const sk=['listen','read','write','speak'].map(k=>[k,D.skillAvg(k)]).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]);

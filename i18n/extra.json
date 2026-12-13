@@ -314,5 +314,65 @@
  "كلمات اليوم: {0} من {1}": [
   "Today's words: {0} of {1}",
   "Wörter heute: {0} von {1}"
+ ],
+ "أكملتِه": [
+  "Done",
+  "Erledigt"
+ ],
+ "في مساركِ": [
+  "In your path",
+  "In deinem Lernweg"
+ ],
+ "جديد": [
+  "New",
+  "Neu"
+ ],
+ "افتحي الدرس": [
+  "Open lesson",
+  "Lektion öffnen"
+ ],
+ "ابحثي عن قاعدة": [
+  "Search a grammar topic",
+  "Grammatikthema suchen"
+ ],
+ "ابحثي عن قاعدة بالعربية أو بالألمانية": [
+  "Search a grammar topic in Arabic or German",
+  "Grammatikthema suchen (Deutsch oder Arabisch)"
+ ],
+ "رجوع إلى القواعد": [
+  "Back to grammar",
+  "Zurück zur Grammatik"
+ ],
+ "القواعد · {0}": [
+  "Grammar · {0}",
+  "Grammatik · {0}"
+ ],
+ "قواعد تحتاجينها الآن": [
+  "Grammar you need now",
+  "Grammatik, die du jetzt brauchst"
+ ],
+ "درس مركّز": [
+  "Focused lesson",
+  "Gezielte Lektion"
+ ],
+ "{0} خطأ قيد التدريب": [
+  "{0} mistake in practice",
+  "{0} Fehler im Training"
+ ],
+ "{0} أخطاء قيد التدريب": [
+  "{0} mistakes in practice",
+  "{0} Fehler im Training"
+ ],
+ "لا أخطاء متكررة الآن. حين تتكرر أخطاء من نوع واحد في المحادثات والتمارين، تظهر هنا مع درس مركّز عليها.": [
+  "No recurring mistakes right now. When mistakes of one type keep coming back in chats and exercises, they appear here with a focused lesson.",
+  "Gerade keine wiederkehrenden Fehler. Wenn sich Fehler einer Art in Gesprächen und Übungen wiederholen, erscheinen sie hier mit einer gezielten Lektion."
+ ],
+ "خطأ يتكرّر عندكِ: {0}.": [
+  "A mistake that keeps coming back: {0}.",
+  "Ein Fehler, der sich wiederholt: {0}."
+ ],
+ "درس قصير": [
+  "Short lesson",
+  "Kurze Lektion"
  ]
 }

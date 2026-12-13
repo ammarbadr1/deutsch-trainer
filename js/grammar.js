@@ -30,7 +30,7 @@ function renderList(){
         h('span',{class:'gt-st badge'+(st==='done'?' m':''),text:ST[st]}),
         h('button',{class:'mini',type:'button',text:'افتحي الدرس',onclick:()=>open(g,lv)}))});
     const done=D.GRAMMAR[lv].filter(g=>status(g,p)==='done').length;
-    return h('details',{class:'gt-lv','data-lv':lv,open:lv===cur},h('summary',{},h('b',{class:'de',text:lv}),' ',h('span',{text:LEVELS[lv][0]}),h('small',{class:'gt-n',text:`${done}/${rows.length}`})),...rows);
+    return h('details',{class:'gt-lv','data-lv':lv,open:lv===cur},h('summary',{},h('b',{text:LEVELS[lv][0]}),h('small',{class:'gt-n',text:`${done}/${rows.length}`})),...rows);
   }));
   filter(q);
 }
@@ -41,6 +41,17 @@ function filter(q){
     d.hidden=!!q&&!any;d.open=q?any:d.dataset.lv===cur;
   }
 }
+const CATS=D.CATS;
+function renderWeak(){
+  const box=$('#gr-weak');if(!box)return;const cats=D.weakCats?D.weakCats():[];
+  if(!cats.length){box.replaceChildren(h('p',{class:'hint',text:'لا أخطاء متكررة الآن. حين تتكرر أخطاء من نوع واحد في المحادثات والتمارين، تظهر هنا مع درس مركّز عليها.'}));return}
+  box.replaceChildren(h('h3',{style:'margin:0 0 8px',text:'قواعد تحتاجينها الآن'}),h('div',{class:'gt-weak'},...cats.map(([cat,v])=>h('div',{class:'wk'},
+    h('b',{text:CATS[cat]||cat}),h('p',{class:'why',style:'margin:2px 0 6px',text:`${v.n} ${v.n===1?'خطأ':'أخطاء'} قيد التدريب`}),
+    ...v.ex.slice(0,2).map(m=>h('div',{class:'pair',style:'font-size:15px'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right))),
+    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز',onclick:()=>focus(cat,v)}))))));
+}
+function focus(cat,v){D.focusLesson($('#gr-area'),cat,v,{text:'رجوع إلى القواعد',fn:()=>{renderWeak();renderList();window.scrollTo({top:0})}})}
+D.grammarFocus=cat=>{D.show('grammar');const x=(D.weakCats?D.weakCats():[]).find(([c])=>c===cat);if(x)focus(x[0],x[1])};
 D.grammarShow=()=>{
   const head=$('#gr-head');if(!head)return;
   if(!$('#gr-q')){
@@ -48,7 +59,7 @@ D.grammarShow=()=>{
     inp.addEventListener('input',()=>filter(plain(inp.value)));
     head.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'القواعد'}),h('div',{id:'gr-weak'}),inp);
   }
-  renderList();
+  renderWeak();renderList();
 };
 D.grammarOpen=(g,lv)=>{D.show('grammar');open(g,lv)};
 })();

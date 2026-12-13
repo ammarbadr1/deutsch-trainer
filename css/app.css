@@ -506,3 +506,4 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .gt-row[hidden]{display:none}
 .gt-row>div{flex:1;min-width:0}
 .gt-row .gt-ar{display:block;color:var(--mut);font-size:14px}
+.gt-weak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:6px}

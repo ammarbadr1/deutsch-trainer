@@ -76,6 +76,10 @@ function renderToday(){
   let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
   const dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
   if(dt.intro)dl.append(`كلمات اليوم: ${dt.done} من ${dt.intro}`,dt.done<dt.intro?tipBtn('بطاقاتي',()=>{show('review','cards');D.memStartDict()}):null);
+  // a mistake type that keeps coming back → its focused lesson in «القواعد»
+  let gl=$('#t-gram');if(!gl){gl=h('p',{id:'t-gram',class:'why'});dl.after(gl)}
+  const rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
+  if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
   // plan + challenges
   renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
   // skills
