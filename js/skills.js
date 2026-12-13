@@ -54,14 +54,17 @@ function questions(qs,onDone){
     opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
     box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
   });
-  const btn=h('button',{class:'btn',type:'button',text:'تحقّقي من إجاباتي',onclick:()=>{
-    if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أولاً');return}
+  const check=force=>{
+    if(wrap.dataset.done)return;
+    if(!force&&sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أولاً');return}
     wrap.dataset.done='1';btn.hidden=true;let ok=0;
     qs.forEach((q,i)=>{const ans=q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;const right=sel[i]===ans;if(right)ok++;
       [...q._ob.children].forEach((c,k)=>{if(k===ans)c.classList.add('right');else if(k===sel[i])c.classList.add('wrong')});
       if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
     onDone(Math.round(ok/qs.length*100),ok);
-  }});
+  };
+  const btn=h('button',{class:'btn',type:'button',text:'تحقّقي من إجاباتي',onclick:()=>check(false)});
+  wrap.finish=()=>check(true);wrap.unanswered=()=>sel.filter(x=>x==null).length;
   wrap.append(btn);return wrap;
 }
 D.questionsBlock=(qs,onDone)=>questions(qs,onDone);
@@ -70,7 +73,7 @@ function result(score,label,extra){
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
 }
-function finish(skill,score,meta){D.addScore(skill,score,{...meta,lvl:$('#s-level').value});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
+function finish(skill,score,meta){D.activityDone&&D.activityDone('skills');D.addScore(skill,score,{...meta,lvl:$('#s-level').value});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
 function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
 
@@ -88,7 +91,7 @@ async function genListen(lvl,topic,kind){
   const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen (A und B), 8–12 kurze Beiträge',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
   const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(3,true).join(', ')+'.':''} Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
 Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`);
-  ex={skill:'listen',r,plays:0};
+  ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren();
   let slow=S.prefs.slow!==false;
   const playBtn=h('button',{class:'btn',type:'button',text:'▶ استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await readLines(r.lines,slow?.8:1);playBtn.disabled=false;playBtn.textContent='▶ استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
@@ -96,16 +99,21 @@ Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_
   a.append(h('h3',{text:r.title_ar||'استمعي',style:'margin:0'}),
     h('div',{class:'player'},playBtn,h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء',onclick:e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',String(slow))}}),h('button',{class:'mini',type:'button',text:'إيقاف',onclick:()=>{ex.stop=true;D.stopSpeak()}}),plays),
     h('p',{class:'why',text:'النص مخفي. استمعي مرة أو مرتين، ثم أجيبي.'}));
-  a.append(questions(r.questions||[],(score,ok)=>{
+  const reveal=h('button',{class:'mini',type:'button',text:'أظهري النص',onclick:()=>{const u=qb.unanswered();
+    if(!confirm(u?`إظهار النص الآن ينهي التمرين، وتُحسب الأسئلة التي لم تُجيبي عنها (${u}) خاطئة. هل تريدين المتابعة؟`:'إظهار النص الآن ينهي التمرين وتُصحَّح إجاباتكِ كما هي. هل تريدين المتابعة؟'))return;
+    reveal.remove();qb.finish()}});
+  a.lastChild.append(' ',reveal);
+  const qb=questions(r.questions||[],(score,ok)=>{reveal.remove();
     D.stopSpeak();ex.stop=true;
     const txt=h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?h('span',{class:'spk',text:l.speaker+': '}):null,l.de)));
     a.append(result(score,`${ok} من ${(r.questions||[]).length} صحيحة · استمعتِ ${D.n(ex.plays,'marra')}`),
       h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
     finish('listen',score,{kind});
-  }));
+  });
+  a.append(qb);
 }
 function renderDiktat(r){
-  ex={skill:'listen',r};const a=$('#s-area');a.replaceChildren(h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}));
+  ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}));
   const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
     a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini',type:'button',text:'▶ استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
@@ -124,7 +132,7 @@ async function genRead(lvl,topic,kind){
   const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
   const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.memTargets?' Verwende nach Möglichkeit diese Wörter, die sie gerade wiederholt: '+D.memTargets(4,true).join(', ')+'.':''} Realistisch wie im Alltag in Deutschland. Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
 Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`);
-  ex={skill:'read',r};const a=$('#s-area');a.replaceChildren();
+  ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren();
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   a.append(de('h3',r.title_de||'',''),h('div',{class:'text de'},r.text_de||''),
     h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),D.sayBtn(r.text_de||'','استمعي للنص')),gl,
@@ -144,7 +152,7 @@ async function genWrite(lvl,topic,kind){
 }
 function renderWrite(r,lvl){
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl]||[40,80];const kind=r.kind||'custom';
-  ex={skill:'write',r,lvl,len};const a=$('#s-area');a.replaceChildren();
+  ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');const a=$('#s-area');a.replaceChildren();
   const key='dt_draft_'+D.hid(r.situation_de||'');
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:'Schreiben Sie hier …','aria-label':'نصّكِ'});
   ta.value=store.get(key,'');

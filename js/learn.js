@@ -94,6 +94,8 @@ Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared});
 const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'كتاب PDF',epub:'كتاب إلكتروني',audio:'بودكاست / صوت',text:'نص'};
 let view='home',cur=null;
 D.learnShow=()=>{view==='lesson'&&cur?renderLesson(cur):home()};
+D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:null);
+D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
 function home(){
   view='home';const a=area();a.replaceChildren();
@@ -191,28 +193,31 @@ function community(){view='community';const a=area();const box=h('div');a.replac
 function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
 
 /* ---------------- lesson view ---------------- */
-function renderLesson(l){
+function renderLesson(l,keep){
+  const y=window.scrollY,opened=new Set([...area().querySelectorAll('details.lsec[open]')].map(d=>d.dataset.k));
   view='lesson';cur=l;const L=l.lesson,a=area();a.replaceChildren();
-  const sec=(k,title,body)=>h('details',{class:'lsec',open:k==='text'},h('summary',{},h('span',{text:title}),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
+  const need=['text','questions','exercises'].filter(k=>k!=='questions'||(L.questions||[]).length).filter(k=>k!=='exercises'||(L.exercises||[]).length);
+  if(need.every(k=>l.done[k]!=null))D.activityDone&&D.activityDone('learn');else D.activityStart&&D.activityStart('learn','درس: '+(L.title_ar||l.title),()=>{if(view!=='lesson'||cur!==l)renderLesson(l)});
+  const sec=(k,title,body)=>h('details',{class:'lsec','data-k':k,open:keep?(opened.has(k)?'':null):(k==='text'?'':null)},h('summary',{},h('span',{text:title}),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
   const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar);
   a.append(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),l.shared&&D.sharedBadgeId?D.sharedBadgeId(l.shared):null,
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar||l.title}),de('p',L.title_de||'',''),h('p',{style:'opacity:.85;margin-top:6px',text:L.summary_ar||''})),
       h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
-    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),h('button',{class:'mini',type:'button',text:'قرأتُه ✓',onclick:()=>{mark(l,'text');D.act('read');renderLesson(l)}})),
+    sec('text','١. النص بمستواكِ',h('div',{},h('div',{class:'text de'},L.adapted_text_de||''),h('div',{class:'acts'},D.sayBtn(L.adapted_text_de||'','استمعي للنص'),l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'}),
       l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':''))):null)),
     sec('vocab','٢. المفردات',h('div',{},h('div',{class:'examples'},words.map(v=>h('div',{class:'exm'},h('div',{},de('b',v.de),h('span',{text:' — '+v.ar}),v.example_de?de('div',v.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(v.de),h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen&&D.graphOpen(v.de)}))))),
       (L.expressions||[]).length?h('div',{},h('h4',{text:'تعابير',style:'margin:12px 0 6px'}),h('div',{class:'examples'},L.expressions.map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de))))):null,
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل المفردات إلى ذاكرتي',onclick:e=>{let n=0;for(const v of words)if(D.addWord(v))n++;for(const x of L.expressions||[])if(D.addWord(x,'p'))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'vocab')}})))),
     (L.grammar||[]).length?sec('grammar','٣. القواعد في هذا المحتوى',h('div',{class:'examples'},L.grammar.map(g=>h('div',{class:'exm'},h('div',{},de('b',g.point_de),h('div',{class:'why',style:'margin:0',text:g.ar}),g.example_de?de('div',g.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>{mark(l,'grammar');D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:g.point_de,level:l.level,topic:`Inhalt: ${L.title_de}. ${L.adapted_text_de.slice(0,400)}`,title:'درس من: '+(L.title_ar||l.title),onDone:()=>{}}),0)}}))))):h('span'),
-    sec('questions','٤. أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc)=>{mark(l,'questions',sc);D.addScore('read',sc,{lesson:l.id});renderLesson(l)}):h('p',{text:'—'})),
-    sec('exercises','٥. تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc)=>{mark(l,'exercises',sc);D.addScore('vocab',sc,{lesson:l.id});renderLesson(l)}):h('p',{text:'—'})),
+    sec('questions','٤. أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc)=>{mark(l,'questions',sc);if(sc>=50){mark(l,'text');D.act('read')}else toast('راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً');D.addScore('read',sc,{lesson:l.id});setTimeout(()=>renderLesson(l,true),1500)}):h('p',{text:'—'})),
+    sec('exercises','٥. تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc)=>{mark(l,'exercises',sc);D.addScore('vocab',sc,{lesson:l.id});setTimeout(()=>renderLesson(l,true),1500)}):h('p',{text:'—'})),
     sec('talk','٦. تحدّثي عن المحتوى',h('div',{},h('ol',{},(L.discussion_de||[]).map(q=>de('li',q))),h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'محادثة مكتوبة عنه',onclick:()=>talk(l,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية عنه',onclick:()=>talk(l,'live')})),
       h('p',{class:'hint',text:'المدرّب سيناقشكِ في المحتوى، ويطرح أسئلة تحتاجين فيها مفردات هذا الدرس.'}))),
     L.writing&&L.writing.situation_de?sec('write','٧. مهمة كتابة',h('div',{},h('p',{text:L.writing.situation_ar||''}),de('p',L.writing.situation_de,'why'),h('button',{class:'btn',type:'button',text:'ابدئي الكتابة',onclick:()=>{mark(l,'write');D.show('skills');D.skillsShow('write',{task:{...L.writing,kind:'lesson'}})}}))):h('span'),
     l.partCount>1&&l.part+1<l.partCount?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:`الجزء التالي (${l.part+2} من ${l.partCount})`,onclick:()=>nextPart(l)})):null);
-  a.scrollIntoView({block:'start'});
+  if(keep)window.scrollTo({top:y});else a.scrollIntoView({block:'start'});
 }
 function talk(l,mode){
   const L=l.lesson;const id='lesson_'+l.id;

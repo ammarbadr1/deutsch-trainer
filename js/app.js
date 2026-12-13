@@ -5,9 +5,36 @@ const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CAT
 
 /* =================== navigation =================== */
 const VIEWS=['today','path','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
-function show(v,sub){
+/* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
+const ACT={};let back=null,curView='';
+const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():(v==='settings'?'الإعدادات':v)};
+D.activityStart=(view,label,resume)=>{ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
+D.activityDone=view=>{delete ACT[view];if(back&&back.v===view)back=null;pill()};
+D.activityLabel=view=>ACT[view]&&ACT[view].label;
+function pill(){
+  let el=$('#backpill');const cur=curView;
+  let target=back&&back.v!==cur?back.v:null;
+  if(!target){const o=Object.keys(ACT).filter(v=>v!==cur).sort((a,b)=>ACT[b].t-ACT[a].t)[0];if(o)target=o}
+  if(!target){if(el)el.hidden=true;return}
+  const label=(ACT[target]&&ACT[target].label)||viewName(target);
+  if(!el){el=h('div',{id:'backpill',role:'region','aria-label':'رجوع'});document.body.append(el)}
+  el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>goBack(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:(ACT[target]?'أكملي: ':'ارجعي إلى: ')+label})),
+    h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];if(back&&back.v===target)back=null;pill()}}));
+  el.hidden=false;
+}
+function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
+D.goBack=goBack;
+function show(v,sub,opt={}){
+  if(curView&&curView!==v){
+    if(opt.user)back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
+    if(ACT[curView])ACT[curView].y=window.scrollY;
+  }
+  const keep=opt.restore||(opt.user&&ACT[v]&&!sub);
+  curView=v;
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
+  pill();
+  if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
   if(v==='today')renderToday();
   if(v==='review')reviewTab(sub||S.prefs.rtab||'cards');
   if(v==='book')bookTab(sub||'mistakes');
@@ -24,7 +51,7 @@ function show(v,sub){
   window.scrollTo({top:0});
 }
 D.show=show;
-for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v));
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v,undefined,{user:true}));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
 
 /* =================== today =================== */
@@ -508,7 +535,7 @@ function renderWords(){
   const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
   const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})));
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
-  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}}))));
+  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
   box.append(sec);
 }
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
@@ -594,20 +621,58 @@ function koView(res,context,close){
   return h('div',{},h('div',{class:'sheet-top'},de('h3',headOf(first,fp)),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     res.word.toLowerCase()!==first.word.toLowerCase()?h('p',{class:'why',text:`«${res.word}» صيغة من «${first.word}»`}):null,
     which,box,
-    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(first.word)}})),
+    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(first.word)}}),D.wordHasSource(first.word)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(first.word)}}):null),
     h('p',{class:'hint',text:`المصدر: ${ko&&ko.title||'معجم DE-DE-AR'} · Wiktionary contributors، CC BY-SA 4.0. قد تحتوي بعض الترجمات على أخطاء.`}));
 }
-let tapT=0;
+let tapT=0,lastTap={el:null,t:0,view:''};
+/* ---- where a saved word came from: snapshot of the German text + the sentence + a way back ---- */
+const SRCK='dt_srctexts_v1';
+D.srcRef={};
+const sentOf=(text,word)=>{const w=norm(String(word).replace(/^(der|die|das|sich)\s+/i,'')).split(' ')[0];const ss=text.split(/(?<=[.!?…])\s+|\n+/).map(x=>x.trim()).filter(Boolean);return(ss.find(x=>norm(x).includes(w))||'').slice(0,400)};
+D.wordSource=word=>{
+  const v=curView;let box=null;
+  const popOpen=$('#dictpop')&&!$('#dictpop').hidden;
+  if(lastTap.el&&lastTap.el.isConnected&&lastTap.view===v&&(popOpen||Date.now()-lastTap.t<60e3))box=lastTap.el.closest('.text,.stext,.scene,.msg,.lsec,.q,.exm,.bitem,.bridge,.task-card,.s-area,.card')||lastTap.el;
+  const sec=$('#v-'+v);
+  if(!box&&sec)box=sec.querySelector('.stext,.lsec[data-k=text] .text,.text.de,#log')||sec;
+  if(!box)return null;
+  const des=[...box.querySelectorAll('.de')].filter(e=>!e.closest('button,select,.sheet')&&!e.querySelector('.de'));const parts=[];const seen=new Set();
+  for(const e of(box.matches('.de')?[box]:des)){const t=(e.textContent||'').replace(/\s+/g,' ').trim();if(t.length>1&&!seen.has(t)){seen.add(t);parts.push(t)}}
+  let text=parts.join('\n').slice(0,4000);if(text.split(/\s+/).length<3)return null;
+  const ref=D.srcRef[v]?D.srcRef[v]():null;const title=(ref&&ref.title)||D.activityLabel(v)||viewName(v);
+  const hsh='s'+D.hid(text);const all=store.get(SRCK,{});if(!all[hsh]){all[hsh]={title,text,t:Date.now(),view:v,ref:ref&&ref.ref||null};
+    const used=new Set([...S.words.values()].map(w=>w.src&&w.src.h).filter(Boolean));used.add(hsh);for(const k of Object.keys(all))if(!used.has(k))delete all[k];store.set(SRCK,all)}
+  return{h:hsh,title,ctx:sentOf(text,word),view:v,t:Date.now()};
+};
+const findSaved=word=>{const k=norm(String(word).replace(/^(der|die|das)\s+/i,''));for(const w of S.words.values())if(norm(w.de.replace(/^(der|die|das)\s+/i,''))===k)return w;return null};
+D.wordHasSource=word=>{const w=typeof word==='string'?findSaved(word):word;return!!(w&&w.src&&store.get(SRCK,{})[w.src.h])};
+D.openSource=word=>{
+  const w=typeof word==='string'?findSaved(word):word;if(!w||!w.src){toast('لم يُسجَّل مصدر لهذه الكلمة');return}
+  const s=store.get(SRCK,{})[w.src.h];if(!s){toast('النص الأصلي لم يعد محفوظاً');return}
+  const pop=$('#srcpop')||document.body.appendChild(h('div',{id:'srcpop',class:'sheet',role:'dialog','aria-modal':'true','aria-label':'النص الأصلي',onclick:ev=>{if(ev.target.id==='srcpop')pop.hidden=true}}));
+  const close=()=>pop.hidden=true;
+  const ref=s.ref;const can=ref&&((ref.t==='learn'&&D.learnOpen)||(ref.t==='story'&&D.storyOpen));
+  const body=de('div',s.text,'text srctext');
+  pop.replaceChildren(h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{text:'النص الأصلي'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+    h('p',{class:'why',style:'margin:0'},h('b',{text:s.title||''}),' · ',new Date(w.src.t||s.t).toLocaleDateString(D.locale?D.locale():'ar')),
+    w.src.ctx?h('div',{class:'srcctx'},h('span',{class:'why',text:'الجملة: '}),de('div',w.src.ctx)):null,
+    body,h('div',{class:'acts'},can?h('button',{class:'btn',type:'button',text:'افتحي المصدر',onclick:()=>{close();ref.t==='learn'?D.learnOpen(ref.id):D.storyOpen(ref.id)}}):null,D.sayBtn(w.src.ctx||s.text.slice(0,300)))));
+  pop.hidden=false;
+  setTimeout(()=>{const m=[...body.querySelectorAll('mark.kw')].filter(x=>x.dataset.wid===w.id);m.forEach(x=>x.classList.add('focus'));if(m[0])m[0].scrollIntoView({block:'center'})},120);
+};
 document.addEventListener('click',async e=>{
   const el=e.target.closest('.de');if(!el||el.closest('button,input,textarea,select,.sheet,a'))return;
+  lastTap={el,t:Date.now(),view:curView};
   if(window.getSelection&&String(window.getSelection()).length>1)return;
   const w=wordAt(e);if(!w||w.length<2)return;
   const now=Date.now();if(now-tapT<400)return;tapT=now;
+  dictOpen(w,el.textContent.slice(0,300));
+});
+async function dictOpen(w,context=''){
   const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop')pop.hidden=true}}));
   const close=()=>pop.hidden=true;
   const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),h('p',{class:'why',text:'أبحث…'}));
   pop.replaceChildren(inner);pop.hidden=false;
-  const context=el.textContent.slice(0,300);
   try{
     const res=await lookup(w,context);
     if(res.kind==='ko'){inner.replaceChildren(koView(res,context,close));return}
@@ -617,11 +682,54 @@ document.addEventListener('click',async e=>{
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
         saved?h('span',{class:'badge m',text:'موجودة في كلماتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها إلى كلماتي',onclick:ev=>{D.addWord({de:r.lemma||w,ar:r.ar});ev.currentTarget.disabled=true;ev.currentTarget.textContent='أُضيفت ✓'}}),
-        h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),
+        h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),D.wordHasSource(r.lemma||w)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(r.lemma||w)}}):null,
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
       h('p',{class:'hint',text:'المصدر: '+r.src+(DICT.ko===null?' (معجم DE-DE-AR غير متاح حالياً)':' (الكلمة غير موجودة في المعجم)')}));
   }catch(err){inner.lastChild.textContent=D.failMsg(err)}
-});
+}
+D.dictOpen=dictOpen;
+
+/* ---- dictionary for any word: search sheet (German ⇄ your language) + translate any selected text ---- */
+const LATIN=/[A-Za-zÄÖÜäöüß]/,ARAB=/[\u0600-\u06FF]/;
+async function toGerman(q,box){
+  if(!S.key){box.replaceChildren(h('p',{class:'why',text:D.failMsg({code:'no_key'})}));return}
+  box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
+  try{const r=await D.ask(`Übersetze ins Deutsche: "${q}" (Sprache automatisch erkennen). Gib die häufigsten deutschen Entsprechungen, vom üblichsten zum seltensten. Gib NUR JSON: {"items":[{"de":"Nomen mit Artikel, Verben im Infinitiv, oder kurze Wendung","pos":"Nomen|Verb|Adjektiv|Adverb|Wendung|andere","when_ar":"wann man es benutzt, kurz auf Arabisch","example_de":"kurzer Beispielsatz"}]} – höchstens 4 Einträge.`,{temp:.2});
+    const items=(r.items||[]).filter(x=>x&&x.de);
+    box.replaceChildren(...(items.length?items.map(x=>{const saved=S.words.has('w'+D.hid(norm(x.de)));return h('div',{class:'exm'},h('div',{},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.de),x.pos?h('span',{class:'badge',text:x.pos}):null),x.when_ar?h('div',{class:'why',style:'margin:0',text:x.when_ar}):null,x.example_de?de('div',x.example_de,'why'):null),
+      h('div',{class:'acts',style:'margin:0'},D.sayBtn(x.de),h('button',{class:'mini',type:'button',text:'المعجم',onclick:()=>{dictSearchClose();dictOpen(x.de.replace(/^(der|die|das)\s+/i,''),x.example_de||'')}}),saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',onclick:ev=>{D.addWord({de:x.de,ar:q});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})))}):[h('p',{class:'why',text:'لم أجد ترجمة.'})]));
+  }catch(e){box.replaceChildren(h('p',{class:'why',text:D.failMsg(e)}))}
+}
+function dictSearchClose(){const p=$('#dictsearch');if(p)p.hidden=true}
+function dictSearch(pre=''){
+  const pop=$('#dictsearch')||document.body.appendChild(h('div',{id:'dictsearch',class:'sheet',role:'dialog','aria-modal':'true','aria-label':'المعجم',onclick:ev=>{if(ev.target.id==='dictsearch')pop.hidden=true}}));
+  let dir='auto';const out=h('div',{class:'dsres'});
+  const inp=h('input',{type:'search',dir:'auto',autocomplete:'off',spellcheck:'false',enterkeyhint:'search','aria-label':'كلمة',placeholder:'اكتبي كلمة بالألمانية أو بالعربية أو بالإنجليزية'});
+  const dirs=h('div',{class:'chips'},[['auto','تلقائي'],['from','من الألمانية'],['to','إلى الألمانية']].map(([v,t])=>h('button',{class:'chip',type:'button','aria-pressed':String(v===dir),text:t,onclick:ev=>{dir=v;[...dirs.children].forEach(c=>c.setAttribute('aria-pressed',String(c===ev.currentTarget)))}})));
+  const go=()=>{const q=inp.value.trim();if(!q)return;const toDe=dir==='to'||(dir==='auto'&&(ARAB.test(q)||!LATIN.test(q)));
+    if(toDe)toGerman(q,out);else{pop.hidden=true;dictOpen(q.replace(/^(der|die|das)\s+/i,''),q)}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  const recent=Object.entries(store.get('dt_lookups_v1',{})).sort((a,b)=>(b[1].last||0)-(a[1].last||0)).slice(0,12);
+  pop.replaceChildren(h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{text:'المعجم'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),
+    h('div',{class:'keyrow'},inp,h('button',{class:'btn',type:'button',text:'ترجمي',onclick:go})),dirs,
+    h('p',{class:'hint',text:'كلمة ألمانية: تفتح في معجم DE-DE-AR. كلمة عربية أو إنجليزية: تُترجَم إلى الألمانية. ويمكنكِ تحديد أي كلمة في التطبيق ثم الضغط على «ترجمي».'}),
+    out,recent.length?h('div',{},h('h4',{text:'بحثتِ مؤخراً',style:'margin:12px 0 6px'}),h('div',{class:'chips'},recent.map(([k,x])=>h('button',{class:'chip de',type:'button',text:x.de||k,onclick:()=>{pop.hidden=true;dictOpen(x.de||k)}})))):null));
+  pop.hidden=false;if(pre){inp.value=pre;go()}else setTimeout(()=>inp.focus(),50);
+}
+D.dictSearch=dictSearch;
+document.addEventListener('click',e=>{if(e.target.closest('[data-dict]'))dictSearch()});
+/* any selected text, anywhere: a floating "translate" chip */
+let selTimer=0;
+document.addEventListener('selectionchange',()=>{clearTimeout(selTimer);selTimer=setTimeout(()=>{
+  const sel=window.getSelection();const t=String(sel||'').replace(/\s+/g,' ').trim();let chip=$('#selchip');
+  const node=sel&&sel.anchorNode;const el=node&&(node.nodeType===1?node:node.parentElement);
+  if(!t||t.length>60||t.split(' ').length>5||(el&&el.closest('input,textarea,#selchip'))){if(chip)chip.hidden=true;return}
+  if(!chip){chip=h('button',{id:'selchip',type:'button'});document.body.append(chip)}
+  chip.replaceChildren(h('span',{'aria-hidden':'true',text:'⇄'}),h('span',{text:'ترجمي: '}),h('b',{dir:'auto',text:t.length>24?t.slice(0,24)+'…':t}));
+  chip.onclick=()=>{chip.hidden=true;const ctx=el?el.textContent.slice(0,300):'';try{sel.removeAllRanges()}catch{}
+    if(LATIN.test(t)&&!ARAB.test(t)&&t.split(' ').length===1)dictOpen(t.replace(/[^A-Za-zÄÖÜäöüß-]/g,''),ctx);else dictSearch(t)};
+  chip.hidden=false;
+},250)});
 
 /* =================== settings =================== */
 const status=(t,ok)=>{const s=$('#keyStatus');s.textContent=t;s.className='status '+(ok?'ok':'no')};

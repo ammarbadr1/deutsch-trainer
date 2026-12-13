@@ -40,9 +40,12 @@ async function playScene(sc,th,btn){
 
 /* =================== home =================== */
 let area=null;
+let curStory=null;
 D.storiesShow=()=>{area=$('#st-area');home()};
+D.srcRef&&(D.srcRef.stories=()=>{const s=curStory&&all().find(x=>x.id===curStory);return s?{title:'قصة: '+(s.title_de||s.worldDe),ref:{t:'story',id:s.id}}:null});
+D.storyOpen=id=>{D.show('stories');openStory(id)};
 function home(){
-  playing=false;D.stopSpeak&&D.stopSpeak();
+  curStory=null;D.activityDone&&D.activityDone('stories');playing=false;D.stopSpeak&&D.stopSpeak();
   const mine=all();
   area.replaceChildren(
     h('div',{class:'task-card'},h('h3',{text:'قصص تفاعلية'}),h('p',{style:'margin:0',text:'أنتِ بطلة القصة. الشخصيات تتكلّم الألمانية، وقراراتكِ تغيّر الأحداث. لكي تختاري جيداً يجب أن تفهمي الحوار، ولغة القصة ترتقي معكِ كلما تقدّمتِ.'})),
@@ -129,8 +132,9 @@ function storyHead(s){
     h('div',{class:'bar',style:'margin-top:6px'},h('i',{style:`width:${Math.min(100,s.scenes.length/s.total*100)}%`})));
 }
 function render(s,fresh){
-  playing=false;D.stopSpeak&&D.stopSpeak();
-  const sc=s.scenes[s.scenes.length-1];const prev=s.scenes[s.scenes.length-2];
+  curStory=s.id;playing=false;D.stopSpeak&&D.stopSpeak();
+  const sc=s.scenes[s.scenes.length-1];
+  if(sc.type==='end')D.activityDone&&D.activityDone('stories');else D.activityStart&&D.activityStart('stories','قصة: '+(s.title_de||s.worldDe),()=>{if(!area.querySelector('.scene'))openStory(s.id)});const prev=s.scenes[s.scenes.length-2];
   const listen=s.mode==='listen';
   const text=h('div',{class:'stext'+(listen&&!sc.revealed?' veil':'')},
     sc.title_de?de('h3',sc.title_de,'sttitle'):null,
