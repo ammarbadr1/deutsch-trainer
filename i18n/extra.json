@@ -486,5 +486,21 @@
  "اقرئي من هنا": [
   "Read from here",
   "Ab hier vorlesen"
+ ],
+ "النص غير منطقي": [
+  "This text makes no sense",
+  "Der Text ergibt keinen Sinn"
+ ],
+ "اكتب نصاً جديداً أوضح وأكثر منطقية": [
+  "Write a new, clearer and more logical text",
+  "Einen neuen, klareren und logischeren Text schreiben"
+ ],
+ "اكتب هذا المشهد من جديد بشكل أوضح وأكثر منطقية": [
+  "Rewrite this scene more clearly and logically",
+  "Diese Szene klarer und logischer neu schreiben"
+ ],
+ "أكتب نصاً جديداً أوضح…": [
+  "Writing a new, clearer text…",
+  "Ich schreibe einen neuen, klareren Text…"
  ]
 }
