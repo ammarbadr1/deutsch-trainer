@@ -418,5 +418,49 @@
  "أضيفي مفتاح Gemini لتحديث الباقي.": [
   "Add a Gemini key to update the rest.",
   "Füge einen Gemini-Schlüssel hinzu, um den Rest zu aktualisieren."
+ ],
+ "القارئ: اقرئي أي نص كما هو": [
+  "Reader: read any text as it is",
+  "Reader: lies jeden Text, wie er ist"
+ ],
+ "كل كلمة تضغطين عليها تُترجم وتُحفظ جملتها لبطاقاتكِ، بلا تبسيط.": [
+  "Every word you tap is translated and its sentence is kept for your cards. No simplification.",
+  "Jedes Wort, das du antippst, wird übersetzt und sein Satz für deine Karten gespeichert. Ohne Vereinfachung."
+ ],
+ "الصقي رابط مقالة أو نصاً بالألمانية": [
+  "Paste an article link or a German text",
+  "Füge einen Artikel-Link oder einen deutschen Text ein"
+ ],
+ "رابط أو نص": [
+  "Link or text",
+  "Link oder Text"
+ ],
+ "اقرئي": [
+  "Read",
+  "Lesen"
+ ],
+ "نصوصي المقروءة": [
+  "My reading",
+  "Meine Texte"
+ ],
+ "قراءة: {0}": [
+  "Reading: {0}",
+  "Lesen: {0}"
+ ],
+ "اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.": [
+  "Tap any word to see its meaning; its sentence is kept for your cards.",
+  "Tippe auf ein Wort, um die Bedeutung zu sehen; der Satz wird für deine Karten gespeichert."
+ ],
+ "أقرأ الجزء التالي…": [
+  "Reading the next part…",
+  "Ich lese den nächsten Teil…"
+ ],
+ "هذا النص لم يعد محفوظاً": [
+  "This text is no longer saved",
+  "Dieser Text ist nicht mehr gespeichert"
+ ],
+ "{0} · {1} كلمة": [
+  "{0} · {1} words",
+  "{0} · {1} Wörter"
  ]
 }
