@@ -256,13 +256,17 @@ const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test
 /* native (Capacitor) speech plugins: Android WebView has no Web Speech API */
 const NP={};const native=name=>{const c=window.Capacitor;if(!c||!c.isNativePlatform||!c.isNativePlatform())return null;if(!(name in NP))NP[name]=(c.Plugins&&c.Plugins[name])||(c.registerPlugin?c.registerPlugin(name):null);return NP[name]};
 const deVoicesSafe=()=>{try{return(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang))}catch{return[]}};
-function speak(text,{rate,voice}={}){
+function speak(text,{rate,voice,onWord}={}){
   const TTS=native('TextToSpeech');
-  if(TTS&&text)return TTS.stop().catch(()=>{}).then(()=>TTS.speak({text,lang:'de-DE',rate:rate||(S.prefs.slow!==false?.8:1),pitch:1,volume:1})).catch(()=>{});
+  if(TTS&&text){let sub=null;
+    if(onWord&&TTS.addListener)try{sub=TTS.addListener('onRangeStart',d=>{if(d&&d.start>=0)onWord(d.start,(d.end||d.start)-d.start)})}catch{}
+    const off=()=>{if(sub)Promise.resolve(sub).then(x=>x&&x.remove&&x.remove()).catch(()=>{})};
+    return TTS.stop().catch(()=>{}).then(()=>TTS.speak({text,lang:'de-DE',rate:rate||(S.prefs.slow!==false?.8:1),pitch:1,volume:1})).catch(()=>{}).finally(off)}
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
+      if(onWord)u.onboundary=e=>{if(e.name==='word')onWord(e.charIndex,e.charLength||0)};
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
   });
 }

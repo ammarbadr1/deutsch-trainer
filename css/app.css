@@ -555,3 +555,10 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 
 /* the part an example's rule is about: one colour across the app (distinct from the gender colours) */
 .gmk{color:light-dark(#6d28d9,#c4b5fd);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* read aloud: the sentence being read, and the word where the voice reports it */
+::highlight(dt-read){background-color:light-dark(#dbeafe,#1e3a5f)}
+::highlight(dt-word){background-color:light-dark(#93c5fd,#2f5ea8);color:light-dark(#0b1f44,#fff)}
+.readbar{margin:4px 0 8px}
+#readchip{position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-inset-bottom))}

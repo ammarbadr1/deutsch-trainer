@@ -149,8 +149,9 @@ async function genRead(lvl,topic,kind){
 Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`);
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren();
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
-  a.append(de('h3',r.title_de||'',''),h('div',{class:'text de'},r.text_de||''),
-    h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),D.sayBtn(r.text_de||'','استمعي للنص')),gl,
+  const rTxt=h('div',{class:'text de'},r.text_de||'');
+  a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt):null,rTxt,
+    h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden})),gl,
     h('p',{class:'hint',text:'اضغطي على أي كلمة في النص لترين ترجمتها وتضيفيها إلى كلماتكِ.'}));
   let res=null;
   a.append(questions(r.questions||[],(score,ok,{n,prev}={})=>{
