@@ -12,7 +12,7 @@ const GRAMMAR={
  C1:[['Nominalstil und Verbalstil','الأسلوب الاسمي والفعلي'],['Erweiterte Partizipialattribute','الصفات الموسّعة باسم المفعول'],['Funktionsverbgefüge','التراكيب الفعلية الثابتة'],['Modalpartikeln (ja, doch, eben, halt)','أدوات التلوين في الكلام'],['Konjunktiv II der Vergangenheit','Konjunktiv II في الماضي'],['Textkohärenz und komplexe Konnektoren','ترابط النص وأدوات الربط المعقّدة'],['Subjektive Bedeutung der Modalverben','المعنى الذاتي للأفعال المساعدة'],['Register: formell und informell','المستوى الرسمي وغير الرسمي']],
  C2:[['Stilistische Feinheiten und Register','دقائق الأسلوب'],['Idiomatische Wendungen','التعابير الاصطلاحية'],['Wortbildung und Komposita','بناء الكلمات المركّبة'],['Rhetorische Mittel in der Argumentation','الأدوات البلاغية في الحِجاج'],['Fachsprachliche Strukturen','تراكيب اللغة المتخصّصة'],['Ironie und Implikatur','السخرية والمعنى الضمني'],['Komplexe Satzgefüge','الجمل المركّبة المعقّدة'],['Textsortenmerkmale','خصائص أنواع النصوص']]
 };
-D.GRAMMAR_ALL=Object.values(GRAMMAR).flat();
+D.GRAMMAR_ALL=Object.values(GRAMMAR).flat();D.GRAMMAR=GRAMMAR;
 const CEFR_AR={A1:'تفهمين وتستخدمين عبارات يومية بسيطة جداً، وتعرّفين بنفسكِ.',A2:'تتواصلين في مواقف يومية روتينية بجمل بسيطة.',B1:'تتدبّرين معظم المواقف اليومية وتتحدّثين عن تجاربكِ وآرائكِ.',B2:'تتحدّثين بطلاقة نسبية وتفهمين نصوصاً معقّدة في مواضيع مألوفة.',C1:'تعبّرين بدقّة ومرونة وتفهمين نصوصاً طويلة وصعبة.',C2:'تفهمين تقريباً كل ما تسمعينه أو تقرئينه، وتعبّرين بدقّة عن الفروق الدقيقة.'};
 const STEPS=['lesson','chat','listen','read','write','test'];
 const STEP_AR={lesson:'الدرس',chat:'محادثة',listen:'استماع',read:'قراءة',write:'كتابة',test:'اختبار الوحدة'};
@@ -43,6 +43,7 @@ function completeStep(unitId,step,score){
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));savePath(p);
   if(first){D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
 }
+D.completeStep=completeStep;D.loadPath=loadPath;
 
 /* =================== path view =================== */
 function pathShow(){
@@ -138,7 +139,7 @@ function exercisesBlock(items,onScore,opts={}){
 const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben.';
 D.GAP_RULE=GAP_RULE;
 const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":""}]}`;
-async function lessonView(area,{grammar,level,topic,title,extra='',onDone,variant=0,preset=null}){
+async function lessonView(area,{grammar,level,topic,title,extra='',onDone,variant=0,preset=null,back=null}){
   area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز الدرس…'}));area.scrollIntoView({block:'start'});
   try{
     const gen=shared=>D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.personaFor(shared)} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
@@ -154,7 +155,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared}).then(async r=>{if(shared&&Arra
       h('h3',{text:'تمارين',style:'margin:0'}),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         const box=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
-          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,back,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
         if(rev&&resBox&&resBox.isConnected){resBox.replaceWith(box);resBox=box;D.reviseScore('grammar',rev.prev.sc,sc);D.gainXP(Math.round(sc/20)-Math.round(rev.prev.sc/20));if(sc>rev.prev.sc)onDone&&onDone(sc);return}
         area.append(box);resBox=box;
         D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);

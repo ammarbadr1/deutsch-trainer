@@ -30,6 +30,7 @@
 <nav class="wrap tabs" role="tablist">
   <button role="tab" data-v="today" aria-selected="true">اليوم</button>
   <button role="tab" data-v="path" aria-selected="false">مساري</button>
+  <button role="tab" data-v="grammar" aria-selected="false">القواعد</button>
   <button role="tab" data-v="learn" aria-selected="false">مكتبتي</button>
   <button role="tab" data-v="chat" aria-selected="false">محادثة</button>
   <button role="tab" data-v="live" aria-selected="false">مكالمة صوتية</button>
@@ -93,6 +94,13 @@
   <div id="p-head"></div>
   <div id="p-area" class="s-area"></div>
   <div id="p-units" class="units"></div>
+</section>
+
+<!-- ================= GRAMMAR ================= -->
+<section id="v-grammar" hidden>
+  <div id="gr-head"></div>
+  <div id="gr-area" class="s-area"></div>
+  <div id="gr-list"></div>
 </section>
 
 <!-- ================= LEARN FROM ANYTHING ================= -->
@@ -383,6 +391,7 @@
 <script src="js/app.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/path.js"></script>
+<script src="js/grammar.js"></script>
 <script src="js/pronlab.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/memory.js"></script>

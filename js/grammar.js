@@ -1,0 +1,54 @@
+/* grammar.js — «القواعد»: every grammar topic of the curriculum, open at any time (no locks), the learner's
+   status per topic, search in Arabic or German, and focused lessons on her most frequent mistakes.
+   Lessons are the same as in the path; a topic that is a unit of her path gets its lesson step credited. */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,de,norm,S,LV,LEVELS}=D;
+const ST={done:'أكملتِه',path:'في مساركِ',new:'جديد'};
+/* search key: no case, no diacritics/tatweel, one form of alef */
+const plain=s=>norm(String(s||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا'));
+/* Arabic words are matched without the article and its prefixed forms (المجهول ~ للمجهول) */
+const words=q=>q.split(' ').filter(Boolean).map(w=>w.length>4?w.replace(/^(وال|بال|فال|كال|لل|ال)/,''):w);
+function status(g,p){
+  const u=p&&p.units.find(x=>x.grammar[0]===g[0]);
+  if((u&&u.done.lesson)||S.scores.some(s=>s.skill==='grammar'&&s.grammar===g[0]&&s.score>=60))return'done';
+  return u?'path':'new';
+}
+function open(g,lv){
+  const p=D.loadPath(),u=p&&p.units.find(x=>x.grammar[0]===g[0]);
+  D.lessonView($('#gr-area'),{grammar:g[0],level:lv,topic:D.topicText(u?u.topic:(D.goalTopics()[0]||'alltag')),title:'القواعد · '+lv,
+    back:{text:'رجوع إلى القواعد',fn:()=>{renderList();window.scrollTo({top:0})}},
+    onDone:sc=>{const p2=D.loadPath(),u2=p2&&p2.units.find(x=>x.grammar[0]===g[0]);if(u2&&sc>=60)D.completeStep(u2.id,'lesson',sc);renderList()}});
+}
+function renderList(){
+  const list=$('#gr-list');if(!list)return;
+  const p=D.loadPath(),cur=(D.P().level)||'A2';const q=plain(($('#gr-q')||{}).value||'');
+  list.replaceChildren(...LV.map(lv=>{
+    const rows=D.GRAMMAR[lv].map(g=>{const st=status(g,p);
+      return h('div',{class:'gt-row','data-g':g[0],'data-k':plain(g[0]+' '+g[1])},
+        h('div',{},de('b',g[0]),h('span',{class:'gt-ar',text:g[1]})),
+        h('span',{class:'gt-st badge'+(st==='done'?' m':''),text:ST[st]}),
+        h('button',{class:'mini',type:'button',text:'افتحي الدرس',onclick:()=>open(g,lv)}))});
+    const done=D.GRAMMAR[lv].filter(g=>status(g,p)==='done').length;
+    return h('details',{class:'gt-lv','data-lv':lv,open:lv===cur},h('summary',{},h('b',{class:'de',text:lv}),' ',h('span',{text:LEVELS[lv][0]}),h('small',{class:'gt-n',text:`${done}/${rows.length}`})),...rows);
+  }));
+  filter(q);
+}
+function filter(q){
+  const cur=(D.P().level)||'A2';
+  for(const d of document.querySelectorAll('#gr-list details.gt-lv')){
+    let any=false;for(const r of d.querySelectorAll('.gt-row')){const ok=!q||words(q).every(w=>r.dataset.k.includes(w));r.hidden=!ok;any=any||ok}
+    d.hidden=!!q&&!any;d.open=q?any:d.dataset.lv===cur;
+  }
+}
+D.grammarShow=()=>{
+  const head=$('#gr-head');if(!head)return;
+  if(!$('#gr-q')){
+    const inp=h('input',{id:'gr-q',type:'search',dir:'auto',autocomplete:'off',spellcheck:'false','aria-label':'ابحثي عن قاعدة',placeholder:'ابحثي عن قاعدة بالعربية أو بالألمانية'});
+    inp.addEventListener('input',()=>filter(plain(inp.value)));
+    head.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'القواعد'}),h('div',{id:'gr-weak'}),inp);
+  }
+  renderList();
+};
+D.grammarOpen=(g,lv)=>{D.show('grammar');open(g,lv)};
+})();

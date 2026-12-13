@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','path','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
 const ACT={};let back=null,curView='';
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():(v==='settings'?'الإعدادات':v)};
@@ -41,6 +41,7 @@ function show(v,sub,opt={}){
   if(v==='settings')renderSettings();
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
+  if(v==='grammar'&&D.grammarShow)D.grammarShow();
   if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
   if(v==='graph'&&D.graphShow)D.graphShow();
   if(v==='stories'&&D.storiesShow)D.storiesShow();
