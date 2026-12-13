@@ -45,7 +45,8 @@ async function gen(){
 $('#s-go').addEventListener('click',gen);
 
 /* ---------- shared: questions ---------- */
-function questions(qs,onDone){
+/* opts: {text, level, sharedId}. onDone(score,ok,{n}) — called again with {n,prev} after a successful dispute */
+function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area'});const sel=qs.map(()=>null);
   qs.forEach((q,i)=>{
     const opts=q.type==='tf'?['richtig — صحيح','falsch — خطأ']:q.options_ar||q.options||[];
@@ -54,20 +55,32 @@ function questions(qs,onDone){
     opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
     box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
   });
+  const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
+  let res=null;
+  const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
+  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:'Richtig oder falsch? '+(q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
+    :{instr:q.q_ar||q.q||'',options:q.options_ar||q.options||[],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level},v=>{
+    if(v.verdict==='learner_wrong')return;
+    const prev=res;
+    if(v.verdict==='learner_right'){q._st='right';q._box.classList.add('right');const c=q._ob.children[sel[i]];c&&c.classList.replace('wrong','right')}
+    else{q._st='void';q._box.classList.add('void')}
+    res=tally();onDone(res.sc,res.ok,{n:res.n,prev});
+  },{sharedId:opts.sharedId});
   const check=force=>{
     if(wrap.dataset.done)return;
     if(!force&&sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أولاً');return}
-    wrap.dataset.done='1';btn.hidden=true;let ok=0;
-    qs.forEach((q,i)=>{const ans=q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;const right=sel[i]===ans;if(right)ok++;
+    wrap.dataset.done='1';btn.hidden=true;
+    qs.forEach((q,i)=>{const ans=ansOf(q);const right=sel[i]===ans;q._st=right?'right':'wrong';
       [...q._ob.children].forEach((c,k)=>{if(k===ans)c.classList.add('right');else if(k===sel[i])c.classList.add('wrong')});
-      if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
-    onDone(Math.round(ok/qs.length*100),ok);
+      if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}));
+      if(!right&&sel[i]!=null)q._box.append(dispute(q,i))});
+    res=tally();onDone(res.sc,res.ok,{n:res.n});
   };
   const btn=h('button',{class:'btn',type:'button',text:'تحقّقي من إجاباتي',onclick:()=>check(false)});
   wrap.finish=()=>check(true);wrap.unanswered=()=>sel.filter(x=>x==null).length;
   wrap.append(btn);return wrap;
 }
-D.questionsBlock=(qs,onDone)=>questions(qs,onDone);
+D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
 function result(score,label,extra){
   const fun=score>=100?'علامة كاملة!':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
@@ -103,13 +116,15 @@ Gib NUR JSON: {"title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_
     if(!confirm(u?`إظهار النص الآن ينهي التمرين، وتُحسب الأسئلة التي لم تُجيبي عنها (${u}) خاطئة. هل تريدين المتابعة؟`:'إظهار النص الآن ينهي التمرين وتُصحَّح إجاباتكِ كما هي. هل تريدين المتابعة؟'))return;
     reveal.remove();qb.finish()}});
   a.lastChild.append(' ',reveal);
-  const qb=questions(r.questions||[],(score,ok)=>{reveal.remove();
-    D.stopSpeak();ex.stop=true;
+  let res=null;
+  const qb=questions(r.questions||[],(score,ok,{n,prev}={})=>{
+    const box=result(score,`${ok} من ${n} صحيحة · استمعتِ ${D.n(ex.plays,'marra')}`);
+    if(prev&&res){res.replaceWith(box);res=box;D.reviseScore('listen',prev.sc,score);return}
+    reveal.remove();D.stopSpeak();ex.stop=true;res=box;
     const txt=h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?h('span',{class:'spk',text:l.speaker+': '}):null,l.de)));
-    a.append(result(score,`${ok} من ${(r.questions||[]).length} صحيحة · استمعتِ ${D.n(ex.plays,'marra')}`),
-      h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
+    a.append(box,h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
     finish('listen',score,{kind});
-  });
+  },{text:(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),level:$('#s-level').value});
   a.append(qb);
 }
 function renderDiktat(r){
@@ -137,10 +152,13 @@ Gib NUR JSON: {"title_de":"","text_de":"Absätze mit \\n","translation_ar":"","g
   a.append(de('h3',r.title_de||'',''),h('div',{class:'text de'},r.text_de||''),
     h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),D.sayBtn(r.text_de||'','استمعي للنص')),gl,
     h('p',{class:'hint',text:'اضغطي على أي كلمة في النص لترين ترجمتها وتضيفيها إلى كلماتكِ.'}));
-  a.append(questions(r.questions||[],(score,ok)=>{
-    a.append(result(score,`${ok} من ${(r.questions||[]).length} صحيحة`),h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.glossary));
+  let res=null;
+  a.append(questions(r.questions||[],(score,ok,{n,prev}={})=>{
+    const box=result(score,`${ok} من ${n} صحيحة`);
+    if(prev&&res){res.replaceWith(box);res=box;D.reviseScore('read',prev.sc,score);return}
+    res=box;a.append(box,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.glossary));
     finish('read',score,{kind});
-  }));
+  },{text:r.text_de,level:lvl}));
 }
 
 /* ---------- writing ---------- */

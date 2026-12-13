@@ -516,3 +516,11 @@ body:has(.sheet:not([hidden])) #backpill,body:has(#onb:not([hidden])) #backpill{
 body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inset-bottom))}
 @media (max-width:899px){body:has(.bnav) #selchip{bottom:calc(84px + env(safe-area-inset-bottom))}body:has(.bnav):has(#backpill:not([hidden])) #selchip{bottom:calc(144px + env(safe-area-inset-bottom))}body:has(.bnav) #backpill{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .dsres{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+
+/* exercise review + disputes */
+.lesson .ex-row.void{border-color:var(--line);background:var(--card)}
+.lesson .ex-row.void>.gap,.q.void .qt{text-decoration:line-through;text-decoration-color:var(--mut)}
+.q.void{background:var(--card)}
+.fixnote{margin:0;font-size:14px;color:var(--mut)}.fixnote b{color:var(--ink);font-weight:600}
+.mini.dispute{justify-self:start;margin-top:6px}
+.lesson .ex-row .verdict{border:1px solid var(--line)}

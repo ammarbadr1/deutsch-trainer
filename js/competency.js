@@ -37,7 +37,7 @@ function practice(dim,score,lvl,w=1){
   push(c,dim,d.theta+K*(p-E));d.n++;d.seed=false;save(c);
 }
 D.onScore((skill,score,extra)=>{
-  if(extra&&extra.comp)return; // already handled by a competency check
+  if(extra&&(extra.comp||extra.revised))return; // already handled by a competency check / a revised score is not a new observation
   const lvl=extra&&extra.lvl;
   if(skill==='listen')practice('listen',score,lvl);
   else if(skill==='read')practice('read',score,lvl,extra.lesson?.5:1);
@@ -148,15 +148,17 @@ Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","o
         pb.disabled=plays>=2;pb.textContent=plays>=2?'انتهت مرات الاستماع':'▶ استمعي مرة أخيرة'}});
       box2.append(h('div',{class:'player'},pb));
     }else{box2.append(de('h3',r.title_de||''),h('div',{class:'text de'},r.text_de||''));st.words+=(r.text_de||'').split(/\s+/).length}
-    box2.append(D.questionsBlock(r.questions||[],(sc,ok)=>{
-      st.secs+=(Date.now()-t0)/1000;st.ok+=ok;st.tot+=(r.questions||[]).length;const i=LV.indexOf(st.L);
+    let cur=null;
+    box2.append(D.questionsBlock(r.questions||[],(sc,ok,{n,prev}={})=>{
+      if(prev&&cur){st.ok+=ok-cur.ok;st.tot+=n-cur.n;cur={ok,n};return}
+      cur={ok,n};st.secs+=(Date.now()-t0)/1000;st.ok+=ok;st.tot+=n;const i=LV.indexOf(st.L);
       if(dim==='listen')box2.append(h('details',{},h('summary',{text:'النص المسموع'}),h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?l.speaker+': ':'',l.de)))));
       const next=h('button',{class:'btn',type:'button',text:'التالي'});box2.append(next);
-      next.addEventListener('click',()=>{
-        if(ok>=3){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<4){st.L=LV[i+1];return stage()}return done()}
-        if(ok===2){st.res[st.L]='part';return done()}
+      next.addEventListener('click',()=>{const {ok,n}=cur;
+        if(n>=2&&ok===n){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<4){st.L=LV[i+1];return stage()}return done()}
+        if(ok>=Math.ceil(n/2)&&ok>0){st.res[st.L]='part';return done()}
         st.res[st.L]='fail';if(i>0&&!LV.slice(0,i).some(l=>st.res[l])&&st.n<4){st.L=LV[i-1];return stage()}return done()});
-    }));
+    },{text:dim==='listen'?(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'):r.text_de,level:st.L}));
   }
   function done(){
     const passed=LV.filter(l=>st.res[l]==='pass'),part=LV.filter(l=>st.res[l]==='part');

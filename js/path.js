@@ -84,66 +84,103 @@ D.onScore((skill,score)=>{
 });
 
 /* =================== lesson + exercises component =================== */
-D.exercisesBlock=(items,onScore)=>exercisesBlock(items,onScore);
-function exercisesBlock(items,onScore){
-  const wrap=h('div',{class:'lesson s-area'});
-  const rows=items.map((x,i)=>{
-    const row=h('div',{class:'ex-row'},h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?de('div',x.prompt_de,'gap'):null);
-    if(x.type==='mc'&&Array.isArray(x.options)){const ob=h('div',{class:'opts2 q',style:'border:0;padding:0'});x._sel=null;x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de',text:o,onclick:()=>{if(wrap.dataset.done)return;x._sel=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));row.append(ob);x._ob=ob}
-    else{x._in=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});row.append(x._in)}
-    x._row=row;return row});
-  wrap.append(...rows);
+D.exercisesBlock=(items,onScore,opts)=>exercisesBlock(items,onScore,opts);
+/* opts: {level, neutral, sharedId, onChecked(items)} — onScore(sc,ok,n,rev) is called again with rev={prev} after a successful dispute */
+function exercisesBlock(items,onScore,opts={}){
+  let live=(items||[]).filter(x=>x&&typeof x==='object');
+  const wrap=h('div',{class:'lesson s-area'}),list=h('div',{class:'ex-list'});
+  const mc=x=>x.type==='mc'&&Array.isArray(x.options);
+  const build=(x,i)=>{
+    const row=h('div',{class:'ex-row'},x._num=h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?de('div',x.prompt_de,'gap'):null);
+    if(mc(x)){const ob=h('div',{class:'opts2 q',style:'border:0;padding:0'});if(x._opts!==JSON.stringify(x.options))x._sel=null;x._opts=JSON.stringify(x.options);
+      x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de'+(x._sel===j?' sel':''),text:o,onclick:()=>{if(wrap.dataset.done)return;x._sel=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));row.append(ob);x._ob=ob;x._in=null}
+    else{const prev=x._in?x._in.value:'';x._in=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});x._in.value=prev;row.append(x._in);x._ob=null}
+    x._row=row;return row};
+  list.append(...live.map(build));
+  const note=h('p',{class:'hint',hidden:true,text:'حُذفت تمارين فيها أخطاء ولم يمكن إصلاحها.'});
+  let res=null;
+  const tally=()=>{let ok=0,n=0;for(const x of live){if(x._st==='void')continue;n++;if(x._st==='right')ok++}return{sc:n?Math.round(ok/n*100):100,ok,n}};
+  const dispute=x=>D.disputeBtn(()=>({instr:x.q_ar,prompt:x.prompt_de,options:x._ob?x.options:null,answer:+x.answer,answer_de:x.answer_de,given:x._ob?x._sel:x._in.value.trim(),level:opts.level}),v=>{
+    if(v.verdict==='learner_wrong')return;
+    const prev=res;
+    if(v.verdict==='learner_right'){x._st='right';x._row.classList.replace('wrong','right');if(x._ob&&x._sel!=null)x._ob.children[x._sel].classList.replace('wrong','right');if(!x._ob)x.answer_de=[x.answer_de,x._in.value.trim()].filter(Boolean).join('/')}
+    else{x._st='void';x._row.classList.replace('wrong','void')}
+    res=tally();onScore(res.sc,res.ok,res.n,{prev});
+  },{sharedId:opts.sharedId});
   const btn=h('button',{class:'btn',type:'button',text:'تحقّقي',onclick:()=>{
-    wrap.dataset.done='1';btn.hidden=true;let ok=0;
-    for(const x of items){let right;
+    wrap.dataset.done='1';btn.hidden=true;
+    for(const x of live){let right;
       if(x._ob){right=x._sel===+x.answer;[...x._ob.children].forEach((c,k)=>{if(k===+x.answer)c.classList.add('right');else if(k===x._sel)c.classList.add('wrong')})}
-      else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true;if(!right)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+x.answer_de))}
-      if(right)ok++;x._row.classList.add(right?'right':'wrong');if(x.explain_ar)x._row.append(h('p',{class:'ex',style:'margin:0',text:x.explain_ar}))}
-    onScore(Math.round(ok/items.length*100),ok,items.length);
+      else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true;if(!right)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]))}
+      x._st=right?'right':'wrong';x._row.classList.add(x._st);if(x.explain_ar)x._row.append(h('p',{class:'ex',style:'margin:0',text:x.explain_ar}));
+      if(!right)x._row.append(dispute(x))}
+    res=tally();onScore(res.sc,res.ok,res.n);
   }});
-  wrap.append(btn);return wrap;
+  wrap.append(note,list,btn);
+  /* review the generated items before she submits (runs while she reads the lesson; at most once per set) */
+  if(live.some(x=>!x.chk)){
+    btn.disabled=true;btn.textContent='لحظة، أراجع صحّة التمارين…';
+    const ready=()=>{if(btn.disabled){btn.disabled=false;btn.textContent='تحقّقي'}};const t=setTimeout(ready,30000);
+    D.checkExercises(live,{level:opts.level,neutral:opts.neutral}).then(r=>{
+      if(wrap.dataset.done)return;
+      for(const c of r.changes){
+        if(c.status==='drop'){c.x._row.remove();note.hidden=false;continue}
+        const old=c.x._row,nr=build(c.x,0);old.replaceWith(nr);
+        nr.append(h('p',{class:'fixnote'},h('b',{text:'صُحّح هذا التمرين قبل أن تبدئي.'}),c.problem?' ':null,c.problem?h('span',{text:c.problem}):null));
+      }
+      live=r.items;live.forEach((x,i)=>{x._num.textContent=`${i+1}. ${x.q_ar||''}`});
+      if(!live.length){btn.remove();list.replaceChildren(h('div',{class:'empty',text:'لم تجتز هذه التمارين المراجعة. جرّبي درساً آخر.'}))}
+      opts.onChecked&&opts.onChecked(live.map(D.exClean));
+    }).catch(e=>console.warn('exercise review',e)).finally(()=>{clearTimeout(t);ready()});
+  }
+  return wrap;
 }
+const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben.';
+D.GAP_RULE=GAP_RULE;
 const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":""}]}`;
 async function lessonView(area,{grammar,level,topic,title,extra='',onDone,variant=0,preset=null}){
   area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز الدرس…'}));area.scrollIntoView({block:'start'});
   try{
     const gen=shared=>D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.personaFor(shared)} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
-table: 0–6 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen.
-Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared});
+table: 0–6 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen. ${GAP_RULE}
+Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{r.exercises=(await D.checkExercises(r.exercises,{level,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}return r});
     const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
-    const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';
+    const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';let resBox=null;
     D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       (r.table||[]).length?h('div',{class:'examples'},r.table.map(t=>h('div',{class:'exm'},de('b',t.de),h('span',{text:t.ar})))):null,
       r.tip_ar?h('p',{class:'tip',text:r.tip_ar}):null),
       h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
       h('h3',{text:'تمارين',style:'margin:0'}),
-      exercisesBlock(r.exercises||[],(sc,ok,n)=>{
-        area.append(h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
-          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}))));
+      exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
+        const box=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:`${ok} من ${n} صحيحة. ${sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الشرح والأمثلة وحاولي مرة أخرى.'}`}),
+          h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+        if(rev&&resBox&&resBox.isConnected){resBox.replaceWith(box);resBox=box;D.reviseScore('grammar',rev.prev.sc,sc);D.gainXP(Math.round(sc/20)-Math.round(rev.prev.sc/20));if(sc>rev.prev.sc)onDone&&onDone(sc);return}
+        area.append(box);resBox=box;
         D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
-      }));
+      },{level,sharedId:r._shared&&r._shared.id}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   delete area.dataset.busy;
 }
 D.lessonView=lessonView;
 
 async function unitTest(u,p){
-  const area=$('#p-area');area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
+  const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
-    const r=await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen.
+    const r=await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen. ${GAP_RULE}
 Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}]}`);
     area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.i+1}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
-      exercisesBlock(r.exercises||[],(sc,ok,n)=>{
-        D.addScore('grammar',sc,{unit:u.id});
+      exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
+        if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
+        if(out)out.remove();
         if(sc>=70){
           const pp=loadPath();const uu=pp.units.find(x=>x.id===u.id);const was=uu.complete;uu.done.test=true;uu.scores.test=Math.max(uu.scores.test||0,sc);uu.complete=true;
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
           savePath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
-          area.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}!`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
-        }else area.append(h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
-      }));
+          area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}!`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+        }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
+      },{level:p.level}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   delete area.dataset.busy;
 }
@@ -200,12 +237,14 @@ async function levelUpTest(){
   const p=loadPath();const next=LV[LV.indexOf(p.level)+1];const area=$('#p-area');area.dataset.busy='1';
   area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الانتقال…'}));area.scrollIntoView({block:'start'});
   let items;try{items=await stageItems(next)}catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
-  const ex=items.map(x=>({type:'mc',q_ar:'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));
-  area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار الانتقال إلى '+next}),h('p',{class:'why',text:'تحتاجين 4 من 5 للانتقال.',style:'margin:0'})),exercisesBlock(ex,(sc,ok)=>{
-    if(ok>=4){const prof=D.P();const lv={...(prof.skillLv||{})};for(const k of Object.keys(SKILLS))if(LV.indexOf(lv[k]||prof.level)<LV.indexOf(next))lv[k]=next;D.saveProfile({...prof,level:next,skillLv:lv});buildPath(true);D.gainXP(100);if(D.applyProfile)D.applyProfile();
-      area.append(h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next} `}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
-    else area.append(h('div',{class:'result'},h('p',{text:`${ok} من 5. راجعي وحداتكِ وتدرّبي أكثر، ثم أعيدي المحاولة.`}),h('button',{class:'btn ghost',type:'button',text:'أعيدي المحاولة',onclick:levelUpTest})));
-  }));
+  const ex=items.map(x=>({type:'mc',q_ar:'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));let out=null,leveled=false;
+  area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار الانتقال إلى '+next}),h('p',{class:'why',text:'تحتاجين 4 من 5 للانتقال.',style:'margin:0'})),exercisesBlock(ex,(sc,ok,n)=>{
+    if(leveled)return;
+    if(out)out.remove();
+    if(n&&ok/n>=.8){leveled=true;const prof=D.P();const lv={...(prof.skillLv||{})};for(const k of Object.keys(SKILLS))if(LV.indexOf(lv[k]||prof.level)<LV.indexOf(next))lv[k]=next;D.saveProfile({...prof,level:next,skillLv:lv});buildPath(true);D.gainXP(100);if(D.applyProfile)D.applyProfile();
+      area.append(out=h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next}`}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
+    else area.append(out=h('div',{class:'result'},h('p',{text:`${ok} من ${n}. راجعي وحداتكِ وتدرّبي أكثر، ثم أعيدي المحاولة.`}),h('button',{class:'btn ghost',type:'button',text:'أعيدي المحاولة',onclick:levelUpTest})));
+  },{level:next}));
   delete area.dataset.busy;
 }
 
@@ -218,13 +257,14 @@ D.explainMistake=async m=>{
   try{
     const stored=m.id&&S.mistakes.get(m.id);
     const r=(stored&&stored.more)||await D.ask(`Erkläre einer arabischsprachigen Lernerin (Niveau ${D.P().level}) diesen Fehler sehr einfach: falsch "${m.wrong}" → richtig "${m.right}". ${m.explain?'Kurzhinweis: '+m.explain:''}
-Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""}]} — genau 3 examples und 2 practice.`);
+Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE}`);
     if(stored&&!stored.more)D.updateMistake({...stored,more:r});
     inner.lastChild.remove();
     inner.append(h('p',{style:'font-weight:600',text:r.rule_ar||''}),r.why_ar?h('p',{class:'why',text:r.why_ar}):null,
       h('div',{class:'examples'},(r.examples||[]).map(x=>h('div',{class:'exm'},h('div',{},de('div',x.de),h('div',{class:'why',text:x.ar,style:'margin:0'})),D.sayBtn(x.de)))),
       r.memory_ar?h('p',{class:'tip',text:r.memory_ar}):null,h('h3',{text:'جرّبي بنفسكِ',style:'margin:12px 0 6px'}),
-      exercisesBlock(r.practice||[],sc=>{D.gainXP(sc>=100?3:1);if(stored&&sc>=100){const s2=(stored.streak||0)+1;D.updateMistake({...S.mistakes.get(stored.id),streak:s2,mastered:s2>=2})}}));
+      exercisesBlock(r.practice||[],(sc,ok,n,rev)=>{if(!rev)D.gainXP(sc>=100?3:1);if(stored&&sc>=100&&!(rev&&rev.prev.sc>=100)){const s2=(stored.streak||0)+1;D.updateMistake({...S.mistakes.get(stored.id),streak:s2,mastered:s2>=2})}},
+        {level:D.P().level,onChecked:its=>{const m=stored&&S.mistakes.get(stored.id);if(m&&m.more)D.updateMistake({...m,more:{...m.more,practice:its}})}}));
   }catch(e){inner.lastChild.textContent=D.failMsg(e)}
 };
 
