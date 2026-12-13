@@ -524,3 +524,10 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .readbar{margin:4px 0 8px}
 #readchip{position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-inset-bottom))}
+
+/* translated lines: «wrong translation?» and the review's correction note */
+.trl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.trbtn{background:none;border:0;padding:2px 0;min-height:24px;font:inherit;font-size:12.5px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.trbtn:hover,.trbtn:focus-visible{opacity:1}
+.trbtn:disabled{opacity:.5;cursor:default}
+.trnote{flex-basis:100%;margin:2px 0 0;font-size:13px;color:light-dark(#166534,#86efac)}

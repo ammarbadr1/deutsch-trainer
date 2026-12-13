@@ -92,7 +92,8 @@ async function start(list){
   if(need.length){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${D.P().level||'A2'} (neuer Alltagskontext, der zu ihren Zielen passt). Die Lücke ___ ersetzt genau das Wort (passend gebeugt). ${D.persona()}
 Wörter:
 ${need.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
-Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzte Form","ar":"Übersetzung des Satzes"}]}`,{temp:.7});
+${D.TRANS_RULE||''} Die Übersetzung gilt für den ganzen Satz mit eingesetzter Form.
+Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzte Form","ar":"Übersetzung des Satzes"}]}`,{temp:.5,deep:true});
     for(const it of r.items||[]){const x=need[+it.i];if(x&&it.sentence_de&&it.answer)Object.assign(x,{cloze:it})}}catch{}
     for(const x of need)if(!x.cloze)x.mode='recall';}
   renderQ();
@@ -150,7 +151,8 @@ function renderQ(){
     card.append(form);setTimeout(()=>inp.focus(),50);
   }
   if(it.mode==='cloze'){
-    card.append(de('div',it.cloze.sentence_de,'gap'),h('p',{class:'why',text:it.cloze.ar||''}),h('p',{class:'why',text:'الكلمة المطلوبة: '+(x.ar||'')}));
+    const full=String(it.cloze.sentence_de).replace(/_{2,}/,it.cloze.answer);const czAr=h('p',{class:'why',text:D.trFix?D.trFix(full,it.cloze.ar||''):(it.cloze.ar||'')});
+    card.append(de('div',it.cloze.sentence_de,'gap'),czAr,it.cloze.ar&&D.transBtn?D.transBtn(()=>({de:full,ar:czAr.textContent}),nu=>{czAr.textContent=nu}):null,h('p',{class:'why',text:'الكلمة المطلوبة: '+(x.ar||'')}));
     const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الكلمة الناقصة'});
     card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}))}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
     setTimeout(()=>inp.focus(),50);
