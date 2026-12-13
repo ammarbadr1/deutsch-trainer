@@ -12,6 +12,9 @@ D.LANGS=LANGS;
 D.locale=()=>({ar:'ar',en:'en-GB',de:'de-DE'})[lang];
 const NATIVE_DE={ar:'Arabisch',en:'Englisch',de:'Deutsch'};
 D.native=()=>{const p=(D.S&&D.S.profile)||{};return p.native||(lang==='ar'?'ar':'ar')};
+/* repair: trying the English interface used to set the learner's own language to English silently.
+   With the Arabic interface and no explicit choice in the settings, the learner's language is Arabic. */
+{const p=D.S&&D.S.profile;if(p&&lang==='ar'&&p.native==='en'&&!p.nativeSet&&D.saveProfile)D.saveProfile({...p,native:'ar'})}
 D.nativeName=()=>{const p=(D.S&&D.S.profile)||{};const n=D.native();return n==='other'?(p.nativeOther||'eine andere Sprache'):NATIVE_DE[n]||'Arabisch'};
 if(lang==='ar'){D.t=s=>s;return}
 
