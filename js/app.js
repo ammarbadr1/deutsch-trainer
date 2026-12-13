@@ -625,6 +625,57 @@ async function lookup(word,context){
   remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,src:r.src};store.set('dt_lookups_v1',c2);
   return{kind:'simple',r,word};
 }
+/* ---- repair collected words that were saved without an Arabic meaning, or under a wrong dictionary entry
+   (a lowercase form like «sind» mapped to «das Sind»; or the German definition saved as the meaning) ---- */
+const AR_RE=/[\u0621-\u064A]/;
+const tokenIn=(ctx,k)=>{const m=String(ctx||'').match(new RegExp('(^|[^\\p{L}])('+String(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\p{L}]|$)','iu'));return m?m[2]:''};
+const lookupWrong=(k,x)=>{const t=tokenIn(x.from&&x.from.ctx,k);const bare=String(x.de||'').replace(/^(der|die|das)\s+/i,'');return!!t&&/^[a-zäöüß]/.test(t)&&/^[A-ZÄÖÜ]/.test(bare)};
+function trNeeds(){
+  const L=store.get('dt_lookups_v1',{});
+  const lks=Object.entries(L).filter(([k,x])=>x&&(!AR_RE.test(x.ar||'')||lookupWrong(k,x)));
+  const ws=[...S.words.values()].filter(w=>!AR_RE.test(w.ar||''));
+  return{lks,ws,total:lks.length+ws.length};
+}
+async function dictArabic(word,ctx){ // best dictionary entry with an Arabic meaning, or null
+  const es=(await D.dictLookup(word)).map(e=>orderParts(e,word));
+  const e=es.find(e=>!(ctx&&wrongCase(e,word))&&hasArabic(e));if(!e)return null;
+  const p=(e.parts||[]).find(p=>(p.senses||[]).some(s=>s.ar))||{};const s=(p.senses||[]).find(s=>s.ar)||{};
+  return{de:headOf(e,p),ar:s.ar,def:s.de||''};
+}
+D.repairTranslations=async()=>{
+  const{lks,ws}=trNeeds();const L=store.get('dt_lookups_v1',{});const ask=[];let fixed=0;const done=new Set();
+  for(const[k,x]of lks){const ctx=x.from&&x.from.ctx;const tok=tokenIn(ctx,k)||String(x.de||k).replace(/^(der|die|das)\s+/i,'');
+    const r=await dictArabic(tok,ctx).catch(()=>null);
+    if(r){L[k]={...L[k],de:r.de,ar:r.ar,def:r.def||L[k].def};done.add(k);fixed++}else ask.push({t:'l',k,word:tok,ctx})}
+  for(const w of ws){if(w.lk&&lks.some(([k])=>k===w.lk))continue;
+    const r=await dictArabic(w.de.replace(/^(der|die|das)\s+/i,''),'').catch(()=>null);
+    if(r){D.updateWord({...w,ar:r.ar,def:w.def||(AR_RE.test(w.ar||'')?'':w.ar)||r.def});fixed++}else ask.push({t:'w',w,word:w.de.replace(/^(der|die|das)\s+/i,'')})}
+  if(ask.length&&S.key){
+    try{const r=await D.ask(`Gib für jedes deutsche Wort die Grundform (lemma: Nomen mit Artikel, Verben im Infinitiv), die kurze Arabische Bedeutung (ar), passend zum Satz, wenn einer angegeben ist, und eine sehr einfache deutsche Erklärung (def_de).
+Wörter:
+${ask.slice(0,40).map((x,i)=>`${i}: "${x.word}"${x.ctx?` — Satz: "${x.ctx}"`:''}`).join('\n')}
+Gib NUR JSON: {"items":[{"i":0,"lemma":"","ar":"","def_de":""}]}`,{temp:0});
+      for(const it of r.items||[]){const x=ask[+it.i];if(!x||!AR_RE.test(it.ar||''))continue;x.ok=1;fixed++;
+        if(x.t==='l'){L[x.k]={...L[x.k],de:it.lemma||L[x.k].de,ar:it.ar,def:it.def_de||L[x.k].def,src:'Gemini'};done.add(x.k)}
+        else D.updateWord({...S.words.get(x.w.id)||x.w,ar:it.ar,def:x.w.def||it.def_de||''})}
+    }catch(e){console.warn('repair',e)}}
+  store.set('dt_lookups_v1',L);
+  /* cards that came from a repaired lookup follow it (new headword → a fresh card) */
+  for(const w of[...S.words.values()]){if(!w.lk||!done.has(w.lk))continue;const x=L[w.lk];
+    if(norm(x.de)===norm(w.de)){D.updateWord({...w,ar:x.ar,def:x.def||w.def});fixed++;continue}
+    D.removeWord(w.id);const nw=D.addWord({de:x.de,ar:x.ar,src:w.src||null});if(nw)D.updateWord({...nw,from:w.from,lk:w.lk,def:x.def||''});fixed++}
+  const left=ask.filter(x=>!x.ok).length;
+  return{fixed,left,needKey:left>0&&!S.key};
+};
+function trFixCard(msg){
+  const c=$('#trFix');if(!c)return;if(D.native&&D.native()!=='ar'){c.replaceChildren();return} // meanings are kept in her own language then
+  const n=trNeeds().total;
+  const st=h('p',{class:'tip',hidden:!msg,text:msg||''});
+  const b=n?h('button',{class:'btn ghost',type:'button',text:'حدّثي الترجمات',onclick:async()=>{b.disabled=true;st.hidden=false;st.textContent='أحدّث الترجمات…';
+    try{const r=await D.repairTranslations();trFixCard([`حُدّثت الترجمات: ${r.fixed}`,r.left?`بقيت بلا ترجمة: ${r.left}`:'',r.needKey?'أضيفي مفتاح Gemini لتحديث الباقي.':''].filter(Boolean).join(' · '))}
+    catch(e){b.disabled=false;st.textContent=D.failMsg(e)}}}):null;
+  c.replaceChildren(h('h3',{style:'margin:14px 0 4px;font-size:16px',text:'ترجمات كلماتي'}),h('p',{class:'why',style:'margin:0 0 6px',text:n?`${n} من كلماتكِ المحفوظة بلا ترجمة عربية أو محفوظة بمعنى خاطئ.`:'كل كلماتكِ المحفوظة لها ترجمة عربية.'}),b,st);
+}
 function koView(res,context,close){
   const ko=DICT.ko;const box=h('div');
   const addBtn=(de0,ar)=>{const saved=S.words.has('w'+D.hid(norm(de0)));return saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'+ كلماتي',title:'أضيفي هذا المعنى إلى بطاقاتي',onclick:ev=>{D.addWord({de:de0,ar});ev.currentTarget.replaceWith(h('span',{class:'badge m',text:'أُضيفت ✓'}))}})};
@@ -804,7 +855,7 @@ function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goal||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
-  langCard();
+  langCard();trFixCard();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'f';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
