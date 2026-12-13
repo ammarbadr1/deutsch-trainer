@@ -59,7 +59,7 @@ D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0
 
 /* ---------------- overview ---------------- */
 let box=null;
-D.memShow=el=>{box=el||box;if(!box)return;if(sess)return renderQ();overview()};
+D.memShow=el=>{box=el||box;if(!box)return;if(D.dictCards)D.dictCards.promote();if(sess)return renderQ();overview()};
 function overview(){
   const all=items();box.replaceChildren();
   if(!all.length){box.append(h('div',{class:'empty',text:'لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من المحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.'}));return}
@@ -104,7 +104,7 @@ function renderQ(){
     h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{sess=null;overview()}})));D.act('cards',n);D.gainXP(s.ok,'cards');sess=null;return}
   const it=s.q[s.i],x=it.x,t0=Date.now();let decided=null,adj=0;
   const steps=h('div',{class:'steps'},s.q.map((_,j)=>h('i',{class:j<s.i?'ok':j===s.i?'cur':''})));
-  const kind={mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
+  const kind={flash:'بطاقة',mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
   const card=h('div',{class:'fc'},h('div',{class:'kind',text:kind+' · '+(M(x).reps?'احتمال التذكّر الآن '+Math.round(R(M(x))*100)+'%':'جديدة')}));
   const fb=h('div');
   const done=(ok,g,extra,opt={})=>{
@@ -171,9 +171,10 @@ Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"c
 D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
 D.memStart=list=>start(list);
 /* a session with the dictionary words only: due ones, else weak ones */
+D.memDictList=()=>{
+  if(!D.dictCards)return[];const all=items().filter(it=>it.k==='w'&&D.dictCards.isDict(it.x));
+  const due=all.filter(it=>dueAt(M(it.x))<=Date.now()+2*3600e3).sort((a,b)=>risk(a)-risk(b));return due.length?due:all.filter(weakOf)};
 D.memStartDict=()=>{
-  if(!D.dictCards)return false;D.dictCards.promote();
-  const all=items().filter(it=>it.k==='w'&&D.dictCards.isDict(it.x));
-  const due=all.filter(it=>dueAt(M(it.x))<=Date.now()+2*3600e3).sort((a,b)=>risk(a)-risk(b));const list=due.length?due:all.filter(weakOf);
+  if(!D.dictCards)return false;D.dictCards.promote();const list=D.memDictList();
   if(!list.length)return false;box=box||$('#r-cards');start(list);return true};
 })();

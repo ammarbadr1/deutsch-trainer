@@ -71,6 +71,10 @@ function renderToday(){
   else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
   else if(sent<goal){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
   else{const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
+  // today's new dictionary words
+  let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
+  const dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
+  if(dt.intro)dl.append(`كلمات اليوم: ${dt.done} من ${dt.intro}`,dt.done<dt.intro?tipBtn('بطاقاتي',()=>{show('review','cards');D.memStartDict()}):null);
   // plan + challenges
   renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
   // skills
@@ -527,6 +531,14 @@ function renderBook(){
 }
 function renderWords(){
   const box=$('#words');box.replaceChildren();
+  if(D.dictCards){const btn=dictCardsBtn('btn');const t=D.dictCards.today(),dz=D.dictCards.dose();
+    const known=[...S.words.values()].filter(w=>w.mem&&w.mem.s>=7).length;
+    box.append(h('div',{class:'cat vocab'},h('h3',{text:'مفرداتي'}),
+      h('p',{style:'margin:0;font-weight:700',text:t.intro?`كلمات اليوم: ${t.done} من ${t.intro}`:'لا كلمات جديدة اليوم بعد. اضغطي على أي كلمة ألمانية في النصوص لتدخل بطاقاتكِ.'}),
+      h('p',{style:'margin:4px 0',text:`الكلمات المعروفة: ${known}`}),
+      h('div',{class:'acts',style:'align-items:center'},h('span',{class:'why',style:'margin:0',text:'الجرعة اليومية:'}),h('div',{class:'chips'},D.dictCards.DOSES.map(n=>h('button',{class:'chip',type:'button','aria-pressed':String(n===dz),text:String(n),onclick:()=>{D.dictCards.setDose(n);D.dictCards.promote();renderWords()}})))),
+      h('p',{class:'hint',text:'كل يوم تنتقل إلى بطاقاتكِ كلماتٌ بحثتِ عنها، بقدر الجرعة اليومية، والأكثر بحثاً أولاً.'}),
+      h('div',{class:'acts'},btn)))}
   const ls=Object.entries(store.get('dt_lookups_v1',{})).sort((a,b)=>b[1].n-a[1].n);
   if(ls.length){const sec=h('div',{class:'cat'},h('h3',{},'كلمات بحثتِ عنها',h('small',{text:'('+ls.length+')'})));
     for(const[w,x]of ls.slice(0,60)){const saved=S.words.has('w'+D.hid(norm(x.de||w)));
@@ -718,10 +730,15 @@ function dictSearch(pre=''){
   pop.replaceChildren(h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{text:'المعجم'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),
     h('div',{class:'keyrow'},inp,h('button',{class:'btn',type:'button',text:'ترجمي',onclick:go})),dirs,
     h('p',{class:'hint',text:'كلمة ألمانية: تفتح في معجم DE-DE-AR. كلمة عربية أو إنجليزية: تُترجَم إلى الألمانية. ويمكنكِ تحديد أي كلمة في التطبيق ثم الضغط على «ترجمي».'}),
-    out,recent.length?h('div',{},h('h4',{text:'بحثتِ مؤخراً',style:'margin:12px 0 6px'}),h('div',{class:'chips'},recent.map(([k,x])=>h('button',{class:'chip de',type:'button',text:x.de||k,onclick:()=>{pop.hidden=true;dictOpen(x.de||k)}})))):null));
+    out,h('div',{class:'acts'},dictCardsBtn()),recent.length?h('div',{},h('h4',{text:'بحثتِ مؤخراً',style:'margin:12px 0 6px'}),h('div',{class:'chips'},recent.map(([k,x])=>h('button',{class:'chip de',type:'button',text:x.de||k,onclick:()=>{pop.hidden=true;dictOpen(x.de||k)}})))):null));
   pop.hidden=false;if(pre){inp.value=pre;go()}else setTimeout(()=>inp.focus(),50);
 }
 D.dictSearch=dictSearch;
+/* «بطاقاتي (n)»: the dictionary words due now (promotes today's dose first) */
+function dictCardsBtn(cls='btn ghost'){
+  if(!D.dictCards||!D.memDictList)return null;D.dictCards.promote();const n=D.memDictList().length;
+  return h('button',{class:cls,type:'button',text:`بطاقاتي (${n})`,disabled:!n,onclick:()=>{for(const id of['dictsearch','dictpop'])if($('#'+id))$('#'+id).hidden=true;show('review','cards');if(!D.memStartDict())toast('لا بطاقات مستحقة الآن')}})}
+D.dictCardsBtn=dictCardsBtn;
 document.addEventListener('click',e=>{if(e.target.closest('[data-dict]'))dictSearch()});
 /* any selected text, anywhere: a floating "translate" chip */
 let selTimer=0;
