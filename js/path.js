@@ -404,11 +404,11 @@ const uid=()=>{let u=store.get('dt_uid_v1','');if(!u){u=Math.random().toString(3
 const weekXP=()=>daysOfWeek().reduce((s,k)=>s+((S.days[k]||{}).xp||0),0);
 const enc=o=>'DT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'');
 const dec=c=>{const m=String(c).match(/DT1:([A-Za-z0-9+/]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch{return null}};
-function myCode(){return enc({i:uid(),n:D.P().name||'?',w:weekXP(),wk:weekStart(),x:S.xp,s:D.streak(),l:D.P().level||'',t:Date.now()})}
+function myCode(){return enc({i:uid(),n:D.nameUI()||'?',w:weekXP(),wk:weekStart(),x:S.xp,s:D.streak(),l:D.P().level||'',t:Date.now()})}
 function friendsView(){
   const a=$('#g-area');a.replaceChildren();
   const fr=store.get('dt_friends_v1',{});const wk=weekStart();
-  const rows=[{i:uid(),n:(D.P().name||'أنا')+' (أنا)',w:weekXP(),s:D.streak(),me:true},...Object.values(fr).map(f=>({...f,w:f.wk===wk?f.w:0,old:f.wk!==wk}))].sort((x,y)=>y.w-x.w);
+  const rows=[{i:uid(),n:(D.nameUI()||'أنا')+' (أنا)',w:weekXP(),s:D.streak(),me:true},...Object.values(fr).map(f=>({...f,w:f.wk===wk?f.w:0,old:f.wk!==wk}))].sort((x,y)=>y.w-x.w);
   a.append(h('h3',{text:'ترتيب هذا الأسبوع (نقاط XP)',style:'margin:0'}),h('div',{class:'board'},rows.map((r,i)=>h('div',{class:'brow'+(r.me?' me':'')},h('span',{class:'pos',text:i+1}),h('div',{},h('b',{text:r.n}),h('div',{class:'why',style:'margin:0;font-size:13px;color:inherit;opacity:.75',text:`سلسلة ${D.n(r.s||0,'yawm')}${r.l?' · '+r.l:''}${r.old?' · لم ترسل كوداً هذا الأسبوع':''}${!r.me&&r.t?' · آخر تحديث '+new Date(r.t).toLocaleDateString(D.locale?D.locale():'ar'):''}`})),h('b',{text:r.w}),
     r.me?h('span'):h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{const f=store.get('dt_friends_v1',{});delete f[r.i];store.set('dt_friends_v1',f);friendsView()}})))));
   const code=myCode();
@@ -440,7 +440,7 @@ function reportView(){
   const prevD=new Date(rmonth+'-15');prevD.setMonth(prevD.getMonth()-1);const prev=today(prevD).slice(0,7);
   const m=monthStats(rmonth),p=monthStats(prev);
   const kpi=(v,lab,pv)=>{const d=v-pv;return h('div',{class:'kpi'},h('b',{text:v}),h('span',{text:lab}),pv||v?h('small',{class:d>0?'up':d<0?'down':'',text:d>0?`▲ ${d} عن الشهر السابق`:d<0?`▼ ${-d} عن الشهر السابق`:'مثل الشهر السابق'}):null)};
-  const name=D.P().name||'';
+  const name=D.nameUI();
   const summary=`${name?name+'، ':''}في هذا الشهر تدرّبتِ ${D.n(m.days,'yawm')} (${D.n(m.mins,'daqiqa')})، وقلتِ ${D.n(m.sent,'jumla')}، وأكملتِ ${D.n(m.ex,'tamrin')} بمتوسط ${m.avg}%، وتعلّمتِ ${D.n(m.words,'kalima')}، وأتقنتِ ${D.n(m.mastered,'khata')}.`;
   const topc=Object.entries(m.cats).sort((x,y)=>y[1]-x[1]).slice(0,3);
   a.append(h('div',{class:'report s-area'},h('div',{class:'acts',style:'margin:0'},sel),h('p',{style:'font-weight:600;font-size:18px;margin:0',text:summary}),

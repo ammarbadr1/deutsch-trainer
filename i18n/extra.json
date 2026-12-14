@@ -554,5 +554,53 @@
  "فعل منفصل:": [
   "Separable verb:",
   "Trennbares Verb:"
+ ],
+ "اسمكِ بالعربية": [
+  "Your name in Arabic",
+  "Ihr Name auf Arabisch"
+ ],
+ "(اختياري)": [
+  "(optional)",
+  "(optional)"
+ ],
+ "اسمكِ بالأحرف اللاتينية": [
+  "Your name in Latin letters",
+  "Ihr Name in lateinischen Buchstaben"
+ ],
+ "كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب اسمكِ خطأً.": [
+  "As in your passport or residence permit. We use it in German texts so your name is never misspelled.",
+  "Wie im Pass oder Aufenthaltstitel. Wir verwenden ihn in deutschen Texten, damit Ihr Name richtig geschrieben wird."
+ ],
+ "اكتبي اسمكِ بالحروف العربية": [
+  "Write your name in Arabic letters",
+  "Schreiben Sie Ihren Namen in arabischen Buchstaben"
+ ],
+ "اكتبي اسمكِ بالأحرف اللاتينية، مثل Salma": [
+  "Write your name in Latin letters, e.g. Salma",
+  "Schreiben Sie Ihren Namen in lateinischen Buchstaben, z. B. Salma"
+ ],
+ "اكتبي اسمكِ بالأحرف اللاتينية": [
+  "Write your name in Latin letters",
+  "Schreiben Sie Ihren Namen in lateinischen Buchstaben"
+ ],
+ "اكتبي اسمكِ بالعربية": [
+  "Write your name in Arabic",
+  "Schreiben Sie Ihren Namen auf Arabisch"
+ ],
+ "حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.": [
+  "So it is spelled correctly in German texts and by the coach.",
+  "Damit er in deutschen Texten und vom Trainer richtig geschrieben wird."
+ ],
+ "حتى يظهر صحيحاً في واجهة التطبيق.": [
+  "So it shows correctly in the app.",
+  "Damit er in der App richtig erscheint."
+ ],
+ "لاحقاً": [
+  "Later",
+  "Später"
+ ],
+ "حفظ": [
+  "Save",
+  "Speichern"
  ]
 }

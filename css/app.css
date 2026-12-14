@@ -544,3 +544,7 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 ::highlight(dt-sep){background-color:light-dark(#fde68a,#78591a);color:light-dark(#111,#fff)}
 .sepnote{margin:2px 0 8px;font-size:14.5px}
 .sepnote .de{font-weight:700}
+
+/* name in two scripts */
+label.namef{display:block;margin:10px 0 4px;font-weight:600}
+.namefix input{width:100%}

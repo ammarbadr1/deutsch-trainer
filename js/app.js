@@ -57,9 +57,26 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
 
 /* =================== today =================== */
 const DAYN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+/* existing profiles: complete the missing half of the name once (Arabic for the Arabic interface, Latin for German texts) */
+function nameFixCard(){
+  const old=$('#nameFix');if(old)old.remove();
+  const p=S.profile;if(!p||store.get('dt_namefix_skip',false))return;
+  const lat=D.nameLat(),needLat=!lat,needAr=!needLat&&D.lang()==='ar'&&!D.nameAr();
+  if(!needLat&&!needAr)return;
+  const inp=h('input',{type:'text',dir:needLat?'ltr':'rtl',lang:needLat?'en':'ar',placeholder:needLat?'Salma':'سلمى',autocomplete:needLat?'given-name':'off',...(needLat?{}:{'data-noi18n':''})});
+  const card=h('div',{id:'nameFix',class:'card namefix'},
+    h('p',{style:'margin:0 0 4px;font-weight:700',text:needLat?'اكتبي اسمكِ بالأحرف اللاتينية':'اكتبي اسمكِ بالعربية'}),
+    h('p',{class:'why',style:'margin:0 0 8px',text:needLat?'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.':'حتى يظهر صحيحاً في واجهة التطبيق.'}),inp,
+    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حفظ',onclick:()=>{const v=inp.value.trim();
+        if(needLat?!D.isLatinName(v):!D.isArabicName(v)){toast(needLat?NAME_MSG.lat:NAME_MSG.ar);return}
+        D.saveProfile(needLat?{...S.profile,nameLat:v}:{...S.profile,name:v,nameLat:S.profile.nameLat||lat});card.remove();renderToday()}}),
+      h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_namefix_skip',true);card.remove()}})));
+  $('#t-hello').insertAdjacentElement('afterend',card);
+}
 function renderToday(){
   const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
-  $('#t-hello').textContent=p.name?`أهلاً ${p.name}!`:'أهلاً!';
+  $('#t-hello').textContent=D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!';
+  nameFixCard();
   const st=D.streak();$('#t-streak').textContent=st;$('#t-streak-l').textContent=st===1?'يوم تدريب':st===2?'يوما تدريب متتاليان':st>=3&&st<=10?'أيام تدريب متتالية':'يوم تدريب متتالٍ';
   $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
   $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
@@ -115,7 +132,11 @@ D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
 
 /* =================== onboarding =================== */
 const onb={step:0,data:null};const N_ONB=5;
-function openOnboarding(){onb.step=0;onb.data={name:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};$('#onb').hidden=false;renderOnb()}
+function openOnboarding(){onb.step=0;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
+  const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
+  $('#onb').hidden=false;renderOnb()}
+const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
+const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',lat:'اكتبي اسمكِ بالأحرف اللاتينية، مثل Salma'};
 D.openOnboarding=openOnboarding;
 function renderOnb(){
   const x=onb.data,body=$('#onb-body');body.replaceChildren();
@@ -124,13 +145,17 @@ function renderOnb(){
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
-      h('input',{type:'text',id:'o-name',value:x.name,placeholder:'الاسم',autocomplete:'given-name',oninput:e=>x.name=e.target.value.trim()}),
+      h('label',{class:'namef',for:'o-name-ar'},h('span',{text:'اسمكِ بالعربية'}),D.lang()==='ar'?null:h('span',{class:'why',text:' (اختياري)'})),
+      h('input',{type:'text',id:'o-name-ar',value:x.name||'',placeholder:'سلمى',dir:'rtl',lang:'ar','data-noi18n':'',autocomplete:'off',oninput:e=>x.name=e.target.value.trim()}),
+      h('label',{class:'namef',for:'o-name'},h('span',{text:'اسمكِ بالأحرف اللاتينية'})),
+      h('input',{type:'text',id:'o-name',value:x.nameLat||'',placeholder:'Salma',dir:'ltr',lang:'en',autocomplete:'given-name',oninput:e=>x.nameLat=e.target.value.trim()}),
+      h('p',{class:'why',style:'margin:4px 0 0',text:'كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب اسمكِ خطأً.'}),
       h('h2',{text:'كيف نخاطبك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))));
-    setTimeout(()=>$('#o-name')&&$('#o-name').focus(),50);
+    setTimeout(()=>{const f=$(D.lang()==='ar'?'#o-name-ar':'#o-name');f&&f.focus()},50);
   }
   if(onb.step===1){
-    body.append(h('h2',{text:`${x.name?x.name+'، ':''}ما هدفكِ من تعلّم الألمانية؟`}),h('p',{class:'why',text:'اختاري كل ما يناسبكِ. سيتكيّف التطبيق مع أهدافكِ.'}));
+    body.append(h('h2',{text:`${onbName(x)?onbName(x)+'، ':''}ما هدفكِ من تعلّم الألمانية؟`}),h('p',{class:'why',text:'اختاري كل ما يناسبكِ. سيتكيّف التطبيق مع أهدافكِ.'}));
     const grid=h('div',{class:'goals'});
     for(const g of GOALS)grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.goals.includes(g.id)),onclick:()=>{x.goals=x.goals.includes(g.id)?x.goals.filter(i=>i!==g.id):[...x.goals,g.id];renderOnb()}},h('b',{text:g.t}),h('span',{text:g.d})));
     body.append(grid);
@@ -162,7 +187,7 @@ function renderOnb(){
   }
   if(onb.step===4){
     const gs=x.goals.map(id=>GOALS.find(g=>g.id===id).t);
-    body.append(h('h2',{text:`جاهزة يا ${x.name||'صديقتي'}!`}),
+    body.append(h('h2',{text:`جاهزة يا ${onbName(x)||'صديقتي'}!`}),
       h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
       h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}${x.mins?' · '+D.n(x.mins,'daqiqa')+' يومياً':''}.`}));
     if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'خذيه من aistudio.google.com/apikey والصقيه هنا (يُحفظ في جهازكِ فقط):'}),
@@ -172,11 +197,18 @@ function renderOnb(){
 $('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);renderOnb()});
 $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
-  if(onb.step===0&&!x.name){toast('اكتبي اسمكِ أولاً');return}
+  if(onb.step===0){
+    const arNeed=D.lang()==='ar';
+    if(!x.name&&!x.nameLat){toast('اكتبي اسمكِ أولاً');return}
+    if(x.name&&!D.isArabicName(x.name)){toast(NAME_MSG.ar);return}
+    if(arNeed&&!x.name){toast(NAME_MSG.ar);return}
+    if(!x.nameLat||!D.isLatinName(x.nameLat)){toast(NAME_MSG.lat);return}
+  }
   if(onb.step===0&&!x.gender){toast('اختاري صيغة المخاطبة');return}
   if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
   const k=$('#o-key')&&$('#o-key').value.trim();
   const place=!!x.place;delete x.place;
+  if(!x.name)x.name=x.nameLat; // no Arabic name (other interfaces): the Latin one everywhere
   D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
   $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender();
   if(k){S.key=k;store.set('dt_key',k);refreshModels(true)}
@@ -915,7 +947,7 @@ function langCard(){
 function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goal||10);
   const gs=D.profGoals().map(g=>g.t);
-  $('#profSum').textContent=`${p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
+  $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
   langCard();trFixCard();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'f';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));

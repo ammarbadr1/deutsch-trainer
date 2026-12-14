@@ -163,6 +163,13 @@ const BADGES=[
 
 /* ---------- profile helpers ---------- */
 const P=()=>S.profile||{name:'',goals:[],other:'',prof:'',level:'A2',goal:10,needs:[]};
+/* the name in two scripts: Arabic for the Arabic interface, Latin letters for German texts and Gemini (no guessed transliteration) */
+const hasArabicScript=t=>/[\u0600-\u06FF]/.test(t||'');
+const isLatinName=t=>/^[\p{Script=Latin}\s'’.\-]+$/u.test(t||'')&&/\p{L}/u.test(t||'');
+const isArabicName=t=>hasArabicScript(t)&&!/[A-Za-z]/.test(t||'');
+const nameAr=()=>{const p=P();return hasArabicScript(p.name)?p.name:''};
+const nameLat=()=>{const p=P();return p.nameLat||(p.name&&!hasArabicScript(p.name)?p.name:'')};
+const nameUI=()=>{const ar=!window.DT||!window.DT.lang||window.DT.lang()==='ar';return(ar?nameAr()||nameLat():nameLat()||nameAr())||P().name||''};
 const profGoals=()=>P().goals.map(id=>GOALS.find(g=>g.id===id)).filter(Boolean);
 function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.topics)if(!t.includes(x))t.push(x);return t}
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
@@ -170,7 +177,7 @@ const personaGeneric=()=>'Die Lernerin hat '+(window.DT&&window.DT.nativeName?wi
 const personaFor=shared=>shared?personaGeneric():persona();
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
+  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -352,6 +359,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
