@@ -60,6 +60,8 @@ D.grammarShow=()=>{
     head.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'القواعد'}),h('div',{id:'gr-weak'}),inp);
   }
   renderWeak();renderList();
+  if(D.alphabetOpen&&!$('#gr-abc'))head.append(h('div',{id:'gr-abc',class:'card gt-abc'},h('b',{text:'البداية: الأبجدية الألمانية'}),
+    h('span',{class:'why',text:' الحروف وأسماؤها والتهجئة'}),h('button',{class:'btn ghost',type:'button',text:'افتحي',onclick:()=>D.alphabetOpen($('#gr-area'),{back:{text:'رجوع',fn:()=>$('#gr-area').replaceChildren()}})})));
 };
 D.grammarOpen=(g,lv)=>{D.show('grammar');open(g,lv)};
 })();

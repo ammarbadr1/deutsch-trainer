@@ -36,7 +36,11 @@ function buildPath(force){
 D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
-D.pathNext=()=>{const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);return s?{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,go:()=>{D.show('path');launch(u.id,s)}}:null};
+const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+D.pathNext=()=>{
+  if(S.profile&&(D.P().level||'A2')==='A1'&&D.abcDone&&!D.abcDone()){const p0=loadPath();
+    if(!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length)))return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}}}
+  const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);return s?{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,go:()=>{D.show('path');launch(u.id,s)}}:null};
 
 function completeStep(unitId,step,score){
   const p=loadPath();if(!p)return;const u=p.units.find(x=>x.id===unitId);if(!u)return;
@@ -54,6 +58,10 @@ function pathShow(){
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
     h('p',{class:'why',style:'margin-top:10px',text:`الوحدات المكتملة: ${doneN} من ${D.n(p.units.length,'wahda')}. كل وحدة: درس قواعد مبسّط، ثم تطبيقه في محادثة واستماع وقراءة وكتابة على موضوع من أهدافكِ، ثم اختبار قصير.`}));
   const cu=curUnit(p);list.replaceChildren();
+  if(lv==='A1'&&D.alphabetOpen){const ok=D.abcDone();
+    list.append(h('div',{id:'p-abc',class:'unit'+(ok?' done':' cur')},h('h3',{},'البداية: الأبجدية الألمانية',h('small',{text:ok?'مكتملة ✓':''})),
+      h('p',{class:'g',text:ok?'الحروف وأسماؤها والتهجئة.':'ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.'}),
+      h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
   p.units.forEach((u,i)=>{
     const unlocked=i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
     const steps=h('div',{class:'stepsrow'},p.order.map(s=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(isCur&&nextStep(u,p)===s?' next':''),disabled:!unlocked,text:(u.done[s]?'✓ ':'')+STEP_AR[s]+(u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?` ${u.scores[s]}%`:''),onclick:()=>launch(u.id,s)})));

@@ -602,5 +602,133 @@
  "حفظ": [
   "Save",
   "Speichern"
+ ],
+ "البداية: الأبجدية الألمانية": [
+  "Start: the German alphabet",
+  "Start: das deutsche Alphabet"
+ ],
+ "الحروف وأسماؤها والتهجئة": [
+  "Letters, their names and spelling",
+  "Buchstaben, ihre Namen und Buchstabieren"
+ ],
+ "الحروف وأسماؤها والتهجئة.": [
+  "Letters, their names and spelling.",
+  "Buchstaben, ihre Namen und Buchstabieren."
+ ],
+ "ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.": [
+  "Start here if German letters are new to you: letters, their names and spelling.",
+  "Beginnen Sie hier, wenn die deutschen Buchstaben neu für Sie sind: Buchstaben, Namen und Buchstabieren."
+ ],
+ "راجعي الأبجدية": [
+  "Review the alphabet",
+  "Alphabet wiederholen"
+ ],
+ "افتحي": [
+  "Open",
+  "Öffnen"
+ ],
+ "رجوع إلى المسار": [
+  "Back to the path",
+  "Zurück zum Lernpfad"
+ ],
+ "اضغطي على أي حرف لتسمعي اسمه. الأبجدية 26 حرفاً، ومعها Ä وÖ وÜ وß.": [
+  "Tap a letter to hear its name. The alphabet has 26 letters, plus Ä, Ö, Ü and ß.",
+  "Tippen Sie auf einen Buchstaben, um seinen Namen zu hören. Das Alphabet hat 26 Buchstaben, dazu Ä, Ö, Ü und ß."
+ ],
+ "في الألمانية تبدأ كل الأسماء بحرف كبير:": [
+  "In German every noun starts with a capital letter:",
+  "Im Deutschen beginnen alle Nomen mit einem Großbuchstaben:"
+ ],
+ "حروف تُقرأ معاً": [
+  "Letters read together",
+  "Buchstabenverbindungen"
+ ],
+ "تدرّبي على الأصوات الصعبة في مختبر النطق": [
+  "Practise the hard sounds in the pronunciation lab",
+  "Schwierige Laute im Aussprachelabor üben"
+ ],
+ "اسمعي واختاري الحرف": [
+  "Hear and choose the letter",
+  "Hören und Buchstaben wählen"
+ ],
+ "إملاء الحروف": [
+  "Letter dictation",
+  "Buchstabendiktat"
+ ],
+ "التهجئة": [
+  "Spelling",
+  "Buchstabieren"
+ ],
+ "اسمعي اسم الحرف واختاريه:": [
+  "Listen to the letter's name and choose it:",
+  "Hören Sie den Namen des Buchstabens und wählen Sie ihn:"
+ ],
+ "استمعي للحرف": [
+  "Listen to the letter",
+  "Buchstaben anhören"
+ ],
+ "استمعي": [
+  "Listen",
+  "Anhören"
+ ],
+ "اسمعي الحروف واكتبيها:": [
+  "Listen to the letters and type them:",
+  "Hören Sie die Buchstaben und schreiben Sie sie:"
+ ],
+ "اسمعي التهجئة واكتبي الاسم:": [
+  "Listen to the spelling and type the name:",
+  "Hören Sie das Buchstabieren und schreiben Sie den Namen:"
+ ],
+ "هكذا تتهجّين اسمكِ:": [
+  "This is how you spell your name:",
+  "So buchstabieren Sie Ihren Namen:"
+ ],
+ "في الهاتف أو في الدائرة يسألونكِ:": [
+  "On the phone or at an office they will ask you:",
+  "Am Telefon oder im Amt werden Sie gefragt:"
+ ],
+ "الصحيح:": [
+  "Correct:",
+  "Richtig:"
+ ],
+ "صحيح": [
+  "Right",
+  "Richtig"
+ ],
+ "ليس تماماً": [
+  "Not quite",
+  "Nicht ganz"
+ ],
+ "التالي": [
+  "Next",
+  "Weiter"
+ ],
+ "النتيجة": [
+  "Result",
+  "Ergebnis"
+ ],
+ "أعيدي التمرين": [
+  "Repeat the exercise",
+  "Übung wiederholen"
+ ],
+ "✓ أكملتِ «البداية: الأبجدية»": [
+  "✓ You finished «Start: the alphabet»",
+  "✓ «Start: Alphabet» abgeschlossen"
+ ],
+ "{0} من {1} صحيحة": [
+  "{0} of {1} correct",
+  "{0} von {1} richtig"
+ ],
+ "تحقّقي": [
+  "Check",
+  "Prüfen"
+ ],
+ "رجوع": [
+  "Back",
+  "Zurück"
+ ],
+ "مكتملة ✓": [
+  "Done ✓",
+  "Fertig ✓"
  ]
 }
