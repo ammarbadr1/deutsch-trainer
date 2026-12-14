@@ -67,7 +67,7 @@ function setup(w){
     if(prem&&prem.value.trim().length<10){toast('اكتبي فكرة القصة');prem.focus();return}
     const p=D.P();const premise=w?(w.id==='goal'?`Eine Geschichte aus dem Leben der Hauptfigur in Deutschland, passend zu ihren Zielen und ihrem Beruf. ${D.persona()}`:w.p):prem.value.trim();
     const th=lvSel.value==='auto'?th0:LV.indexOf(lvSel.value)+.3;
-    const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:'Meine Welt',premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:p.name||''};
+    const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:'Meine Welt',premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
     upd(s);vmap.clear();await nextScene(s);
   }});
   area.replaceChildren(h('button',{class:'mini',type:'button',text:'← القصص',onclick:home}),
@@ -96,7 +96,7 @@ async function nextScene(s,opt={}){
     :`- Dies ist das ENDE: Schließe die Geschichte befriedigend ab, passend zu ihren Entscheidungen. decision: null, "ending": true, "epilogue_ar": 2–3 Sätze auf Arabisch, wie ihre Entscheidungen die Geschichte geprägt haben.`;
   try{
     const r=await D.ask(`${D.persona()}
-Du schreibst eine interaktive Geschichte zum Deutschlernen. Die Hauptfigur ist die lernende Person selbst (${isMale()?'männlich':'weiblich'}, Name: ${s.name||'—'}) und wird in der Erzählung mit "du" angesprochen.
+Du schreibst eine interaktive Geschichte zum Deutschlernen. Die Hauptfigur ist die lernende Person selbst (${isMale()?'männlich':'weiblich'}, Name: ${D.nameLat()||s.name||'—'}) und wird in der Erzählung mit "du" angesprochen.
 Welt: ${s.premise}
 Sprachniveau jetzt: ${lvText(s.th)}. ${STYLE[L.i]} Steigere die Sprache innerhalb des Niveaus langsam.
 Szene ${n} von ${s.total} – ${arc(n,s.total)}.
