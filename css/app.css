@@ -548,3 +548,24 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 /* name in two scripts */
 label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .namefix input{width:100%}
+
+/* alphabet unit */
+.abc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
+.abc-l{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:10px 12px;border-radius:12px;border:1px solid light-dark(#e5e7eb,#334155);background:light-dark(#fff,#111827);color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.abc-l:hover,.abc-l:focus-visible{border-color:light-dark(#6d28d9,#c4b5fd)}
+.abc-big{font-size:26px;font-weight:800;line-height:1.1}
+.abc-nm{font-weight:700}
+.abc-ar{opacity:.85}
+.abc-ex1{font-size:14px}
+.abc-note{font-size:12.5px;opacity:.8;line-height:1.5}
+.abc-combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.abc-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:8px 12px;border-radius:12px;border:1px solid light-dark(#e5e7eb,#334155);background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.abc-c b{font-size:18px}
+.abc-cap{margin:12px 0}
+.abc-opts{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.abc-opts .opt{min-width:56px;min-height:48px;font-size:22px;font-weight:700}
+.abc-q input{font-size:20px;letter-spacing:.06em;width:100%;max-width:320px;margin:8px 0}
+.abc-word{font-size:22px;font-weight:800;margin:0}
+.abc-spelled{margin:2px 0 6px}
+.abc-res{font-size:20px;font-weight:700}
+.gt-abc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0}
