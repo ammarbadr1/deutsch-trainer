@@ -97,21 +97,17 @@ function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
 
 /* ---------- listening ---------- */
-async function readLines(lines,rate){
-  const vs=D.deVoicesSafe();
-  const spk={};let n=0;
-  for(const l of lines){if(ex&&ex.stop)return;const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(n++)%vs.length].name:'';await D.speak(l.de,{rate,voice:spk[s]});await new Promise(r=>setTimeout(r,350))}
-}
+const readLines=(lines,rate)=>D.playDialogue(lines,{rate,stop:()=>!!(ex&&ex.stop)});
 async function genListen(lvl,topic,kind){
   if(kind==='diktat'){
     const r=await D.ask(`${D.persona()} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter).${D.textRules(lvl)}${D.redoNote(redoPrev)}
 Gib NUR JSON: {"plan":"","title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`,TEXT_OPT);
     return renderDiktat(r);
   }
-  const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen (A und B), 8–12 kurze Beiträge',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
+  const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen mit Namen (z. B. Frau Schmidt, Herr Yilmaz, Lena), möglichst eine Frau und ein Mann, 8–12 kurze Beiträge; für jede Person gender m oder f',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
   const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.targetRule(D.memTargets?D.memTargets(3,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
 Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
-Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"A|B|-","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,TEXT_OPT);
+Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder - (Erzähler/Ansage)","gender":"m|f","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,TEXT_OPT);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren();
   let slow=S.prefs.slow!==false;
