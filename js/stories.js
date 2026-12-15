@@ -27,14 +27,12 @@ function startTheta(){if(D.compSummary){const c=D.compSummary();const r=c.find(x
 const isMale=()=>D.isMale?D.isMale():D.P().gender==='m';
 
 /* ---------- voices ---------- */
-const FEM=/anna|petra|helena|marlene|katja|vicki|hedda|female|frau|amala|louisa|seraphina|katharina|elke|ingrid|gisela|google deutsch$/i,MAL=/markus|yannick|stefan|hans|conrad|male|mann|daniel|reed|eddy|rocko|grandpa|florian|killian|ralf|jonas/i;
-const vmap=new Map();let playing=false;
-function voiceFor(name,g){if(vmap.has(name))return vmap.get(name);const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));const used=[...vmap.values()];const pref=vs.filter(v=>(g==='m'?MAL:FEM).test(v.name));const v=pref.find(v=>!used.includes(v.name))||pref[0]||vs.find(v=>!used.includes(v.name))||vs[0];vmap.set(name,v?v.name:'');return v?v.name:''}
+let cast=D.voiceCast();let playing=false;
 async function playScene(sc,th,btn){
   if(playing){playing=false;D.stopSpeak();btn&&(btn.textContent='استمعي للمشهد');return}
   playing=true;btn&&(btn.textContent='إيقاف');const rate=[.8,.85,.95,1,1,1][lvOf(th).i];
   if(sc.narration_de&&playing)await D.speak(sc.narration_de,{rate});
-  for(const l of sc.dialogue||[]){if(!playing)break;await D.speak(l.de,{rate,voice:voiceFor(l.speaker,l.gender)})}
+  await D.playDialogue(sc.dialogue,{rate,cast,gap:0,stop:()=>!playing});
   playing=false;btn&&(btn.textContent='استمعي للمشهد');
 }
 
@@ -68,7 +66,7 @@ function setup(w){
     const p=D.P();const premise=w?(w.id==='goal'?`Eine Geschichte aus dem Leben der Hauptfigur in Deutschland, passend zu ihren Zielen und ihrem Beruf. ${D.persona()}`:w.p):prem.value.trim();
     const th=lvSel.value==='auto'?th0:LV.indexOf(lvSel.value)+.3;
     const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:'Meine Welt',premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
-    upd(s);vmap.clear();await nextScene(s);
+    upd(s);cast=D.voiceCast();await nextScene(s);
   }});
   area.replaceChildren(h('button',{class:'mini',type:'button',text:'← القصص',onclick:home}),
     w?h('div',{class:'world big',style:`--w1:${w.c[0]};--w2:${w.c[1]}`},h('span',{class:'cover de',text:w.de}),h('b',{text:w.t}),h('span',{class:'why',style:'margin:0',text:w.d})):h('h3',{text:'عالم من خيالكِ'}),
@@ -127,7 +125,7 @@ Gib NUR JSON: {"plan":"",${n===1?'"story_title_de":"kurzer, neugierig machender 
 const clampTh=(s,t)=>Math.max(Math.max(0,s.th0-.7),Math.min(6,Math.min(s.th0+2,t)));
 function showLoading(s,n){area.replaceChildren(storyHead(s),h('div',{class:'typing',text:n===1?'أكتب بداية قصتكِ…':'تتابع القصة…'}))}
 function showError(s,e,retry){area.replaceChildren(storyHead(s),h('div',{class:'empty',text:D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حاولي مرة أخرى',onclick:retry||(()=>nextScene(s))}),h('button',{class:'mini',type:'button',text:'← القصص',onclick:home})))}
-function openStory(id){const s=all().find(x=>x.id===id);if(!s)return home();vmap.clear();if(!s.scenes.length)return nextScene(s);render(s,false)}
+function openStory(id){const s=all().find(x=>x.id===id);if(!s)return home();cast=D.voiceCast();if(!s.scenes.length)return nextScene(s);render(s,false)}
 
 function storyHead(s){
   const d=s.th-s.th0;const trend=Math.abs(d)<.05?'':d>0?' ↑':' ↓';

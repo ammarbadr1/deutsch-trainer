@@ -275,10 +275,23 @@ async function loadModels(){
 
 /* ---------- speech out ---------- */
 const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
-function speak(text,{rate,voice,onWord}={}){
+/* dialogue voices: each speaker keeps one sound; a male/female German voice when the device has one, otherwise the
+   same voice at a lower (man) or higher (woman) pitch, a little apart for two speakers of the same gender */
+const MALE_V=/markus|yannick|stefan|hans|conrad|\bmale|mann|männ|daniel|florian|killian|ralf|jonas|bernd|christoph|kasper/i,FEMALE_V=/anna|petra|helena|marlene|katja|vicki|hedda|female|frau|amala|louisa|seraphina|katharina|elke|ingrid|gisela|sabine|google deutsch$/i;
+const voiceCast=()=>{const m=new Map();return(name,g)=>{
+  const k=String(name||'-');if(k==='-'||k==='')return{voice:'',pitch:1};if(m.has(k))return m.get(k);
+  const used=[...m.values()];if(g!=='m'&&g!=='f')g=used.filter(u=>u.g==='f').length>used.filter(u=>u.g==='m').length?'m':'f';
+  const vs=deVoices().filter(v=>(g==='m'?MALE_V:FEMALE_V).test(v.name)&&!(g==='m'&&FEMALE_V.test(v.name)));
+  const v=vs.find(v=>!used.some(u=>u.voice===v.name))||vs[0]||null;const same=used.filter(u=>u.g===g).length;
+  const pitch=Math.round(((v&&!used.some(u=>u.voice===v.name)?1:g==='m'?.72:1.18)+(same?(same%2?-.1:.1):0))*100)/100;
+  const r={voice:v?v.name:'',pitch,g};m.set(k,r);return r}};
+async function playDialogue(lines,{rate,cast=voiceCast(),gap=350,stop=()=>false}={}){
+  for(const l of lines||[]){if(stop())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
+}
+function speak(text,{rate,voice,pitch,onWord}={}){
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(onWord)u.onboundary=e=>{if(e.name==='word')onWord(e.charIndex,e.charLength||0)};
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
@@ -359,6 +372,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,voiceCast,playDialogue,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
