@@ -274,6 +274,7 @@ async function loadModels(){
 }
 
 /* ---------- speech out ---------- */
+const speakRate=()=>{const r=+S.prefs.rate;return r>0?r:1}; // «سرعة التحدث» in settings, for every default reading
 const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
 /* dialogue voices: each speaker keeps one sound; a male/female German voice when the device has one, otherwise the
    same voice at a lower (man) or higher (woman) pitch, a little apart for two speakers of the same gender */
@@ -296,10 +297,10 @@ function speak(text,{rate,voice,pitch,onWord}={}){
   if(TTS&&text){let sub=null;
     if(onWord&&TTS.addListener)try{sub=TTS.addListener('onRangeStart',d=>{if(d&&d.start>=0)onWord(d.start,(d.end||d.start)-d.start)})}catch{}
     const off=()=>{if(sub)Promise.resolve(sub).then(x=>x&&x.remove&&x.remove()).catch(()=>{})};
-    return TTS.stop().catch(()=>{}).then(()=>TTS.speak({text,lang:'de-DE',rate:rate||(S.prefs.slow!==false?.8:1),pitch:pitch||1,volume:1})).catch(()=>{}).finally(off)}
+    return TTS.stop().catch(()=>{}).then(()=>TTS.speak({text,lang:'de-DE',rate:rate||speakRate(),pitch:pitch||1,volume:1})).catch(()=>{}).finally(off)}
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||(S.prefs.slow!==false?.8:1);u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(onWord)u.onboundary=e=>{if(e.name==='word')onWord(e.charIndex,e.charLength||0)};
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
@@ -395,6 +396,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,deVoicesSafe,native,voiceCast,playDialogue,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,deVoicesSafe,native,voiceCast,playDialogue,speakRate,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

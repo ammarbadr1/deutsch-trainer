@@ -734,5 +734,45 @@
  "ترجمة السؤال": [
   "Translate the question",
   "Frage übersetzen"
+ ],
+ "عادي": [
+  "Normal",
+  "Normal"
+ ],
+ "سريع": [
+  "Fast",
+  "Schnell"
+ ],
+ "بطيء": [
+  "Slow",
+  "Langsam"
+ ],
+ "سرعة التحدث": [
+  "Speaking speed",
+  "Sprechtempo"
+ ],
+ "بطيئة جداً": [
+  "Very slow",
+  "Sehr langsam"
+ ],
+ "بطيئة": [
+  "Slow",
+  "Langsam"
+ ],
+ "عادية": [
+  "Normal",
+  "Normal"
+ ],
+ "سريعة": [
+  "Fast",
+  "Schnell"
+ ],
+ "سريعة جداً": [
+  "Very fast",
+  "Sehr schnell"
+ ],
+ "جرّبي": [
+  "Try",
+  "Testen"
  ]
 }
