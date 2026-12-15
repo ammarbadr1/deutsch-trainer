@@ -211,7 +211,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r
     D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
     const trEls=[],trans=[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // checked with the exercises, in the same review
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
-      table.length?h('div',{class:'examples'},table.map((t,i)=>h('div',{class:'exm'},mk('b',t.de),trEls[i]=trLine(t,'')))):null,
+      table.length?h('div',{class:'examples rtable'},table.map((t,i)=>h('div',{class:'exm'},h('div',{},mk('div',t.de),trEls[i]=trLine(t)),D.sayBtn(unmark(t.de))))):null,
       r.tip_ar?h('p',{class:'tip',text:'💡 '+r.tip_ar}):null),
       h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map((x,i)=>h('div',{class:'exm'},h('div',{},mk('div',x.de),trEls[table.length+i]=trLine(x)),D.sayBtn(unmark(x.de))))),
       h('h3',{text:'تمارين',style:'margin:0'}),
