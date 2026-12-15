@@ -607,3 +607,9 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .abc-spelled{margin:2px 0 6px}
 .abc-res{font-size:20px;font-weight:700}
 .gt-abc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0}
+
+/* example and rule-table rows: German above its translation, both on the page's side, never squeezed */
+.examples .exm>div{min-width:0}
+.examples .exm .de{overflow-wrap:anywhere}
+html[dir=rtl] .examples .de{text-align:right}
+.rtable .exm .de{font-weight:700}
