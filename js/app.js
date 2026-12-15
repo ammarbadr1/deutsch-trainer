@@ -225,8 +225,8 @@ const log=$('#log');
 const scrollEnd=el=>{const last=(el||log).lastElementChild;if(last)last.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const note=(title,text,el=log)=>{el.append(h('div',{class:'note'},h('h3',{text:title}),text?h('p',{text,style:'margin:0'}):null));scrollEnd(el)};
 D.note=note;
-{const p=S.prefs;for(const k of['auto','slow','showar'])if(k in p)$('#'+k).checked=p[k]}
-for(const id of['auto','slow','showar'])$('#'+id).addEventListener('change',()=>{D.savePrefs({[id]:$('#'+id).checked});if(id==='showar')for(const a of document.querySelectorAll('.coach .ar'))a.hidden=!$('#showar').checked});
+{const p=S.prefs;for(const k of['auto','showar'])if(k in p)$('#'+k).checked=p[k]}
+for(const id of['auto','showar'])$('#'+id).addEventListener('change',()=>{D.savePrefs({[id]:$('#'+id).checked});if(id==='showar')for(const a of document.querySelectorAll('.coach .ar'))a.hidden=!$('#showar').checked});
 $('#topic').addEventListener('change',()=>D.savePrefs({topic:$('#topic').value}));
 $('#level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,skillLv:{...(p.skillLv||{}),speak:$('#level').value}})});
 
@@ -929,6 +929,10 @@ $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
 $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal:+$('#goal').value})});
 $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value}));
+/* «سرعة التحدث»: one speed for coach, texts, stories and listening; the listening bar changes the same value */
+D.syncRate=()=>{const r=String(D.speakRate()),s=$('#rate');if(s)s.value=[...s.options].some(o=>o.value===r)?r:'1'};D.syncRate();
+$('#rate').addEventListener('change',()=>D.savePrefs({rate:+$('#rate').value}));
+$('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
 function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}

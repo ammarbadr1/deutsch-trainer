@@ -30,7 +30,7 @@ const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?
 
 /* el: the element holding the German text; key: keeps the place for this text between visits */
 D.readAloud=(el,{key=''}={})=>{
-  let idx=key?(store.get(PK,{})[key]||0):0,state='idle',slow=S.prefs.slow!==false,run=0;
+  let idx=key?(store.get(PK,{})[key]||0):0,state='idle',slow=false,run=0;
   const play=h('button',{class:'btn',type:'button'}),stop=h('button',{class:'btn ghost',type:'button',text:'إيقاف'}),
     sl=h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء'});
   const bar=h('div',{class:'acts readbar'},play,stop,sl);
@@ -41,7 +41,7 @@ D.readAloud=(el,{key=''}={})=>{
     while(state==='playing'&&my===run&&idx<ss.length){
       if(!el.isConnected){halt();return}
       const s=ss[idx];paint(el,s);
-      await D.speak(text.slice(s[0],s[1]),{rate:slow?.8:1,onWord:(c,l)=>{if(my===run&&state==='playing')paint(el,s,[s[0]+c,s[0]+c+(l||wordLen(text,s[0]+c))])}});
+      await D.speak(text.slice(s[0],s[1]),{rate:slow?Math.min(.8,D.speakRate()*.8):D.speakRate(),onWord:(c,l)=>{if(my===run&&state==='playing')paint(el,s,[s[0]+c,s[0]+c+(l||wordLen(text,s[0]+c))])}});
       if(state!=='playing'||my!==run)return;
       idx++;save();
     }

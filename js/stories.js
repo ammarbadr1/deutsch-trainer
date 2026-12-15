@@ -30,7 +30,7 @@ const isMale=()=>D.isMale?D.isMale():D.P().gender==='m';
 let cast=D.voiceCast();let playing=false;
 async function playScene(sc,th,btn){
   if(playing){playing=false;D.stopSpeak();btn&&(btn.textContent='استمعي للمشهد');return}
-  playing=true;btn&&(btn.textContent='إيقاف');const rate=[.8,.85,.95,1,1,1][lvOf(th).i];
+  playing=true;btn&&(btn.textContent='إيقاف');const rate=D.speakRate();
   if(sc.narration_de&&playing)await D.speak(sc.narration_de,{rate});
   await D.playDialogue(sc.dialogue,{rate,cast,gap:0,stop:()=>!playing});
   playing=false;btn&&(btn.textContent='استمعي للمشهد');

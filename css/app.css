@@ -581,3 +581,10 @@ html[dir=rtl] .examples .de{text-align:right}
 html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 .q .qtrbtn{margin:-4px 0 6px}
 .q .qtr{margin:0 0 8px}
+
+/* listening speed */
+.speed{display:inline-flex;gap:4px;flex-wrap:wrap}
+.speed .mini[aria-pressed=true]{background:light-dark(#ede9fe,#3b2a6b);border-color:light-dark(#6d28d9,#c4b5fd);font-weight:700}
+
+.rate-row{display:flex;gap:6px;align-items:center}
+.rate-row select{flex:1}

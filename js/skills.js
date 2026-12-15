@@ -97,7 +97,11 @@ function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
 
 /* ---------- listening ---------- */
-const readLines=(lines,rate)=>D.playDialogue(lines,{rate,stop:()=>!!(ex&&ex.stop)});
+const readLines=(lines,rate)=>D.playDialogue(lines,{rate,gap:120,stop:()=>!!(ex&&ex.stop)});
+/* listening speed: slow / normal / fast, normal by default, remembered */
+const SPEEDS=[['بطيء',.8],['عادي',1],['سريع',1.2]];
+function speedBar(get,set){const bar=h('div',{class:'speed',role:'group'});
+  const draw=()=>bar.replaceChildren(...SPEEDS.map(([t,v])=>h('button',{class:'mini',type:'button','aria-pressed':String(SPEEDS.reduce((a,b)=>Math.abs(b[1]-get())<Math.abs(a[1]-get())?b:a)[1]===v),text:t,onclick:()=>{set(v);draw()}})));draw();return bar}
 async function genListen(lvl,topic,kind){
   if(kind==='diktat'){
     const r=await D.ask(`${D.persona()} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter).${D.textRules(lvl)}${D.redoNote(redoPrev)}
@@ -106,15 +110,15 @@ Gib NUR JSON: {"plan":"","title_ar":"","sentences":[{"de":"","ar":""}],"words":[
   }
   const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen mit Namen (z. B. Frau Schmidt, Herr Yilmaz, Lena), möglichst eine Frau und ein Mann, 8–12 kurze Beiträge; für jede Person gender m oder f',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
   const r=await D.ask(`${D.persona()} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.targetRule(D.memTargets?D.memTargets(3,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
-Danach 4 Verständnisfragen auf Arabisch (2 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch). Fragen nach konkreten Details.
-Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder - (Erzähler/Ansage)","gender":"m|f","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"Aussage auf Arabisch","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,TEXT_OPT);
+Danach 4 Verständnisfragen auf Deutsch wie in der Prüfung (DTZ/Goethe): 2 Multiple Choice mit 3 Optionen auf Deutsch, 2 Aussagen richtig/falsch, zu konkreten Details. Fragen und Optionen in einfacher Sprache, nicht schwerer als der Hörtext. Jede Frage hat zusätzlich q_ar: die arabische Übersetzung der Frage bzw. Aussage (nur als Hilfe). explain_ar auf Arabisch.
+Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder - (Erzähler/Ansage)","gender":"m|f","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_de":"Frage auf Deutsch","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,TEXT_OPT);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren();
-  let slow=S.prefs.slow!==false;
-  const playBtn=h('button',{class:'btn',type:'button',text:'▶ استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await readLines(r.lines,slow?.8:1);playBtn.disabled=false;playBtn.textContent='▶ استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
+  let rate=D.speakRate();
+  const playBtn=h('button',{class:'btn',type:'button',text:'▶ استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await readLines(r.lines,rate);playBtn.disabled=false;playBtn.textContent='▶ استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
   const plays=h('span',{text:'',style:'font-size:14px;opacity:.8'});
   a.append(h('h3',{text:r.title_ar||'استمعي',style:'margin:0'}),
-    h('div',{class:'player'},playBtn,h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء',onclick:e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',String(slow))}}),h('button',{class:'mini',type:'button',text:'إيقاف',onclick:()=>{ex.stop=true;D.stopSpeak()}}),plays),
+    h('div',{class:'player'},playBtn,speedBar(()=>rate,v=>{rate=v;D.savePrefs({rate:v});D.syncRate&&D.syncRate()}),h('button',{class:'mini',type:'button',text:'إيقاف',onclick:()=>{ex.stop=true;D.stopSpeak()}}),plays),
     h('p',{class:'why',text:'النص مخفي. استمعي مرة أو مرتين، ثم أجيبي.'}));
   const reveal=h('button',{class:'mini',type:'button',text:'أظهري النص',onclick:()=>{const u=qb.unanswered();
     if(!confirm(u?`إظهار النص الآن ينهي التمرين، وتُحسب الأسئلة التي لم تُجيبي عنها (${u}) خاطئة. هل تريدين المتابعة؟`:'إظهار النص الآن ينهي التمرين وتُصحَّح إجاباتكِ كما هي. هل تريدين المتابعة؟'))return;
