@@ -53,17 +53,19 @@ const TEXT_OPT={deep:true,temp:.6};
 function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area'});const sel=qs.map(()=>null);
   qs.forEach((q,i)=>{
-    const opts=q.type==='tf'?['richtig — صحيح','falsch — خطأ']:q.options_ar||q.options||[];
-    const box=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}));
+    const deQ=!!q.q_de,opts=q.type==='tf'?['richtig — صحيح','falsch — خطأ']:q.options_de||q.options_ar||q.options||[];
+    const tr=deQ&&q.q_ar?h('p',{class:'qtr why',hidden:true,text:q.q_ar}):null;
+    const box=h('div',{class:'q'},deQ?h('p',{class:'qt'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
+      tr?h('button',{type:'button',class:'trbtn qtrbtn',text:'ترجمة السؤال',onclick:()=>{tr.hidden=!tr.hidden}}):null,tr);
     const ob=h('div',{class:'opts2'});
-    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
+    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(q.options_de&&q.type!=='tf'?{dir:'ltr',lang:'de'}:{}),onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
     box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
   });
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
-  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:'Richtig oder falsch? '+(q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
-    :{instr:q.q_ar||q.q||'',options:q.options_ar||q.options||[],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level},v=>{
+  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:'Richtig oder falsch? '+(q.q_de||q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
+    :{instr:q.q_de||q.q_ar||q.q||'',options:q.options_de||q.options_ar||q.options||[],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level},v=>{
     if(v.verdict==='learner_wrong')return;
     const prev=res;
     if(v.verdict==='learner_right'){q._st='right';q._box.classList.add('right');const c=q._ob.children[sel[i]];c&&c.classList.replace('wrong','right')}
@@ -152,8 +154,8 @@ function renderDiktat(r){
 async function genRead(lvl,topic,kind){
   const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
   const r=await D.ask(`${D.persona()} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland.${D.targetRule(D.memTargets?D.memTargets(4,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
-Dann 5 Fragen auf Arabisch (3 Multiple Choice mit 3 Optionen auf Arabisch, 2 richtig/falsch) zu konkreten Details. Und ein Glossar mit 6 schwierigen Wörtern.
-Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"used_words":[],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_ar":"","answer":true,"explain_ar":""}]}`,TEXT_OPT);
+Dann 5 Fragen auf Deutsch wie in der Prüfung (DTZ/Goethe): 3 Multiple Choice mit 3 Optionen auf Deutsch, 2 Aussagen richtig/falsch, zu konkreten Details. Fragen und Optionen in einfacher Sprache, nicht schwerer als der Text, keine Wörter über dem Niveau. Jede Frage hat zusätzlich q_ar: die arabische Übersetzung der Frage bzw. Aussage (nur als Hilfe). explain_ar auf Arabisch. Und ein Glossar mit 6 schwierigen Wörtern.
+Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"used_words":[],"questions":[{"type":"mc","q_de":"Frage auf Deutsch","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}]}`,TEXT_OPT);
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren();
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
