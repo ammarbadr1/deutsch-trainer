@@ -1,0 +1,29 @@
+rules_version = '2';
+// Deutsch-Trainer «مكتبة المجتمع»: anyone may read, signed-in (anonymous) users may only ADD new documents.
+// Nothing can be changed or deleted from the app; the owner moderates in the Firebase console
+// (set a field hidden: true to hide a document).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lessons/{id} {
+      allow get, list: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['kind','key','level','title','data','uid','v','src','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['lesson','learn','bridge','graph','read','listen','diktat']
+        && request.resource.data.level in ['A1','A2','B1','B2','C1','C2','-']
+        && request.resource.data.key is string && request.resource.data.key.size() <= 400
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.data is string && request.resource.data.data.size() <= 300000
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['lesson','uid','reason','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
+        && request.resource.data.created == request.time;
+      allow read, update, delete: if false;
+    }
+  }
+}

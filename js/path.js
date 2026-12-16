@@ -203,13 +203,16 @@ table: 0–8 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4.
 ALLE PERSONEN: Wenn sich die Regel nach der Person richtet oder mit jeder Person benutzt wird (z. B. Konjugation, Perfekt, Präteritum, Modalverben, trennbare oder reflexive Verben, Possessivartikel, Personalpronomen), zeigt table die Regel mit allen Personen in dieser Reihenfolge, je eine Zeile: ich, du, er/sie/es, wir, ihr, sie/Sie – jeweils mit arabischer Übersetzung (أنا، أنتَ/أنتِ، هو/هي، نحن، أنتم، هم/حضرتك). Dann gibt es genau 6 examples, jedes mit einer anderen Person. Bei Regeln ohne Personenbezug (z. B. Artikel, Kasus, Wortstellung) wie oben. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen. ${GAP_RULE} ${HINT_RULE}
 Markiere in table[].de und examples[].de jeweils den Teil, auf den es bei dieser Regel ankommt (z. B. Endung, Artikel, Kasusendung, Präposition, Verb an Position 2), mit doppelten eckigen Klammern, z. B. "du lern[[st]]", "mit [[dem]] Mann". Höchstens zwei Markierungen pro Eintrag, sonst nirgends.
 ${D.TRANS_RULE||''}
-Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{r.exercises=(await D.checkExercises(r.exercises,{level,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}return r});
-    const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
+Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{ // one review for exercises AND translations, before it goes to the library
+      const tl=[...(r.table||[]),...(r.examples||[])].filter(x=>x&&x.de&&x.ar);
+      const ck=await D.checkExercises(r.exercises,{level,neutral:true,trans:tl.map(x=>({de:unmark(x.de),ar:x.ar}))});
+      r.exercises=ck.items.map(D.exClean);for(const f of ck.trans||[])if(tl[f.i])tl[f.i].ar=f.ar;r.trchk=1}catch(e){console.warn(e)}return r});
+    const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}${extra?'|'+extra:''}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
     const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';let resBox=null;
     const mk=marker();const table=(r.table||[]).some(t=>hasMark(t.de))?(r.table||[]):autoMark(r.table||[]);
     for(const x of r.exercises||[]){for(const k of['prompt_de','answer_de'])if(x[k])x[k]=unmark(x[k]);if(Array.isArray(x.options))x.options=x.options.map(unmark)}
     D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
-    const trEls=[],trans=[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // checked with the exercises, in the same review
+    const trEls=[],trans=r.trchk?[]:[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // library lessons arrive already checked // checked with the exercises, in the same review
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       table.length?h('div',{class:'examples rtable'},table.map((t,i)=>h('div',{class:'exm'},h('div',{},mk('div',t.de),trEls[i]=trLine(t)),D.sayBtn(unmark(t.de))))):null,
       r.tip_ar?h('p',{class:'tip',text:r.tip_ar}):null),

@@ -7,12 +7,20 @@
 'use strict';
 const D=window.DT,{$,h,de,store,norm,toast,LV,S}=D;
 /* public web config of the project (not secret). Filled in once the Firebase project exists. */
-const BUILTIN=null; // {apiKey:'…',projectId:'…'}
+const BUILTIN={apiKey:'AIzaSyDFPn2SqJlEG-CtxHsMQ4mjQdvkKHXwwE4',authDomain:'deutsch-trainer-61b8e.firebaseapp.com',projectId:'deutsch-trainer-61b8e',appId:'1:996442025215:web:612feb1c0342c39e19f0ca'};
 const AUTH='dt_fb_auth_v1',SEEN='dt_shared_seen_v1';
 const cfg=()=>{const p=S.prefs.fb;if(p&&p.apiKey&&p.projectId)return p;return BUILTIN};
 const enabled=()=>!!cfg()&&S.prefs.shareOff!==true;
 const base=()=>`https://firestore.googleapis.com/v1/projects/${cfg().projectId}/databases/(default)/documents`;
-const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'جسر اللغات',graph:'خريطة كلمة'};
+const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'جسر اللغات',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء'};
+/* ---------- local library on the device (IndexedDB): everything generated is kept, also without Firebase ---------- */
+let ldb=null;
+const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open('dt-lib',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));
+const ltx=async(mode,fn)=>{const db=await lopen();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('docs',mode),st=t.objectStore('docs');const r=fn(st);t.oncomplete=()=>res(r&&'result'in r?r.result:null);t.onerror=()=>res(null)}catch{res(null)}})};
+const lget=id=>ltx('readonly',st=>st.get(id));
+async function lput(doc){await ltx('readwrite',st=>st.put({...doc,t:doc.t||Date.now()}));
+  const all=await ltx('readonly',st=>st.getAll())||[];if(all.length>400){const old=all.sort((a,b)=>a.t-b.t).slice(0,all.length-400);await ltx('readwrite',st=>{for(const d of old)st.delete(d.id)})}}
+const lhist=async kinds=>((await ltx('readonly',st=>st.getAll()))||[]).filter(d=>kinds.includes(d.kind)&&d.mine).sort((a,b)=>b.t-a.t);
 
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const docId=async(kind,key,level)=>`${kind}_${(level||'x').toLowerCase()}_${(await sha(kind+'|'+(level||'-')+'|'+key)).slice(0,40)}`;
@@ -57,9 +65,10 @@ async function put(kind,key,level,data,{title='',src=''}={}){
   if(!r.ok&&r.status!==409){const t=await r.text().catch(()=>'');if(!/ALREADY_EXISTS/.test(t))throw new Error('put '+r.status)}
   bump('created');return id;
 }
-async function list(kind,{level,limit=50}={}){
+async function list(kind,{level,src,limit=50}={}){
   const f=[{fieldFilter:{field:{fieldPath:'kind'},op:'EQUAL',value:{stringValue:kind}}}];
   if(level)f.push({fieldFilter:{field:{fieldPath:'level'},op:'EQUAL',value:{stringValue:level}}});
+  if(src)f.push({fieldFilter:{field:{fieldPath:'src'},op:'EQUAL',value:{stringValue:src}}}); // equality filters only: no composite index needed
   const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
   if(!r.ok)throw new Error('list '+r.status);
   return(await r.json()).filter(x=>x.document).map(x=>decode(x.document)).filter(x=>!x.hidden&&x.data).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
@@ -75,17 +84,40 @@ function bump(k){const s=stats();s[k]=(s[k]||0)+1;store.set('dt_shared_stats_v1'
 
 /* get-or-generate. gen(shared) must build a neutral prompt when shared===true. */
 async function cached(kind,key,level,gen,{title='',src='',personal=false,variant=0}={}){
-  if(personal||!enabled())return gen(false);
   const UL=D.lang?D.lang():'ar';const k=(variant?`${key}#${variant}`:key)+(UL!=='ar'?'@'+UL:'');
-  try{const hit=await get(kind,k,level);if(hit){bump('reused');Object.defineProperty(hit.data,'_shared',{value:{id:hit.id,created:hit.created,reused:true},enumerable:false});return hit.data}}catch(e){console.warn('shared get',e)}
-  const data=await gen(true);
+  const lid='local_'+await docId(kind,k+(personal?'|me':''),level);
+  const mine=await lget(lid);if(mine&&mine.data){bump('local');return mine.data} // already generated on this device: no request
+  if(personal||!enabled()){const data=await gen(false);await lput({id:lid,kind,key:k,level,title,data});return data}
+  try{const hit=await get(kind,k,level);if(hit){bump('reused');await lput({id:lid,kind,key:k,level,title,data:hit.data});Object.defineProperty(hit.data,'_shared',{value:{id:hit.id,created:hit.created,reused:true},enumerable:false});return hit.data}}catch(e){console.warn('shared get',e)}
+  const data=await gen(true);await lput({id:lid,kind,key:k,level,title,data});
   try{const id=await Promise.race([put(kind,k,level,data,{title,src}),new Promise(r=>setTimeout(()=>r(null),5000))]);if(id)Object.defineProperty(data,'_shared',{value:{id,created:new Date().toISOString(),reused:false},enumerable:false,configurable:true})}catch(e){console.warn('shared put',e)}
+  return data;
+}
+/* exercises (reading, listening, dictation): reuse one nobody on this device has seen, before generating.
+   pool = "type|topic"; each generated exercise gets its own document in that pool. */
+const SEEN_DOCS='dt_shared_seendocs_v1';
+const seen=()=>new Set(store.get(SEEN_DOCS,[]));
+const markSeen=id=>{const s=[...seen()];if(!s.includes(id)){s.push(id);store.set(SEEN_DOCS,s.slice(-2000))}};
+const mark=(data,x)=>{try{Object.defineProperty(data,'_shared',{value:x,enumerable:false,configurable:true})}catch{}return data};
+async function pick(kind,level,pool){
+  if(!enabled())return null;
+  try{const xs=await Promise.race([list(kind,{level,src:pool,limit:40}),new Promise(r=>setTimeout(()=>r([]),5000))]);
+    const s=seen();const x=xs.find(x=>!s.has(x.id)&&x.data);if(!x)return null;
+    markSeen(x.id);bump('reused');await lput({id:'ex_'+x.id,kind,key:pool,level,title:x.title,data:x.data,mine:true});return mark(x.data,{id:x.id,created:x.created,reused:true});
+  }catch(e){console.warn('shared pick',e);return null}
+}
+async function keep(kind,level,pool,data,{title='',personal=false}={}){
+  const uniq=`${pool}#${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+  let id=null;
+  if(!personal&&enabled())try{id=await Promise.race([put(kind,uniq,level,data,{title,src:pool}),new Promise(r=>setTimeout(()=>r(null),5000))])}catch(e){console.warn('shared keep',e)}
+  if(id){markSeen(id);mark(data,{id,created:new Date().toISOString(),reused:false})}
+  await lput({id:id?'ex_'+id:'ex_local_'+uniq,kind,key:pool,level,title,data,mine:true});
   return data;
 }
 /* next unseen variant for "give me another one" */
 function nextVariant(kind,key){const s=store.get(SEEN,{});const k=kind+'|'+key;s[k]=(s[k]||0)+1;store.set(SEEN,s);return s[k]}
 
-D.shared={enabled,cfg,get,put,list,report,cached,nextVariant,stats,KINDS};
+D.shared={enabled,cfg,get,put,list,report,cached,nextVariant,stats,KINDS,pick,keep,history:lhist};
 D.sharedBadgeId=id=>D.sharedBadge({_shared:{id,reused:true}});
 D.sharedBadge=data=>{const x=data&&data._shared;if(!x)return null;
   const rep=h('button',{class:'mini',type:'button',text:'إبلاغ',onclick:async()=>{const why=prompt('ما المشكلة في هذا الدرس؟ (خطأ لغوي، محتوى غير مناسب…)');if(!why)return;try{await report(x.id,why);toast('وصل البلاغ، شكراً!');rep.remove()}catch{toast('تعذّر إرسال البلاغ')}}});
@@ -111,6 +143,7 @@ D.communityView=(el,{onOpen}={})=>{
 };
 
 /* ---------- settings card ---------- */
+function savedLine(){const s=stats();const n=(s.reused||0)+(s.local||0);return `وفّرتِ ${n} طلباً بإعادة الاستعمال، وأضفتِ ${s.created||0} إلى مكتبة المجتمع.`}
 function settingsCard(){
   const card=$('#sharedCard');if(!card)return;const c=cfg();
   const ta=h('textarea',{rows:'4',dir:'ltr',spellcheck:'false','aria-label':'إعدادات Firebase',placeholder:'const firebaseConfig = { apiKey: "…", projectId: "…", … }'});
@@ -121,7 +154,8 @@ function settingsCard(){
     try{await token();await list('lesson',{limit:1});st.textContent=`متصلة ✓ (${cfg().projectId})`}catch(e){st.textContent='فشل الاتصال: '+e.message}}});
   const off=h('label',{class:'acts',style:'align-items:center;margin:6px 0'},h('input',{type:'checkbox',checked:S.prefs.shareOff?null:'',onchange:ev=>{D.savePrefs({shareOff:!ev.target.checked});settingsCard()}}),h('span',{text:'استخدام مكتبة المجتمع والمشاركة فيها'}));
   card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع (صفر ضياع)'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
-    c?off:null,BUILTIN&&!S.prefs.fb?null:h('details',{},h('summary',{text:'إعدادات Firebase (للمشرف)'}),ta,h('div',{class:'acts'},save,test)));
+    c?off:null,c?h('div',{class:'acts'},test):null,h('p',{class:'why',style:'margin:4px 0 0',text:savedLine()}),
+    BUILTIN&&!S.prefs.fb?null:h('details',{},h('summary',{text:'إعدادات Firebase (للمشرف)'}),ta,h('div',{class:'acts'},save)));
 }
 D.sharedSettings=settingsCard;
 })();
