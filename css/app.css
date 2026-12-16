@@ -591,3 +591,8 @@ html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 
 /* past exercises */
 .hist .hist-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid light-dark(#eee,#2a2a2a)}
+
+/* gap cue: base form next to the sentence, or its meaning */
+.gapline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.gapline .cue{font-weight:700;color:light-dark(#6d28d9,#c4b5fd)}
+.cue-ar{margin:2px 0 4px;font-size:14.5px;opacity:.85}

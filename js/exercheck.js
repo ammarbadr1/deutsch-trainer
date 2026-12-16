@@ -32,7 +32,7 @@ function fixOk(f){
   if(!f||typeof f!=='object')return null;
   const y={type:f.type==='mc'?'mc':'gap',q_ar:String(f.q_ar||''),prompt_de:String(f.prompt_de||''),explain_ar:String(f.explain_ar||'')};
   if(y.type==='mc'){y.options=Array.isArray(f.options)?f.options.map(String):[];y.answer=+f.answer}else y.answer_de=String(f.answer_de||'');
-  for(const k of['hint_ar','sentence_ar'])if(f[k])y[k]=String(f[k]);
+  for(const k of['cue_de','hint_ar','sentence_ar'])if(f[k])y[k]=String(f[k]);
   return sane(y)==='ok'?y:null;
 }
 
@@ -47,7 +47,7 @@ async function review(items,{level,neutral,trans=[]}={}){
 Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
     return{items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
   }
-  const hs=x=>({...(x.hint_ar?{hint_ar:x.hint_ar}:{}),...(x.sentence_ar?{sentence_ar:x.sentence_ar}:{})});
+  const hs=x=>({...(x.cue_de?{cue_de:x.cue_de}:{}),...(x.hint_ar?{hint_ar:x.hint_ar}:{}),...(x.sentence_ar?{sentence_ar:x.sentence_ar}:{})});
   const list=items.map((x,i)=>isMc(x)?{i,type:'mc',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',options:x.options,answer:+x.answer,...hs(x)}:{i,type:'gap',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',answer_de:x.answer_de||'',...hs(x)});
   const hintNote=list.some(x=>x.hint_ar||x.sentence_ar)?`
 - hint_ar / sentence_ar (falls vorhanden): hint_ar ist ein Denkanstoß, der die Lösung NICHT verrät und zur Aufgabe passt; sentence_ar ist die richtige Übersetzung des vollständigen Satzes mit der Lösung. Ist nur eines davon falsch oder verrät der Hinweis die Lösung: status "fixed" mit korrigierten Feldern.`:'';
@@ -59,19 +59,22 @@ Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
 - mc: Setze jede Option ein. Genau eine Option darf richtig sein, und answer muss ihr Index sein (ab 0).
 status "ok": alles stimmt. status "fixed": etwas ist falsch, unvollständig oder mehrdeutig – gib in fix die vollständige korrigierte Aufgabe (gleiche Felder, möglichst gleicher Typ; bei gap ersetzt ___ genau das fehlende Stück, alle anderen nötigen Wörter stehen im Satz; explain_ar passend zur korrigierten Lösung, kurz). status "drop": nur wenn die Aufgabe nicht sinnvoll zu retten ist.
 ${hintNote}
+- gap ohne cue_de: Ist die Lösung nicht allein aus Anweisung und Satz eindeutig (z. B. „Ich ___ das Formular.“ – viele Verben passen), ist die Aufgabe nicht eindeutig: status "fixed" und cue_de mit der Grundform ergänzen (z. B. "ausfüllen"). cue_de darf nur die Grundform sein, nicht die Lösung selbst.
 Aufgaben:
 ${JSON.stringify(list)}${trans.length?TRCHK(trans,true):''}
-Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}}]}`,{temp:.1,neutral,deep:true});
+Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":"","cue_de":"","hint_ar":"","sentence_ar":""}}]}`,{temp:.1,neutral,deep:true});
   return{items:Array.isArray(r&&r.items)?r.items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
 }
 
 /* Reviews items in place. Returns {items:kept, changes:[{x,status:'fixed'|'drop',problem}]}. Throws if the review could not run. */
+/* reviewed already? A gap reviewed before the «cue» rule (no cue_de, no cchk) is reviewed once more */
+D.exNeedsReview=x=>!x.chk||(x.type!=='mc'&&!x.cue_de&&!x.cchk);
 D.checkExercises=async(items,ctx={})=>{
   items=(items||[]).filter(x=>x&&typeof x==='object');
   const tr=(ctx.trans||[]).filter(t=>t&&t.de&&t.ar).map(t=>({de:String(t.de),ar:String(t.ar)}));
-  const ex=items.some(x=>!x.chk)?items:[];
+  const ex=items.some(D.exNeedsReview)?items:[];
   if(!ex.length&&!tr.length)return{items,changes:[],trans:[]};
-  const key=(ex.length?setKey(ex):'')+(tr.length?'|t'+fnv(JSON.stringify(tr.map(t=>[t.de,t.ar]))):'');const cache=store.get(CK,{});
+  const key=(ex.length?setKey(ex)+'|c1':'')+(tr.length?'|t'+fnv(JSON.stringify(tr.map(t=>[t.de,t.ar]))):'');const cache=store.get(CK,{});
   let res=cache[key];if(Array.isArray(res))res={ex:res,tr:[]};
   if(!res){
     const pre=ex.map(sane);const out=await review(ex,{...ctx,trans:tr});const vs=out.items;
@@ -88,8 +91,8 @@ D.checkExercises=async(items,ctx={})=>{
   const kept=[],changes=[],trans=[];
   if(ex.length)items.forEach((x,i)=>{const c=res.ex[i]||{s:'ok'};
     if(c.s==='drop'){changes.push({x,status:'drop',problem:c.p});return}
-    if(c.s==='fixed'){for(const k of['type','q_ar','prompt_de','answer_de','options','answer','explain_ar','hint_ar','sentence_ar'])delete x[k];Object.assign(x,c.f);changes.push({x,status:'fixed',problem:c.p})}
-    x.chk=1;kept.push(x)});
+    if(c.s==='fixed'){for(const k of['type','q_ar','prompt_de','answer_de','options','answer','explain_ar','cue_de','hint_ar','sentence_ar'])delete x[k];Object.assign(x,c.f);changes.push({x,status:'fixed',problem:c.p})}
+    x.chk=1;x.cchk=1;kept.push(x)});
   (res.tr||[]).forEach((c,i)=>{if(c&&tr[i]){if(D.trFix(tr[i].de,tr[i].ar)===tr[i].ar)D.trSet(tr[i].de,tr[i].ar,c.ar);trans.push({i,ar:c.ar,problem:c.p})}});
   return{items:ex.length?kept:items,changes,trans};
 };
