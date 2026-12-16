@@ -118,7 +118,7 @@ function exercisesBlock(items,onScore,opts={}){
     return[b,box];
   };
   const build=(x,i)=>{x._hint=false;
-    const cue=!mc(x)&&String(x.cue_de||'').replace(/^\(|\)$/g,'').trim();
+    const cue=!mc(x)&&D.gapCue(x);
     const meaning=!mc(x)&&!cue&&x.sentence_ar?(D.trFix?D.trFix(String(x.prompt_de||'').replace(/_{2,}|…/,String(x.answer_de||'').split('/')[0]),x.sentence_ar):x.sentence_ar):'';
     x._meaningShown=!!meaning;
     const row=h('div',{class:'ex-row'},x._num=h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?h('div',{class:'gapline'},de('span',x.prompt_de,'gap'),cue?de('span',`(${cue})`,'cue'):null):null,meaning?h('p',{class:'cue-ar',text:meaning}):null);
@@ -168,7 +168,10 @@ function exercisesBlock(items,onScore,opts={}){
   }
   return wrap;
 }
-const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben. Jede gap-Übung muss eindeutig lösbar sein: Ist die Lösung eine Form eines Wortes (Verb, Adjektiv, Nomen, Pronomen), steht dessen Grundform in cue_de (z. B. "ausfüllen", "groß", "das Kind"); nur wenn die Lösung allein aus Regel und Satz eindeutig folgt (z. B. Artikel oder Präposition), bleibt cue_de leer. „Ich ___ das Formular.“ ohne cue_de ist FALSCH, weil viele Verben passen.';
+const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben. Jede gap-Übung muss eindeutig lösbar sein UND etwas abprüfen: Ist die Lösung eine veränderte Form eines Wortes (konjugiertes Verb, dekliniertes Adjektiv, Nomen im Plural oder Dativ, Pronomen im Akkusativ/Dativ), steht dessen Grundform in cue_de (z. B. "ausfüllen" → füllen … aus, "groß" → großen, "das Kind" → den Kindern). cue_de darf NIE gleich der Lösung sein: Wäre die Grundform schon die Lösung (z. B. Lösung "Formular", Grundform "das Formular"), bleibt cue_de leer – dann muss die Anweisung (q_ar) die Bedeutung des gesuchten Wortes auf Arabisch nennen, ohne das deutsche Wort zu verraten, oder du wählst besser eine Lücke, bei der eine Form gebildet werden muss. Nur wenn die Lösung allein aus Regel und Satz eindeutig folgt (z. B. Artikel oder Präposition), bleibt cue_de ebenfalls leer. „Ich ___ das Formular.“ ohne cue_de ist FALSCH, weil viele Verben passen.';
+/* the cue shown next to a gap: hidden when it is the answer itself (then the gap would test nothing) */
+const normG=t=>String(t||'').toLowerCase().replace(/[()\[\].,!?;:„“"]/g,' ').replace(/\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)\b/g,' ').replace(/\s+/g,' ').trim();
+D.gapCue=x=>{const c=String(x.cue_de||'').replace(/^\(|\)$/g,'').trim();if(!c)return'';const cn=normG(c);return String(x.answer_de||'').split('/').some(a=>{const an=normG(a);return an&&(an===cn||normG(a+' '+c)===cn)})?'':c};
 D.GAP_RULE=GAP_RULE;
 /* every exercise carries a think-hint that never gives the answer, and the meaning of the whole sentence */
 const HINT_RULE=`Jede Übung hat außerdem "hint_ar": einen kurzen Denkanstoß auf Arabisch (welche Regel, worauf achten, z. B. Subjekt, Zeitform, Kasus), der die Lösung NICHT verrät und das Lösungswort nicht enthält; und "sentence_ar": die Übersetzung des vollständigen Satzes mit der Lösung.`;

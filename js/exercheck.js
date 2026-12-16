@@ -59,6 +59,7 @@ Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
 - mc: Setze jede Option ein. Genau eine Option darf richtig sein, und answer muss ihr Index sein (ab 0).
 status "ok": alles stimmt. status "fixed": etwas ist falsch, unvollständig oder mehrdeutig – gib in fix die vollständige korrigierte Aufgabe (gleiche Felder, möglichst gleicher Typ; bei gap ersetzt ___ genau das fehlende Stück, alle anderen nötigen Wörter stehen im Satz; explain_ar passend zur korrigierten Lösung, kurz). status "drop": nur wenn die Aufgabe nicht sinnvoll zu retten ist.
 ${hintNote}
+- gap, bei dem cue_de die Lösung selbst ist (z. B. Lösung "Formular", cue_de "das Formular"): die Übung prüft nichts. status "fixed": cue_de leeren und q_ar so formulieren, dass es die Bedeutung auf Arabisch nennt, oder besser eine Lücke wählen, bei der eine Form gebildet werden muss (Plural, Kasus, Konjugation).
 - gap ohne cue_de: Ist die Lösung nicht allein aus Anweisung und Satz eindeutig (z. B. „Ich ___ das Formular.“ – viele Verben passen), ist die Aufgabe nicht eindeutig: status "fixed" und cue_de mit der Grundform ergänzen (z. B. "ausfüllen"). cue_de darf nur die Grundform sein, nicht die Lösung selbst.
 Aufgaben:
 ${JSON.stringify(list)}${trans.length?TRCHK(trans,true):''}

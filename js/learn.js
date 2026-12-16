@@ -201,7 +201,8 @@ async function readerStart(input,title=''){
   const s=String(input||'').trim();const m=s.match(URL_RE);
   if(m&&s.split(/\s+/).length<=12){ // a link, alone or inside a short shared note
     if(!S.key){toast(D.failMsg({code:'no_key'}));return}
-    const url=m[0].replace(/[),.;]+$/,'');busy('أقرأ الصفحة…');
+    const url=m[0].replace(/[),.;]+$/,'');const yv=url.match(YT);if(yv&&D.ytBook)return ytStart(yv[5],title); // «كتاب يوتيوب»
+    busy('أقرأ الصفحة…');
     try{const x=await fromUrl(url,'');if(failedExtract(x))return readerBlocked(url);
       await readerSave({title:x.title||title||url,url,text:x.text,more:!!x.more})}catch(e){fail(e)}
     return;
@@ -215,6 +216,14 @@ function readerBlocked(url){
       h('p',{style:'margin:0 0 6px',text:'الموقع لا يسمح بقراءة صفحاته آلياً، أو يحتاج اشتراكاً. افتحي الصفحة في المتصفح، وحدّدي نص المقال، ثم شاركيه مع التطبيق أو انسخيه والصقيه في «القارئ».'}),
       h('div',{class:'acts'},h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:'افتحي الصفحة'}),h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:home}))));
 }
+/* a YouTube video in the reader: player + transcript (ytbook.js); the same video reopens its saved entry */
+async function ytStart(vid,title=''){
+  const old=reads().find(x=>x.yt===vid);if(old){renderReader(old,'');return}
+  const id='r'+Date.now().toString(36);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words:0,created:Date.now()};
+  await idb.put('read_'+id,{text:''});const all=reads();for(const x of all.slice(0,Math.max(0,all.length+1-30)))idb.del('read_'+x.id);
+  saveReads([...all,meta]);D.act('read');renderReader(meta,'');
+}
+D.ytOpen=vid=>{D.show('learn');ytStart(vid)};
 async function readerSave(r){
   const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
   await idb.put('read_'+id,{text:r.text});const old=reads();for(const x of old.slice(0,Math.max(0,old.length+1-30)))idb.del('read_'+x.id);
@@ -227,6 +236,10 @@ async function readerMore(meta,text){
     await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
 }
 function renderReader(meta,text){
+  if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
+    D.ytBook(a,meta,{back:home,setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
+      toLesson:tx=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
+    D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');
   a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),
     h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
@@ -252,7 +265,7 @@ function openShared(x){const d=x.data;const ex=lessons().find(y=>y.url===d.url&&
   const l={id:'l'+Date.now().toString(36),srcKey:'',type:d.type,title:d.title,url:d.url,seg:d.seg||'',level:x.level,part:d.part||0,partCount:d.partCount||1,excerpt:'',lang:d.lang||'de',lesson:d.lesson,done:{},created:Date.now(),shared:x.id};
   saveLessons([...lessons(),l]);cur=l;D.act('read');renderLesson(l);toast('من مكتبة المجتمع: جاهز فوراً')}
 function community(){view='community';const a=area();const box=h('div');a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),box);
-  D.communityView(box,{onOpen:x=>{if(['read','listen','diktat'].includes(x.kind)&&D.skillsOpenShared){D.skillsOpenShared(x);return}if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبة المجتمع',onclick:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:'من مكتبة المجتمع',preset:x.data})}
+  D.communityView(box,{onOpen:x=>{if(x.kind==='video'){ytStart(String(x.key||'').split('|')[0]);return}if(['read','listen','diktat'].includes(x.kind)&&D.skillsOpenShared){D.skillsOpenShared(x);return}if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبة المجتمع',onclick:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:'من مكتبة المجتمع',preset:x.data})}
     else if(x.kind==='bridge'&&D.bridgeShowShared)D.bridgeShowShared(x);else if(x.kind==='graph'&&D.graphOpen)D.graphOpen(x.data.lemma||x.key)}})}
 function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
 

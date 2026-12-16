@@ -794,5 +794,93 @@
  "وفّرتِ {0} طلباً بإعادة الاستعمال، وأضفتِ {1} إلى مكتبة المجتمع.": [
   "You saved {0} requests by reuse and added {1} to the community library.",
   "Sie haben {0} Anfragen durch Wiederverwendung gespart und {1} zur Community-Bibliothek beigetragen."
+ ],
+ "خوادم Gemini مشغولة الآن، وحاولنا 3 مرات. انتظري دقيقة ثم حاولي مرة أخرى.": [
+  "Gemini's servers are busy right now; we tried 3 times. Wait a minute, then try again.",
+  "Die Gemini-Server sind gerade ausgelastet; wir haben es 3-mal versucht. Warte eine Minute und versuche es dann noch einmal."
+ ],
+ "خوادم Gemini مشغولة الآن، وحاولنا 3 مرات. انتظري دقيقة ثم حاولي مرة أخرى. ({0})": [
+  "Gemini's servers are busy right now; we tried 3 times. Wait a minute, then try again. ({0})",
+  "Die Gemini-Server sind gerade ausgelastet; wir haben es 3-mal versucht. Warte eine Minute und versuche es dann noch einmal. ({0})"
+ ],
+ "وصل ردّ ناقص من Gemini 3 مرات. حاولي مرة أخرى، وإن تكرّر فاختاري نموذجاً آخر من «الإعدادات».": [
+  "Gemini sent an incomplete answer 3 times. Try again; if it keeps happening, choose another model in Settings.",
+  "Gemini hat 3-mal eine unvollständige Antwort geschickt. Versuche es noch einmal; wenn es wieder passiert, wähle in den Einstellungen ein anderes Modell."
+ ],
+ "وصل ردّ ناقص من Gemini 3 مرات. حاولي مرة أخرى، وإن تكرّر فاختاري نموذجاً آخر من «الإعدادات». ({0})": [
+  "Gemini sent an incomplete answer 3 times. Try again; if it keeps happening, choose another model in Settings. ({0})",
+  "Gemini hat 3-mal eine unvollständige Antwort geschickt. Versuche es noch einmal; wenn es wieder passiert, wähle in den Einstellungen ein anderes Modell. ({0})"
+ ],
+ "تعذّر الحصول على ردّ الآن. حاولي مرة أخرى. ({0})": [
+  "Couldn't get an answer right now. Please try again. ({0})",
+  "Gerade kam keine Antwort. Bitte versuche es noch einmal. ({0})"
+ ],
+ "انتهت المكالمة. لم يكتمل التحليل.": [
+  "The call has ended. The analysis did not finish.",
+  "Der Anruf ist beendet. Die Auswertung wurde nicht abgeschlossen."
+ ],
+ "أعيدي التحليل": [
+  "Analyse again",
+  "Erneut auswerten"
+ ],
+ "كلامكِ في المكالمة محفوظ، ويمكنكِ إعادة التحليل الآن أو لاحقاً من هذه الصفحة.": [
+  "What you said in the call is saved; you can run the analysis again now or later from this page.",
+  "Was du im Anruf gesagt hast, ist gespeichert; du kannst die Auswertung jetzt oder später auf dieser Seite wiederholen."
+ ],
+ "حلّلي المكالمة السابقة": [
+  "Analyse the previous call",
+  "Letzten Anruf auswerten"
+ ],
+ "مكالمة سابقة لم تُحلَّل": [
+  "A previous call was not analysed",
+  "Ein früherer Anruf wurde nicht ausgewertet"
+ ],
+ "تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.": [
+  "Your last call could not be analysed; what you said is saved.",
+  "Dein letzter Anruf konnte nicht ausgewertet werden; was du gesagt hast, ist gespeichert."
+ ],
+ "كتاب يوتيوب": [
+  "YouTube book",
+  "YouTube-Buch"
+ ],
+ "تشغيل": [
+  "Play",
+  "Abspielen"
+ ],
+ "ترجمة": [
+  "Translate",
+  "Übersetzen"
+ ],
+ "وضع الضغط على النص": [
+  "What tapping the text does",
+  "Was ein Tippen auf den Text bewirkt"
+ ],
+ "اضغطي على أي جملة ليعود الفيديو إليها.": [
+  "Tap any sentence to jump the video there.",
+  "Tippen Sie auf einen Satz, um das Video dorthin zu springen."
+ ],
+ "افتحي في YouTube": [
+  "Open in YouTube",
+  "In YouTube öffnen"
+ ],
+ "انتظري حتى يظهر النص": [
+  "Wait until the text appears",
+  "Warten Sie, bis der Text erscheint"
+ ],
+ "أستخرج النص من الفيديو…": [
+  "Getting the text from the video…",
+  "Ich hole den Text aus dem Video…"
+ ],
+ "أستخرج الجزء التالي…": [
+  "Getting the next part…",
+  "Ich hole den nächsten Teil…"
+ ],
+ "تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.": [
+  "The YouTube player could not load. You can open the video in YouTube and read here.",
+  "Der YouTube-Player konnte nicht geladen werden. Öffnen Sie das Video in YouTube und lesen Sie hier mit."
+ ],
+ "صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.": [
+  "The owner does not allow this video outside YouTube. Open it in YouTube and follow the text here.",
+  "Der Kanal erlaubt das Video nur auf YouTube. Öffnen Sie es dort und lesen Sie hier mit."
  ]
 }

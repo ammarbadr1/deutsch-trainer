@@ -216,7 +216,19 @@ async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:m
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
   if(UL==='en')prompt+='\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.';
   else if(UL==='de')prompt+=`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`;
-  const model=mOverride||S.model||'gemini-flash-lite-latest';
+  const model0=mOverride||S.model||'gemini-flash-lite-latest';
+  /* transient failures (server busy 5xx, empty or cut-off answer, invalid JSON): retry with a pause,
+     the last try on another free model; quota and key errors are reported at once */
+  const ALT=/lite/.test(model0)?'gemini-flash-latest':'gemini-flash-lite-latest';
+  let last;
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt)await new Promise(r=>setTimeout(r,attempt===1?1500:4000));
+    try{return await askOnce(prompt,{json,temp,extra,tools,model:attempt===2&&!mOverride?ALT:model0,deep})}
+    catch(e){last=e;if(!['busy','empty','bad_json'].includes(e&&e.code))throw e;console.warn('Gemini',e.code,e.status||'',e.message||'',attempt<2?'– retrying':'')}
+  }
+  throw last;
+}
+async function askOnce(prompt,{json,temp,extra,tools,model,deep}){
   const known=store.get('dt_think_v1',{});let res,j;const TH=deep?THINK_DEEP:THINK,tk=deep?model+'|deep':model;
   for(let i=known[tk]||0;i<TH.length;i++){
     const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(TH[i])gc.thinkingConfig=TH[i];
@@ -227,11 +239,12 @@ async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:m
     if(res.ok&&known[tk]!==i){known[tk]=i;store.set('dt_think_v1',known)}
     break;
   }
-  if(!res.ok)throw{code:res.status===429?'rate_limited':[400,401,403,404].includes(res.status)?'bad_key':'http',message:j.error&&j.error.message};
-  const parts=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+  if(!res.ok)throw{code:res.status===429?'rate_limited':[400,401,403,404].includes(res.status)?'bad_key':res.status>=500?'busy':'http',status:res.status,message:j.error&&j.error.message};
+  const cand=(j.candidates||[])[0]||{},parts=(cand.content||{}).parts||[];
   const text=parts.filter(p=>!p.thought).map(p=>p.text||'').join('');
-  if(!text)throw{code:'empty'};
-  return json?parseJSON(text):text;
+  if(!text)throw{code:'empty',message:cand.finishReason||(j.promptFeedback&&j.promptFeedback.blockReason)||''};
+  if(!json)return text;
+  try{return parseJSON(text)}catch{throw{code:'bad_json',message:cand.finishReason||''}}
 }
 /* translations of example/exercise sentences: faithful, natural, real words only */
 const TRANS_RULE=`
@@ -254,7 +267,9 @@ function failMsg(e){
   if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
   if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
   if(c==='network')return'لا يوجد اتصال بالإنترنت أو تعذّر الوصول إلى Google.';
-  return'تعذّر الحصول على ردّ الآن. حاولي مرة أخرى.';
+  if(c==='busy')return'خوادم Gemini مشغولة الآن، وحاولنا 3 مرات. انتظري دقيقة ثم حاولي مرة أخرى.'+(e.status?' ('+e.status+')':'');
+  if(c==='empty'||c==='bad_json')return'وصل ردّ ناقص من Gemini 3 مرات. حاولي مرة أخرى، وإن تكرّر فاختاري نموذجاً آخر من «الإعدادات».'+(e.message?' ('+e.message+')':'');
+  return'تعذّر الحصول على ردّ الآن. حاولي مرة أخرى.'+(e&&e.message?' ('+String(e.message).slice(0,120)+')':'');
 }
 const BAD=/(image|tts|audio|live|embed|robotics|computer|native|veo|imagen|learnlm|gemma|aqa)/i;
 async function loadModels(){

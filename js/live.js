@@ -111,11 +111,18 @@ async function stop(remote){
   if(dur>0){D.addMinutes(dur);D.act('live');D.act('sent',mine.length);D.gainXP(Math.round(dur*3))}
   if(!mine.length){state('انتهت المكالمة. لم يُسجَّل كلام منكِ هذه المرة.');return}
   const hist=L.turns.map(t=>(t.role==='me'?'Lernerin: ':'Trainer: ')+t.text.trim()).join('\n');
+  /* keep the conversation so the analysis can be repeated if Gemini fails (also after a reload) */
+  const call={hist,mine,exam:L.exam,level:$('#l-level').value,t:Date.now()};
+  try{localStorage.setItem('dt_lastcall_v1',JSON.stringify(call))}catch{}
+  await analyse(call);
+}
+async function analyse(call){
+  const{hist,mine,exam}=call;
   const wait=h('div',{class:'typing',text:'يحلّل كلامكِ…'});log.append(wait);scrollEnd();
   try{
-    if(L.exam){const r=await D.ask(D.examEvalPrompt(L.exam,hist));wait.remove();D.renderEval(r,L.exam,log)}
+    if(exam){const r=await D.ask(D.examEvalPrompt(exam,hist));wait.remove();D.renderEval(r,exam,log)}
     else{
-      const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Niveau ${$('#l-level').value}. Hier ist ein Telefongespräch zum Üben. Die Beiträge der Lernerin stammen aus automatischer Spracherkennung: ignoriere Zeichensetzung und Groß-/Kleinschreibung, und beachte, dass die Erkennung kleine Fehler manchmal glättet.
+      const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Niveau ${call.level||$('#l-level').value}. Hier ist ein Telefongespräch zum Üben. Die Beiträge der Lernerin stammen aus automatischer Spracherkennung: ignoriere Zeichensetzung und Groß-/Kleinschreibung, und beachte, dass die Erkennung kleine Fehler manchmal glättet.
 Gespräch:
 ${hist}
 Gib NUR JSON zurück: {"summary_ar":"2 kurze ermutigende Sätze auf Arabisch","score":0-100,${D.CORR_SCHEMA},"focus_ar":["bis zu 3 Punkte"],"practice":[{"de":"","ar":""}],"new_words":[{"de":"","ar":""}]}
@@ -126,8 +133,23 @@ corrections: bis zu 6 wichtigste Fehler aus ihren Beiträgen. better: bis zu 3 b
       D.renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{live:true});
     }
     state('انتهت المكالمة. التصحيح في الأسفل.');
-  }catch(e){wait.remove();D.note('تعذّر التحليل',D.failMsg(e),log)}
+    try{localStorage.removeItem('dt_lastcall_v1')}catch{}
+  }catch(e){
+    wait.remove();console.error('call analysis failed',e);
+    state('انتهت المكالمة. لم يكتمل التحليل.');
+    const again=h('button',{class:'btn',type:'button',text:'أعيدي التحليل'});
+    const box=h('div',{class:'note'},h('h3',{text:'تعذّر التحليل'}),h('p',{text:D.failMsg(e),style:'margin:0 0 8px'}),h('p',{class:'hint',text:'كلامكِ في المكالمة محفوظ، ويمكنكِ إعادة التحليل الآن أو لاحقاً من هذه الصفحة.',style:'margin:0 0 8px'}),again);
+    again.addEventListener('click',()=>{box.remove();analyse(call)});
+    log.append(box);scrollEnd();
+  }
 }
+/* a call whose analysis failed earlier (for example before a reload) can still be analysed */
+{let p=null;try{p=JSON.parse(localStorage.getItem('dt_lastcall_v1')||'null')}catch{}
+ if(p&&p.hist&&Date.now()-(p.t||0)<7*864e5&&!log.children.length){
+   const again=h('button',{class:'btn',type:'button',text:'حلّلي المكالمة السابقة'});
+   const box=h('div',{class:'note'},h('h3',{text:'مكالمة سابقة لم تُحلَّل'}),h('p',{text:'تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.',style:'margin:0 0 8px'}),again);
+   again.addEventListener('click',()=>{box.remove();analyse(p)});log.append(box)}}
+
 $('#l-call').addEventListener('click',()=>{if(L.on)stop(false);else start()});
 D.liveStart=start;
 window.addEventListener('pagehide',()=>{if(L.on){try{L.ws.close()}catch{}cleanup()}});
