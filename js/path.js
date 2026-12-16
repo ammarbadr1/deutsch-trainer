@@ -106,7 +106,7 @@ function exercisesBlock(items,onScore,opts={}){
     const full=String(x.prompt_de||'').replace(/_{2,}|…/,ans);
     const steps=[];const think=x.hint_ar&&!leaks(x.hint_ar)?x.hint_ar:opts.rule;
     if(think)steps.push(()=>think);
-    if(x.sentence_ar)steps.push(()=>D.trFix?D.trFix(full,x.sentence_ar):x.sentence_ar);
+    if(x.sentence_ar&&!x._meaningShown)steps.push(()=>D.trFix?D.trFix(full,x.sentence_ar):x.sentence_ar);
     steps.push(()=>{
       if(mc(x)){const wrong=x.options.map((_,j)=>j).filter(j=>j!==+x.answer&&j!==x._sel&&!(x._ob&&x._ob.children[j].disabled));
         const j=wrong[Math.floor(Math.random()*wrong.length)];if(j!=null&&x._ob){const c=x._ob.children[j];c.disabled=true;c.classList.add('elim')}return'حذفتُ إجابة خاطئة.'}
@@ -118,7 +118,10 @@ function exercisesBlock(items,onScore,opts={}){
     return[b,box];
   };
   const build=(x,i)=>{x._hint=false;
-    const row=h('div',{class:'ex-row'},x._num=h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?de('div',x.prompt_de,'gap'):null);
+    const cue=!mc(x)&&String(x.cue_de||'').replace(/^\(|\)$/g,'').trim();
+    const meaning=!mc(x)&&!cue&&x.sentence_ar?(D.trFix?D.trFix(String(x.prompt_de||'').replace(/_{2,}|…/,String(x.answer_de||'').split('/')[0]),x.sentence_ar):x.sentence_ar):'';
+    x._meaningShown=!!meaning;
+    const row=h('div',{class:'ex-row'},x._num=h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?h('div',{class:'gapline'},de('span',x.prompt_de,'gap'),cue?de('span',`(${cue})`,'cue'):null):null,meaning?h('p',{class:'cue-ar',text:meaning}):null);
     if(mc(x)){const ob=h('div',{class:'opts2 q',style:'border:0;padding:0'});if(x._opts!==JSON.stringify(x.options))x._sel=null;x._opts=JSON.stringify(x.options);
       x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de'+(x._sel===j?' sel':''),text:o,onclick:()=>{if(wrap.dataset.done)return;x._sel=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));row.append(ob);x._ob=ob;x._in=null}
     else{const prev=x._in?x._in.value:'';x._in=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});x._in.value=prev;row.append(x._in);x._ob=null}
@@ -146,7 +149,7 @@ function exercisesBlock(items,onScore,opts={}){
   }});
   wrap.append(note,list,btn);
   /* review the generated items before she submits (runs while she reads the lesson; at most once per set) */
-  const exNeed=live.some(x=>!x.chk);
+  const exNeed=live.some(D.exNeedsReview);
   if(exNeed||(opts.trans&&opts.trans.length)){
     if(exNeed){btn.disabled=true;btn.textContent='لحظة، أراجع صحّة التمارين…'}
     const ready=()=>{if(btn.disabled){btn.disabled=false;btn.textContent='تحقّقي'}};const t=setTimeout(ready,30000);
@@ -165,12 +168,12 @@ function exercisesBlock(items,onScore,opts={}){
   }
   return wrap;
 }
-const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben.';
+const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben. Jede gap-Übung muss eindeutig lösbar sein: Ist die Lösung eine Form eines Wortes (Verb, Adjektiv, Nomen, Pronomen), steht dessen Grundform in cue_de (z. B. "ausfüllen", "groß", "das Kind"); nur wenn die Lösung allein aus Regel und Satz eindeutig folgt (z. B. Artikel oder Präposition), bleibt cue_de leer. „Ich ___ das Formular.“ ohne cue_de ist FALSCH, weil viele Verben passen.';
 D.GAP_RULE=GAP_RULE;
 /* every exercise carries a think-hint that never gives the answer, and the meaning of the whole sentence */
 const HINT_RULE=`Jede Übung hat außerdem "hint_ar": einen kurzen Denkanstoß auf Arabisch (welche Regel, worauf achten, z. B. Subjekt, Zeitform, Kasus), der die Lösung NICHT verrät und das Lösungswort nicht enthält; und "sentence_ar": die Übersetzung des vollständigen Satzes mit der Lösung.`;
 D.HINT_RULE=HINT_RULE;
-const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","explain_ar":"","hint_ar":"","sentence_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}]}`;
+const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}]}`;
 /* the part of an example the rule is about (ending, article, case ending …) in ONE colour used across the app,
    so the learner sees at once «this is the rule». Gemini marks it as [[…]]; older lessons without marks:
    a conjugation table (pronoun + verb) gets the endings after the shared stem. Gender colours stay separate. */
@@ -234,7 +237,7 @@ async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
     const r=await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen. ${GAP_RULE}
-Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}]}`);
+Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}]}`);
     area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.i+1}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
@@ -323,7 +326,7 @@ D.explainMistake=async m=>{
   try{
     const stored=m.id&&S.mistakes.get(m.id);
     const r=(stored&&stored.more)||await D.ask(`Erkläre einer arabischsprachigen Lernerin (Niveau ${D.P().level}) diesen Fehler sehr einfach: falsch "${m.wrong}" → richtig "${m.right}". ${m.explain?'Kurzhinweis: '+m.explain:''}
-Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","explain_ar":"","hint_ar":"","sentence_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE} ${HINT_RULE}${D.TRANS_RULE||''}`,{deep:true,temp:.5});
+Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE} ${HINT_RULE}${D.TRANS_RULE||''}`,{deep:true,temp:.5});
     if(stored&&!stored.more)D.updateMistake({...stored,more:r});
     inner.lastChild.remove();
     inner.append(h('p',{style:'font-weight:600',text:r.rule_ar||''}),r.why_ar?h('p',{class:'why',text:r.why_ar}):null,
