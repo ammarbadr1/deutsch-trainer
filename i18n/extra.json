@@ -838,5 +838,49 @@
  "تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.": [
   "Your last call could not be analysed; what you said is saved.",
   "Dein letzter Anruf konnte nicht ausgewertet werden; was du gesagt hast, ist gespeichert."
+ ],
+ "كتاب يوتيوب": [
+  "YouTube book",
+  "YouTube-Buch"
+ ],
+ "تشغيل": [
+  "Play",
+  "Abspielen"
+ ],
+ "ترجمة": [
+  "Translate",
+  "Übersetzen"
+ ],
+ "وضع الضغط على النص": [
+  "What tapping the text does",
+  "Was ein Tippen auf den Text bewirkt"
+ ],
+ "اضغطي على أي جملة ليعود الفيديو إليها.": [
+  "Tap any sentence to jump the video there.",
+  "Tippen Sie auf einen Satz, um das Video dorthin zu springen."
+ ],
+ "افتحي في YouTube": [
+  "Open in YouTube",
+  "In YouTube öffnen"
+ ],
+ "انتظري حتى يظهر النص": [
+  "Wait until the text appears",
+  "Warten Sie, bis der Text erscheint"
+ ],
+ "أستخرج النص من الفيديو…": [
+  "Getting the text from the video…",
+  "Ich hole den Text aus dem Video…"
+ ],
+ "أستخرج الجزء التالي…": [
+  "Getting the next part…",
+  "Ich hole den nächsten Teil…"
+ ],
+ "تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.": [
+  "The YouTube player could not load. You can open the video in YouTube and read here.",
+  "Der YouTube-Player konnte nicht geladen werden. Öffnen Sie das Video in YouTube und lesen Sie hier mit."
+ ],
+ "صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.": [
+  "The owner does not allow this video outside YouTube. Open it in YouTube and follow the text here.",
+  "Der Kanal erlaubt das Video nur auf YouTube. Öffnen Sie es dort und lesen Sie hier mit."
  ]
 }
