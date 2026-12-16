@@ -588,3 +588,6 @@ html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 
 .rate-row{display:flex;gap:6px;align-items:center}
 .rate-row select{flex:1}
+
+/* past exercises */
+.hist .hist-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid light-dark(#eee,#2a2a2a)}

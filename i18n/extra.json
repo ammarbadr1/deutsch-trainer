@@ -774,5 +774,25 @@
  "جرّبي": [
   "Try",
   "Testen"
+ ],
+ "تماريني السابقة": [
+  "My past exercises",
+  "Meine bisherigen Übungen"
+ ],
+ "تمرين قراءة": [
+  "Reading exercise",
+  "Leseübung"
+ ],
+ "تمرين استماع": [
+  "Listening exercise",
+  "Hörübung"
+ ],
+ "إملاء": [
+  "Dictation",
+  "Diktat"
+ ],
+ "وفّرتِ {0} طلباً بإعادة الاستعمال، وأضفتِ {1} إلى مكتبة المجتمع.": [
+  "You saved {0} requests by reuse and added {1} to the community library.",
+  "Sie haben {0} Anfragen durch Wiederverwendung gespart und {1} zur Community-Bibliothek beigetragen."
  ]
 }

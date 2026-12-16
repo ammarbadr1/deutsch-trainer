@@ -1,5 +1,5 @@
 /* network-first for app files so updates arrive immediately; cache as offline fallback. Never caches Gemini API calls. */
-const C='dt-v39';
+const C='dt-v40';
 const SHELL=['./','index.html','css/app.css','js/core.js','js/i18n.js','js/i18n-data.js','js/app.js','js/skills.js','js/path.js','js/grammar.js','js/pronlab.js','js/graph.js','js/memory.js','js/dictcards.js','js/learn.js','js/competency.js','js/bridge-data.js','js/bridge.js','js/stories.js','js/highlight.js','js/gender.js','js/shared.js','js/exercheck.js','js/readaloud.js','js/alphabet.js','js/live.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

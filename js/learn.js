@@ -252,7 +252,7 @@ function openShared(x){const d=x.data;const ex=lessons().find(y=>y.url===d.url&&
   const l={id:'l'+Date.now().toString(36),srcKey:'',type:d.type,title:d.title,url:d.url,seg:d.seg||'',level:x.level,part:d.part||0,partCount:d.partCount||1,excerpt:'',lang:d.lang||'de',lesson:d.lesson,done:{},created:Date.now(),shared:x.id};
   saveLessons([...lessons(),l]);cur=l;D.act('read');renderLesson(l);toast('من مكتبة المجتمع: جاهز فوراً')}
 function community(){view='community';const a=area();const box=h('div');a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:home}),box);
-  D.communityView(box,{onOpen:x=>{if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبة المجتمع',onclick:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:'من مكتبة المجتمع',preset:x.data})}
+  D.communityView(box,{onOpen:x=>{if(['read','listen','diktat'].includes(x.kind)&&D.skillsOpenShared){D.skillsOpenShared(x);return}if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:'← مكتبة المجتمع',onclick:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:'من مكتبة المجتمع',preset:x.data})}
     else if(x.kind==='bridge'&&D.bridgeShowShared)D.bridgeShowShared(x);else if(x.kind==='graph'&&D.graphOpen)D.graphOpen(x.data.lemma||x.key)}})}
 function mark(l,k,score){const ls=lessons();const x=ls.find(y=>y.id===l.id);if(!x)return;x.done={...x.done,[k]:score??true};saveLessons(ls);l.done=x.done}
 
