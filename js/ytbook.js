@@ -39,7 +39,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson}={})=>{
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const txt=h('div',{class:'ytb-text text',lang:'de',dir:'ltr'});
-  const status=h('p',{class:'why ytb-st'});
+  const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
   const modeBar=h('div',{class:'speed ytb-mode',role:'group','aria-label':'وضع الضغط على النص'});
   const more=h('button',{class:'btn ghost',type:'button',text:'الجزء التالي',hidden:true,onclick:()=>next()});
@@ -55,7 +55,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson}={})=>{
 
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
   async function next(){
-    if(loading||done)return;loading=true;more.hidden=true;status.textContent=k?'أستخرج الجزء التالي…':'أستخرج النص من الفيديو…';
+    if(loading||done)return;loading=true;more.hidden=true;status.replaceChildren(h('div',{class:'typing','data-expect':'45',text:k?'أستخرج الجزء التالي…':'أستخرج النص من الفيديو…'}));
     try{const r=await part(vid,k);
       if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}
       const last=S.length?S[S.length-1]:null;
