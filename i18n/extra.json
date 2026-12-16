@@ -882,5 +882,45 @@
  "صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.": [
   "The owner does not allow this video outside YouTube. Open it in YouTube and follow the text here.",
   "Der Kanal erlaubt das Video nur auf YouTube. Öffnen Sie es dort und lesen Sie hier mit."
+ ],
+ "أرسل إلى Gemini…": [
+  "Sending to Gemini…",
+  "Sende an Gemini…"
+ ],
+ "Gemini يحلّل…": [
+  "Gemini is analysing…",
+  "Gemini analysiert…"
+ ],
+ "أرتّب النتيجة…": [
+  "Arranging the result…",
+  "Ergebnis wird vorbereitet…"
+ ],
+ "Gemini مشغول، أحاول مرة أخرى ({0} من 3)…": [
+  "Gemini is busy, trying again ({0} of 3)…",
+  "Gemini ist ausgelastet, neuer Versuch ({0} von 3)…"
+ ],
+ "Gemini يشاهد الفيديو ويستخرج النص…": [
+  "Gemini is watching the video and getting the text…",
+  "Gemini sieht sich das Video an und holt den Text…"
+ ],
+ "منذ {0} ث": [
+  "{0} s",
+  "seit {0} s"
+ ],
+ "التقدّم": [
+  "Progress",
+  "Fortschritt"
+ ],
+ "ما زلت أعمل؛ الفيديوهات والنصوص الطويلة تحتاج وقتاً.": [
+  "Still working; videos and long texts take time.",
+  "Ich arbeite noch; Videos und lange Texte brauchen Zeit."
+ ],
+ "يأخذ هذا وقتاً أطول من المعتاد، لكن الطلب ما زال قائماً. سأخبركِ إن توقّف.": [
+  "This is taking longer than usual, but the request is still running. I will tell you if it stops.",
+  "Das dauert länger als üblich, aber die Anfrage läuft noch. Ich sage Bescheid, falls sie abbricht."
+ ],
+ "استغرق Gemini وقتاً أطول من المسموح دون أن يرد، فأوقفتُ الانتظار. حاولي مرة أخرى؛ الفيديوهات والنصوص الطويلة قد تحتاج محاولة ثانية.": [
+  "Gemini took too long without answering, so I stopped waiting. Please try again; videos and long texts may need a second try.",
+  "Gemini hat zu lange nicht geantwortet, deshalb habe ich abgebrochen. Bitte erneut versuchen; Videos und lange Texte brauchen manchmal einen zweiten Versuch."
  ]
 }

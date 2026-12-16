@@ -210,7 +210,14 @@ const API='https://generativelanguage.googleapis.com/v1beta/';
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const THINK_DEEP=[{thinkingLevel:'medium'},{thinkingLevel:'low'},{thinkingBudget:2048},null]; // careful checks (exercise review, disputes)
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
-async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
+/* what Gemini is doing right now, for the progress indicators (progress.js): stage, attempt, video or not */
+const askLive={n:0,stage:'',attempt:0,video:false,since:0};
+const askStage=(stage,x={})=>{Object.assign(askLive,{stage},x);try{window.dispatchEvent(new CustomEvent('dt-ask',{detail:{...askLive}}))}catch{}};
+async function ask(prompt,o={}){
+  askLive.n++;const video=!!(o.parts&&o.parts.some(p=>p&&p.fileData));askStage('send',{attempt:0,video,since:Date.now()});
+  try{return await askRun(prompt,o)}finally{askLive.n=Math.max(0,askLive.n-1);if(!askLive.n)askStage('')}
+}
+async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
   if(!neutral&&(S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
@@ -222,7 +229,7 @@ async function ask(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:m
   const ALT=/lite/.test(model0)?'gemini-flash-latest':'gemini-flash-lite-latest';
   let last;
   for(let attempt=0;attempt<3;attempt++){
-    if(attempt)await new Promise(r=>setTimeout(r,attempt===1?1500:4000));
+    if(attempt){askStage('retry',{attempt:attempt+1});await new Promise(r=>setTimeout(r,attempt===1?1500:4000))}
     try{return await askOnce(prompt,{json,temp,extra,tools,model:attempt===2&&!mOverride?ALT:model0,deep})}
     catch(e){last=e;if(!['busy','empty','bad_json'].includes(e&&e.code))throw e;console.warn('Gemini',e.code,e.status||'',e.message||'',attempt<2?'– retrying':'')}
   }
@@ -232,9 +239,12 @@ async function askOnce(prompt,{json,temp,extra,tools,model,deep}){
   const known=store.get('dt_think_v1',{});let res,j;const TH=deep?THINK_DEEP:THINK,tk=deep?model+'|deep':model;
   for(let i=known[tk]||0;i<TH.length;i++){
     const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(TH[i])gc.thinkingConfig=TH[i];
-    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})})}
-    catch{throw{code:'network'}}
-    j=await res.json().catch(()=>({}));
+    /* a time limit, so a lost answer ends with a message instead of waiting forever: 90 s, 4 min with a video or file */
+    const ctl=new AbortController(),lim=(window.DT&&window.DT.askTimeoutMs)||(extra&&extra.some(p=>p&&p.fileData)?240e3:90e3);
+    const tid=setTimeout(()=>ctl.abort(),lim);askStage(askLive.stage==='retry'?'retry':'wait');
+    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})})}
+    catch(e){clearTimeout(tid);if(ctl.signal.aborted)throw{code:'timeout'};throw{code:'network'}}
+    j=await res.json().catch(()=>({}));clearTimeout(tid);askStage('read');
     if(res.status===400&&TH[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
     if(res.ok&&known[tk]!==i){known[tk]=i;store.set('dt_think_v1',known)}
     break;
@@ -266,6 +276,7 @@ function failMsg(e){
   if(c==='no_key')return'أضيفي مفتاح Gemini أولاً من تبويب «الإعدادات».';
   if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
   if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
+  if(c==='timeout')return'استغرق Gemini وقتاً أطول من المسموح دون أن يرد، فأوقفتُ الانتظار. حاولي مرة أخرى؛ الفيديوهات والنصوص الطويلة قد تحتاج محاولة ثانية.';
   if(c==='network')return'لا يوجد اتصال بالإنترنت أو تعذّر الوصول إلى Google.';
   if(c==='busy')return'خوادم Gemini مشغولة الآن، وحاولنا 3 مرات. انتظري دقيقة ثم حاولي مرة أخرى.'+(e.status?' ('+e.status+')':'');
   if(c==='empty'||c==='bad_json')return'وصل ردّ ناقص من Gemini 3 مرات. حاولي مرة أخرى، وإن تكرّر فاختاري نموذجاً آخر من «الإعدادات».'+(e.message?' ('+e.message+')':'');
@@ -411,6 +422,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,deVoicesSafe,native,voiceCast,playDialogue,speakRate,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,deVoicesSafe,native,askLive,voiceCast,playDialogue,speakRate,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

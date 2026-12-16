@@ -644,3 +644,11 @@ html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 .ytb-text.ytb-play .yts{cursor:pointer}
 .ytb-text.ytb-play .yts:hover{background:light-dark(#f3f4f6,#1f2937)}
 .ytb-text .yts.cur{background:light-dark(#fef3c7,#3a3410)}
+
+/* progress in waiting states */
+.typing .prog{display:block;height:6px;margin:8px 0 4px;border-radius:3px;background:light-dark(#e5e7eb,#374151);overflow:hidden;max-width:420px}
+.typing .prog>i{display:block;height:100%;border-radius:3px;background:light-dark(#6d28d9,#a78bfa);transition:width .25s linear}
+.typing .prog-meta{display:block;font-size:13px;opacity:.85}
+.typing .prog-note{display:block;font-size:13px;margin-top:2px}
+.typing .prog-note:empty{display:none}
+@media (prefers-reduced-motion:reduce){.typing .prog>i{transition:none}}
