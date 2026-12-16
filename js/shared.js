@@ -38,13 +38,27 @@ async function token(){
         if(r.ok){const j=await r.json();a={p:c.projectId,id:j.id_token,refresh:j.refresh_token,uid:j.user_id,exp:Date.now()+(+j.expires_in||3600)*1000};store.set(AUTH,a);return a}
       }
       const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
-      if(!r.ok)throw new Error('auth '+r.status);
+      if(!r.ok)throw await fbErr('auth',r);
       const j=await r.json();a={p:c.projectId,id:j.idToken,refresh:j.refreshToken,uid:j.localId,exp:Date.now()+(+j.expiresIn||3600)*1000};store.set(AUTH,a);return a;
     }finally{authP=null}
   })();
   return authP;
 }
 
+/* errors with the step, the HTTP status and Firebase's own message, so the owner sees what to fix */
+async function fbErr(stage,r){let m='';try{const j=await r.json();const e=Array.isArray(j)?j[0]&&j[0].error:j.error;m=String(e&&(e.message||e.status)||'')}catch{}
+  return Object.assign(new Error(`${stage} ${r.status}${m?' '+m:''}`),{stage,status:r.status,fbmsg:m})}
+function fbHint(e){
+  const m=String(e&&e.fbmsg||e&&e.message||''),st=e&&e.status;
+  if(/CONFIGURATION_NOT_FOUND/.test(m))return'خدمة Authentication لم تُفعَّل بعد: افتح Firebase ← Authentication واضغط Get started، ثم فعّل Anonymous.';
+  if(/OPERATION_NOT_ALLOWED|ADMIN_ONLY_OPERATION/.test(m))return'تسجيل الدخول المجهول غير مفعّل: Firebase ← Authentication ← Sign-in method ← Anonymous ← Enable ← Save.';
+  if(/API key not valid|API_KEY_INVALID/i.test(m))return'المفتاح (apiKey) غير صالح لهذا المشروع: تأكّد من نسخه من إعدادات تطبيق الويب.';
+  if(/referer|referrer|API_KEY_HTTP_REFERRER_BLOCKED/i.test(m))return'المفتاح مقيَّد بعناوين لا تشمل هذا الموقع: أضف https://ammarbadr1.github.io/* و https://localhost/* في Google Cloud ← Credentials.';
+  if(/Datastore mode/i.test(m))return'قاعدة البيانات في وضع Datastore: يجب إنشاء Cloud Firestore بوضع Native.';
+  if(st===404||/NOT_FOUND|does not exist/i.test(m))return'لم أجد قاعدة البيانات (default): أنشئ Cloud Firestore باسم (default) في هذا المشروع.';
+  if(st===403||/PERMISSION_DENIED/.test(m))return'الرفض من قواعد الأمان (Rules): انشر ملف firestore.rules في Firestore ← Rules ← Publish.';
+  return'';
+}
 /* ---------- Firestore value helpers ---------- */
 const val=v=>v==null?null:'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:'doubleValue'in v?v.doubleValue:null;
 function decode(doc){const f=doc.fields||{};const o={id:doc.name.split('/').pop()};for(const k in f)o[k]=val(f[k]);try{o.data=JSON.parse(o.data)}catch{o.data=null}return o}
@@ -70,7 +84,7 @@ async function list(kind,{level,src,limit=50}={}){
   if(level)f.push({fieldFilter:{field:{fieldPath:'level'},op:'EQUAL',value:{stringValue:level}}});
   if(src)f.push({fieldFilter:{field:{fieldPath:'src'},op:'EQUAL',value:{stringValue:src}}}); // equality filters only: no composite index needed
   const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
-  if(!r.ok)throw new Error('list '+r.status);
+  if(!r.ok)throw await fbErr('list',r);
   return(await r.json()).filter(x=>x.document).map(x=>decode(x.document)).filter(x=>!x.hidden&&x.data).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
 }
 async function report(id,reason){
@@ -147,11 +161,13 @@ function savedLine(){const s=stats();const n=(s.reused||0)+(s.local||0);return `
 function settingsCard(){
   const card=$('#sharedCard');if(!card)return;const c=cfg();
   const ta=h('textarea',{rows:'4',dir:'ltr',spellcheck:'false','aria-label':'إعدادات Firebase',placeholder:'const firebaseConfig = { apiKey: "…", projectId: "…", … }'});
-  const st=h('p',{class:'why',text:c?`متصلة بالمشروع ${c.projectId}${S.prefs.shareOff?' (موقوفة)':''}`:'غير مفعّلة'});
+  const st=h('p',{class:'why fbst',text:c?`متصلة بالمشروع ${c.projectId}${S.prefs.shareOff?' (موقوفة)':''}`:'غير مفعّلة'});
   const save=h('button',{class:'btn',type:'button',text:'حفظ',onclick:()=>{const t=ta.value;const k=(t.match(/apiKey["']?\s*:\s*["']([^"']+)/)||[])[1],p=(t.match(/projectId["']?\s*:\s*["']([^"']+)/)||[])[1];
     if(!k||!p){toast('لم أجد apiKey و projectId في النص');return}D.savePrefs({fb:{apiKey:k,projectId:p}});store.del?store.del(AUTH):localStorage.removeItem(AUTH);settingsCard();toast('تم الحفظ')}});
   const test=h('button',{class:'btn ghost',type:'button',text:'اختبري الاتصال',onclick:async()=>{if(!cfg()){toast('أدخلي الإعدادات أولاً');return}st.textContent='أختبر…';
-    try{await token();await list('lesson',{limit:1});st.textContent=`متصلة ✓ (${cfg().projectId})`}catch(e){st.textContent='فشل الاتصال: '+e.message}}});
+    try{await token();await list('lesson',{limit:1});st.textContent=`متصلة ✓ (${cfg().projectId})`}catch(e){
+      const step=e.stage==='auth'?'تسجيل الدخول':e.stage==='list'?'قراءة المكتبة':'الاتصال';
+      st.replaceChildren(h('b',{text:`فشل ${step} (${e.status||''})`}),h('br'),h('span',{text:fbHint(e)}),h('br'),h('code',{dir:'ltr',style:'font-size:12px;word-break:break-all',text:e.fbmsg||e.message}))}}});
   const off=h('label',{class:'acts',style:'align-items:center;margin:6px 0'},h('input',{type:'checkbox',checked:S.prefs.shareOff?null:'',onchange:ev=>{D.savePrefs({shareOff:!ev.target.checked});settingsCard()}}),h('span',{text:'استخدام مكتبة المجتمع والمشاركة فيها'}));
   card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع (صفر ضياع)'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
     c?off:null,c?h('div',{class:'acts'},test):null,h('p',{class:'why',style:'margin:4px 0 0',text:savedLine()}),
