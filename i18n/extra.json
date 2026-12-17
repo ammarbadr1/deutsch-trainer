@@ -1074,5 +1074,49 @@
  "المستوى (يتكيّف تلقائياً مع أدائكِ)": [
   "Level (adapts automatically to your performance)",
   "Niveau (passt sich automatisch deiner Leistung an)"
+ ],
+ "شاركي هذا الدرس مع الجميع": [
+  "Share this lesson with everyone",
+  "Diese Lektion mit allen teilen"
+ ],
+ "قبل المشاركة": [
+  "Before you share",
+  "Bevor du teilst"
+ ],
+ "شاركي فقط إذا كان النص لا يحتوي معلومات شخصية، مثل رسالة من Jobcenter أو بريد عمل أو تقرير طبي.": [
+  "Share only if the text has no personal information, such as a Jobcenter letter, a work email or a medical report.",
+  "Teile nur, wenn der Text keine persönlichen Daten enthält, z. B. einen Brief vom Jobcenter, eine Arbeits-E-Mail oder einen Arztbericht."
+ ],
+ "ولا تشاركي نصاً من كتاب محمي بحقوق النشر.": [
+  "And don't share text from a copyrighted book.",
+  "Und teile keinen Text aus einem urheberrechtlich geschützten Buch."
+ ],
+ "سأجهّز نسخة عامة من الدرس بلا اسمكِ أو تفاصيلكِ (طلب واحد إلى Gemini). يراها كل المستخدمين، ولا يمكن حذفها من التطبيق.": [
+  "I'll prepare a public copy of the lesson without your name or details (one Gemini request). Everyone can see it, and it can't be deleted from the app.",
+  "Ich erstelle eine öffentliche Kopie der Lektion ohne deinen Namen oder persönliche Angaben (eine Gemini-Anfrage). Alle können sie sehen, und sie kann in der App nicht gelöscht werden."
+ ],
+ "نعم، شاركيه": [
+  "Yes, share it",
+  "Ja, teilen"
+ ],
+ "إلغاء": [
+  "Cancel",
+  "Abbrechen"
+ ],
+ "أجهّز النسخة العامة من الدرس…": [
+  "Preparing the public copy of the lesson…",
+  "Ich erstelle die öffentliche Kopie der Lektion …"
+ ],
+ "✓ شاركتِ هذا الدرس مع الجميع في مكتبة المجتمع.": [
+  "✓ You shared this lesson with everyone in the community library.",
+  "✓ Du hast diese Lektion in der Community-Bibliothek mit allen geteilt."
+ ],
+ "أُضيف الدرس إلى مكتبة المجتمع": [
+  "The lesson was added to the community library",
+  "Die Lektion wurde zur Community-Bibliothek hinzugefügt"
+ ],
+ "تعذّرت المشاركة: {0}": [
+  "Sharing failed: {0}",
+  "Teilen fehlgeschlagen: {0}"
  ]
 }

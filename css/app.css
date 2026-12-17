@@ -685,3 +685,7 @@ details.adv>summary .hint{margin:0;font-weight:400}
   .band h1{font-size:24px}
   .band .tag{font-size:13px}
 }
+/* optional sharing of a private lesson */
+.sharebox{margin:10px 0}
+.sharewarn{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.sharewarn ul{margin:6px 0 4px;padding-inline-start:20px}
