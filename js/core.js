@@ -177,7 +177,7 @@ const personaGeneric=()=>'Die Lernerin hat '+(window.DT&&window.DT.nativeName?wi
 const personaFor=shared=>shared?personaGeneric():persona();
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return `${p.gender==='m'?'Der Lerner (männlich)':'Die Lernerin'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
+  return `${p.gender==='f'?'Die Lernerin':'Der Lerner (männlich)'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Ihre Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Sie möchte besonders üben: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='m'?'ihn':'sie'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='m'?'einen Mann (أنتَ, männliche Verbformen und Anrede)':'eine Frau (أنتِ, weibliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -219,7 +219,7 @@ async function ask(prompt,o={}){
 }
 async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
-  if(!neutral&&(S.profile&&S.profile.gender)==='m')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
+  if(!neutral&&(S.profile&&S.profile.gender)!=='f')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
   if(UL==='en')prompt+='\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.';
   else if(UL==='de')prompt+=`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`;

@@ -165,7 +165,7 @@ function renderOnb(){
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     /* address form first: until it is chosen, the texts on this screen are neutral */
-    const m=x.gender==='m';
+    const m=x.gender!=='f';
     body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),
       h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:14px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))),
@@ -975,7 +975,7 @@ function renderSettings(){
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
   langCard();trFixCard();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
-  const cur=p.gender||'f';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
+  const cur=p.gender||'';$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if((D.P().gender||'f')===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
 $('#editProf').addEventListener('click',openOnboarding);
 $('#export').addEventListener('click',D.exportAll);

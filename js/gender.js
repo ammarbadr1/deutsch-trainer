@@ -1,4 +1,4 @@
-/* gender.js — the interface is written addressing a woman; for a male user every user-facing text
+/* gender.js — the interface source is written addressing a woman; unless the user explicitly chose the feminine form, every user-facing text
    (static HTML, rendered views, toasts, placeholders, AI answers) is converted to masculine forms.
    Only words that address the user are mapped; content words (زميلة، المعلّمة …) stay untouched.
    Conversion is reversible (original text kept), so switching gender needs no reload. */
@@ -41,7 +41,8 @@ function masc(s){
   out=out.replace(/(^|[^ء-ي])(أنتَ|أنت|كنتَ|كن|صرتَ|أصبحتَ|لستَ)((?:\s+(?!ال)[ء-ي][ء-يًّ]*?ة[ًٌٍ]?(?=[\s،.!؟:؛]|$))+)/g,(m,b,p,rest)=>b+p+(/^أنت/.test(p)?rest.replace(/ةً/g,'اً').replace(/ة[ٌٍ]?(?=[\s،.!؟:؛]|$)/g,''):rest.replace(/ة[ًٌٍ]?(?=[\s،.!؟:؛]|$)/g,'اً')));
   return out;
 }
-const isMale=()=>(D.genderPreview||(D.S.profile&&D.S.profile.gender)||'f')==='m';
+/* feminine only when the user chose it explicitly; no choice yet = masculine */
+const isMale=()=>(D.genderPreview||(D.S.profile&&D.S.profile.gender)||'')!=='f';
 const arUI=()=>!D.lang||D.lang()==='ar';
 D.g=s=>isMale()&&arUI()?masc(s):s;
 D.masc=masc;D.isMale=isMale;
