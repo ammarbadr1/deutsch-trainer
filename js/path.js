@@ -80,7 +80,7 @@ function launch(unitId,step){
   const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
   if(!course&&!cl&&!S.key){toast(D.failMsg({code:'no_key'}));return}
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;
-  if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:cl.listen});return}
+  if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
   if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.i+1} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.i+1} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='test'){unitTest(u,p);return}

@@ -324,7 +324,22 @@ function speak(text,{rate,voice,pitch,onWord}={}){
       u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
   });
 }
-const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}};
+/* recorded clips (course listening, made by tools/tts-listening.mjs): played instead of the device voice when one matches the text */
+let clip=null;
+const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}};
+/* same fingerprint as textKey() in tools/tts-listening.mjs: audio made for an older text is never played */
+const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
+let audioMf=null;
+const courseAudio=async(id,lines)=>{
+  try{audioMf=audioMf||fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+    const e=(await audioMf)[id];return e&&e.file&&e.text===textKey(lines)?e.file:null}catch{return null}};
+/* resolves true when the clip ended or was stopped, false when it could not play (then the caller uses the device voice) */
+const playClip=(url,{rate}={})=>new Promise(res=>{
+  stopSpeak();const a=new Audio(url);clip=a;a.playbackRate=rate||speakRate();let started=false;
+  const end=ok=>{a.onended=a.onpause=a.onerror=null;if(clip===a)clip=null;res(ok)};
+  a.onplaying=()=>{started=true};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
+  a.play().catch(()=>end(false))});
+const clipRate=v=>{if(clip)clip.playbackRate=v};
 const sayBtn=(text,label='استمعي')=>h('button',{class:'mini',type:'button',text:label,onclick:()=>speak(text)});
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
@@ -399,6 +414,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
