@@ -922,5 +922,29 @@
  "استغرق Gemini وقتاً أطول من المسموح دون أن يرد، فأوقفتُ الانتظار. حاولي مرة أخرى؛ الفيديوهات والنصوص الطويلة قد تحتاج محاولة ثانية.": [
   "Gemini took too long without answering, so I stopped waiting. Please try again; videos and long texts may need a second try.",
   "Gemini hat zu lange nicht geantwortet, deshalb habe ich abgebrochen. Bitte erneut versuchen; Videos und lange Texte brauchen manchmal einen zweiten Versuch."
+ ],
+ "أهلاً بك! كيف نخاطبك؟": [
+  "Welcome! How should we address you?",
+  "Willkommen! Wie sollen wir dich ansprechen?"
+ ],
+ "ما اسمك؟": [
+  "What's your name?",
+  "Wie heißt du?"
+ ],
+ "الاسم بالعربية": [
+  "Name in Arabic",
+  "Name auf Arabisch"
+ ],
+ "الاسم بالأحرف اللاتينية": [
+  "Name in Latin letters",
+  "Name in lateinischen Buchstaben"
+ ],
+ "كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب الاسم خطأً.": [
+  "As in your passport or residence permit. We use it in German texts so your name is never misspelled.",
+  "Wie im Pass oder Aufenthaltstitel. Wir verwenden ihn in deutschen Texten, damit dein Name richtig geschrieben wird."
+ ],
+ "صيغة المخاطبة مطلوبة أولاً": [
+  "Please choose a form of address first",
+  "Bitte wähle zuerst eine Anrede"
  ]
 }

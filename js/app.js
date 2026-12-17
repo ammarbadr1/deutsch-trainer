@@ -144,14 +144,17 @@ function renderOnb(){
   $('#onb-back').hidden=onb.step===0;$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
-    body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),h('h2',{text:'أهلاً بك! ما اسمك؟'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
-      h('label',{class:'namef',for:'o-name-ar'},h('span',{text:'اسمكِ بالعربية'}),D.lang()==='ar'?null:h('span',{class:'why',text:' (اختياري)'})),
-      h('input',{type:'text',id:'o-name-ar',value:x.name||'',placeholder:'سلمى',dir:'rtl',lang:'ar','data-noi18n':'',autocomplete:'off',oninput:e=>x.name=e.target.value.trim()}),
-      h('label',{class:'namef',for:'o-name'},h('span',{text:'اسمكِ بالأحرف اللاتينية'})),
-      h('input',{type:'text',id:'o-name',value:x.nameLat||'',placeholder:'Salma',dir:'ltr',lang:'en',autocomplete:'given-name',oninput:e=>x.nameLat=e.target.value.trim()}),
-      h('p',{class:'why',style:'margin:4px 0 0',text:'كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب اسمكِ خطأً.'}),
-      h('h2',{text:'كيف نخاطبك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
-      h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))));
+    /* address form first: until it is chosen, the texts on this screen are neutral */
+    const m=x.gender==='m';
+    body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),
+      h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:14px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
+      h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))),
+      h('h2',{text:'ما اسمك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
+      h('label',{class:'namef',for:'o-name-ar'},h('span',{text:'الاسم بالعربية'}),D.lang()==='ar'?null:h('span',{class:'why',text:' (اختياري)'})),
+      h('input',{type:'text',id:'o-name-ar',value:x.name||'',placeholder:m?'سامر':'سلمى',dir:'rtl',lang:'ar','data-noi18n':'',autocomplete:'off',oninput:e=>x.name=e.target.value.trim()}),
+      h('label',{class:'namef',for:'o-name'},h('span',{text:'الاسم بالأحرف اللاتينية'})),
+      h('input',{type:'text',id:'o-name',value:x.nameLat||'',placeholder:m?'Samer':'Salma',dir:'ltr',lang:'en',autocomplete:'given-name',oninput:e=>x.nameLat=e.target.value.trim()}),
+      h('p',{class:'why',style:'margin:4px 0 0',text:'كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب الاسم خطأً.'}));
     setTimeout(()=>{const f=$(D.lang()==='ar'?'#o-name-ar':'#o-name');f&&f.focus()},50);
   }
   if(onb.step===1){
@@ -197,6 +200,7 @@ function renderOnb(){
 $('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);renderOnb()});
 $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
+  if(onb.step===0&&!x.gender){toast('صيغة المخاطبة مطلوبة أولاً');return}
   if(onb.step===0){
     const arNeed=D.lang()==='ar';
     if(!x.name&&!x.nameLat){toast('اكتبي اسمكِ أولاً');return}
@@ -204,7 +208,6 @@ $('#onb-next').addEventListener('click',async()=>{
     if(arNeed&&!x.name){toast(NAME_MSG.ar);return}
     if(!x.nameLat||!D.isLatinName(x.nameLat)){toast(NAME_MSG.lat);return}
   }
-  if(onb.step===0&&!x.gender){toast('اختاري صيغة المخاطبة');return}
   if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
   const k=$('#o-key')&&$('#o-key').value.trim();
   const place=!!x.place;delete x.place;
