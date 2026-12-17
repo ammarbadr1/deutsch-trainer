@@ -1134,5 +1134,37 @@
  "الدرس غير مكتمل": [
   "The lesson is incomplete",
   "Die Lektion ist unvollständig"
+ ],
+ "أضيفي كل التعابير إلى ذاكرتي": [
+  "Add all expressions to my memory",
+  "Alle Redewendungen ins Gedächtnis"
+ ],
+ "النص بمستواكِ": [
+  "The text at your level",
+  "Der Text auf deinem Niveau"
+ ],
+ "التعابير": [
+  "Expressions",
+  "Redewendungen"
+ ],
+ "القواعد في هذا المحتوى": [
+  "Grammar in this content",
+  "Grammatik in diesem Inhalt"
+ ],
+ "أسئلة الفهم": [
+  "Comprehension questions",
+  "Verständnisfragen"
+ ],
+ "تمارين المفردات": [
+  "Vocabulary exercises",
+  "Wortschatzübungen"
+ ],
+ "تحدّثي عن المحتوى": [
+  "Talk about the content",
+  "Sprich über den Inhalt"
+ ],
+ "مهمة كتابة": [
+  "Writing task",
+  "Schreibaufgabe"
  ]
 }
