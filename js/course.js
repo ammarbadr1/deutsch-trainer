@@ -1,0 +1,73 @@
+/* course.js — reviewed course lessons, written once with Claude and reviewed a second time.
+   They open without any Gemini request. Structure (from the lesson architecture Ammar chose):
+   goals and context → text (listen first, then read) → comprehension (German) → expressions →
+   grammar from the text → exercises → own writing → conversation → short test.
+   Arabic is written in the feminine source form; gender.js turns it masculine when needed. */
+(()=>{
+'use strict';
+const D=window.DT,{h,de,toast}=D;
+D.COURSE=D.COURSE||{};
+/* the course lesson for a path unit, when one exists for this level and grammar */
+D.courseLesson=(level,i,grammar)=>{const L=(D.COURSE[level]||[])[i];return L&&(!grammar||L.grammar===grammar)?L:null};
+const num=n=>(D.lang&&D.lang()!=='ar'?String(n):String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]))+'. ';
+const clone=x=>JSON.parse(JSON.stringify(x||[]));
+/* German with [[marked]] parts */
+const deM=(tag,text,cls='')=>{const el=h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'});String(text||'').split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):p)});return el};
+const unmark=s=>String(s||'').replace(/\[\[|\]\]/g,'');
+
+function courseView(area,L,{level,title='',onDone,back}={}){
+  let n=0;const done={};const key='course_'+L.id;
+  const sec=(k,t,body,open)=>h('details',{class:'lsec','data-k':k,open:open?'':null},h('summary',{},h('span',{},h('span',{text:num(++n)}),h('span',{text:t}))),body);
+  D.activityStart&&D.activityStart('path','درس: '+L.title_ar);
+
+  /* text: listen first, then read */
+  const lines=L.text||[];let stop=false,playing=false;
+  const textBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
+  const play=h('button',{class:'btn',type:'button',text:'استمعي إلى النص',onclick:async()=>{
+    if(playing){stop=true;return}
+    playing=true;stop=false;play.textContent='إيقاف';
+    try{await D.playDialogue(lines.map(l=>({speaker:l.s||'-',gender:l.g||'',de:l.de})),{stop:()=>stop})}finally{playing=false;play.textContent='استمعي مرة أخرى'}}});
+  const show=h('button',{class:'btn ghost',type:'button',text:'أظهري النص',onclick:()=>{textBox.hidden=!textBox.hidden;show.textContent=textBox.hidden?'أظهري النص':'أخفي النص'}});
+
+  const chunks=(L.chunks||[]).filter(x=>x&&x.de);
+  const g=L.grammar_box||{};
+  const table=g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},
+    h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),
+    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr?h('td',{class:'ar',dir:'rtl',text:c}):h('td',{},deM('span',c)))))))):null;
+
+  const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
+  const testBox=h('div');
+  const test=D.exercisesBlock(clone(L.test),(sc)=>{
+    testBox.replaceChildren(result(sc,h('div',{class:'acts'},back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):null)));
+    D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
+  },{level,rule:(g.rules_ar||[])[0]||''});
+
+  area.replaceChildren(
+    h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{class:'why',style:'margin:0',text:title}),h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar}),de('p',L.title_de,''),
+      h('p',{style:'opacity:.85;margin-top:6px',text:L.context_ar||''})),
+      h('div',{},h('span',{class:'badge',text:level}),' ',h('span',{class:'badge',text:`${L.minutes||15} دقيقة`}))),
+    sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
+    sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
+      h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
+    sec('questions','أسئلة الفهم',D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص'},{text:lines.map(l=>l.de).join(' '),level})),
+    sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de)))),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل التعابير إلى ذاكرتي',onclick:e=>{let k=0;for(const x of chunks)if(D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined))k++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${k} ✓`}})))),
+    sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
+      h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
+      (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(unmark(x.de))))):null)),
+    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>{},{level,rule:(g.rules_ar||[])[0]||''})),
+    L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
+      h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),
+    L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},
+      h('button',{class:'btn',type:'button',text:'محادثة مكتوبة',onclick:()=>talk(L,key,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية',onclick:()=>talk(L,key,'live')})))):h('span'),
+    sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
+  area.scrollIntoView({block:'start'});
+}
+function talk(L,id,mode){
+  D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),`${L.talk.role_de} Wortschatz und Redemittel aus der Lektion: ${(L.chunks||[]).map(x=>x.de).join(' | ')}. Grammatik der Lektion: ${L.grammar}. ${L.talk.focus_de||''}`];
+  const sel=document.querySelector(mode==='chat'?'#topic':'#l-topic');
+  if(sel&&!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));if(sel)sel.value=id;
+  if(mode==='chat'){D.show('chat');D.startChat&&D.startChat()}else{D.show('live');D.liveStart&&D.liveStart()}
+}
+D.courseView=courseView;
+})();

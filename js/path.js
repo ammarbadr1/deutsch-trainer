@@ -77,8 +77,10 @@ function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();de
 
 function launch(unitId,step){
   const p=loadPath();const u=p.units.find(x=>x.id===unitId);if(!u)return;
-  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  const course=step==='lesson'&&D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);
+  if(!course&&!S.key){toast(D.failMsg({code:'no_key'}));return}
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;
+  if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.i+1} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.i+1} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='test'){unitTest(u,p);return}
   if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}

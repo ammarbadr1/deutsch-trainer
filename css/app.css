@@ -689,3 +689,11 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .sharebox{margin:10px 0}
 .sharewarn{padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .sharewarn ul{margin:6px 0 4px;padding-inline-start:20px}
+/* course lessons */
+.gtable-wrap{overflow-x:auto;margin:10px 0}
+.gtable{border-collapse:collapse;width:100%;font-size:16px}
+.gtable th,.gtable td{border:1px solid light-dark(#e5e1d8,#3a3a3a);padding:6px 10px;text-align:left}
+.gtable th{background:light-dark(#f4f1ea,#262626);font-weight:700}
+.gtable td.ar{text-align:right;font-size:14px}
+.course-text p{margin:0 0 8px}
+ul.goals li,ul.rules li{margin:4px 0}

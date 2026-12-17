@@ -1166,5 +1166,73 @@
  "مهمة كتابة": [
   "Writing task",
   "Schreibaufgabe"
+ ],
+ "ماذا ستتعلّمين": [
+  "What you will learn",
+  "Was du lernst"
+ ],
+ "استمعي إلى النص": [
+  "Listen to the text",
+  "Text anhören"
+ ],
+ "أظهري النص": [
+  "Show the text",
+  "Text zeigen"
+ ],
+ "أخفي النص": [
+  "Hide the text",
+  "Text ausblenden"
+ ],
+ "استمعي مرة أخرى": [
+  "Listen again",
+  "Noch einmal hören"
+ ],
+ "إيقاف": [
+  "Stop",
+  "Stopp"
+ ],
+ "استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.": [
+  "Listen first without reading, then answer the questions, then read the text.",
+  "Hör zuerst zu, ohne zu lesen, beantworte dann die Fragen und lies danach den Text."
+ ],
+ "التعابير والمفردات": [
+  "Expressions and vocabulary",
+  "Redemittel und Wortschatz"
+ ],
+ "القواعد من النص": [
+  "Grammar from the text",
+  "Grammatik aus dem Text"
+ ],
+ "اكتبي": [
+  "Write",
+  "Schreiben"
+ ],
+ "اكتبي ويصحّح لكِ المدرّب": [
+  "Write and get corrections",
+  "Schreiben und korrigieren lassen"
+ ],
+ "تحدّثي": [
+  "Speak",
+  "Sprechen"
+ ],
+ "محادثة مكتوبة": [
+  "Text chat",
+  "Schriftliches Gespräch"
+ ],
+ "مكالمة صوتية": [
+  "Voice call",
+  "Telefonat"
+ ],
+ "اختبار قصير": [
+  "Short test",
+  "Kurztest"
+ ],
+ "تحتاجين 60% لإكمال الدرس.": [
+  "You need 60% to complete the lesson.",
+  "Du brauchst 60 %, um die Lektion abzuschließen."
+ ],
+ "راجعي الدرس وحاولي مرة أخرى.": [
+  "Review the lesson and try again.",
+  "Wiederhole die Lektion und versuch es noch einmal."
  ]
 }
