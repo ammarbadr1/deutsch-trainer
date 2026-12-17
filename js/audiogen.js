@@ -14,7 +14,7 @@ const PACE={A1:'very slowly and very clearly, with short pauses between sentence
             A2:'slowly and clearly, for elementary learners',
             B1:'clearly, a little slower than normal conversation',
             B2:'at a natural pace',C1:'at a natural native pace',C2:'at a natural native pace, with natural intonation and nuance'};
-const PREF_MODELS=['gemini-2.5-pro-preview-tts','gemini-2.5-flash-preview-tts'];
+const PREF_MODELS=['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts']; /* Flash has a free tier; Pro needs billing */
 const GH_KEY='dt_gh_v1';
 
 /* ---------- same helpers as tools/tts-listening.mjs ---------- */
@@ -87,10 +87,12 @@ async function tts(it,stopped,say){
       const rate=+((a.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;
       const bin=atob(a.inlineData.data),pcm=new Int16Array(bin.length>>1);for(let i=0;i<pcm.length;i++)pcm[i]=(bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8)<<16>>16;
       return{pcm,rate}}
-    const body=(await r.text()).slice(0,300);
+    const body=await r.text();let msg=body.slice(0,300);try{msg=JSON.parse(body).error.message||msg}catch{}
+    if(r.status===429&&/limit:\s*0\b|free_tier/i.test(body)&&/limit:\s*0\b/.test(body))throw{code:'quota_model',message:`مفتاحكِ المجاني لا يتيح النموذج ${it.model}. اختاري gemini-2.5-flash-preview-tts من «النموذج» وأعيدي المحاولة.`};
     if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. تابعي غداً، وما وُلّد محفوظ.'};
-    if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,15*2**(attempt-1));say(`الخادم مشغول (${r.status})، أنتظر ${w} ثانية…`);await sleep(w*1000);continue}
-    throw{code:r.status===429?'quota':'net',message:`HTTP ${r.status}: ${body}`};
+    const hint=+((body.match(/"retryDelay":\s*"(\d+)/)||[])[1]||0);
+    if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,Math.max(hint+2,15*2**(attempt-1)));say(`الخادم يطلب الانتظار (${r.status})، أنتظر ${w} ثانية… السبب: ${msg.slice(0,120)}`);await sleep(w*1000);continue}
+    throw{code:r.status===429?'quota':'net',message:`HTTP ${r.status}: ${msg}`};
   }
 }
 /* loudness: scale to a peak of about -1.5 dBFS, then MP3 64 kb/s mono (same as the terminal tool) */
@@ -191,10 +193,10 @@ async function open(){
           const blob=await mp3(pcm,rate);
           await db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices:it.voices,seconds:Math.round(secs*10)/10,made:new Date().toISOString(),mp3:blob});made++;
           if(secs<words*.25)toast(`${it.title_ar}: المقطع أقصر من المتوقع، استمعي إليه`);
-        }catch(e){failed++;if(e&&e.code==='quota_day'){say(e.message);break}say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(todo.length>1)await sleep(3000)}
+        }catch(e){failed++;if(e&&(e.code==='quota_day'||e.code==='quota_model')){say(e.message);break}say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(todo.length>1)await sleep(3000)}
         await draw();if(i<todo.length-1&&!stop)await sleep((+delay.value||0)*1000);
       }
-      if(!/حدّ اليوم/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
+      if(!/حدّ اليوم|لا يتيح النموذج/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
     }finally{busy=false;runBtn.hidden=false;stopBtn.hidden=true}
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
