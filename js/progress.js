@@ -19,12 +19,12 @@ function enhance(el){
   if(el.closest('#log')&&!D.askLive.n)return; // the coach's short «يكتب …» bubble: no bar unless Gemini is busy
   const bar=h('i',{style:'width:2%'}),prog=h('span',{class:'prog',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-label':'التقدّم'},bar);
   const meta=h('span',{class:'prog-meta','aria-live':'polite'}),note=h('span',{class:'prog-note'});
-  el.append(prog,meta,note);
+  el.classList.add('has-prog');el.prepend(h('span',{class:'prog-spin','aria-hidden':'true'}));el.append(prog,meta,note);
   const t0=performance.now();let lastNote='';
   const tick=()=>{
     if(!el.isConnected){live.delete(tick);return}
     const s=(performance.now()-t0)/1000/(D.progressClock||1),expect=+el.dataset.expect||(D.askLive.video?45:14);
-    const p=Math.min(95,Math.round((1-Math.exp(-s/expect))*100));bar.style.width=p+'%';prog.setAttribute('aria-valuenow',String(p));
+    const p=Math.min(95,Math.max(6,Math.round(6+(1-Math.exp(-s/expect))*89)));bar.style.width=p+'%';prog.setAttribute('aria-valuenow',String(p));
     const st=stageText(D.askLive);meta.textContent=[st,s>=2?`منذ ${Math.floor(s)} ث`:''].filter(Boolean).join(' · ');
     const n=s>=60?'يأخذ هذا وقتاً أطول من المعتاد، لكن الطلب ما زال قائماً. سأخبركِ إن توقّف.':s>=20?'ما زلت أعمل؛ الفيديوهات والنصوص الطويلة تحتاج وقتاً.':'';
     if(n!==lastNote){note.textContent=n;lastNote=n}
