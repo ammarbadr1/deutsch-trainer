@@ -268,7 +268,16 @@ const isPublic=src=>!!src.url&&(src.type==='youtube'||src.type==='web'||src.type
 async function textKey(text,part){const t=String(text||'').replace(/\s+/g,' ').trim();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
   return 'txt:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')+'|'+part+LK()}
 /* a lesson from a pasted text or a file is private; it is shared only after an explicit tap and a warning.
-   The shared copy is generated again without the learner's name or details. */
+   The lesson is shared as it is (no Gemini request); the learner's name is removed first. */
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function scrubNames(v,names){
+  if(typeof v==='string'){let s=v;for(const n of names){const w=reEsc(n),B='(?<![\\p{L}\\p{M}])',E='(?![\\p{L}\\p{M}])';
+      s=s.replace(new RegExp(`يا\\s+${w}${E}\\s*[,،!]?\\s*`,'gu'),'')
+        .replace(new RegExp(`\\s*[,،]\\s*${B}${w}${E}(?=\\s*[!?.,:;؟،؛]|\\s*$)`,'gu'),'')
+        .replace(new RegExp(`${B}${w}${E}\\s*[,،]\\s*`,'gu'),'')
+        .replace(new RegExp(`${B}${w}(s?)${E}`,'gu'),(m,g)=>(/[\u0600-\u06FF]/.test(n)?'سامي':'Kim')+g)}
+    return s.replace(/ {2,}/g,' ').replace(/ ([.!?؟،,])/g,'$1')}
+  return JSON.parse(JSON.stringify(v),(k,x)=>typeof x==='string'?scrubNames(x,names):x)}
 function shareBox(l){
   if(l.url||l.shared||!(D.shared&&D.shared.enabled()))return null;
   const box=h('div',{class:'sharebox'});
@@ -279,15 +288,16 @@ function shareBox(l){
     h('b',{text:'قبل المشاركة'}),
     h('ul',{},h('li',{text:'شاركي فقط إذا كان النص لا يحتوي معلومات شخصية، مثل رسالة من Jobcenter أو بريد عمل أو تقرير طبي.'}),
       h('li',{text:'ولا تشاركي نصاً من كتاب محمي بحقوق النشر.'}),
-      h('li',{text:'سأجهّز نسخة عامة من الدرس بلا اسمكِ أو تفاصيلكِ (طلب واحد إلى Gemini). يراها كل المستخدمين، ولا يمكن حذفها من التطبيق.'})),
+      h('li',{text:'سيُنشر درسكِ كما هو بعد حذف اسمكِ منه. راجعي أمثلته وتمارينه: إن ذكرت عملكِ أو حياتكِ فلا تشاركيه.'}),
+      h('li',{text:'يراه كل المستخدمين، ولا يمكن حذفه من التطبيق.'})),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'نعم، شاركيه',onclick:go}),h('button',{class:'btn ghost',type:'button',text:'إلغاء',onclick:start}))))}
   async function go(){
-    if(!S.key){toast(D.failMsg({code:'no_key'}));return}
-    box.replaceChildren(h('div',{class:'typing',text:'أجهّز النسخة العامة من الدرس…'}));
-    try{const src=l.srcKey?await idb.get(l.srcKey):null;const text=src&&src.parts?src.parts[l.part]:l.excerpt;
-      if(!text||text.split(/\s+/).length<20)throw{code:'src',message:'النص الأصلي غير محفوظ على هذا الجهاز'};
-      const lesson=await makeLesson({type:l.type,title:'',text,lang:l.lang},true);const fp=await textKey(text,l.part);
-      const id=await D.shared.put('learn',fp,l.level,{type:l.type,title:lesson.title_de||lesson.title_ar||'',url:'',seg:'',part:l.part,partCount:l.partCount,lang:l.lang,lesson,fp},{title:lesson.title_ar||lesson.title_de||''});
+    box.replaceChildren(h('div',{class:'typing',text:'أشارك الدرس…'}));
+    try{const src=l.srcKey?await idb.get(l.srcKey):null;const text=(src&&src.parts?src.parts[l.part]:l.excerpt)||l.lesson.adapted_text_de||'';
+      if(!l.lesson||!l.lesson.adapted_text_de)throw{code:'src',message:'الدرس غير مكتمل'};
+      const p=D.P(),names=[...new Set([D.nameAr(),D.nameLat(),p.name].map(x=>String(x||'').trim()).filter(x=>x.length>=2))].sort((a,b)=>b.length-a.length);
+      const lesson=scrubNames(l.lesson,names);const fp=await textKey(text,l.part);
+      const id=await D.shared.put('learn',fp,l.level,{type:l.type,title:lesson.title_de||lesson.title_ar||'',url:'',seg:'',part:l.part,partCount:l.partCount,lang:l.lang,lesson,fp,g:p.gender==='f'?'f':'m'},{title:lesson.title_ar||lesson.title_de||''});
       if(!id)throw{code:'src',message:'الدرس أكبر من حدّ مكتبة المجتمع'};
       const ls=lessons();const x=ls.find(y=>y.id===l.id);if(x){x.sharedOwn=id;x.fp=fp;saveLessons(ls)}l.sharedOwn=id;l.fp=fp;done();toast('أُضيف الدرس إلى مكتبة المجتمع');
     }catch(e){box.replaceChildren(h('p',{class:'why',text:'تعذّرت المشاركة: '+D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'حاولي مرة أخرى',onclick:go})))}

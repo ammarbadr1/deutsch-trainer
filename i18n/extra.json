@@ -1118,5 +1118,21 @@
  "تعذّرت المشاركة: {0}": [
   "Sharing failed: {0}",
   "Teilen fehlgeschlagen: {0}"
+ ],
+ "سيُنشر درسكِ كما هو بعد حذف اسمكِ منه. راجعي أمثلته وتمارينه: إن ذكرت عملكِ أو حياتكِ فلا تشاركيه.": [
+  "Your lesson is published as it is, with your name removed. Check its examples and exercises: if they mention your work or your life, don't share it.",
+  "Deine Lektion wird so veröffentlicht, wie sie ist, nur ohne deinen Namen. Prüf die Beispiele und Übungen: Wenn sie deine Arbeit oder dein Leben erwähnen, teile sie nicht."
+ ],
+ "يراه كل المستخدمين، ولا يمكن حذفه من التطبيق.": [
+  "All users will see it, and it can't be deleted from the app.",
+  "Alle Nutzer sehen sie, und sie kann in der App nicht gelöscht werden."
+ ],
+ "أشارك الدرس…": [
+  "Sharing the lesson…",
+  "Lektion wird geteilt…"
+ ],
+ "الدرس غير مكتمل": [
+  "The lesson is incomplete",
+  "Die Lektion ist unvollständig"
  ]
 }
