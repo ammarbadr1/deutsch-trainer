@@ -286,7 +286,7 @@ D.COURSE.A1=[
  write:{situation_ar:'اكتبي 4 إلى 5 جمل عن الأكل والشرب: ماذا تحبين، وماذا لا تحبين؟',situation_de:'Was isst und trinkst du gern? Was nicht?',points_de:['Ich trinke gern … / Ich trinke keinen …','Ich esse kein … / keine …','… ist nicht gut für mich.','Heute habe ich keinen Hunger / keine Zeit.']},
  talk:{task_ar:'أنتِ في مقهى. اطلبي شيئاً، وقولي ما لا تريدين، وقولي بلطف إن هناك مشكلة.',role_de:'Du bist Kellner in einem Café. Mach Vorschläge (Kaffee mit Milch? Kuchen mit Sahne?). Bring dann etwas Falsches oder etwas Kaltes, damit die Lernerin mit nicht und kein reagiert. Sprich sehr einfach (A1), kurze Sätze.',focus_de:'Achte auf kein / keine / keinen vor Nomen und nicht bei Verben und Adjektiven.'},
  test:[G(NEG,'Ich trinke ___ Kaffee.','keinen','','Kaffee مذكّر في Akkusativ.'),G(NEG,'Das Zimmer ist ___ groß.','nicht'),
-  M(CH,'Samira hat ___ Kinder.',['keine','kein','nicht'],0),G(NEG,'Ich wohne ___ in Mitte.','nicht'),M(CH,'Hast du ___ Kuli?',['keinen','keine','nicht'],0)]}
+  M(CH,'Frau Becker hat ___ Kinder.',['keine','kein','nicht'],0),G(NEG,'Ich wohne ___ in Mitte.','nicht'),M(CH,'Hast du ___ Kuli?',['keinen','keine','nicht'],0)]}
 ];
 
 /* listening for each unit (the path's «استماع» step): new situation, same grammar, DTZ-style questions */
