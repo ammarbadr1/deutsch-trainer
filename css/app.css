@@ -652,3 +652,13 @@ html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 .typing .prog-note{display:block;font-size:13px;margin-top:2px}
 .typing .prog-note:empty{display:none}
 @media (prefers-reduced-motion:reduce){.typing .prog>i{transition:none}}
+
+/* waiting states: an unmistakable box (progress.js) */
+.typing.has-prog{display:block;padding:14px 16px;border:1px solid light-dark(#ddd6fe,#4c3a8a);border-radius:14px;background:light-dark(#f5f3ff,#1e1633);color:inherit;font-size:16px;font-weight:600;max-width:520px}
+.typing .prog-spin{display:inline-block;width:16px;height:16px;margin-inline-end:8px;vertical-align:-3px;border:2.5px solid light-dark(#c4b5fd,#5b4a8f);border-top-color:light-dark(#6d28d9,#c4b5fd);border-radius:50%;animation:dt-spin .9s linear infinite}
+.typing.has-prog .prog{height:8px;border-radius:4px}
+.typing.has-prog .prog>i{background-color:light-dark(#6d28d9,#a78bfa);background-image:linear-gradient(45deg,rgba(255,255,255,.28) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.28) 75%,transparent 75%);background-size:16px 16px;animation:dt-stripes 1s linear infinite}
+.typing.has-prog .prog-meta,.typing.has-prog .prog-note{font-weight:400}
+@keyframes dt-spin{to{transform:rotate(360deg)}}
+@keyframes dt-stripes{to{background-position:16px 0}}
+@media (prefers-reduced-motion:reduce){.typing .prog-spin,.typing.has-prog .prog>i{animation:none}}
