@@ -47,8 +47,9 @@ function enrich(words){
     for(const w0 of words.slice(0,20)){
       const ss=await senses(w0.de).catch(()=>[]);const first=ss.find(x=>x.ar)||ss[0]||{};
       const patch={def:w0.def||first.de||'',ex:w0.ex||first.ex||'',pl:first.pl||''};
-      if(S.key&&w0.src&&w0.src.ctx&&Date.now()-failedAt>15*60e3)batch.push({w:w0,ss,patch});
-      else if(S.key&&w0.src&&w0.src.ctx)upd(w0.id,patch);
+      // Gemini only for words the dictionary does not have
+      if(S.key&&!ss.length&&w0.src&&w0.src.ctx&&Date.now()-failedAt>15*60e3)batch.push({w:w0,ss,patch});
+      else if(S.key&&!ss.length&&w0.src&&w0.src.ctx)upd(w0.id,patch);
       else upd(w0.id,{...patch,enriched:1});
     }
     if(!batch.length)return;

@@ -669,8 +669,10 @@ function remember(k,de0,ar){const cache=store.get('dt_lookups_v1',{});cache[k]={
    particle and particle+verb must be a dictionary verb, so «Ich warte auf dich» stays «warten». All local, no Gemini. */
 const SEP_PARTS=new Set('ab an auf aus bei dabei dagegen dazu durch ein empor entgegen fern fest fort frei her herab heran herauf heraus herbei herein herüber herum herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinweg hinzu kennen los mit nach nieder statt teil um vor voran voraus vorbei weg weiter wieder zu zurecht zurück zusammen übrig'.split(' '));
 const isVerbPart=p=>p.pos!=='Adverb'&&/verb$/i.test(p.pos||'');
+const IRR=(()=>{const m={};for(const[l,fs]of Object.entries({"sein": "bin bist ist sind seid war warst waren wart gewesen sei", "haben": "habe hast hat habt hatte hattest hatten hattet gehabt", "werden": "werde wirst wird werdet wurde wurdest wurden wurdet geworden", "können": "kann kannst könnt konnte konntest konnten gekonnt", "müssen": "muss musst müsst musste musstest mussten", "dürfen": "darf darfst dürft durfte durften", "wollen": "will willst wollt wollte wollten", "sollen": "soll sollst sollt sollte sollten", "mögen": "mag magst mögt mochte mochten möchte möchtest möchten", "wissen": "weiß weißt wisst wusste wussten gewusst", "gehen": "ging gingen gegangen", "kommen": "kam kamen gekommen", "sehen": "sieht siehst sah sahen gesehen", "geben": "gibt gibst gab gaben gegeben", "nehmen": "nimmt nimmst nahm nahmen genommen", "essen": "isst aß aßen gegessen", "fahren": "fährt fährst fuhr fuhren gefahren", "lesen": "liest las lasen gelesen", "sprechen": "spricht sprichst sprach sprachen gesprochen", "helfen": "hilft hilfst half halfen geholfen", "schlafen": "schläft schläfst schlief schliefen", "laufen": "läuft läufst lief liefen gelaufen", "tun": "tue tust tut tat taten getan", "bringen": "brachte brachten gebracht", "denken": "dachte dachten gedacht", "finden": "fand fanden gefunden", "bleiben": "blieb blieben geblieben", "schreiben": "schrieb schrieben geschrieben", "trinken": "trank tranken getrunken", "stehen": "stand standen gestanden", "sitzen": "saß saßen gesessen", "liegen": "lag lagen gelegen"}))for(const f of fs.split(' '))m[f]=l;return m})(); // common irregular forms → infinitive, so the dictionary answers without Gemini
 async function verbLemmas(t,ko){ // infinitives a form can belong to: the form index, else regular endings (warte → warten)
   const w=t.toLowerCase(),out=[];
+  if(IRR[w])out.push(IRR[w]);
   for(const e of await ko.d.lookup(w))if((e.parts||[]).some(isVerbPart)){const l=String(e.word||'').toLowerCase();if(!out.includes(l))out.push(l)}
   for(const c of[w+'n',w.replace(/(est|st|et|t|e|en|n)$/,'')+'en'])if(c.length>3&&!out.includes(c)&&(await ko.d.lookup(c)).some(e=>String(e.word||'').toLowerCase()===c&&(e.parts||[]).some(isVerbPart)))out.push(c);
   return out;
@@ -709,7 +711,7 @@ async function lookup(word,context,at){
        Arabic meaning, are skipped so the meaning comes from her sentence instead (Gemini). */
     const inSentence=String(context||'').trim().split(/\s+/).length>=3;
     const fit=entries.filter(e=>!(inSentence&&wrongCase(e,word))&&hasArabic(e));
-    if(!fit.length&&inSentence&&!S.key&&/^[a-zäöüß]/.test(word))for(const lem of await verbLemmas(word,ko)){ // no Gemini: «warte» → warten (a guess; with a key Gemini reads the sentence)
+    if(!fit.length&&inSentence&&/^[a-zäöüß]/.test(word))for(const lem of await verbLemmas(word,ko)){ // «warte» → warten: the dictionary first, Gemini only for words it does not have
       const es=(await ko.d.lookup(lem)).filter(e=>String(e.word||'').toLowerCase()===lem&&hasArabic(e)&&(e.parts||[]).some(isVerbPart));if(es.length){fit.push(...es.map(e=>orderParts(e,lem)));break}}
     if(fit.length||!S.key)entries=fit.length?fit:entries;else entries=[];
     if(entries.length){const e=entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||'');return{kind:'ko',entries,word}}}catch{}}
@@ -797,14 +799,9 @@ function koView(res,context,close){
     box.append(ph);
   }
   const first=res.entries[0],fp=(first.parts||[])[0]||{};
-  const which=allSenses.length>1&&context&&S.key?h('button',{class:'btn ghost',type:'button',text:'أيّ معنى هنا؟',onclick:async ev=>{
-    const b=ev.currentTarget;b.disabled=true;b.textContent='…';
-    try{const r=await D.ask(`Satz: "${context}". Welche Bedeutung hat "${res.word}" in diesem Satz? Bedeutungen:\n${allSenses.map((x,i)=>`${i}: ${x.s.de||''} | ${x.s.ar||''}`).join('\n')}\nGib NUR JSON: {"index":0,"why_ar":"kurz auf Arabisch"}`,{temp:0});
-      const x=allSenses[+r.index];if(x){x.li.classList.add('hit','show');x.li.scrollIntoView({block:'center'});b.replaceWith(h('p',{class:'tip',text:'المعنى في جملتكِ: '+(x.s.ar||'')+(r.why_ar?' — '+r.why_ar:'')}))}else{b.textContent='لم أحدّد المعنى'}}
-    catch(err){b.disabled=false;b.textContent='أيّ معنى هنا؟';toast(D.failMsg(err))}}}):null;
   return h('div',{},h('div',{class:'sheet-top'},de('h3',headOf(first,fp),D.gcls(headOf(first,fp),fp.pos==='Substantiv'?fp.genus:'').trim()),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     res.word.toLowerCase()!==first.word.toLowerCase()?h('p',{class:'why',text:`«${res.word}» صيغة من «${first.word}»`}):null,
-    which,box,
+    box,
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(first.word)}}),D.wordHasSource(first.word)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(first.word)}}):null),
     h('p',{class:'hint',text:`المصدر: ${ko&&ko.title||'معجم DE-DE-AR'} · Wiktionary contributors، CC BY-SA 4.0. قد تحتوي بعض الترجمات على أخطاء.`}));
 }
