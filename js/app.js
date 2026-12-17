@@ -24,6 +24,8 @@ function pill(){
 }
 function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 D.goBack=goBack;
+const HUBS={"today": ["today"], "learn": ["path", "learn", "stories", "grammar"], "practice": ["chat", "live", "skills", "pron", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
+const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
   if(curView&&curView!==v){
@@ -34,6 +36,9 @@ function show(v,sub,opt={}){
   curView=v;
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
   revealTab();
+  {const hub=hubOf(v);document.body.dataset.hub=hub||'none';
+   for(const b of document.querySelectorAll('.bnav [data-hubgo]')){const on=b.dataset.hubgo===hub;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+   if(hub){const last=store.get('dt_hublast_v1',{});last[hub]=v;store.set('dt_hublast_v1',last)}}
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
   if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
@@ -55,6 +60,9 @@ function show(v,sub,opt={}){
 }
 D.show=show;
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v,undefined,{user:true}));
+/* main sections: a tap opens the section's last screen; a second tap returns to its first screen */
+for(const b of document.querySelectorAll('.bnav [data-hubgo]'))b.addEventListener('click',()=>{const hb=b.dataset.hubgo,H=HUBS[hb],last=store.get('dt_hublast_v1',{})[hb];
+  show(H.includes(curView)?H[0]:(last&&H.includes(last)?last:H[0]),undefined,{user:true})});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
 
 /* =================== today =================== */
@@ -101,20 +109,19 @@ function renderToday(){
   if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
   // plan + challenges
   renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
-  // skills
-  const sb=$('#t-skills');sb.replaceChildren();
-  if(D.compSummary)for(const x of D.compSummary())sb.append(h('div',{class:'sk',role:'button',tabindex:'0',onclick:()=>show('progress','comp')},h('div',{class:'top'},x.t,h('span',{class:'de',text:x.fmt})),h('div',{class:'bar cefrbar'},h('i',{style:`width:${x.theta/6*100}%;opacity:${.45+.55*x.conf}`}))));
-  // xp
-  const r=D.rank();$('#t-xp').textContent=S.xp;$('#t-rank').textContent=r.name;
-  $('#t-xpbar').style.width=r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%';
-  $('#t-xpnext').textContent=r.next?`${r.next[0]-S.xp} نقطة حتى «${r.next[1]}»`:'وصلتِ إلى أعلى رتبة!';
-  // badges
-  $('#t-badges').replaceChildren(...D.BADGES.map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
-  // week
-  const wk=$('#t-week');wk.replaceChildren();let max=goal;
+}
+/* points, rank, badges and the last 7 days: shown in «تقدّمي ← إنجازاتي» */
+function renderStats(box){
+  const p=D.P(),goal=+p.goal||10,r=D.rank();
+  const xp=h('div',{class:'xp'},h('div',{},h('b',{text:String(S.xp)}),' نقطة · ',h('span',{text:r.name})),h('div',{class:'bar'},h('i',{style:'width:'+(r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%')})),
+    h('p',{class:'hint',text:r.next?`${r.next[0]-S.xp} نقطة حتى «${r.next[1]}»`:'وصلتِ إلى أعلى رتبة!'}));
+  const badges=h('div',{class:'badges'},...D.BADGES.map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
+  const wk=h('div',{class:'week'});let max=goal;
   const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.sent||0}});
   for(const x of days){const dt=new Date(x.k+'T12:00');wk.append(h('div',{class:'day'},h('small',{text:x.v?Math.round(x.v):''}),h('i',{class:x.s>=goal?'goal':x.v?'on':'',style:`height:${Math.max(3,x.v/max*100)}%`}),h('span',{text:x.k===today()?'اليوم':DAYN[dt.getDay()]})))}
+  box.append(h('h3',{text:'نقاطي ورتبتي',style:'margin:16px 0 6px'}),xp,h('h3',{text:'آخر 7 أيام',style:'margin:16px 0 6px'}),wk,h('h3',{text:'أوسمتي',style:'margin:16px 0 6px'}),badges);
 }
+D.renderStats=renderStats;
 /* the two main ways in: the next step of the path, and a lesson from any video or text */
 function renderNext(){
   const box=$('#t-next');if(!box)return;
@@ -187,9 +194,7 @@ function renderOnb(){
     const NEEDS=[['Sprechen','التحدّث بثقة'],['Hören','فهم ما أسمعه'],['Lesen','قراءة الرسائل والنصوص'],['Schreiben','كتابة الرسائل'],['Grammatik','القواعد'],['Wortschatz','المفردات'],['Aussprache','النطق']];
     x.needs=x.needs||[];const grid=h('div',{class:'goals'});
     for(const[v,t]of NEEDS)grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.needs.includes(v)),onclick:()=>{x.needs=x.needs.includes(v)?x.needs.filter(i=>i!==v):[...x.needs,v];renderOnb()}},h('b',{text:t}),h('span',{class:'de',text:v})));
-    body.append(grid,h('h2',{text:'كم دقيقة يمكنكِ التدرّب يومياً؟',style:'font-size:20px;margin-top:16px'}));
-    const row=h('div',{class:'acts'});for(const n of[10,15,20,30,45])row.append(h('button',{class:'mini',type:'button','aria-pressed':String(+x.mins===n),text:n+' دقيقة',onclick:()=>{x.mins=n;renderOnb()}}));
-    body.append(row,h('p',{class:'why',text:'حتى 10 دقائق يومياً تصنع فرقاً كبيراً إذا كانت كل يوم.',style:'margin-top:8px'}));
+    body.append(grid);
   }
   if(onb.step===3){
     body.append(h('h2',{text:'ما مستواكِ الحالي تقريباً؟'}));
@@ -205,7 +210,7 @@ function renderOnb(){
     const gs=x.goals.map(id=>GOALS.find(g=>g.id===id).t);
     body.append(h('h2',{text:`جاهزة يا ${onbName(x)||'صديقتي'}!`}),
       h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
-      h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}${x.mins?' · '+D.n(x.mins,'daqiqa')+' يومياً':''}.`}));
+      h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}.`}));
     if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'خذيه من aistudio.google.com/apikey والصقيه هنا (يُحفظ في جهازكِ فقط):'}),
       h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza…',autocomplete:'off',spellcheck:'false'})));
   }
@@ -565,7 +570,7 @@ function bookTab(b){
 }
 for(const x of document.querySelectorAll('[data-b]'))x.addEventListener('click',()=>bookTab(x.dataset.b));
 for(const b of document.querySelectorAll('#filters button'))b.addEventListener('click',()=>{bfilter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);renderBook()});
-function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;$('#n-review').textContent=dueCards().length;$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
+function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;{const n=dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);

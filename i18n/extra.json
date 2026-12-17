@@ -1002,5 +1002,77 @@
  "8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.": [
   "8 units per level: grammar, conversation, listening, reading and writing.",
   "8 Einheiten pro Niveau: Grammatik, Gespräch, Hören, Lesen und Schreiben."
+ ],
+ "أتعلّم": [
+  "Learn",
+  "Lernen"
+ ],
+ "أتدرّب": [
+  "Practice",
+  "Üben"
+ ],
+ "أراجع": [
+  "Review",
+  "Wiederholen"
+ ],
+ "أقسام فرعية": [
+  "Sub-sections",
+  "Unterbereiche"
+ ],
+ "ابحثي في المعجم": [
+  "Search the dictionary",
+  "Im Wörterbuch suchen"
+ ],
+ "حسابي": [
+  "My account",
+  "Mein Konto"
+ ],
+ "التعلّم": [
+  "Learning",
+  "Lernen"
+ ],
+ "الصوت وهدف اليوم": [
+  "Voice and daily goal",
+  "Stimme und Tagesziel"
+ ],
+ "نماذج Gemini": [
+  "Gemini models",
+  "Gemini-Modelle"
+ ],
+ "إعدادات متقدّمة": [
+  "Advanced settings",
+  "Erweiterte Einstellungen"
+ ],
+ "النماذج، مصدر المعجم، مكتبة المجتمع": [
+  "Models, dictionary source, community library",
+  "Modelle, Wörterbuchquelle, Community-Bibliothek"
+ ],
+ "مستواي": [
+  "My level",
+  "Mein Niveau"
+ ],
+ "إنجازاتي": [
+  "My achievements",
+  "Meine Erfolge"
+ ],
+ "نقاطي ورتبتي": [
+  "My points and rank",
+  "Meine Punkte und mein Rang"
+ ],
+ "مراجعة الكلمات": [
+  "Word review",
+  "Wörter wiederholen"
+ ],
+ "تمرين الأخطاء": [
+  "Mistake practice",
+  "Fehler üben"
+ ],
+ "تمرين الشبكة": [
+  "Network practice",
+  "Netz-Übung"
+ ],
+ "المستوى (يتكيّف تلقائياً مع أدائكِ)": [
+  "Level (adapts automatically to your performance)",
+  "Niveau (passt sich automatisch deiner Leistung an)"
  ]
 }

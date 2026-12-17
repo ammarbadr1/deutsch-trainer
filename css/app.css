@@ -635,3 +635,53 @@ html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
 /* the back pill never covers what is being typed, and the page can scroll past it */
 body:has(#backpill:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body:has(:is(input,textarea,select):focus) #backpill{display:none}
+.unit.locked{padding:10px 14px}.unit.locked .g{margin-bottom:0}
+
+/* main sections: bottom bar on phones, a row above the sub-tabs on wide screens */
+.bnav{display:flex;gap:6px;margin-top:10px}
+.bnav button{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 12px;border:1px solid var(--line);border-radius:24px;background:none;color:var(--mut);font-weight:700;font-size:16px}
+.bnav svg{width:22px;height:22px;flex:none}
+.bnav button.on{background:var(--gold);color:var(--gink);border-color:var(--gold)}
+.bnav .bn{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:light-dark(#fff,#151515);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+/* the sub-tabs show only the screens of the current section */
+body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=practice] .tabs button:not([data-hub=practice]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
+body[data-hub=today] .tabs,body[data-hub=progress] .tabs,body[data-hub=none] .tabs{display:none}
+@media (max-width:899px){
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:0;max-width:none;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+    padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));box-shadow:0 -2px 12px rgb(0 0 0 / .06)}
+  .bnav button{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:6px 2px;border:0;border-radius:14px;font-size:13px;font-weight:600;line-height:1.2}
+  .bnav svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:14px}
+  .bnav button.on{background:none;color:var(--ink)}
+  .bnav button.on svg{background:var(--gold);color:var(--gink)}
+  .bnav .bn{position:absolute;top:2px;inset-inline-start:calc(50% + 8px)}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body:has(#backpill:not([hidden])){padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:has(#backpill:not([hidden])) .toast{bottom:calc(144px + env(safe-area-inset-bottom))}
+  #backpill{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tabs{gap:4px;padding-block:6px}
+  .tabs button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;border-bottom-width:1px}
+  .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tabs .n{background:transparent;color:inherit}
+}
+@media (max-width:899px) and (orientation:landscape) and (max-height:500px){
+  .bnav button{min-height:48px;flex-direction:row;gap:6px}
+  .bnav svg{padding:2px 6px}
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+}
+/* dictionary: a labelled search button instead of a bare icon */
+.gear.dictbtn{width:auto;border-radius:24px;padding:0 16px 0 14px;display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:16px}
+.gear.dictbtn svg{width:20px;height:20px}
+.gear.dictbtn .ln{display:none}
+@media (max-width:560px){.gear.dictbtn .lw{display:none}.gear.dictbtn .ln{display:inline}.gear.dictbtn{padding:0 12px}}
+/* settings: three groups, the technical ones folded */
+.sgrp{margin:22px 0 8px}.sgrp:first-of-type{margin-top:4px}
+details.adv{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+details.adv>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;font-size:18px}
+details.adv>summary .hint{margin:0;font-weight:400}
+@media (max-width:899px){
+  .composer{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .band{padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom-width:4px}
+  .band h1{font-size:24px}
+  .band .tag{font-size:13px}
+}

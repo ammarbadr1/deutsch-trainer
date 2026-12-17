@@ -169,7 +169,7 @@ function settingsCard(){
       const step=e.stage==='auth'?'تسجيل الدخول':e.stage==='list'?'قراءة المكتبة':'الاتصال';
       st.replaceChildren(h('b',{text:`فشل ${step} (${e.status||''})`}),h('br'),h('span',{text:fbHint(e)}),h('br'),h('code',{dir:'ltr',style:'font-size:12px;word-break:break-all',text:e.fbmsg||e.message}))}}});
   const off=h('label',{class:'acts',style:'align-items:center;margin:6px 0'},h('input',{type:'checkbox',checked:S.prefs.shareOff?null:'',onchange:ev=>{D.savePrefs({shareOff:!ev.target.checked});settingsCard()}}),h('span',{text:'استخدام مكتبة المجتمع والمشاركة فيها'}));
-  card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع (صفر ضياع)'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
+  card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
     c?off:null,c?h('div',{class:'acts'},test):null,h('p',{class:'why',style:'margin:4px 0 0',text:savedLine()}),
     BUILTIN&&!S.prefs.fb?null:h('details',{},h('summary',{text:'إعدادات Firebase (للمشرف)'}),ta,h('div',{class:'acts'},save)));
 }

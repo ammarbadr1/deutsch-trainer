@@ -66,7 +66,7 @@ function pathShow(){
   p.units.forEach((u,i)=>{
     const unlocked=i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
     const steps=h('div',{class:'stepsrow'},p.order.map(s=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(isCur&&nextStep(u,p)===s?' next':''),disabled:!unlocked,text:(u.done[s]?'✓ ':'')+STEP_AR[s]+(u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?` ${u.scores[s]}%`:''),onclick:()=>launch(u.id,s)})));
-    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),steps,
+    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
   if(!cu)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
@@ -415,6 +415,7 @@ function chalView(){
   const a=$('#g-area');a.replaceChildren(h('h3',{text:'تحديات اليوم',style:'margin:0'}),h('div',{class:'chal',id:'g-day'}),h('h3',{text:'تحديات الأسبوع',style:'margin:8px 0 0'}),h('div',{class:'chal',id:'g-week'}),
     h('p',{class:'why',text:'التحديات مبنية على تعلّم حقيقي (جمل صحيحة، نتائج جيدة، أخطاء أتقنتِها) وليس على عدد النقرات. تتجدّد يومياً وكل يوم إثنين.'}));
   D.renderChallenges($('#g-day'),'day');D.renderChallenges($('#g-week'),'week');
+  D.renderStats&&D.renderStats(a);
 }
 
 /* friends: share codes, no server */
