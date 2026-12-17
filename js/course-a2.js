@@ -103,11 +103,11 @@ D.COURSE.A2=[
   G(FILL,'Das Bild hängt an ___ Wand.','der','','die Wand، والصورة معلّقة في مكانها.'),
   G(FILL,'Ich lege das Buch ___ Regal.','ins/in das','in + das','legen = حركة، وdas Regal.'),
   M(CH,'Wo ist die Katze? — Unter ___ Bett.',['dem','das','den'],0,'Wo? → Dativ، وdas Bett.'),
-  G(FILL,'Wohin gehst du? — In ___ Küche.','die','','Wohin? → Akkusativ، وdie Küche.')],
+  G(FILL,'Wohin gehst du? — In ___ Küche.','die','','Wohin? → Akkusativ، وKüche كلمة مؤنثة.')],
  write:{situation_ar:'صفي غرفتكِ في 4 إلى 5 جمل: ماذا يوجد فيها وأين؟',situation_de:'Beschreib dein Zimmer: Was steht, liegt oder hängt wo?',points_de:['das Bett','der Tisch','ein Bild','deine Lieblingssache']},
  talk:{task_ar:'صديقتكِ تساعدكِ في الانتقال وتسألكِ أين تضع الأشياء. أجيبي بحروف الجر.',role_de:'Du bist eine Freundin und hilfst der Lernerin beim Umzug. Frag immer wieder: Wohin stellen/legen/hängen wir …? Wo ist eigentlich …?',focus_de:'Achte auf Wohin + Akkusativ und Wo + Dativ.'},
  test:[G(FILL,'Der Karton steht in ___ Küche.','der'),M(CH,'Wohin legst du den Schlüssel? — Auf ___ Tisch.',['den','dem','der'],0),
-  M(CH,'Das Sofa ___ im Wohnzimmer.',['steht','stellt','stellen'],0),G(FILL,'Ich hänge die Jacke in ___ Schrank.','den'),M(CH,'Wo bist du? — ___ Flur.',['Im','In den','Ins'],0)]},
+  M(CH,'Das Sofa ___ im Wohnzimmer.',['steht','stellt','stellen'],0),G(FILL,'Ich hänge die Jacke in ___ Schrank.','den'),G(FILL,'Wo bist du? — ___ Flur.','Im/In dem')]},
 
 /* ---------- 4. weil / dass ---------- */
 {id:'a2-4',grammar:'Nebensätze mit weil und dass',minutes:15,
@@ -139,7 +139,7 @@ D.COURSE.A2=[
  write:{situation_ar:'اكتبي 4 جمل: لماذا تتعلّمين الألمانية، وما المهم بالنسبة لكِ؟ استعملي weil وdass.',situation_de:'Warum lernst du Deutsch? Was ist dir wichtig?',points_de:['Ich lerne Deutsch, weil …','Ich glaube, dass …','Es ist wichtig, dass …','Ich weiß, dass …']},
  talk:{task_ar:'Herr Wagner يجري معكِ مقابلة عمل قصيرة ويسأل «لماذا؟». أجيبي بجمل فيها weil.',role_de:'Du bist Herr Wagner und führst ein kurzes Vorstellungsgespräch für eine Stelle, die zur Lernerin passt. Frag oft «Warum …?» und «Was denken Sie, …?».',focus_de:'Erwarte Antworten mit weil und dass, Verb am Ende.'},
  test:[M(CH,'Warum bist du müde? — ___ ich schlecht geschlafen habe.',['Weil','Dass','Denn'],0),G(FILL,'Es ist wichtig, ___ du pünktlich bist.','dass'),
-  M(CH,'Ich gehe früh ins Bett, weil ich morgen ___.',['arbeiten muss','muss arbeiten','arbeiten'],0),G(FILL,'Ich denke, dass Tom recht ___.','hat','haben'),
+  G(FILL,'Ich gehe früh ins Bett, weil ich morgen arbeiten ___.','muss','müssen'),G(FILL,'Ich denke, dass Tom recht ___.','hat','haben'),
   M(CH,'Sie sagt, dass ___.',['sie keine Zeit hat','sie hat keine Zeit','hat sie keine Zeit'],0)]},
 
 /* ---------- 5. wenn ---------- */
@@ -172,7 +172,7 @@ D.COURSE.A2=[
  write:{situation_ar:'أنتِ مريضة. اكتبي رسالة قصيرة إلى معلّمة الدورة.',situation_de:'Du bist krank. Schreib eine kurze E-Mail an deine Kursleiterin.',points_de:['Was hast du?','Seit wann?','Bis wann bist du krankgeschrieben?','Was machst du, wenn es nicht besser wird?']},
  talk:{task_ar:'أنتِ عند الطبيبة. صفي لها مرضكِ واسأليها عن العلاج.',role_de:'Du bist Ärztin in einer Hausarztpraxis. Frag nach den Beschwerden, seit wann, und gib einfache Ratschläge mit wenn.',focus_de:'Benutze Sätze mit wenn und erwarte Fragen wie «Was mache ich, wenn …?».'},
  test:[M(CH,'Wenn ich müde bin, ___.',['schlafe ich','ich schlafe','schlafen ich'],0),G(FILL,'Ich bleibe zu Hause, wenn ich Fieber ___.','habe','haben'),
-  M(CH,'Seit wann haben Sie Fieber? — ___ drei Tagen.',['Seit','Vor','Für'],0),G(FILL,'___ es nicht besser wird, kommen Sie wieder.','Wenn'),M(CH,'Was ___ Ihnen?',['fehlt','fehlen','fehle'],0)]},
+  M(CH,'Seit wann haben Sie Fieber? — ___ drei Tagen.',['Seit','Vor','Für'],0),G(FILL,'___ es nicht besser wird, kommen Sie wieder.','Wenn'),G(FILL,'Was ___ Ihnen?','fehlt','fehlen')]},
 
 /* ---------- 6. Komparativ und Superlativ ---------- */
 {id:'a2-6',grammar:'Komparativ und Superlativ',minutes:15,

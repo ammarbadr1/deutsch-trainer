@@ -1,0 +1,11 @@
+# Deutsch-Trainer
+
+PWA for Arabic speakers learning German. Plain JavaScript, no build step. Serve the folder (`python3 -m http.server`) and open it.
+
+## Rules
+
+- **Course units** (lessons and listening for the learning path): follow `docs/course-guide.md`, and run `node tools/check-course.mjs` before committing. The `course-unit` skill walks through it.
+- **Arabic UI text** is written in the feminine source form; `js/gender.js` converts it to masculine. Masculine is the default; feminine only when the user chose it. New feminine verbs may need an entry in `gender.js`.
+- **i18n**: Arabic strings are the keys. Add new UI strings to `i18n/extra.json` as `[English, German]`, then run `python3 tools/i18n-build.py`.
+- **Gemini** is used only for conversation, lessons from the learner's own content, writing correction, pronunciation evaluation, and dictionary words the local dictionary lacks. Do not add new Gemini calls for content that can be written once and shipped.
+- **Release**: bump `C` in `sw.js` on every change to app files. Pushing to `main` publishes the website; the Android app builds from the `mobile` branch.
