@@ -697,3 +697,5 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .gtable td.ar{text-align:right;font-size:14px}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
+.studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
+.studio-row .badge{margin-top:4px;display:inline-block}

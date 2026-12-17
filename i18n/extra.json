@@ -1234,5 +1234,97 @@
  "راجعي الدرس وحاولي مرة أخرى.": [
   "Review the lesson and try again.",
   "Wiederhole die Lektion und versuch es noch einmal."
+ ],
+ "أصوات تمارين الاستماع": [
+  "Listening audio",
+  "Audio für Hörübungen"
+ ],
+ "تولّد أصواتاً طبيعية لكل تمارين الاستماع في الدروس بمفتاح Gemini الخاص بكِ، ثم ترفعينها إلى الموقع ليسمعها كل المستخدمين. بدونها يقرأ التطبيق النص بصوت الجهاز.": [
+  "Generate natural audio for every course listening exercise with your Gemini key, then upload it to the website so every user hears it. Without it the app reads the text with the device voice.",
+  "Erzeuge mit deinem Gemini-Schlüssel natürliche Aufnahmen für alle Hörübungen und lade sie auf die Website, damit alle sie hören. Ohne sie liest die App den Text mit der Gerätestimme."
+ ],
+ "افتحي استوديو الأصوات": [
+  "Open the audio studio",
+  "Audio-Studio öffnen"
+ ],
+ "استوديو الأصوات": [
+  "Audio studio",
+  "Audio-Studio"
+ ],
+ "أجهّز القائمة…": [
+  "Preparing the list…",
+  "Liste wird vorbereitet…"
+ ],
+ "ولّدي الناقص": [
+  "Generate missing",
+  "Fehlende erzeugen"
+ ],
+ "ارفعي إلى الموقع": [
+  "Upload to the website",
+  "Auf die Website hochladen"
+ ],
+ "كل المستويات": [
+  "All levels",
+  "Alle Niveaus"
+ ],
+ "النموذج": [
+  "Model",
+  "Modell"
+ ],
+ "المستوى": [
+  "Level",
+  "Niveau"
+ ],
+ "انتظار بين الطلبات (ثوانٍ)": [
+  "Wait between requests (seconds)",
+  "Pause zwischen Anfragen (Sekunden)"
+ ],
+ "الرفع إلى الموقع": [
+  "Upload to the website",
+  "Auf die Website hochladen"
+ ],
+ "منشور ✓": [
+  "Published ✓",
+  "Veröffentlicht ✓"
+ ],
+ "على جهازكِ، لم يُرفع بعد": [
+  "On this device, not uploaded yet",
+  "Auf diesem Gerät, noch nicht hochgeladen"
+ ],
+ "منشور بإعدادات أقدم": [
+  "Published with older settings",
+  "Mit älteren Einstellungen veröffentlicht"
+ ],
+ "لم يُولَّد": [
+  "Not generated",
+  "Nicht erzeugt"
+ ],
+ "ولّدي": [
+  "Generate",
+  "Erzeugen"
+ ],
+ "أعيدي التوليد": [
+  "Regenerate",
+  "Neu erzeugen"
+ ],
+ "رمز GitHub": [
+  "GitHub token",
+  "GitHub-Token"
+ ],
+ "الريبو": [
+  "Repository",
+  "Repository"
+ ],
+ "أنشئي رمزاً على GitHub ↗": [
+  "Create a token on GitHub ↗",
+  "Token auf GitHub erstellen ↗"
+ ],
+ "يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.": [
+  "Needs a GitHub token with “Contents: Read and write” on the app repository only. It is stored on this device only.",
+  "Braucht ein GitHub-Token mit „Contents: Read and write“ nur für das App-Repository. Es bleibt nur auf diesem Gerät."
+ ],
+ "كل مقطع طلب واحد إلى Gemini. مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.": [
+  "Each clip is one Gemini request. With a free key the daily limit for audio models is small: if it runs out, continue tomorrow. Generated clips stay on this device and are used here right away.",
+  "Jede Aufnahme ist eine Gemini-Anfrage. Mit einem kostenlosen Schlüssel ist das Tageslimit für Audiomodelle klein: Ist es erreicht, mach morgen weiter. Erzeugte Aufnahmen bleiben auf diesem Gerät und werden hier sofort genutzt."
  ]
 }
