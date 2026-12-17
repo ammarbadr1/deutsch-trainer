@@ -24,6 +24,7 @@ function pill(){
 }
 function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 D.goBack=goBack;
+function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
   if(curView&&curView!==v){
     if(opt.user)back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
@@ -32,6 +33,7 @@ function show(v,sub,opt={}){
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub);
   curView=v;
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  revealTab();
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
   if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
@@ -81,11 +83,11 @@ function renderToday(){
   $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
   $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
   const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;$('#t-mins').textContent=Math.round(d.mins||0);
+  renderNext();
   // tip
   const tip=$('#t-tip');tip.replaceChildren();
   const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
   if(!S.key)tip.append('ابدئي بإضافة مفتاح Gemini المجاني.',tipBtn('الإعدادات',()=>show('settings')));
-  else if(D.pathNext&&D.pathNext()&&sent<goal){const n=D.pathNext();tip.append('خطوتكِ التالية: '+n.label+'.',tipBtn('هيّا',n.go))}
   else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
   else if(sent<goal){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
   else{const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
@@ -112,6 +114,17 @@ function renderToday(){
   const wk=$('#t-week');wk.replaceChildren();let max=goal;
   const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.sent||0}});
   for(const x of days){const dt=new Date(x.k+'T12:00');wk.append(h('div',{class:'day'},h('small',{text:x.v?Math.round(x.v):''}),h('i',{class:x.s>=goal?'goal':x.v?'on':'',style:`height:${Math.max(3,x.v/max*100)}%`}),h('span',{text:x.k===today()?'اليوم':DAYN[dt.getDay()]})))}
+}
+/* the two main ways in: the next step of the path, and a lesson from any video or text */
+function renderNext(){
+  const box=$('#t-next');if(!box)return;
+  const n=D.pathNext&&D.pathNext();
+  const card=(small,title,sub,cta,fn)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),h('span',{text:sub}),h('em',{text:cta}));
+  box.replaceChildren(
+    n?card('مساري · خطوتكِ التالية',n.label,'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go)
+     :!(D.pathStarted&&D.pathStarted())?card('مساري','ابدئي مساركِ التعليمي','8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي',()=>show('path'))
+     :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path')),
+    card('تعلّمي من أي محتوى','من فيديو أو مقالة أو نص','الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.','الصقي رابطاً',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})}));
 }
 function suggestTopic(){const t=D.goalTopics();const pool=t.length?t:['alltag','einkaufen','arzt','freizeit'];return pool[(new Date().getDate())%pool.length]}
 function weakestSkill(){let best='listen',v=999;for(const k of['listen','read','write','speak']){const a=D.skillAvg(k);const x=a==null?-1:a;if(x<v){v=x;best=k}}return best==='speak'?'listen':best}

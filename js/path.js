@@ -37,6 +37,7 @@ D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
 const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
   if(S.profile&&(D.P().level||'A2')==='A1'&&D.abcDone&&!D.abcDone()){const p0=loadPath();
     if(!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length)))return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}}}
@@ -65,7 +66,7 @@ function pathShow(){
   p.units.forEach((u,i)=>{
     const unlocked=i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
     const steps=h('div',{class:'stepsrow'},p.order.map(s=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(isCur&&nextStep(u,p)===s?' next':''),disabled:!unlocked,text:(u.done[s]?'✓ ':'')+STEP_AR[s]+(u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?` ${u.scores[s]}%`:''),onclick:()=>launch(u.id,s)})));
-    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?'مقفلة':''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),steps,
+    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),steps,
       !u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
   if(!cu)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));

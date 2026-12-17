@@ -946,5 +946,61 @@
  "صيغة المخاطبة مطلوبة أولاً": [
   "Please choose a form of address first",
   "Bitte wähle zuerst eine Anrede"
+ ],
+ "مساري · خطوتكِ التالية": [
+  "My path · your next step",
+  "Mein Pfad · dein nächster Schritt"
+ ],
+ "درس قصير ثم تمرين، بمستواكِ.": [
+  "A short lesson, then practice, at your level.",
+  "Eine kurze Lektion, dann Übung, auf deinem Niveau."
+ ],
+ "ابدئي": [
+  "Start",
+  "Los geht's"
+ ],
+ "أنهيتِ وحدات هذا المستوى": [
+  "You finished this level's units",
+  "Du hast alle Einheiten dieses Niveaus abgeschlossen"
+ ],
+ "اختبار الانتقال إلى المستوى التالي ينتظركِ.": [
+  "The test for the next level is waiting for you.",
+  "Der Test für das nächste Niveau wartet auf dich."
+ ],
+ "افتحي مساري": [
+  "Open my path",
+  "Meinen Pfad öffnen"
+ ],
+ "تعلّمي من أي محتوى": [
+  "Learn from any content",
+  "Lerne mit beliebigen Inhalten"
+ ],
+ "من فيديو أو مقالة أو نص": [
+  "From a video, article or text",
+  "Aus einem Video, Artikel oder Text"
+ ],
+ "الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.": [
+  "Paste a YouTube or article link, or a text, and it becomes a lesson at your level.",
+  "Füge einen YouTube- oder Artikel-Link oder einen Text ein, und daraus wird eine Lektion auf deinem Niveau."
+ ],
+ "الصقي رابطاً": [
+  "Paste a link",
+  "Link einfügen"
+ ],
+ "دروس منظّمة خطوة بخطوة حسب مستواكِ": [
+  "Structured lessons, step by step, at your level",
+  "Strukturierte Lektionen, Schritt für Schritt, auf deinem Niveau"
+ ],
+ "تُفتح بعد إكمال الوحدة {0}": [
+  "Unlocks after unit {0}",
+  "Wird nach Einheit {0} freigeschaltet"
+ ],
+ "ابدئي مساركِ التعليمي": [
+  "Start your learning path",
+  "Starte deinen Lernpfad"
+ ],
+ "8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.": [
+  "8 units per level: grammar, conversation, listening, reading and writing.",
+  "8 Einheiten pro Niveau: Grammatik, Gespräch, Hören, Lesen und Schreiben."
  ]
 }
