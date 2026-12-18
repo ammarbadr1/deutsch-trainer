@@ -367,5 +367,324 @@
   },
   "seconds": 0.9,
   "made": "2026-12-18T22:19:27.074Z"
+ },
+ "abc-B": {
+  "file": "audio/abc/abc-B.mp3",
+  "text": "c8589a99",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-C": {
+  "file": "audio/abc/abc-C.mp3",
+  "text": "f45b1e74",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-D": {
+  "file": "audio/abc/abc-D.mp3",
+  "text": "d45d2aab",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-E": {
+  "file": "audio/abc/abc-E.mp3",
+  "text": "bbf2437f",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-F": {
+  "file": "audio/abc/abc-F.mp3",
+  "text": "f75fa05b",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-G": {
+  "file": "audio/abc/abc-G.mp3",
+  "text": "c4656040",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-H": {
+  "file": "audio/abc/abc-H.mp3",
+  "text": "f067e41b",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-I": {
+  "file": "audio/abc/abc-I.mp3",
+  "text": "bff249cb",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-J": {
+  "file": "audio/abc/abc-J.mp3",
+  "text": "ab9882f5",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-K": {
+  "file": "audio/abc/abc-K.mp3",
+  "text": "e06e86b0",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-L": {
+  "file": "audio/abc/abc-L.mp3",
+  "text": "f15f96e9",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-M": {
+  "file": "audio/abc/abc-M.mp3",
+  "text": "f05f9556",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-N": {
+  "file": "audio/abc/abc-N.mp3",
+  "text": "ef5f93c3",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-O": {
+  "file": "audio/abc/abc-O.mp3",
+  "text": "c5f2533d",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-P": {
+  "file": "audio/abc/abc-P.mp3",
+  "text": "e47b58ef",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-Q": {
+  "file": "audio/abc/abc-Q.mp3",
+  "text": "d87d84a2",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-R": {
+  "file": "audio/abc/abc-R.mp3",
+  "text": "eb5f8d77",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-S": {
+  "file": "audio/abc/abc-S.mp3",
+  "text": "ea5f8be4",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-T": {
+  "file": "audio/abc/abc-T.mp3",
+  "text": "f485ff7b",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-U": {
+  "file": "audio/abc/abc-U.mp3",
+  "text": "cbf25caf",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.3,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-V": {
+  "file": "audio/abc/abc-V.mp3",
+  "text": "d18bcd04",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-W": {
+  "file": "audio/abc/abc-W.mp3",
+  "text": "e48ca210",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-X": {
+  "file": "audio/abc/abc-X.mp3",
+  "text": "dd6a04c9",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-Y": {
+  "file": "audio/abc/abc-Y.mp3",
+  "text": "7c777ede",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.6,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-Z": {
+  "file": "audio/abc/abc-Z.mp3",
+  "text": "7758b85f",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-AE": {
+  "file": "audio/abc/abc-AE.mp3",
+  "text": "3af1786c",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.4,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-OE": {
+  "file": "audio/abc/abc-OE.mp3",
+  "text": "4cf194c2",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-UE": {
+  "file": "audio/abc/abc-UE.mp3",
+  "text": "52f19e34",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
+ },
+ "abc-SZ": {
+  "file": "audio/abc/abc-SZ.mp3",
+  "text": "273f0b9d",
+  "key": "piper-thorsten-high",
+  "model": "piper de_DE-thorsten-high",
+  "voices": {
+   "Alphabet": "thorsten"
+  },
+  "seconds": 0.5,
+  "made": "2026-12-18T22:38:39.000Z"
  }
 }

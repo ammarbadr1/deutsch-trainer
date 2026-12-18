@@ -2131,3 +2131,7 @@ Käsehändler: Nö, ich glaub, ich mach dann Schluss. Nee, Quatsch, natürlich z
 Reporterin: Und Ihre Kundschaft?
 Käsehändler: Sehen Sie die Dame da mit dem Rollator? Die kommt jede Woche. Zum Bahnhof sind das für sie zwanzig Minuten. Fragen Sie die mal, ob sie das „aufgewertet“ findet.
 ```
+
+## Alphabet (audio/abc)
+
+Letter names. abc-A is Gemini TTS; the other 29 are a stopgap made with Piper (voice de_DE-thorsten-high; Piper is MIT, the Thorsten voice dataset is CC0). Their manifest key is `piper-thorsten-high`, so the in-app audio studio lists them as outdated and replaces them when Gemini clips are generated.
