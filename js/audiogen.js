@@ -118,6 +118,27 @@ async function tts(it,stopped,say){
     throw{code:r.status===429?'quota':'net',message:`HTTP ${r.status}: ${msg}`};
   }
 }
+/* ---------- the alphabet in one clip, cut into one clip per letter ---------- */
+function splitAtPauses(pcm,rate,n){
+  const fr=Math.round(rate*.01),F=Math.floor(pcm.length/fr),en=new Float32Array(F);let peak=1;
+  for(let f=0;f<F;f++){let m=0;for(let i=f*fr;i<(f+1)*fr;i++){const v=Math.abs(pcm[i]);if(v>m)m=v}en[f]=m;if(m>peak)peak=m}
+  const th=peak*.04,sound=[...en].map(v=>v>th);
+  let segs=[];for(let f=0;f<F;){if(!sound[f]){f++;continue}let e=f;while(e<F&&(sound[e]||sound.slice(e,e+12).some(Boolean)))e++;segs.push([f,e]);f=e}
+  segs=segs.filter(([a,b])=>b-a>=6); /* drop clicks under 60 ms */
+  while(segs.length>n){let k=0,g=1e9;for(let i=0;i<segs.length-1;i++){const d=segs[i+1][0]-segs[i][1];if(d<g){g=d;k=i}}segs.splice(k,2,[segs[k][0],segs[k+1][1]])}
+  if(segs.length!==n)return null;
+  return segs.map(([a,b])=>pcm.slice(Math.max(0,(a-8)*fr),Math.min(pcm.length,(b+10)*fr)));
+}
+async function genAbc(list,stopped,say){
+  const st=`Standard German (Hochdeutsch). These are names of letters of the German alphabet, as Germans say them when they spell a word (Buchstabieren). Say each one exactly once, clearly and calmly, with German pronunciation, and make a pause of about one second after each one. Pronunciation: ${list.map(it=>`${it.lines[0].de} [${(D.ABC.find(x=>x.clipId===it.id)||{}).ipa}]`).join(', ')}.`;
+  const one={id:'abc',model:list[0].model,voices:{Alphabet:'Kore'},style:st,lines:list.map(it=>({speaker:'Alphabet',gender:'f',de:it.lines[0].de+'.'}))};
+  const{pcm,rate}=await tts(one,stopped,say);
+  const parts=splitAtPauses(pcm,rate,list.length);
+  if(!parts)throw new Error('لم أستطع تقطيع التسجيل إلى حروف منفصلة. أعيدي المحاولة لاحقاً.');
+  for(let i=0;i<list.length;i++){const it=list[i],blob=await mp3(parts[i],rate);
+    await db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices:it.voices,seconds:Math.round(parts[i].length/rate*10)/10,made:new Date().toISOString(),mp3:blob})}
+  return list.length;
+}
 /* loudness: scale to a peak of about -1.5 dBFS, then MP3 64 kb/s mono (same as the terminal tool) */
 let lameP=null;
 const loadLame=()=>lameP||(lameP=new Promise((res,rej)=>{if(window.lamejs&&window.lamejs.Mp3Encoder)return res();const s=document.createElement('script');s.src='js/vendor/lame.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('lame.min.js'));document.head.append(s)}));
@@ -208,8 +229,14 @@ async function open(){
   async function run(list0,force){
     if(busy)return;busy=true;stop=false;runBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0;
     try{
-      const st=await draw();const todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&(st[it.id]==='none'||st[it.id]==='site-old'));
+      const st=await draw();let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&(st[it.id]==='none'||st[it.id]==='site-old'));
       if(!todo.length){say('كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
+      /* the letter names: one request for all of them, cut at the pauses (30 requests would hit the daily free limit) */
+      const abc=todo.filter(it=>it.lv==='abc');todo=todo.filter(it=>it.lv!=='abc');
+      if(abc.length&&!stop){say(`أولّد أسماء ${abc.length} حرفاً في طلب واحد…`);
+        try{const n=await genAbc(abc,()=>stop,say);made+=n;await draw()}
+        catch(e){failed+=abc.length;say(e&&e.message?e.message:'تعذّر توليد الأبجدية');if(e&&(e.code==='quota_day'||e.code==='quota_model'))return}
+        if(todo.length&&!stop)await sleep((+delay.value||0)*1000)}
       for(let i=0;i<todo.length&&!stop;i++){const it=todo[i];
         say(`أولّد ${i+1} من ${todo.length}: ${it.level} · ${it.title_ar}…`);
         try{const{pcm,rate}=await tts(it,()=>stop,say);const secs=pcm.length/rate,words=it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
