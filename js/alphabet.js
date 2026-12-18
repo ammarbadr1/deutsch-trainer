@@ -6,39 +6,43 @@
 const D=window.DT,{h,de,store,toast,S}=D;
 const K='dt_abc_v1';
 const arUI=()=>D.lang()==='ar';
-/* letter, German name (Duden), what the voice says (spelled like a German word, so the voice does not read a lone letter, an English word or «A Umlaut»), Arabic sound, example, Arabic, English, note for Arabic speakers */
+/* letter, German name (Duden), what the voice says, Arabic sound, example, Arabic, English, note for Arabic speakers */
 const ABC=[
-['A','A','Ah','آ','Apfel','تفاحة','apple',''],
-['B','Be','Beh','بيه','Brot','خبز','bread',''],
+['A','A','A','آ','Apfel','تفاحة','apple',''],
+['B','Be','Be','بيه','Brot','خبز','bread',''],
 ['C','Ce','Zeh','تسيه','Computer','حاسوب','computer','نادر وحده؛ يأتي غالباً في ch وck وsch.'],
-['D','De','Deh','ديه','danke','شكراً','thanks','في آخر الكلمة يُلفظ «ت»: Hund = هونت.'],
-['E','E','Eh','إيه','Essen','طعام','food','في آخر الكلمة خفيفة جداً: Name = نامِه.'],
+['D','De','De','ديه','danke','شكراً','thanks','في آخر الكلمة يُلفظ «ت»: Hund = هونت.'],
+['E','E','E','إيه','Essen','طعام','food','في آخر الكلمة خفيفة جداً: Name = نامِه.'],
 ['F','Ef','Eff','إف','Frau','امرأة','woman',''],
 ['G','Ge','Geh','گيه','Geld','مال','money','دائماً مثل الجيم المصرية، لا مثل الجيم العربية.'],
 ['H','Ha','Ha','ها','Haus','بيت','house','بعد حرف علّة لا تُلفظ بل تُطيله: Uhr = أوور.'],
-['I','I','Ih','إي','Insel','جزيرة','island',''],
+['I','I','I','إي','Insel','جزيرة','island',''],
 ['J','Jot','Jott','يوت','Jahr','سنة','year','تُلفظ «ي»: Jahr = يار.'],
 ['K','Ka','Ka','كا','Kind','طفل','child',''],
 ['L','El','Ell','إل','Lampe','مصباح','lamp',''],
 ['M','Em','Emm','إم','Milch','حليب','milk',''],
 ['N','En','Enn','إن','Nacht','ليل','night',''],
-['O','O','Oh','أوه','Obst','فواكه','fruit',''],
-['P','Pe','Peh','پيه','Post','بريد','post office','ليست «ب»: أطلقي نفخة هواء.'],
+['O','O','O','أوه','Obst','فواكه','fruit',''],
+['P','Pe','Pe','پيه','Post','بريد','post office','ليست «ب»: أطلقي نفخة هواء.'],
 ['Q','Qu','Kuh','كو','Quittung','إيصال','receipt','تأتي دائماً qu وتُلفظ «كڤ»: Quittung = كڤيتونگ.'],
 ['R','Er','Err','إر','Reis','أرز','rice','من الحلق، قريبة من «غ» خفيفة.'],
 ['S','Es','Ess','إس','Salz','ملح','salt','قبل حرف علّة تُلفظ «ز»: Salz = زالتس.'],
-['T','Te','Teh','تيه','Tee','شاي','tea',''],
-['U','U','Uh','أوو','Uhr','ساعة','clock',''],
+['T','Te','Te','تيه','Tee','شاي','tea',''],
+['U','U','U','أوو','Uhr','ساعة','clock',''],
 ['V','Vau','Fau','فاو','Vogel','طائر','bird','غالباً «ف»: Vogel = فوگل.'],
 ['W','We','Weh','ڤيه','Wasser','ماء','water','«ڤ» مثل v الإنجليزية: Wasser = ڤاسر.'],
 ['X','Ix','Iks','إكس','Taxi','تاكسي','taxi',''],
 ['Y','Ypsilon','Üpsilon','إپسيلون','Yoga','يوغا','yoga','نادر.'],
 ['Z','Zet','Zett','تسِت','Zug','قطار','train','دائماً «تس»: Zug = تسوگ.'],
-['Ä','Ä','Äh','إيه مفتوحة','Bär','دبّ','bear','مثل e المفتوحة.'],
-['Ö','Ö','Öh','إيه بشفاه مدوّرة','Öl','زيت','oil','قولي «إيه» ودوّري شفتيكِ.'],
-['Ü','Ü','Üh','إي بشفاه مدوّرة','Tür','باب','door','قولي «إي» ودوّري شفتيكِ.'],
+['Ä','Ä','Ä','إيه مفتوحة','Bär','دبّ','bear','مثل e المفتوحة.'],
+['Ö','Ö','Ö','إيه بشفاه مدوّرة','Öl','زيت','oil','قولي «إيه» ودوّري شفتيكِ.'],
+['Ü','Ü','Ü','إي بشفاه مدوّرة','Tür','باب','door','قولي «إي» ودوّري شفتيكِ.'],
 ['ß','Eszett','Eszett','إس-تسِت','Straße','شارع','street','«س» قوية، ولا تأتي في أول كلمة.'],
 ].map(([l,name,say,ar,ex,exAr,exEn,note])=>({l,name,say,ar,ex,exAr,exEn,note}));
+/* recorded letter names («استوديو الأصوات» makes them once; the device voice is only the fallback) */
+const IPA={A:'aː',B:'beː',C:'tseː',D:'deː',E:'eː',F:'ɛf',G:'ɡeː',H:'haː',I:'iː',J:'jɔt',K:'kaː',L:'ɛl',M:'ɛm',N:'ɛn',O:'oː',P:'peː',Q:'kuː',R:'ɛʁ',S:'ɛs',T:'teː',U:'uː',V:'faʊ̯',W:'veː',X:'ɪks',Y:'ˈʏpsilɔn',Z:'tsɛt','Ä':'ɛː','Ö':'øː','Ü':'yː','ß':'ɛsˈtsɛt'};
+const CODE={'Ä':'AE','Ö':'OE','Ü':'UE','ß':'SZ'};
+for(const x of ABC){x.ipa=IPA[x.l];x.clipId='abc-'+(CODE[x.l]||x.l);x.clipLines=[{speaker:'Alphabet',gender:'f',de:x.name}]}
 D.ABC=ABC;
 const BY=Object.fromEntries(ABC.map(x=>[x.l,x]));
 const COMBOS=[
@@ -55,6 +59,8 @@ const st=()=>store.get(K,{ex:{},done:false});
 D.abcDone=()=>!!st().done;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const say=t=>D.speak(t,{rate:.8});
+/* a letter name: the recorded clip when there is one, else the device voice */
+const sayL=async x=>{try{const u=D.courseAudio&&await D.courseAudio(x.clipId,x.clipLines);if(u&&await D.playClip(u,{rate:1}))return}catch{}say(x.say)};
 const spell=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>{const x=BY[c.toUpperCase()]||BY[c];return x?x.say:c}).join(', ');
 const spellShown=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>{const x=BY[c.toUpperCase()]||BY[c];return x?x.name:c}).join(' – ');
 const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:'button',text,onclick:()=>say(get())});
@@ -81,10 +87,10 @@ function quiz(box,n,items,render){
 function ex1(box){ // hear a letter name → choose the letter
   const items=shuffle(ABC).slice(0,8).map(x=>{const g=CONFUSE.find(c=>c.includes(x.l))||[];const pool=[...shuffle(g.filter(l=>l!==x.l)),...shuffle(ABC.map(y=>y.l).filter(l=>l!==x.l&&!g.includes(l)))].slice(0,3);return{x,opts:shuffle([x.l,...pool])}});
   quiz(box,1,items,(q,it,done)=>{let answered=false;
-    q.append(h('p',{text:'اسمعي اسم الحرف واختاريه:'}),playBtn(()=>it.x.say,'استمعي للحرف'),
+    q.append(h('p',{text:'اسمعي اسم الحرف واختاريه:'}),h('button',{class:'mini abc-play',type:'button',text:'استمعي للحرف',onclick:()=>sayL(it.x)}),
       h('div',{class:'abc-opts'},it.opts.map(l=>h('button',{class:'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===it.x.l;ev.currentTarget.classList.add(r?'right':'wrong');
         if(!r)[...q.querySelectorAll('.opt')].find(o=>o.textContent===it.x.l).classList.add('right');done(r)}}))));
-    say(it.x.say);
+    sayL(it.x);
   });
 }
 function typed(q,prompt,get,check,show,done){
@@ -109,7 +115,7 @@ D.alphabetOpen=(area,{back}={})=>{
   D.activityStart&&D.activityStart(area.closest('section')&&area.closest('section').id.replace('v-',''),'الأبجدية');
   const s=st();const exBox=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3][n](exBox)});
-  const card=x=>h('button',{type:'button',class:'abc-l',title:x.name,onclick:()=>say(x.say)},
+  const card=x=>h('button',{type:'button',class:'abc-l',title:x.name,onclick:()=>sayL(x)},
     h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),arUI()?h('span',{class:'abc-ar',text:x.ar}):null,
     h('span',{class:'abc-ex1'},de('span',x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),arUI()&&x.note?h('small',{class:'abc-note',text:x.note}):null);
   area.replaceChildren(h('div',{class:'abc lesson'},

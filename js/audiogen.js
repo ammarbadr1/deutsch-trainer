@@ -59,6 +59,15 @@ async function items(model){
     it.file=`audio/${lv}/${it.id}-listen.mp3`;
     out.push(it);
   }
+  /* the letter names of «الأبجدية»: one short clip per letter, the same voice for all */
+  for(const x of(D.ABC||[])){
+    const lines=x.clipLines,voices={Alphabet:'Kore'};
+    const st=`Standard German (Hochdeutsch). This is the name of one letter of the German alphabet, as Germans say it when they spell a word (Buchstabieren). Say only this letter name, once, clearly and calmly, with German pronunciation [${x.ipa}]. Do not say anything else.`;
+    const it={id:x.clipId,lv:'abc',level:'A1',text:textKey(lines),kind:'announce',title_ar:'الأبجدية: '+x.l,unit:'Alphabet',lines,voices,style:st,model};
+    it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
+    it.file=`audio/abc/${x.clipId}.mp3`;
+    out.push(it);
+  }
   /* the practice bank: skills listening (sb-*) and competency clips (cp-*) */
   for(const lv of LEVELS){const B=(D.BANK||{})[lv.toUpperCase()]||{};
     for(const x0 of[...(B.listen||[]),...(B.comp||[]).map(x=>({...x,comp:true,kind:new Set((x.lines||[]).map(l=>l.speaker)).size>1?'dialog':'announce',title_ar:'اختبار الكفاءة: استماع'}))]){
@@ -167,7 +176,7 @@ async function open(){
   if(!models.length){box.replaceChildren(h('p',{class:'why',text:'مفتاحكِ لا يتيح أي نموذج لتحويل النص إلى صوت (TTS).'}));return}
   const pref=PREF_MODELS.find(m=>models.includes(m))||models[0];
   const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===pref?'':null})));
-  const lvSel=h('select',{},h('option',{value:'',text:'كل المستويات'}),LEVELS.map(l=>h('option',{value:l,text:l.toUpperCase()})));
+  const lvSel=h('select',{},h('option',{value:'',text:'كل المستويات'}),LEVELS.map(l=>h('option',{value:l,text:l.toUpperCase()})),h('option',{value:'abc',text:'الأبجدية'}));
   const delay=h('input',{type:'number',min:'0',max:'120',value:'8',dir:'ltr',style:'width:5em'});
   const status=h('p',{class:'hint',role:'status'});const list=h('div',{class:'studio-list'});
   const runBtn=h('button',{class:'btn',type:'button',text:'ولّدي الناقص'}),stopBtn=h('button',{class:'btn ghost',type:'button',text:'إيقاف',hidden:true});
