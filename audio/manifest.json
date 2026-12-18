@@ -275,5 +275,86 @@
   },
   "seconds": 32.1,
   "made": "2026-12-18T15:34:15.644Z"
+ },
+ "b2-3": {
+  "file": "audio/b2/b2-3-listen.mp3",
+  "text": "8ed97b65",
+  "key": "68bf2772e9b7b998886aba8de603f842844dd3c1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Engel": "Pulcherrima",
+   "Herr Aydın": "Orus"
+  },
+  "seconds": 38.8,
+  "made": "2026-12-18T19:26:55.790Z"
+ },
+ "b2-4": {
+  "file": "audio/b2/b2-4-listen.mp3",
+  "text": "1529f739",
+  "key": "c15664da0c95b41c379111687d3b56d386c9d9f2",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lernwerk": "Autonoe"
+  },
+  "seconds": 39.4,
+  "made": "2026-12-18T19:27:26.003Z"
+ },
+ "b2-5": {
+  "file": "audio/b2/b2-5-listen.mp3",
+  "text": "7cdef1e5",
+  "key": "96065bb3b671dd937edba3599a6a03e392c5628e",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Carola": "Despina",
+   "Jan": "Alnilam"
+  },
+  "seconds": 41.3,
+  "made": "2026-12-18T19:28:01.007Z"
+ },
+ "b2-6": {
+  "file": "audio/b2/b2-6-listen.mp3",
+  "text": "9c317a73",
+  "key": "f457f3d0c476e652c291b23d003687fa6f126706",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Jana": "Achernar"
+  },
+  "seconds": 8.7,
+  "made": "2026-12-18T19:28:16.241Z"
+ },
+ "b2-7": {
+  "file": "audio/b2/b2-7-listen.mp3",
+  "text": "74756253",
+  "key": "63d93053077b70126cb40cd4902d6e4fb7abcd90",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Novak": "Callirrhoe",
+   "Herr Lehmann": "Fenrir"
+  },
+  "seconds": 41.6,
+  "made": "2026-12-18T19:28:49.167Z"
+ },
+ "c1-1": {
+  "file": "audio/c1/c1-1-listen.mp3",
+  "text": "697201f4",
+  "key": "aa517c7167a62c2fb86bb1df2a960941e5a6835d",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Meier": "Erinome",
+   "Herr Roth": "Fenrir"
+  },
+  "seconds": 45.9,
+  "made": "2026-12-18T19:37:02.044Z"
+ },
+ "c1-2": {
+  "file": "audio/c1/c1-2-listen.mp3",
+  "text": "d1f0cfcc",
+  "key": "daff5f58b0afc78c90cbd5d72948487e810d38c7",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Prof. Hartmann": "Schedar"
+  },
+  "seconds": 43,
+  "made": "2026-12-18T19:37:39.946Z"
  }
 }
