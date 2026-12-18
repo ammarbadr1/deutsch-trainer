@@ -284,6 +284,11 @@ textarea:focus{border-color:var(--ink)}
 .lvlhero .lv{font:700 52px/1 "IBM Plex Sans",sans-serif;color:var(--gold)}
 .lvlhero p{margin:0}
 .lvlhero .btn{background:var(--gold);color:var(--gink);border-color:var(--gold)}
+.lvlhero .badge{background:rgba(255,255,255,.16);color:inherit;display:inline-block;unicode-bidi:isolate}
+.rules li,.goals li{margin-bottom:6px;line-height:1.75}
+bdi.lt{white-space:nowrap}
+bdi.lt.long{white-space:normal;display:inline-block;max-width:100%;text-align:left;vertical-align:top}
+bdi[dir=ltr]{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
 .cefr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0}
 .cefr i{height:10px;border-radius:5px;background:var(--line)}.cefr i.on{background:var(--ok)}.cefr i.cur{background:var(--gold)}
 .lesson .ex-row{display:grid;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--line)}

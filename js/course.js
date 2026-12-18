@@ -45,7 +45,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   area.replaceChildren(
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{class:'why',style:'margin:0',text:title}),h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar}),de('p',L.title_de,''),
       h('p',{style:'opacity:.85;margin-top:6px',text:L.context_ar||''})),
-      h('div',{},h('span',{class:'badge',text:level}),' ',h('span',{class:'badge',text:`${L.minutes||15} دقيقة`}))),
+      h('div',{style:'flex-basis:100%;display:flex;gap:6px'},h('span',{class:'badge',text:level}),h('span',{class:'badge',text:`${L.minutes||15} دقيقة`}))),
     sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
