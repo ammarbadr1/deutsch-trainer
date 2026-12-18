@@ -356,5 +356,16 @@
   },
   "seconds": 43,
   "made": "2026-12-18T19:37:39.946Z"
+ },
+ "abc-A": {
+  "file": "audio/abc/abc-A.mp3",
+  "text": "b7f23d33",
+  "key": "57e5e5d1a65dd1463ebcffc04d63dd2b2a8e6b61",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Alphabet": "Kore"
+  },
+  "seconds": 0.9,
+  "made": "2026-12-18T22:19:27.074Z"
  }
 }
