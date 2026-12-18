@@ -137,5 +137,39 @@
   },
   "seconds": 32.6,
   "made": "2026-12-18T00:03:43.350Z"
+ },
+ "a2-5": {
+  "file": "audio/a2/a2-5-listen.mp3",
+  "text": "c2d21e5f",
+  "key": "807cfbab99b83041ecd1e8ab126cdb9b56a4530b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Praxis": "Laomedeia"
+  },
+  "seconds": 39.9,
+  "made": "2026-12-18T15:28:03.295Z"
+ },
+ "a2-6": {
+  "file": "audio/a2/a2-6-listen.mp3",
+  "text": "79afcc48",
+  "key": "06bb93cd760d985e3b0b91331a5a110ec4d6d225",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Berger": "Gacrux",
+   "Verkäufer": "Enceladus"
+  },
+  "seconds": 35.1,
+  "made": "2026-12-18T15:28:34.051Z"
+ },
+ "a2-7": {
+  "file": "audio/a2/a2-7-listen.mp3",
+  "text": "15042862",
+  "key": "df0dd05c403b236efea8d2528a903493bc0e83d5",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Jana": "Achernar"
+  },
+  "seconds": 28.1,
+  "made": "2026-12-18T15:29:14.296Z"
  }
 }
