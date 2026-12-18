@@ -74,7 +74,7 @@
   <div class="chal" id="t-chal"></div>
   <div class="tiles" id="t-tiles">
     <button class="tile" data-go="review-cards"><b id="t-due">0</b><span>بطاقات للمراجعة اليوم</span></button>
-    <button class="tile" data-go="review-quiz"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
+    <button class="tile" data-go="book-mistakes"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
     <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
     <div class="tile" id="t-mins-t"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
   </div>
@@ -256,12 +256,7 @@
 
 <!-- ================= REVIEW ================= -->
 <section id="v-review" hidden>
-  <div class="subtabs">
-    <button class="mini" data-r="cards" aria-pressed="true">مراجعة الكلمات</button>
-    <button class="mini" data-r="quiz" aria-pressed="false">تمرين الأخطاء</button>
-  </div>
   <div id="r-cards"></div>
-  <div id="r-quiz" hidden></div>
 </section>
 
 <!-- ================= BOOK ================= -->
@@ -271,6 +266,7 @@
     <button class="mini" data-b="words" aria-pressed="false">كلماتي</button>
   </div>
   <div id="b-mistakes">
+    <div id="r-quiz"></div>
     <div class="stats">
       <div class="stat hot"><b id="s-open">0</b><span>قيد التدريب</span></div>
       <div class="stat"><b id="s-done">0</b><span>أتقنتِها</span></div>

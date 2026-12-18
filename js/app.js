@@ -43,7 +43,7 @@ function show(v,sub,opt={}){
   pill();
   if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
   if(v==='today')renderToday();
-  if(v==='review')reviewTab(sub||S.prefs.rtab||'cards');
+  if(v==='review')reviewTab(sub||'cards');
   if(v==='book')bookTab(sub||'mistakes');
   if(v==='settings')renderSettings();
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
@@ -154,7 +154,7 @@ D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
 
 /* =================== onboarding =================== */
 const onb={step:0,data:null};const N_ONB=5;
-function openOnboarding(){onb.step=0;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
+function openOnboarding(){onb.step=0;onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
@@ -168,16 +168,15 @@ function renderOnb(){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     /* address form first: until it is chosen, the texts on this screen are neutral */
     const m=x.gender!=='f';
-    body.append(h('p',{class:'why',style:'margin:0',text:'لغة الواجهة'}),langPick(true),
-      h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:14px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
+    /* two questions only: the address form and one name (in either script); the other spelling is asked later, when it is needed */
+    const nameIn=h('input',{type:'text',id:'o-name1',value:(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'',placeholder:m?'سامر / Samer':'سلمى / Salma',dir:'auto','data-noi18n':'',autocomplete:'given-name',
+      oninput:e=>{const v=e.target.value.trim(),o=onb.orig||(onb.orig={name:x.name,nameLat:x.nameLat});if(D.isArabicName(v)){x.name=v;x.nameLat=o.nameLat&&o.nameLat!==o.name?o.nameLat:''}else{x.nameLat=v;x.name=D.isArabicName(o.name)?o.name:''}}});
+    body.append(h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:4px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))),
-      h('h2',{text:'ما اسمك؟',style:'font-size:20px;margin-top:18px'}),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
-      h('label',{class:'namef',for:'o-name-ar'},h('span',{text:'الاسم بالعربية'}),D.lang()==='ar'?null:h('span',{class:'why',text:' (اختياري)'})),
-      h('input',{type:'text',id:'o-name-ar',value:x.name||'',placeholder:m?'سامر':'سلمى',dir:'rtl',lang:'ar','data-noi18n':'',autocomplete:'off',oninput:e=>x.name=e.target.value.trim()}),
-      h('label',{class:'namef',for:'o-name'},h('span',{text:'الاسم بالأحرف اللاتينية'})),
-      h('input',{type:'text',id:'o-name',value:x.nameLat||'',placeholder:m?'Samer':'Salma',dir:'ltr',lang:'en',autocomplete:'given-name',oninput:e=>x.nameLat=e.target.value.trim()}),
-      h('p',{class:'why',style:'margin:4px 0 0',text:'كما في جواز السفر أو الإقامة. نستعمله في النصوص الألمانية حتى لا يُكتب الاسم خطأً.'}));
-    setTimeout(()=>{const f=$(D.lang()==='ar'?'#o-name-ar':'#o-name');f&&f.focus()},50);
+      h('label',{class:'namef',for:'o-name1',style:'margin-top:18px'},h('span',{text:'ما اسمك؟',style:'font-size:20px;font-weight:700'})),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
+      nameIn,
+      h('details',{class:'onb-lang',style:'margin-top:16px'},h('summary',{class:'hint',text:'لغة الواجهة'}),langPick(true)));
+    setTimeout(()=>{const f=$('#o-name1');f&&x.gender&&f.focus()},50);
   }
   if(onb.step===1){
     body.append(h('h2',{text:`${onbName(x)?onbName(x)+'، ':''}ما هدفكِ من تعلّم الألمانية؟`}),h('p',{class:'why',text:'اختاري كل ما يناسبكِ. سيتكيّف التطبيق مع أهدافكِ.'}));
@@ -224,11 +223,8 @@ $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
   if(onb.step===0&&!x.gender){toast('صيغة المخاطبة مطلوبة أولاً');return}
   if(onb.step===0){
-    const arNeed=D.lang()==='ar';
     if(!x.name&&!x.nameLat){toast('اكتبي اسمكِ أولاً');return}
-    if(x.name&&!D.isArabicName(x.name)){toast(NAME_MSG.ar);return}
-    if(arNeed&&!x.name){toast(NAME_MSG.ar);return}
-    if(!x.nameLat||!D.isLatinName(x.nameLat)){toast(NAME_MSG.lat);return}
+    if(x.nameLat&&!D.isLatinName(x.nameLat)&&!x.name){toast('اكتبي اسمكِ بحروف عربية أو لاتينية');return}
   }
   if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
   const k=$('#o-key')&&$('#o-key').value.trim().replace(/\s+/g,'');
@@ -484,14 +480,13 @@ function dueCards(){
   return out.sort((a,b)=>(a.x.box||0)-(b.x.box||0));
 }
 D.dueCards=dueCards;
+/* «مراجعة» = the due cards; mistakes live in one place: «دفتري ← أخطائي», with their practice on top */
 function reviewTab(r){
-  if(r==='cards'&&D.memShow){D.savePrefs({rtab:r});for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===r);$('#r-cards').hidden=false;$('#r-quiz').hidden=true;D.memShow($('#r-cards'));return}
-  D.savePrefs({rtab:r});
-  for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',b.dataset.r===r);
-  $('#r-cards').hidden=r!=='cards';$('#r-quiz').hidden=r!=='quiz';
-  if(r==='cards'&&!RC.q)cardsIntro();if(r==='quiz'&&!Q.q)quizIntro();
+  if(r==='quiz'){show('book','mistakes');return}
+  $('#r-cards').hidden=false;
+  if(D.memShow){D.memShow($('#r-cards'));return}
+  if(!RC.q)cardsIntro();
 }
-for(const b of document.querySelectorAll('[data-r]'))b.addEventListener('click',()=>reviewTab(b.dataset.r));
 const RC={q:null};
 function cardsIntro(){
   const box=$('#r-cards');box.replaceChildren();const due=dueCards();
@@ -527,7 +522,7 @@ function renderCard(){
 const Q={q:null};
 function quizIntro(msg){
   const box=$('#r-quiz');box.replaceChildren();const n=D.openMistakes().length;
-  if(!n){box.append(h('div',{class:'empty',text:S.mistakes.size?'أتقنتِ كل أخطائكِ المحفوظة. تحدّثي أكثر لتظهر أخطاء جديدة.':'لا أخطاء محفوظة بعد. ابدئي محادثة أولاً.'}));return}
+  if(!n){if(S.mistakes.size)box.append(h('p',{class:'why',text:'أتقنتِ كل أخطائكِ المحفوظة. تحدّثي أكثر لتظهر أخطاء جديدة.'}));return}
   box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`لديكِ ${n} ${n===1?'خطأ':'أخطاء'} قيد التدريب. سيختار المدرّب حتى 5 منها ويصنع لكِ تمريناً لكل واحد.`}),msg?h('p',{class:'why',text:msg}):null,h('button',{class:'btn',type:'button',text:'ابدئي الاختبار',onclick:startQuiz})));
 }
 async function startQuiz(ev){
@@ -571,7 +566,7 @@ let bfilter='open';
 function bookTab(b){
   for(const x of document.querySelectorAll('[data-b]'))x.setAttribute('aria-pressed',x.dataset.b===b);
   $('#b-mistakes').hidden=b!=='mistakes';$('#b-words').hidden=b!=='words';
-  if(b==='mistakes')renderBook();else renderWords();
+  if(b==='mistakes'){renderBook();if(!Q.q)quizIntro()}else renderWords();
 }
 for(const x of document.querySelectorAll('[data-b]'))x.addEventListener('click',()=>bookTab(x.dataset.b));
 for(const b of document.querySelectorAll('#filters button'))b.addEventListener('click',()=>{bfilter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);renderBook()});

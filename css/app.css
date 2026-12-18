@@ -279,10 +279,16 @@ textarea:focus{border-color:var(--ink)}
 .unit h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}
 .unit h3 small{font-weight:400;color:var(--mut);font-size:14px}
 .unit .g{margin:2px 0 8px;font-size:14px;color:var(--mut)}
-.stepsrow{display:flex;flex-wrap:wrap;gap:6px}
-.step{min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
-.step.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}
-.step.next{border:2px solid var(--ink)}
+.stepsrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.step{min-height:44px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;text-align:start;color:var(--ink)}
+.step .sn{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);font-size:12px;font-family:"IBM Plex Sans",sans-serif}
+.step .sl{flex:1;min-width:0;line-height:1.25}
+.step small{flex:none;font-size:12px;opacity:.85}
+.step.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.step.ok .sn{background:var(--ok);color:var(--bg)}
+.step.next{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.step.next .sn{background:var(--gold);color:var(--gink)}
+@media (max-width:360px){.stepsrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lvlhero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
 .lvlhero .lv{font:700 52px/1 "IBM Plex Sans",sans-serif;color:var(--gold)}
 .lvlhero p{margin:0}
@@ -715,3 +721,6 @@ ul.goals li,ul.rules li{margin:4px 0}
 body:is([data-view=chat],[data-view=live]) #backpill{display:none}
 /* narrow phones: the sub-tabs of a section fit on one line */
 @media (max-width:480px){.tabs{gap:3px}.tabs button{padding:6px 9px;font-size:15px}}
+/* touch screens: every tappable control at least 44px high; secondary buttons with a visible edge (3:1) */
+.mini{border-color:light-dark(#aaa69a,#55565c)}
+@media (pointer:coarse){.mini{min-height:44px;padding-inline:14px}.tabs button{min-height:44px}.subtabs .mini,.filters .mini{min-height:44px}}

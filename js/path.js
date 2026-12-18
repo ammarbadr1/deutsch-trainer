@@ -83,8 +83,11 @@ function pathShow(){
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
   p.units.forEach((u,i)=>{
     const unlocked=review||i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
-    const steps=h('div',{class:'stepsrow'},p.order.map(s=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(isCur&&nextStep(u,p)===s?' next':''),disabled:!unlocked,text:(u.done[s]?'✓ ':'')+STEP_AR[s]+(u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?` ${u.scores[s]}%`:''),onclick:()=>launch(u.id,s)})));
-    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
+    /* numbered steps in their order; the next one is the filled button */
+    const nx=unlocked&&!u.complete?nextStep(u,p):null,nDone=p.order.filter(s=>u.done[s]).length;
+    const steps=h('div',{class:'stepsrow'},p.order.map((s,k)=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(nx===s?' next':''),disabled:!unlocked,'aria-current':nx===s?'step':false,onclick:()=>launch(u.id,s)},
+      h('span',{class:'sn',text:u.done[s]?'✓':String(k+1)}),h('span',{class:'sl',text:STEP_AR[s]}),u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?h('small',{class:'de',text:u.scores[s]+'%'}):null)));
+    list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:nDone?`${nDone} من ${p.order.length}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
   if(!cu&&!review)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
@@ -457,7 +460,7 @@ function weakView(){
     list.append(h('div',{class:'wk'},h('h3',{text:CATS[cat]||cat}),h('p',{class:'why',text:`${v.n} ${v.n===1?'خطأ':'أخطاء'} قيد التدريب${v.w>v.n?`، تكرّر بعضها (${v.w} مرة إجمالاً)`:''}`}),
       ...v.ex.map(m=>h('div',{class:'pair',style:'font-size:16px'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right))),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز على هذا',onclick:()=>focusLesson($('#g-area'),cat,v)}),
-        h('button',{class:'btn ghost',type:'button',text:'اختبريني في هذه الأخطاء',onclick:()=>D.show('review','quiz')}))));
+        h('button',{class:'btn ghost',type:'button',text:'اختبريني في هذه الأخطاء',onclick:()=>D.show('book','mistakes')}))));
   }
   const sk=['listen','read','write','speak'].map(k=>[k,D.skillAvg(k)]).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]);
   if(sk.length&&sk[0][1]<75){const[k,v]=sk[0];list.append(h('div',{class:'wk'},h('h3',{text:`مهارة ${SKILLS[k]}`}),h('p',{class:'why',text:`متوسط آخر النتائج ${v}%، وهي الأضعف عندكِ الآن.`}),
