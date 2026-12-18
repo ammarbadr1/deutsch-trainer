@@ -131,20 +131,27 @@ Gib NUR JSON: {"audio_ok":true,"transcript":"","level":"A1|A2|B1|B2|C1|C2","sub"
 
 /* adaptive staged check (listening & reading) */
 async function staged(dim){
-  if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكفاءة');const a=area();const st={L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
+  const st={L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
+  /* listening clips and reading texts come from the reviewed bank (js/bank-*.js; clips with recorded audio when it exists); Gemini only writes a level the bank has no unseen item for */
+  const cat=dim==='listen'?'comp':'compRead';
+  const bank=L=>D.bankPick?D.bankPick(cat,L,'',''):null;
+  if(!(D.BANK&&LV.every(l=>D.BANK[l]&&(D.BANK[l][cat]||[]).length))&&!need())return;
+  D.activityStart&&D.activityStart('progress','اختبار الكفاءة');const a=area();
   a.replaceChildren(back(),dim==='listen'?head('اختبار فهم المتحدّثين الأصليين','مقاطع بسرعة الكلام الطبيعية، مع لغة عامية وتردّد كما في الحياة. لا إبطاء، ويُسمح بالاستماع مرتين فقط. تصبح المقاطع أصعب أو أسهل حسب إجاباتكِ.'):head('اختبار القراءة','نصوص حقيقية الطابع تزداد صعوبة. نقيس الفهم وسرعة القراءة معاً.'));
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
     st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
-    try{r=await D.ask(dim==='listen'?`Erstelle einen authentischen Hörtext auf GER-Niveau ${st.L}: ein natürliches Alltagsgespräch oder eine Durchsage/Mailbox-Nachricht, wie Muttersprachler wirklich sprechen (Füllwörter wie "also", "naja", Verkürzungen wie "hab", "'n", "gibt's", Selbstkorrekturen), ${['A1','A2'].includes(st.L)?'60–90':'110–160'} Wörter. Dann 3 Fragen auf Arabisch (Multiple Choice, 3 Optionen) zu Details und Absicht, passend zu ${st.L}.${D.textRules(st.L,{plan:false})}
+    try{r=bank(st.L)||await D.ask(dim==='listen'?`Erstelle einen authentischen Hörtext auf GER-Niveau ${st.L}: ein natürliches Alltagsgespräch oder eine Durchsage/Mailbox-Nachricht, wie Muttersprachler wirklich sprechen (Füllwörter wie "also", "naja", Verkürzungen wie "hab", "'n", "gibt's", Selbstkorrekturen), ${['A1','A2'].includes(st.L)?'60–90':'110–160'} Wörter. Dann 3 Fragen auf Arabisch (Multiple Choice, 3 Optionen) zu Details und Absicht, passend zu ${st.L}.${D.textRules(st.L,{plan:false})}
 Gib NUR JSON: {"lines":[{"speaker":"A|B|-","de":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""}]}`:`Erstelle einen authentisch wirkenden Lesetext auf GER-Niveau ${st.L} (z. B. Artikel, Brief, Anzeige, Forumsbeitrag; ${['A1','A2'].includes(st.L)?'80–120':'180–260'} Wörter). Dann 3 Fragen auf Arabisch (Multiple Choice, 3 Optionen) zu Details, Hauptaussage und Absicht, passend zu ${st.L}.${D.textRules(st.L,{plan:false})}
 Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""}]}`,{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
     box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     let t0=Date.now();
     if(dim==='listen'){
-      const txt=(r.lines||[]).map(l=>l.de).join(' ');let plays=0;const ref=D.nativeRef?await D.nativeRef(txt).catch(()=>null):null;
+      const txt=(r.lines||[]).map(l=>l.de).join(' ');let plays=0;
+      const clip=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines).catch(()=>null):null;
+      const ref=!clip&&D.nativeRef?await D.nativeRef(txt).catch(()=>null):null;
       const pb=h('button',{class:'btn',type:'button',text:'▶ استمعي (مرتان كحدّ أقصى)',onclick:async()=>{if(plays>=2)return;plays++;pb.disabled=true;
-        if(ref&&D.rec)D.rec.play(ref.data,ref.rate);else{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));const spk={};let k=0;for(const l of r.lines||[]){const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(k++)%vs.length].name:'';await D.speak(l.de,{rate:1.05,voice:spk[s]})}}
+        if(clip&&await D.playClip(clip,{rate:1})){}else if(ref&&D.rec)D.rec.play(ref.data,ref.rate);else{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));const spk={};let k=0;for(const l of r.lines||[]){const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(k++)%vs.length].name:'';await D.speak(l.de,{rate:1.05,voice:spk[s]})}}
         pb.disabled=plays>=2;pb.textContent=plays>=2?'انتهت مرات الاستماع':'▶ استمعي مرة أخيرة'}});
       box2.append(h('div',{class:'player'},pb));
     }else{box2.append(de('h3',r.title_de||''),h('div',{class:'text de'},r.text_de||''));st.words+=(r.text_de||'').split(/\s+/).length}

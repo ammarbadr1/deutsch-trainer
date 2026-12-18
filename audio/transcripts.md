@@ -1,6 +1,6 @@
 # Listening transcripts
 
-Generated from `js/course-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.
+Generated from `js/course-*.js` and `js/bank-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.
 
 Model: `gemini-2.5-pro-preview-tts`. To make one clip by hand in Google AI Studio → Generate speech: choose multi-speaker for a dialog (single-speaker for an announcement), set the speaker names and voices as listed, paste the style line into the style instructions and the lines below it as the text.
 
@@ -148,6 +148,207 @@ Hausverwaltung: Auch der Aufzug funktioniert am Mittwoch nicht. Eine Firma repar
 Hausverwaltung: Am Donnerstag ist alles wieder normal. Haben Sie Fragen? Dann rufen Sie uns bitte an. Vielen Dank!
 ```
 
+### sb-a1-l1 — خطة ليوم الأحد (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l1-listen.mp3`
+
+Voices: Mia → Pulcherrima, Jonas → Umbriel
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Mia: Hallo Jonas! Was machst du am Sonntag?
+Jonas: Noch nichts. Warum?
+Mia: Ich gehe ins Schwimmbad. Kommst du mit?
+Jonas: Schwimmen? Hm, ich schwimme nicht so gut. Ich spiele lieber Tischtennis.
+Mia: Im Park neben dem Schwimmbad gibt es auch Tischtennis.
+Jonas: Super! Dann spiele ich Tischtennis, und du schwimmst.
+Mia: Und danach essen wir zusammen ein Eis. Wann hast du Zeit?
+Jonas: Am Morgen besuche ich meine Oma. Ab elf Uhr habe ich Zeit.
+Mia: Gut, dann treffen wir uns um elf Uhr am Park.
+Jonas: Okay. Ich bringe die Schläger mit. Bis Sonntag!
+```
+
+### sb-a1-l2 — موعد عند الطبيب بالهاتف (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l2-listen.mp3`
+
+Voices: Frau Lehmann → Zephyr, Herr Nowak → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Lehmann: Praxis Dr. Wolf, Lehmann, guten Tag.
+Herr Nowak: Guten Tag, hier ist Nowak. Ich brauche bitte einen Termin. Ich habe Halsschmerzen und Fieber.
+Frau Lehmann: Oh, das tut mir leid. Seit wann haben Sie Fieber?
+Herr Nowak: Seit gestern.
+Frau Lehmann: Können Sie heute um halb zwölf kommen?
+Herr Nowak: Ja, das geht. Ich bin neu bei Ihnen. Was muss ich mitbringen?
+Frau Lehmann: Bitte bringen Sie Ihre Gesundheitskarte mit.
+Herr Nowak: Gut. Und wo ist die Praxis?
+Frau Lehmann: In der Lindenstraße 8, im ersten Stock.
+Herr Nowak: Vielen Dank. Bis später!
+```
+
+### sb-a1-l3 — رسالة صوتية من الروضة (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l3-listen.mp3`
+
+Voices: Herr Brandt → Algieba
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). It is a recorded message or announcement by "Herr Brandt" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Herr Brandt: Guten Tag, Frau Rahimi, hier ist Herr Brandt von der Kita Sonnenblume.
+Herr Brandt: Morgen, am Freitag, machen wir einen Ausflug in den Zoo.
+Herr Brandt: Bitte bringen Sie Sara schon um acht Uhr in die Kita. Der Bus fährt um Viertel nach acht ab.
+Herr Brandt: Sara braucht eine Trinkflasche, einen Rucksack und eine Regenjacke. Das Essen bekommen die Kinder von uns.
+Herr Brandt: Um 15 Uhr sind wir wieder in der Kita. Auf Wiederhören!
+```
+
+### sb-a1-l4 — يوم سائق الحافلة (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Das ist Herr Okafor. Er kommt aus Nigeria und wohnt jetzt in Leipzig.
+Erzählerin: Er ist Busfahrer. Er steht jeden Tag um vier Uhr auf. Sein Bus fährt um fünf Uhr ab.
+Erzählerin: Am Nachmittag ist Herr Okafor oft müde. Aber am Montag und am Mittwoch geht er in den Deutschkurs.
+Erzählerin: Am Wochenende spielt er Fußball mit Kollegen.
+Erzählerin: Er sagt: Deutsch ist schwer, aber ich lerne jeden Tag zehn neue Wörter.
+```
+
+### sb-a1-l5 — شراء حذاء رياضي (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l5-listen.mp3`
+
+Voices: Verkäufer → Enceladus, Kundin → Sulafat
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Verkäufer: Guten Tag! Kann ich Ihnen helfen?
+Kundin: Ja, bitte. Ich suche Sportschuhe. Ich laufe jeden Morgen im Park.
+Verkäufer: Welche Größe brauchen Sie?
+Kundin: Größe 39, bitte.
+Verkäufer: In Größe 39 haben wir diese Schuhe hier, in Weiß und in Blau.
+Kundin: Ich möchte die Schuhe in Blau anprobieren.
+Verkäufer: Gern. Und? Passen die Schuhe?
+Kundin: Nein, sie sind zu klein. Haben Sie die Schuhe auch in Größe 40?
+Verkäufer: Ja, hier, Größe 40. Die Schuhe kosten 59 Euro.
+Kundin: Die passen gut. Ich nehme sie!
+```
+
+### sb-a1-l6 — عند الطبيبة: ألم في الظهر (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l6-listen.mp3`
+
+Voices: Dr. Klein → Zephyr, Herr Haddad → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Dr. Klein: Guten Tag, Herr Haddad. Was kann ich für Sie tun?
+Herr Haddad: Guten Tag. Ich habe seit drei Tagen Rückenschmerzen.
+Dr. Klein: Arbeiten Sie viel am Computer?
+Herr Haddad: Nein, ich bin Koch. Ich stehe jeden Tag zehn Stunden in der Küche.
+Dr. Klein: Haben Sie auch Fieber?
+Herr Haddad: Nein, Fieber habe ich nicht.
+Dr. Klein: Gut. Hier ist ein Rezept für eine Salbe. Die Salbe bekommen Sie in der Apotheke.
+Herr Haddad: Danke. Muss ich morgen arbeiten?
+Dr. Klein: Nein. Sie bleiben bis Freitag zu Hause. Und machen Sie jeden Tag einen Spaziergang.
+Herr Haddad: Vielen Dank, Frau Doktor. Auf Wiedersehen!
+```
+
+### sb-a1-l7 — إعلان في محطة القطار (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l7-listen.mp3`
+
+Voices: Ansage → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). It is a recorded message or announcement by "Ansage" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Ansage: Achtung an Gleis 4: Der Regionalexpress nach Potsdam, Abfahrt 9:12 Uhr, kommt heute 15 Minuten später.
+Ansage: Der Zug fährt heute nicht von Gleis 4. Er fährt von Gleis 7.
+Ansage: Ich wiederhole: Der Regionalexpress nach Potsdam fährt heute um 9:27 Uhr von Gleis 7.
+Ansage: Wir bitten um Entschuldigung.
+```
+
+### sb-a1-l8 — يوم في المخبز (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a1/sb-a1-l8-listen.mp3`
+
+Voices: Erzähler → Algieba
+
+Style: Standard German (Hochdeutsch) without regional accent, very slowly and very clearly, with short pauses between sentences, for absolute beginners. This is a listening exercise for learners of German (CEFR A1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzähler: Das ist Frau Nguyen. Sie kommt aus Vietnam und wohnt seit zwei Jahren in Hamburg.
+Erzähler: Sie arbeitet in einer Bäckerei. Ihre Arbeit beginnt schon um sechs Uhr am Morgen.
+Erzähler: Sie verkauft Brot, Brötchen und Kuchen. Sie macht auch Kaffee.
+Erzähler: Ihre Kollegin heißt Petra. Petra ist sehr nett und hilft Frau Nguyen oft mit Deutsch.
+Erzähler: Um 14 Uhr hat Frau Nguyen frei. Dann fährt sie mit dem Fahrrad nach Hause.
+Erzähler: Sie arbeitet von Dienstag bis Samstag. Am Sonntag und am Montag hat sie frei.
+```
+
+### cp-a1-1 — اختبار الكفاءة: استماع (announce)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a1/cp-a1-1-listen.mp3`
+
+Voices: Kerstin → Pulcherrima
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.
+
+```
+Kerstin: Hallo Dana, hier ist Kerstin. Du, ich hab 'ne Frage. Ich fahr morgen früh zu meiner Mutter, also bis Sonntag.
+Kerstin: Kannst du vielleicht meinen Blumen Wasser geben? Na ja, nur einmal, am Freitag reicht.
+Kerstin: Der Schlüssel ist bei Herrn Yıldız, im zweiten Stock. Ach ja, und die Katze ist bei meiner Schwester. Also keine Sorge!
+Kerstin: Ruf mich kurz an, ja? Danke dir! Tschüss!
+```
+
+### cp-a1-2 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a1/cp-a1-2-listen.mp3`
+
+Voices: Verkäufer → Enceladus, Kundin → Sulafat
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Verkäufer: Morgen! Was darf's sein?
+Kundin: Morgen. Ähm, ich hätte gern vier Brötchen. Und … hm, ist das da Vollkorn?
+Verkäufer: Nee, das ist Dinkel. Vollkorn ist leider schon weg, tut mir leid.
+Kundin: Ach so. Na ja, dann nehm ich das Dinkelbrot. Aber nur 'n halbes, geht das?
+Verkäufer: Klar, kein Problem. Geschnitten?
+Kundin: Ja, bitte. Und das war's.
+Verkäufer: Gut. Mit Karte oder bar?
+Kundin: Mit Karte, bitte.
+```
+
+### cp-a1-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a1/cp-a1-3-listen.mp3`
+
+Voices: Nachbar → Fenrir, Frau Aydın → Zephyr
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Nachbar: Hallo! Sie sind doch Frau Aydın, oder?
+Frau Aydın: Ja, genau. Hallo!
+Nachbar: Ich hab hier 'n Paket für Sie. Der Postbote war heute Morgen da, und Sie waren nicht zu Hause.
+Frau Aydın: Oh, super, danke! Das ist bestimmt meine neue Lampe.
+Nachbar: Gern. Ist aber ganz schön schwer. Soll ich's schnell hochtragen?
+Frau Aydın: Ach, das ist nett, aber nee, geht schon. Ich wohn ja nur im ersten Stock.
+Nachbar: Na gut. Schönen Abend noch!
+Frau Aydın: Danke, Ihnen auch!
+```
+
 ## A2
 
 ### a2-1 — العودة من الإجازة (dialog)
@@ -291,6 +492,212 @@ Mia: Und was wolltest du werden?
 Opa: Ich wollte Lokführer werden. Aber dann bin ich Lehrer geworden.
 Mia: Lehrer? Warst du streng?
 Opa: Nein, ich war ein sehr netter Lehrer!
+```
+
+### sb-a2-l1 — تبديل جاكيت في المحل (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l1-listen.mp3`
+
+Voices: Kundin → Sulafat, Verkäufer → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Kundin: Guten Tag. Ich habe diese Jacke letzte Woche hier gekauft. Sie ist mir leider zu klein.
+Verkäufer: Kein Problem. Haben Sie den Kassenbon dabei?
+Kundin: Ja, hier ist er.
+Verkäufer: Danke. Möchten Sie die Jacke eine Nummer größer, also in Größe 40?
+Kundin: Ja, gern. Gibt es sie auch in Blau? Schwarz gefällt mir nicht so gut.
+Verkäufer: Moment, ich schaue nach … Ja, in Blau haben wir noch eine in Größe 40.
+Kundin: Super. Kann ich sie anprobieren?
+Verkäufer: Natürlich. Die Umkleidekabinen sind dort hinten links.
+Kundin: So, die Jacke passt. Die nehme ich.
+Verkäufer: Schön. Sie kostet genauso viel, Sie müssen also nichts mehr bezahlen.
+```
+
+### sb-a2-l2 — حديث قصير في الروضة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l2-listen.mp3`
+
+Voices: Herr Krüger → Enceladus, Frau Demir → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Krüger: Hallo Frau Demir! Gut, dass Sie da sind. Ich muss Ihnen kurz etwas sagen.
+Frau Demir: Hallo Herr Krüger. Ist etwas passiert?
+Herr Krüger: Keine Sorge. Emre ist heute im Garten hingefallen. Er hat sich am Knie wehgetan.
+Frau Demir: Oh nein! Ist es schlimm?
+Herr Krüger: Nein, er hat nur kurz geweint. Wir haben das Knie gekühlt, und danach hat er wieder gespielt.
+Frau Demir: Gut, vielen Dank.
+Herr Krüger: Und noch etwas: Morgen machen wir einen Ausflug in den Zoo. Bitte bringen Sie Emre schon um halb neun.
+Frau Demir: Um halb neun, okay. Muss er etwas mitbringen?
+Herr Krüger: Ja, einen kleinen Rucksack mit einer Trinkflasche und eine Regenjacke. Das Essen bekommen die Kinder von uns.
+Frau Demir: Alles klar. Bis morgen!
+```
+
+### sb-a2-l3 — إعلان في محطة القطار (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l3-listen.mp3`
+
+Voices: Ansage → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). It is a recorded message or announcement by "Ansage" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Ansage: Achtung, eine Information für die Reisenden nach Magdeburg.
+Ansage: Der Regionalexpress nach Magdeburg, Abfahrt 14:12 Uhr, hat heute etwa 20 Minuten Verspätung. Grund ist eine Störung am Zug.
+Ansage: Der Zug fährt heute nicht von Gleis 3, sondern von Gleis 5.
+Ansage: Eine Information für die Reisenden nach Leipzig: Der Intercity um 14:30 Uhr fällt heute aus.
+Ansage: Bitte nehmen Sie den nächsten Zug um 15:30 Uhr von Gleis 2. Ihre Fahrkarte gilt auch für diesen Zug.
+Ansage: Wir bitten um Entschuldigung.
+```
+
+### sb-a2-l4 — حفلة في الفناء (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Herr Ahmadi ist im Frühling in eine neue Wohnung gezogen.
+Erzählerin: Am Anfang hat er im Haus niemanden gekannt. Die Nachbarn haben nur kurz Hallo gesagt.
+Erzählerin: Im Juni hatte er eine Idee: ein Fest im Hof!
+Erzählerin: Er hat einen Zettel an die Haustür gehängt. Alle Nachbarn waren eingeladen.
+Erzählerin: Am Samstag sind fast zwanzig Leute gekommen. Frau Roth aus dem dritten Stock hat einen Kuchen gebacken.
+Erzählerin: Herr Ahmadi hat Tee gekocht, und die Kinder haben im Hof Fußball gespielt.
+Erzählerin: Heute kennen sich die Nachbarn besser. Herr Ahmadi und Frau Roth gießen jetzt zusammen die Blumen im Hof.
+```
+
+### sb-a2-l5 — تأجيل موعد عند الطبيبة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l5-listen.mp3`
+
+Voices: Frau Berger → Gacrux, Herr Haddad → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Berger: Praxis Dr. Hoffmann, guten Morgen. Sie sprechen mit Frau Berger.
+Herr Haddad: Guten Morgen. Mein Name ist Karim Haddad. Ich habe am Mittwoch um zehn Uhr einen Termin.
+Frau Berger: Ja, ich sehe ihn hier. Was kann ich für Sie tun?
+Herr Haddad: Ich muss den Termin leider verschieben. Am Mittwoch habe ich eine Prüfung im Deutschkurs.
+Frau Berger: Kein Problem. Geht es am Donnerstag um neun Uhr?
+Herr Haddad: Nein, vormittags arbeite ich. Haben Sie auch einen Termin am Nachmittag?
+Frau Berger: Am Freitag um 16 Uhr ist noch etwas frei.
+Herr Haddad: Freitag um 16 Uhr passt gut. Muss ich etwas mitbringen?
+Frau Berger: Ja, Ihre Gesundheitskarte. Und kommen Sie bitte zehn Minuten früher. Sie müssen noch ein Formular ausfüllen.
+Herr Haddad: Gut, das mache ich. Vielen Dank, auf Wiederhören!
+```
+
+### sb-a2-l6 — معاينة شقة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l6-listen.mp3`
+
+Voices: Herr Vogel → Rasalgethi, Frau Saleh → Pulcherrima
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Vogel: Guten Tag, Frau Saleh. Kommen Sie herein. Das ist die Wohnung.
+Frau Saleh: Guten Tag, Herr Vogel. Oh, das Wohnzimmer ist schön hell!
+Herr Vogel: Ja, die Fenster gehen nach Süden. Die Wohnung hat zwei Zimmer, eine Küche und ein Bad mit Dusche.
+Frau Saleh: Gibt es in der Küche schon Geräte?
+Herr Vogel: Ja, einen Herd und einen Kühlschrank. Eine Waschmaschine müssen Sie selbst mitbringen.
+Frau Saleh: Und wie hoch ist die Miete?
+Herr Vogel: Die Kaltmiete ist 620 Euro. Mit den Nebenkosten sind es 780 Euro im Monat.
+Frau Saleh: Ab wann ist die Wohnung frei?
+Herr Vogel: Ab dem ersten März. Wenn Sie Interesse haben, schicken Sie mir bitte bis Freitag Ihre Unterlagen.
+Frau Saleh: Sehr gern. Ich schreibe Ihnen heute noch eine E-Mail.
+```
+
+### sb-a2-l7 — إعلان في مكتبة المدينة (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l7-listen.mp3`
+
+Voices: Ansage → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). It is a recorded message or announcement by "Ansage" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Ansage: Liebe Besucherinnen und Besucher, die Stadtbibliothek schließt in fünfzehn Minuten, um 19 Uhr.
+Ansage: Wenn Sie noch Bücher oder Filme ausleihen möchten, gehen Sie bitte jetzt zu den Automaten im Erdgeschoss.
+Ansage: Bücher zurückgeben können Sie auch nach 19 Uhr. Der Rückgabekasten ist rechts neben dem Eingang.
+Ansage: Bitte beachten Sie: Am Samstag ist die Bibliothek geschlossen.
+Ansage: Am Montag um 16 Uhr gibt es wieder unsere Vorlesestunde für Kinder im ersten Stock. Der Eintritt ist frei.
+Ansage: Vielen Dank für Ihren Besuch und einen schönen Abend!
+```
+
+### sb-a2-l8 — أول اجتماع لأولياء الأمور (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/a2/sb-a2-l8-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, slowly and clearly, for elementary learners. This is a listening exercise for learners of German (CEFR A2). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Frau Karimi hat zwei Kinder. Ihre Tochter Sara geht seit September in die erste Klasse.
+Erzählerin: Letzte Woche hat sie einen Brief von der Schule bekommen. Es war eine Einladung zum Elternabend.
+Erzählerin: Frau Karimi war nervös, weil ihr Deutsch noch nicht so gut ist. Deshalb ist ihre Nachbarin Frau Jung mitgekommen.
+Erzählerin: Am Elternabend hat die Lehrerin, Frau Arnold, über den Stundenplan und über die Klassenfahrt im Mai gesprochen.
+Erzählerin: Dann haben die Eltern zwei Elternvertreter gewählt.
+Erzählerin: Frau Karimi hat nicht alles verstanden. Aber auf dem Weg nach Hause hat Frau Jung ihr alles erklärt.
+Erzählerin: Nächstes Mal möchte Frau Karimi allein gehen. Bis dahin lernt sie jeden Tag Deutsch.
+```
+
+### cp-a2-1 — اختبار الكفاءة: استماع (announce)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a2/cp-a2-1-listen.mp3`
+
+Voices: Nadine → Zephyr
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.
+
+```
+Nadine: Hey Sara, ich bin's, Nadine. Ähm, wegen heute Abend … also, ich schaff's leider nicht um sieben. Mein Zug hat Verspätung, so 'ne halbe Stunde oder so.
+Nadine: Können wir uns um halb acht treffen? Nicht vorm Kino, sondern … nee, warte, doch am Kino, aber am Seiteneingang, da ist's nicht so voll.
+Nadine: Die Karten hab ich schon, du musst nix kaufen. Ruf mich kurz zurück, ja? Bis dann, tschüss!
+```
+
+### cp-a2-2 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a2/cp-a2-2-listen.mp3`
+
+Voices: Verkäufer → Enceladus, Kundin → Sulafat
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Verkäufer: So, wer ist dran?
+Kundin: Ich, glaub ich. Ähm, ich hätt gern sechs Brötchen … nee, warten Sie, lieber acht, meine Schwester kommt noch.
+Verkäufer: Acht Brötchen. Normale oder Körner?
+Kundin: Gemischt, also vier normale, vier Körner.
+Verkäufer: Gerne. Sonst noch was?
+Kundin: Ja, ist der Apfelkuchen von heute?
+Verkäufer: Klar, ganz frisch, heut früh gebacken.
+Kundin: Super, dann zwei Stück davon. Kann ich mit Karte zahlen?
+Verkäufer: Ja, kein Problem. Halten Sie die Karte einfach hier dran.
+```
+
+### cp-a2-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/a2/cp-a2-3-listen.mp3`
+
+Voices: Jonas → Umbriel, Melanie → Achernar
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Jonas: Du, Melanie, hast du kurz 'ne Minute?
+Melanie: Klar, was gibt's?
+Jonas: Also, ich hab am Freitag Frühschicht, aber mein Sohn hat da so 'nen Arzttermin, um neun. Könntest du vielleicht mit mir tauschen?
+Melanie: Freitag … hm, ja, eigentlich geht das. Dann machst du meine Spätschicht am Samstag, oder?
+Jonas: Samstag? Äh … ja, okay, passt. Muss ich das der Chefin sagen?
+Melanie: Ja, schreib ihr am besten 'ne kurze Mail, dann ist das offiziell.
+Jonas: Mach ich. Danke dir, echt!
 ```
 
 ## B1
@@ -441,6 +848,213 @@ Bahnhof: Während der Bauarbeiten fährt der Zug nur einmal pro Stunde. Statt de
 Bahnhof: Ihre Fahrkarte gilt auch im Bus. Die Bauarbeiten dauern bis Ende des Monats. Wir bitten um Ihr Verständnis.
 ```
 
+### sb-b1-l1 — موعد عند الطبيب (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l1-listen.mp3`
+
+Voices: Frau Vogel → Zephyr, Herr Demir → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Vogel: Praxis Dr. Lehmann, Vogel am Apparat, guten Morgen.
+Herr Demir: Guten Morgen, hier ist Murat Demir. Ich bräuchte einen Termin. Ich habe seit einer Woche starke Rückenschmerzen.
+Frau Vogel: Oh, das tut mir leid. Waren Sie schon einmal bei uns in der Praxis?
+Herr Demir: Ja, letztes Jahr, wegen einer Grippe.
+Frau Vogel: Gut. Der nächste freie Termin wäre am Donnerstag um 10:30 Uhr.
+Herr Demir: Am Donnerstag arbeite ich leider bis 18 Uhr. Hätten Sie vielleicht am Freitag etwas frei?
+Frau Vogel: Am Freitag haben wir nur bis 12 Uhr geöffnet. Aber um 8:15 Uhr wäre noch ein Termin frei.
+Herr Demir: Das passt sehr gut. Muss ich etwas mitbringen?
+Frau Vogel: Bringen Sie bitte Ihre Gesundheitskarte mit. Und wenn die Schmerzen am Wochenende schlimmer werden, rufen Sie den ärztlichen Bereitschaftsdienst an: 116 117.
+Herr Demir: Vielen Dank. Dann bis Freitag!
+```
+
+### sb-b1-l2 — حفلة عند الجار (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l2-listen.mp3`
+
+Voices: Herr Berger → Sadaltager, Frau Nowak → Pulcherrima
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Berger: Guten Abend, Frau Nowak. Entschuldigung, hätten Sie kurz Zeit?
+Frau Nowak: Ja, natürlich. Was gibt es?
+Herr Berger: Ich feiere am Samstag meinen vierzigsten Geburtstag. Es kommen ungefähr zwanzig Gäste, und ich wollte Ihnen vorher Bescheid sagen.
+Frau Nowak: Das ist nett, danke. Wie lange wird die Feier denn dauern?
+Herr Berger: Wir fangen um sieben an. Ab zehn Uhr machen wir die Musik leiser, so steht es ja auch in der Hausordnung.
+Frau Nowak: Das wäre gut. Meine Tochter muss am Sonntag früh aufstehen, sie hat ein Fußballturnier.
+Herr Berger: Kein Problem. Und wenn es Ihnen doch zu laut ist, klingeln Sie einfach bei mir.
+Frau Nowak: Mache ich. Brauchen Sie vielleicht noch Stühle? Ich habe vier Stühle im Keller, die ich nicht brauche.
+Herr Berger: Oh, das wäre super! Darf ich sie am Samstagmittag abholen?
+Frau Nowak: Gern, ich bin ab zwölf Uhr zu Hause.
+```
+
+### sb-b1-l3 — إعلان في القطار (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l3-listen.mp3`
+
+Voices: Zugchef → Alnilam
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). It is a recorded message or announcement by "Zugchef" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Zugchef: Sehr geehrte Fahrgäste, hier spricht Ihr Zugchef. Wegen einer Störung an einem Signal haben wir zurzeit etwa fünfundzwanzig Minuten Verspätung.
+Zugchef: Wir erreichen Hannover voraussichtlich um 14:35 Uhr statt um 14:10 Uhr.
+Zugchef: Reisende nach Bremen: Ihren Anschlusszug um 14:22 Uhr erreichen Sie leider nicht. Bitte nehmen Sie den nächsten Zug um 15:05 Uhr von Gleis 9.
+Zugchef: Ihre Fahrkarte gilt auch für diesen Zug.
+Zugchef: Das Bordrestaurant in Wagen 6 ist heute leider geschlossen. Unser Personal kommt aber gleich mit Snacks und Getränken durch den Zug.
+Zugchef: Wir bitten um Entschuldigung und wünschen Ihnen trotzdem eine angenehme Reise.
+```
+
+### sb-b1-l4 — Marta والجوقة (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Als Marta vor zwei Jahren nach Hannover zog, kannte sie dort niemanden.
+Erzählerin: Abends saß sie oft allein in ihrer Wohnung, obwohl sie eigentlich gern unter Menschen war.
+Erzählerin: Eines Tages sah sie in der Bibliothek einen Zettel: Ein Chor suchte neue Sängerinnen und Sänger. Noten lesen musste man nicht können.
+Erzählerin: Marta war nervös, aber sie ging zur ersten Probe. Die anderen sangen alte deutsche Lieder, und sie verstand fast nichts.
+Erzählerin: Nach der Probe lud eine ältere Frau namens Hildegard sie zu einem Tee ein. Sie erklärte ihr die Texte der Lieder, Wort für Wort.
+Erzählerin: Von da an ging Marta jeden Dienstag zum Chor. Ihr Deutsch wurde schnell besser.
+Erzählerin: Im Dezember sang sie zum ersten Mal bei einem Konzert. In der ersten Reihe saß Hildegard und lächelte.
+```
+
+### sb-b1-l5 — Elias مريض اليوم (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l5-listen.mp3`
+
+Voices: Herr Albrecht → Schedar, Samira → Leda
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Albrecht: Kita Sonnenblume, Albrecht, guten Morgen.
+Samira: Guten Morgen, Herr Albrecht, hier ist Samira, die Mutter von Elias. Ich wollte Bescheid sagen, dass Elias heute nicht kommt. Er hat seit gestern Abend Fieber.
+Herr Albrecht: Oh, der Arme. Danke, dass Sie so früh anrufen. Waren Sie schon beim Kinderarzt?
+Samira: Noch nicht. Wir haben um elf Uhr einen Termin. Ich glaube, es ist nur eine Erkältung.
+Herr Albrecht: Hoffentlich. Bei uns gilt eine Regel: Ein Kind darf erst wiederkommen, wenn es einen ganzen Tag ohne Fieber war.
+Samira: Verstehe. Dann kommt Elias wahrscheinlich erst am Donnerstag wieder. Am Freitag ist doch das Sommerfest, oder?
+Herr Albrecht: Genau, um fünfzehn Uhr im Garten. Die Eltern bringen etwas zum Essen mit. Haben Sie sich schon in die Liste eingetragen?
+Samira: Ja, ich bringe einen Obstsalat mit. Natürlich ohne Nüsse.
+Herr Albrecht: Sehr gut. Gute Besserung für Elias! Und melden Sie sich bitte, wenn er länger krank ist.
+Samira: Mache ich. Vielen Dank und auf Wiederhören!
+```
+
+### sb-b1-l6 — وصفة إلكترونية في الصيدلية (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l6-listen.mp3`
+
+Voices: Lina → Kore, Herr Schulz → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Lina: Guten Tag, was kann ich für Sie tun?
+Herr Schulz: Guten Tag. Meine Ärztin hat mir ein Antibiotikum verschrieben. Sie hat gesagt, das Rezept ist auf meiner Gesundheitskarte.
+Lina: Richtig, das ist ein E-Rezept. Geben Sie mir bitte Ihre Karte. … So. Oh, dieses Medikament haben wir leider gerade nicht da.
+Herr Schulz: Schade. Muss ich jetzt zu einer anderen Apotheke gehen?
+Lina: Nein, das ist nicht nötig. Ich bestelle es für Sie, und ab 16 Uhr ist es da.
+Herr Schulz: Gut, um fünf komme ich sowieso hier vorbei. Wie muss ich die Tabletten nehmen?
+Lina: Zweimal am Tag, morgens und abends, immer nach dem Essen. Und nehmen Sie die Tabletten bitte so lange, wie Ihre Ärztin es gesagt hat, auch wenn es Ihnen schon früher besser geht.
+Herr Schulz: Verstanden. Muss ich etwas bezahlen?
+Lina: Für Medikamente auf Rezept zahlen Erwachsene meistens eine kleine Zuzahlung. Das machen wir dann heute Nachmittag.
+Herr Schulz: Alles klar. Dann bis später!
+```
+
+### sb-b1-l7 — إعلان في السوبرماركت (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l7-listen.mp3`
+
+Voices: Ansage → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). It is a recorded message or announcement by "Ansage" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Ansage: Liebe Kundinnen und Kunden, herzlich willkommen in unserem Markt!
+Ansage: Unsere Obst- und Gemüseabteilung ist ab heute neu gestaltet. Am Stand neben dem Eingang können Sie frische Säfte probieren, natürlich kostenlos.
+Ansage: Bitte beachten Sie: Wegen eines technischen Problems können Sie an Kasse 2 heute nur mit Karte bezahlen. Wenn Sie bar bezahlen möchten, gehen Sie bitte zu Kasse 1 oder Kasse 3.
+Ansage: Der Pfandautomat ist zurzeit leider kaputt. Geben Sie Ihre Pfandflaschen bitte an der Information ab. Dort bekommen Sie einen Bon.
+Ansage: Und noch ein Hinweis: Ab nächster Woche sind wir länger für Sie da, von Montag bis Samstag bis 22 Uhr.
+Ansage: Vielen Dank für Ihren Einkauf!
+```
+
+### sb-b1-l8 — Tom والمتدرّب الجديد (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b1/sb-b1-l8-listen.mp3`
+
+Voices: Erzähler → Algieba
+
+Style: Standard German (Hochdeutsch) without regional accent, clearly, a little slower than normal conversation. This is a listening exercise for learners of German (CEFR B1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzähler: Seit dem Sommer hat Tom in seiner Firma eine neue Aufgabe: Er betreut einen Auszubildenden.
+Erzähler: Der junge Mann heißt Karim. Er ist neunzehn Jahre alt und lebt erst seit zwei Jahren in Deutschland.
+Erzähler: In den ersten Wochen sprach Karim fast nie. Wenn Tom ihm etwas erklärte, nickte er nur, auch wenn er nicht alles verstanden hatte.
+Erzähler: Einmal schloss Karim deshalb ein Kabel falsch an. Zum Glück bemerkte Tom den Fehler, bevor jemand den Strom einschaltete.
+Erzähler: Da erinnerte sich Tom an seinen eigenen ersten Arbeitstag. Damals hatte ihm ein älterer Kollege alles mit kleinen Zeichnungen erklärt.
+Erzähler: Also machte Tom es genauso. Außerdem sagte er zu Karim: „Fragen ist kein Fehler. Nicht fragen ist ein Fehler.“
+Erzähler: Nach drei Monaten erklärte Karim einer Kundin selbst, wie ihre neue Lampe funktioniert. Tom stand daneben und war sehr stolz.
+```
+
+### cp-b1-1 — اختبار الكفاءة: استماع (announce)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b1/cp-b1-1-listen.mp3`
+
+Voices: Melanie → Achernar
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.
+
+```
+Melanie: Hey Sara, ich bin’s, Melanie. Ähm, du, wegen Samstag – also, wegen dem Umzug. Ich hab ja gesagt, ich komm um zehn, aber … nee, warte, ich muss vorher noch meinen Sohn zum Fußball bringen, das hab ich total vergessen.
+Melanie: Also eher so halb zwölf, wenn das okay ist. Ich bring aber den Bus von meinem Bruder mit, also, den Transporter, der hat hinten richtig viel Platz. Dann müssen wir nicht dreimal fahren.
+Melanie: Ach ja, und Kartons hab ich auch noch, so zehn Stück oder so, die stehen bei mir im Keller. Brauchst du die noch? Schreib mir einfach kurz.
+Melanie: Und, ähm, mittags bestellen wir dann einfach Pizza oder so, oder? Okay, meld dich! Tschüss!
+```
+
+### cp-b1-2 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b1/cp-b1-2-listen.mp3`
+
+Voices: Nicole → Gacrux, Daniel → Alnilam
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Nicole: Du, Daniel, hast du mal ’ne Sekunde?
+Daniel: Klar, was gibt’s?
+Nicole: Also, es geht um nächste Woche. Ich hab Donnerstag Spätschicht, aber meine Mutter hat da ’nen Termin im Krankenhaus, und ich würd sie gern hinfahren. Könntest du vielleicht mit mir tauschen?
+Daniel: Donnerstag … hm, warte mal. Da hab ich eigentlich frei, glaub ich. Ja. Also, ich könnte deine Spätschicht nehmen, aber dann nimmst du meine – äh, nicht Freitag, Samstag, genau – meine Samstagsschicht. Die frühe.
+Nicole: Samstag früh? Ja, das krieg ich hin. Muss ich das irgendwo eintragen?
+Daniel: Sag’s am besten der Chefin. Die will das immer schriftlich haben, per Mail oder so. Sonst gibt’s wieder Stress.
+Nicole: Okay, mach ich heute noch. Danke, echt, du rettest mich.
+Daniel: Kein Ding. Dafür bringst du mir mal ’nen Kaffee mit.
+```
+
+### cp-b1-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b1/cp-b1-3-listen.mp3`
+
+Voices: Herr Krüger → Enceladus, Frau Petrović → Erinome
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Herr Krüger: Ah, Frau Petrović, gut, dass ich Sie treff’. Ähm, morgen wird das Wasser abgestellt. Also, im ganzen Haus.
+Frau Petrović: Morgen? Oh nee. Den ganzen Tag?
+Herr Krüger: Nee, nee, keine Sorge. Von, äh, neun bis … sagen wir mal, eins. Vielleicht geht’s auch schneller, aber verlassen Sie sich lieber nicht drauf.
+Frau Petrović: Okay. Und warum, wenn ich fragen darf?
+Herr Krüger: Im Keller ist ’n Rohr kaputt, das muss ausgetauscht werden. Ich hab’s eigentlich schon letzte Woche angekündigt, aber der Zettel unten an der Haustür, der war plötzlich weg. Keine Ahnung, wer den abgemacht hat.
+Frau Petrović: Ach so, deswegen wusste ich nichts. Na ja, dann füll ich mir heute Abend ein paar Flaschen ab.
+Herr Krüger: Genau, das wär schlau. Und, äh, könnten Sie vielleicht Frau Lange im dritten Stock Bescheid sagen? Die macht nie auf, wenn ich klingel.
+Frau Petrović: Klar, ich geh nachher sowieso noch bei ihr vorbei.
+```
+
 ## B2
 
 ### b2-1 — ضرر بسبب الماء (dialog)
@@ -588,6 +1202,210 @@ Hausverwaltung: Während die Arbeiten im Keller laufen, bleibt der Fahrradraum g
 Hausverwaltung: Die Arbeiten sind zwar laut, aber leider notwendig. Bei Fragen erreichen Sie uns montags bis freitags von 8 bis 12 Uhr.
 ```
 
+### sb-b2-l1 — الاستفسار عن طلب التوظيف (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l1-listen.mp3`
+
+Voices: Frau Hartmann → Despina, Herr Demir → Enceladus
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Hartmann: Personalabteilung, Hartmann, guten Tag.
+Herr Demir: Guten Tag, Frau Hartmann. Hier spricht Emre Demir. Ich habe mich vor drei Wochen als Fachkraft für Lagerlogistik bei Ihnen beworben und wollte nachfragen, wie der Stand ist.
+Frau Hartmann: Ah, Herr Demir, ja. Ihre Unterlagen liegen mir vor. Wir hatten sehr viele Bewerbungen, deshalb hat es etwas länger gedauert.
+Herr Demir: Das verstehe ich. Haben Sie schon eine Entscheidung getroffen?
+Frau Hartmann: Noch nicht ganz. Aber wir würden Sie gern zu einem Vorstellungsgespräch einladen. Hätten Sie nächsten Dienstag um zehn Uhr Zeit?
+Herr Demir: Am Dienstagvormittag habe ich leider einen Termin, den ich nicht verschieben kann. Wäre auch Mittwoch möglich?
+Frau Hartmann: Mittwoch um 14 Uhr ginge. Das Gespräch dauert ungefähr eine Stunde, und danach zeigen wir Ihnen noch das Lager.
+Herr Demir: Wunderbar. Soll ich noch etwas mitbringen?
+Frau Hartmann: Ja, bitte bringen Sie Ihren Staplerschein mit. Der war in Ihren Unterlagen nicht dabei.
+Herr Demir: Den habe ich, ich bringe ihn mit. Vielen Dank, dann bis Mittwoch!
+```
+
+### sb-b2-l2 — مركز مدينة بلا سيارات؟ (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l2-listen.mp3`
+
+Voices: Sabine → Achernar, Jonas → Umbriel
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Sabine: Hast du gelesen? Die Stadt will die Altstadt ab nächstem Jahr für Autos sperren.
+Jonas: Ja, und ehrlich gesagt finde ich das längst überfällig. Die Luft wäre besser, und es wäre viel ruhiger.
+Sabine: Grundsätzlich hast du recht. Aber denk mal an die Geschäfte. Wenn die Kunden nicht mehr mit dem Auto kommen können, kaufen sie lieber am Stadtrand ein.
+Jonas: Das glaube ich nicht unbedingt. Ich habe gelesen, dass Fußgängerzonen oft sogar mehr Menschen anziehen.
+Sabine: Mag sein. Mir geht es vor allem um meine Mutter. Sie kann nicht mehr gut laufen und ist auf das Auto angewiesen.
+Jonas: Laut Plan soll es Ausnahmen geben, zum Beispiel für Menschen mit Behinderung und für den Lieferverkehr.
+Sabine: Das wusste ich nicht. Und wie sollen die anderen in die Stadt kommen?
+Jonas: Die Busse sollen öfter fahren, und am Rand der Altstadt sind zwei neue Parkhäuser geplant.
+Sabine: Na gut, wenn das wirklich so kommt, bin ich nicht mehr ganz dagegen. Aber ich warte erst mal ab.
+Jonas: Am Donnerstag gibt es übrigens eine Bürgerversammlung dazu. Wollen wir zusammen hingehen?
+```
+
+### sb-b2-l3 — أخبار المرور في الإذاعة (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l3-listen.mp3`
+
+Voices: Radio → Pulcherrima
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). It is a recorded message or announcement by "Radio" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Radio: Und nun zum Verkehr in der Region. Wegen Bauarbeiten ist die Bahnstrecke zwischen Neustadt und Bergheim ab Montag, dem 4. November, für drei Wochen gesperrt.
+Radio: In dieser Zeit fahren zwischen den beiden Orten Ersatzbusse. Fahrgäste müssen mit etwa 30 Minuten längerer Fahrzeit rechnen. Fahrräder können in den Bussen leider nicht mitgenommen werden.
+Radio: Das Verkehrsunternehmen empfiehlt Pendlerinnen und Pendlern, sich vor jeder Fahrt in der App oder auf der Website über ihre Verbindung zu informieren.
+Radio: Auch auf den Straßen wird es eng: Die Brücke über den Fluss in der Innenstadt ist ab Mittwoch nur noch in Richtung Bahnhof befahrbar. Eine Umleitung ist ausgeschildert.
+Radio: Die Polizei bittet Autofahrerinnen und Autofahrer, in der Hauptverkehrszeit mehr Zeit einzuplanen. Und jetzt zum Wetter.
+```
+
+### sb-b2-l4 — الحديقة المشتركة (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Als Leyla vor zwei Jahren in die Kleinstadt zog, kannte sie dort niemanden. Ihre Arbeit im Labor gefiel ihr, aber die Abende waren lang und still.
+Erzählerin: Eines Tages entdeckte sie am Schwarzen Brett im Supermarkt einen Zettel: Der Gemeinschaftsgarten am Fluss suchte Helferinnen und Helfer. Vorkenntnisse seien nicht nötig, stand darauf, nur Lust auf frische Luft.
+Erzählerin: Am ersten Samstag war sie ziemlich nervös. Doch ein älterer Herr namens Walter drückte ihr sofort eine Schaufel in die Hand und zeigte ihr, wie man Kartoffeln pflanzt.
+Erzählerin: Mit der Zeit lernte Leyla nicht nur viel über Gemüse, sondern auch über die Menschen in ihrer neuen Heimat. Sie brachte Petersilie und Minze von ihrem Balkon mit, und bald wollten alle wissen, wie man daraus Taboulé macht.
+Erzählerin: Heute organisiert sie im Garten einmal im Monat ein Kochfest. Walter sagt, so viele Besucher habe der Garten noch nie gehabt.
+Erzählerin: Und die Abende? Die sind manchmal immer noch still. Aber jetzt genießt Leyla die Ruhe.
+```
+
+### sb-b2-l5 — مسكّن ألم ومميّع للدم (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l5-listen.mp3`
+
+Voices: Lina → Kore, Herr Berger → Sadaltager
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Lina: Guten Tag, was kann ich für Sie tun?
+Herr Berger: Guten Tag. Ich habe seit ein paar Tagen Rückenschmerzen, wahrscheinlich vom Umzug. Ich hätte gern eine Packung Ibuprofen.
+Lina: Gern. Darf ich vorher fragen, ob Sie regelmäßig andere Medikamente einnehmen?
+Herr Berger: Ja, seit meiner Operation im Frühjahr nehme ich einen Blutverdünner. Ist das ein Problem?
+Lina: Das kann eins sein. Ibuprofen kann zusammen mit Blutverdünnern das Risiko für Blutungen erhöhen. Deshalb würde ich Ihnen davon abraten, es ohne Rücksprache mit Ihrer Ärztin oder Ihrem Arzt zu nehmen.
+Herr Berger: Oh, das hat mir niemand gesagt. Was kann ich denn stattdessen machen?
+Lina: Bei Verspannungen hilft oft Wärme, zum Beispiel ein Wärmepflaster oder eine Wärmflasche. Das ist in Ihrem Fall eine gute Möglichkeit.
+Herr Berger: Gut, dann nehme ich das Pflaster. Und wenn es nicht besser wird?
+Lina: Wenn die Schmerzen nach drei, vier Tagen nicht nachlassen oder stärker werden, gehen Sie bitte zu Ihrem Hausarzt. Und bringen Sie beim nächsten Mal am besten Ihren Medikationsplan mit, dann kann ich Sie gezielter beraten.
+Herr Berger: Mache ich. Vielen Dank für die gute Beratung!
+```
+
+### sb-b2-l6 — الشهر الأول في العمل الجديد (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l6-listen.mp3`
+
+Voices: Herr Keller → Sadaltager, Dilara → Callirrhoe
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Keller: Dilara, hast du einen Moment? Ich wollte hören, wie dein erster Monat bei uns gelaufen ist.
+Dilara: Gern. Ehrlich gesagt besser, als ich erwartet hatte. Das Team hat mich sehr freundlich aufgenommen, und die meisten Abläufe kenne ich aus meiner früheren Stelle.
+Herr Keller: Das freut mich. Gibt es etwas, womit du noch Schwierigkeiten hast?
+Dilara: Ja, mit unserem Buchhaltungsprogramm. In meiner alten Firma haben wir mit einer anderen Software gearbeitet, und für manche Buchungen brauche ich noch ziemlich lange.
+Herr Keller: Das ist völlig normal. Nächsten Monat bietet der Hersteller eine zweitägige Online-Schulung an. Soll ich dich dafür anmelden?
+Dilara: Das wäre toll. Fällt die Schulung in die Zeit des Monatsabschlusses?
+Herr Keller: Nein, sie ist in der zweiten Monatshälfte, also nach dem Abschluss. Bis dahin kannst du dich jederzeit an Jana wenden, wenn du Fragen hast.
+Dilara: Super. Darf ich noch einen Vorschlag machen? Die Rechnungen werden bei uns noch ausgedruckt und von Hand abgezeichnet. Das kostet viel Zeit.
+Herr Keller: Da hast du recht, darüber reden wir schon länger. Schreib deine Idee doch kurz auf, dann nehmen wir sie mit in die nächste Teambesprechung.
+Dilara: Mache ich. Bis Freitag hast du sie.
+```
+
+### sb-b2-l7 — بودكاست: كشف حساب التكاليف الإضافية (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l7-listen.mp3`
+
+Voices: Podcast → Umbriel
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). It is a recorded message or announcement by "Podcast" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Podcast: Willkommen zu einer neuen Folge von „Gut gewohnt“, dem Podcast rund ums Mieten. Heute geht es um ein Thema, das jedes Jahr für Ärger sorgt: die Nebenkostenabrechnung.
+Podcast: Zunächst das Wichtigste: Die Abrechnung muss spätestens zwölf Monate nach dem Ende des Abrechnungszeitraums bei Ihnen sein. Kommt sie später, müssen Mieterinnen und Mieter eine Nachzahlung in der Regel nicht mehr leisten.
+Podcast: Prüfen Sie die Abrechnung genau. Stimmen die Wohnfläche und der Zeitraum? Sind nur Kosten aufgeführt, die laut Mietvertrag umgelegt werden dürfen? Reparaturen und Verwaltungskosten gehören zum Beispiel nicht dazu.
+Podcast: Wenn Ihnen etwas unklar ist, haben Sie das Recht, die Belege einzusehen. Für Einwände haben Sie nach Erhalt der Abrechnung zwölf Monate Zeit.
+Podcast: Und noch ein Tipp: Wer hohe Nachzahlungen vermeiden möchte, kann mit der Vermieterin oder dem Vermieter vereinbaren, die monatlichen Vorauszahlungen zu erhöhen.
+Podcast: Bei Streit helfen die örtlichen Mietervereine weiter. Die Beratung gibt es dort allerdings meist nur für Mitglieder. In der nächsten Folge sprechen wir über Schimmel in der Wohnung. Bis dann!
+```
+
+### sb-b2-l8 — تقويم العائلة (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/b2/sb-b2-l8-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural pace. This is a listening exercise for learners of German (CEFR B2). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Seit Nadia wieder in der Buchhaltung arbeitet, ist der Alltag der Familie ein kleines Kunststück. Ihr Mann arbeitet im Schichtdienst, Karim geht in die Kita, und die Großeltern wohnen am anderen Ende der Stadt.
+Erzählerin: In den ersten Wochen ging einiges schief. Einmal standen Nadia und ihr Mann gleichzeitig vor der Kita, ein anderes Mal wartete Karim als Letzter mit der Erzieherin an der Tür.
+Erzählerin: Da hatte Nadia eine Idee: ein großer Familienkalender an der Küchentür. Jeder bekam eine eigene Farbe, und jeden Sonntagabend setzten sich alle zusammen und planten die Woche.
+Erzählerin: Karim durfte die Termine mit Aufklebern markieren: eine Sonne für den Spielplatz, ein Auto für die Besuche bei Oma und Opa. Bald erinnerte er die Erwachsenen selbst an ihre Termine.
+Erzählerin: Natürlich klappt nicht immer alles. Wenn Karim krank wird, wirft das jeden Plan über den Haufen. Aber jetzt sieht jeder auf einen Blick, wer an welchem Tag einspringen kann.
+Erzählerin: Neulich fragte eine Kollegin Nadia, wie sie das alles schaffe. Nadia lachte: „Allein schaffe ich das nicht. Wir schaffen es zusammen – und mit sehr vielen Aufklebern.“
+```
+
+### cp-b2-1 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b2/cp-b2-1-listen.mp3`
+
+Voices: Nina → Gacrux, Philipp → Achird
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Nina: Und? Wie war die Besichtigung gestern?
+Philipp: Ach, frag nicht. Also, die Wohnung an sich, total schön, Altbau, hohe Decken, alles super. Aber da waren, keine Ahnung, vierzig Leute? Mindestens. Die Schlange ging bis runter auf die Straße.
+Nina: Echt jetzt? Krass.
+Philipp: Ja, und der Makler hat sich nicht mal richtig vorgestellt. Der hat nur so ’ne Liste rumgehen lassen, so nach dem Motto: Tragt euch ein, wir melden uns. Na ja. Melden die sich eh nicht.
+Nina: Hast du dich trotzdem eingetragen?
+Philipp: Klar, hab ich. Man weiß ja nie. Aber ehrlich, ich glaub, ich such jetzt erst mal weiter draußen, so am Stadtrand. Da ist es, wie soll ich sagen, entspannter. Und die Mieten sind auch, na ja, nicht billig, aber halt nicht ganz so absurd.
+Nina: Hm. Dann musst du aber pendeln.
+Philipp: Ja, mit der S-Bahn sind’s vielleicht zwanzig, nee, eher fünfundzwanzig Minuten. Das geht schon.
+```
+
+### cp-b2-2 — اختبار الكفاءة: استماع (announce)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b2/cp-b2-2-listen.mp3`
+
+Voices: Steffi → Laomedeia
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.
+
+```
+Steffi: Hallo Murat, hier ist Steffi. Du, sorry, dass ich dich am Sonntag störe. Ähm, es geht um morgen.
+Steffi: Also, ich hab ja eigentlich Frühschicht, ab sechs, und na ja, mein Kleiner hat seit heute Nachmittag Fieber, und mein Mann ist auf Dienstreise, bis Mittwoch. Ich kann ihn also wirklich nicht allein lassen.
+Steffi: Jetzt wollt ich fragen, ob du vielleicht tauschen könntest? Also, du nimmst morgen meine Frühschicht, und ich übernehm dafür deine Spätschicht am Donnerstag. Oder, wart mal, nee, Freitag. Du hast ja Freitag Spätschicht, nicht Donnerstag.
+Steffi: Ich hab der Chefin noch nichts gesagt, ich wollt erst mal hören, ob das bei dir überhaupt geht. Ruf mich doch kurz zurück, ja? Oder schreib mir einfach. Danke dir, echt. Tschüss!
+```
+
+### cp-b2-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/b2/cp-b2-3-listen.mp3`
+
+Voices: Frau Lang → Despina, Herr Kühn → Rasalgethi
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Frau Lang: Na, was sagst du zu der neuen Regelung?
+Herr Kühn: Zu den festen Bürotagen? Hm. Also, ich versteh schon, warum die das machen. Die wollen halt, dass sich die Teams wieder öfter sehen. Aber dienstags und donnerstags fix, das ist für mich ehrlich gesagt ’n bisschen schwierig.
+Frau Lang: Wegen der Kinder?
+Herr Kühn: Genau. Donnerstags hol ich die Kleine von der Kita ab, und das schaff ich nur, wenn ich um halb vier hier rausgeh. Nee, eigentlich nicht mal dann, bei dem Verkehr.
+Frau Lang: Red doch mal mit Frau Behrens. Die hat in der Sitzung gesagt, Ausnahmen sind möglich, wenn man ’nen guten Grund hat.
+Herr Kühn: Hat sie das? Hab ich gar nicht mitgekriegt. Da war ich wohl grad mit den Gedanken woanders.
+Frau Lang: Ja, ganz am Ende. Ich würd ihr einfach ’ne Mail schreiben, bevor die Pläne fertig sind.
+Herr Kühn: Mach ich. Gleich heute noch.
+```
+
 ## C1
 
 ### c1-1 — بيان صحفي من المستشفى (dialog)
@@ -733,6 +1551,217 @@ Frau Becker: Die Präsentationen aller Vorträge stellen wir Ihnen ab Montag auf
 Frau Becker: Wir bitten Sie, den Feedbackbogen bis zum 15. Dezember online auszufüllen.
 Frau Becker: Der Empfang findet ab 18 Uhr im Foyer im Erdgeschoss statt. Die Garderobe schließt um 22 Uhr.
 Frau Becker: Und jetzt mal ganz ohne Mikrofonstimme: Ihr wart ein tolles Publikum! Holt euch was zu trinken, wir sehen uns unten.
+```
+
+### sb-c1-l1 — استشارة حول ماجستير بدوام جزئي (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l1-listen.mp3`
+
+Voices: Frau Seidel → Sulafat, Herr Mensah → Rasalgethi
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Seidel: Guten Tag, Herr Mensah. Sie interessieren sich also für unseren berufsbegleitenden Master in Umwelttechnik?
+Herr Mensah: Genau. Ich arbeite seit drei Jahren als Ingenieur und möchte mich weiterqualifizieren, ohne meine Stelle aufzugeben.
+Frau Seidel: Dafür ist das Programm gedacht. Die Präsenzphasen finden an jeweils einem Wochenende im Monat statt, der Rest läuft online.
+Herr Mensah: Meinen Bachelor habe ich allerdings in Ghana gemacht. Wird der hier ohne Weiteres anerkannt?
+Frau Seidel: Das prüft unsere Zulassungsstelle im Einzelfall. Reichen Sie am besten Ihre Zeugnisse samt beglaubigter Übersetzung frühzeitig ein.
+Herr Mensah: Und wie realistisch ist das neben einer Vollzeitstelle? Ehrlich gesagt mache ich mir da ein bisschen Sorgen.
+Frau Seidel: Rechnen Sie mit etwa fünfzehn Stunden pro Woche. Viele unserer Studierenden reduzieren ihre Arbeitszeit vorübergehend, aber das ist kein Muss.
+Herr Mensah: Gut zu wissen. Mein Arbeitgeber hat schon angedeutet, dass er mich unterstützen würde.
+Frau Seidel: Dann sprechen Sie ihn doch konkret auf eine Kostenbeteiligung an. Die Bewerbungsfrist endet übrigens am 15. Juli.
+```
+
+### sb-c1-l2 — نقاش حول أسبوع العمل من أربعة أيام (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l2-listen.mp3`
+
+Voices: Herr Vogel → Rasalgethi, Frau Arslan → Callirrhoe
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Vogel: Hast du die Rundmail gelesen? Die Geschäftsleitung will testweise die Vier-Tage-Woche einführen.
+Frau Arslan: Ja, und ehrlich gesagt bin ich hin- und hergerissen. Einerseits klingt ein freier Freitag natürlich verlockend.
+Herr Vogel: Andererseits? Ich sehe da eigentlich nur Vorteile. Ausgeruhte Leute arbeiten konzentrierter.
+Frau Arslan: Mag sein. Aber wenn wir dieselbe Arbeit in weniger Zeit schaffen sollen, wird es an den übrigen Tagen ziemlich stressig.
+Herr Vogel: Laut Mail bleibt die Arbeitszeit ja nicht gleich, sondern sinkt auf zweiunddreißig Stunden, bei vollem Gehalt.
+Frau Arslan: Das habe ich gesehen. Mich beschäftigt eher die Frage, wer freitags die Kundenanfragen beantwortet.
+Herr Vogel: Darüber soll jedes Team selbst entscheiden. Wir könnten uns zum Beispiel abwechseln.
+Frau Arslan: Das wäre ein Kompromiss, mit dem ich leben könnte. Trotzdem möchte ich nach der Testphase eine ehrliche Auswertung sehen.
+Herr Vogel: Die ist angeblich geplant: eine anonyme Befragung nach sechs Monaten.
+```
+
+### sb-c1-l3 — من محاضرة: كيف تُبنى محاضرة متخصّصة جيدة (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l3-listen.mp3`
+
+Voices: Dr. Albrecht → Schedar
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). It is a recorded message or announcement by "Dr. Albrecht" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Dr. Albrecht: Meine Damen und Herren, in der heutigen Sitzung geht es um eine Fähigkeit, die im Studium oft vorausgesetzt, aber selten vermittelt wird: das Halten eines überzeugenden Fachvortrags.
+Dr. Albrecht: Der häufigste Fehler besteht darin, möglichst viele Informationen unterbringen zu wollen. Ein Publikum kann sich jedoch nur eine begrenzte Zahl von Kernaussagen merken.
+Dr. Albrecht: Ich empfehle daher, sich vor der Gestaltung der Folien eine einzige Frage zu stellen: Was sollen die Zuhörenden am Ende mitnehmen?
+Dr. Albrecht: Für den Einstieg eignet sich ein konkretes Beispiel oder eine überraschende Beobachtung weit besser als eine lange Gliederung.
+Dr. Albrecht: Im Hauptteil sollten Sie Ihre Argumente so anordnen, dass jedes auf dem vorherigen aufbaut. Kurze Zwischenfazits helfen dabei, den roten Faden sichtbar zu machen.
+Dr. Albrecht: Und schließlich: Proben Sie laut und mit Uhr. Fast alle Vortragenden unterschätzen, wie lange sie tatsächlich sprechen.
+Dr. Albrecht: In der nächsten Woche halten Sie selbst einen zehnminütigen Kurzvortrag. Die Themen verteile ich am Ende dieser Sitzung.
+```
+
+### sb-c1-l4 — الحديقة على الشرفة المقابلة (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Jahrelang hatte ich mit Herrn Petrović von gegenüber kaum mehr als ein höfliches Nicken gewechselt. Er war für mich einfach der ältere Mann mit den unzähligen Tomatenpflanzen auf dem Balkon.
+Erzählerin: Im vergangenen Sommer fiel mir dann auf, dass die Pflanzen von Tag zu Tag trauriger aussahen. Die Blätter hingen herunter, und niemand schien sie zu gießen.
+Erzählerin: Nach einigem Zögern klingelte ich bei ihm. Es dauerte lange, bis die Tür aufging. Herr Petrović stand auf Krücken vor mir und lächelte verlegen.
+Erzählerin: Er habe sich das Knie operieren lassen, erklärte er, und schaffe es nicht, die schweren Gießkannen zu tragen. Um Hilfe bitten wolle er aber niemanden.
+Erzählerin: Also kam ich von da an jeden Abend vorbei. Während ich goss, erzählte er mir von dem Garten, den seine Familie früher gehabt hatte, und von den Sorten, die er seit Jahrzehnten selbst vermehrt.
+Erzählerin: Als er wieder laufen konnte, stand eines Morgens eine Kiste vor meiner Tür: Tomaten in allen Farben und ein Zettel mit genauen Anweisungen, wie ich die Samen aufbewahren sollte.
+Erzählerin: Inzwischen wachsen auch auf meinem Balkon Tomaten. Und wenn eine Pflanze schwächelt, weiß ich, an wessen Tür ich klingeln kann.
+```
+
+### sb-c1-l5 — دواء بديل في الصيدلية (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l5-listen.mp3`
+
+Voices: Herr Hartmann → Fenrir, Lina → Kore
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Hartmann: Entschuldigung, aber das ist nicht mein Blutdruckmittel. Die Packung sieht völlig anders aus als sonst.
+Lina: Ich verstehe Ihre Verunsicherung. Es handelt sich um denselben Wirkstoff in derselben Dosierung, nur von einem anderen Hersteller.
+Herr Hartmann: Und warum bekomme ich auf einmal etwas anderes? Ich habe mich an meine Tabletten gewöhnt.
+Lina: Ihre Krankenkasse hat mit diesem Hersteller einen Rabattvertrag abgeschlossen. In solchen Fällen sind wir gesetzlich verpflichtet, das Rabattarzneimittel abzugeben, sofern Ihre Ärztin den Austausch nicht ausgeschlossen hat.
+Herr Hartmann: Das heißt, ich habe gar keine Wahl?
+Lina: Doch, die gibt es. Sie können Ihr gewohntes Präparat als sogenanntes Wunscharzneimittel bekommen. Dann müssen Sie es allerdings zunächst selbst bezahlen und die Quittung bei Ihrer Kasse einreichen, die nur einen Teil erstattet.
+Herr Hartmann: Hm, das klingt umständlich. Ist das neue Mittel denn genauso gut verträglich?
+Lina: Der Wirkstoff ist identisch, die Hilfsstoffe können sich aber geringfügig unterscheiden. Sollten Ihnen in den ersten Wochen Veränderungen auffallen, sprechen Sie bitte uns oder Ihre Ärztin an.
+Herr Hartmann: Na gut, dann probiere ich es aus. Aber die Packungen darf ich jetzt nicht verwechseln.
+Lina: Deshalb trage ich Ihnen den neuen Namen gleich in Ihren Medikationsplan ein.
+```
+
+### sb-c1-l6 — مقابلة عمل في شركة كهرباء صغيرة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l6-listen.mp3`
+
+Voices: Tom → Puck, Frau Demir → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Tom: Frau Demir, schön, dass es mit dem Termin geklappt hat. Sie haben Ihre Gesellenprüfung im letzten Sommer abgelegt, richtig?
+Frau Demir: Genau, als Elektronikerin für Energie- und Gebäudetechnik. Seitdem arbeite ich bei einem größeren Betrieb, vor allem auf Neubaustellen.
+Tom: Und was reizt Sie daran, zu einem kleinen Betrieb wie meinem zu wechseln?
+Frau Demir: Auf den Großbaustellen mache ich wochenlang dasselbe. Bei Ihnen hätte ich mit Altbausanierung, Kundenkontakt und kleineren Reparaturen deutlich abwechslungsreichere Aufgaben.
+Tom: Das stimmt, aber Abwechslung heißt bei uns auch: Man ist oft allein beim Kunden und muss selbst entscheiden. Trauen Sie sich das zu?
+Frau Demir: Ehrlich gesagt hätte ich am Anfang gern jemanden an meiner Seite. Mittelfristig möchte ich aber genau diese Verantwortung übernehmen und langfristig vielleicht sogar die Meisterschule besuchen.
+Tom: Das höre ich gern. In den ersten Wochen würden Sie mit meinem Mitarbeiter Kai zusammen rausfahren. Haben Sie noch Fragen an mich?
+Frau Demir: Ja, wie sieht es mit Bereitschaftsdiensten am Wochenende aus?
+Tom: Die teilen wir uns reihum, etwa ein Wochenende im Monat, und die Einsätze werden extra vergütet.
+Frau Demir: Das klingt fair. Dann freue ich mich auf Ihre Rückmeldung.
+```
+
+### sb-c1-l7 — من برنامج إذاعي: النشأة مع عدّة لغات (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l7-listen.mp3`
+
+Voices: Moderatorin → Callirrhoe
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). It is a recorded message or announcement by "Moderatorin" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Moderatorin: Willkommen zu einer neuen Folge von „Familie im Gespräch“. Heute geht es um eine Frage, die viele Eltern umtreibt: Überfordert man ein Kind, wenn es von Anfang an mit zwei oder mehr Sprachen aufwächst?
+Moderatorin: Die kurze Antwort der Sprachforschung lautet: in aller Regel nicht. Kinder sind durchaus in der Lage, mehrere Sprachen gleichzeitig zu erwerben.
+Moderatorin: Dass mehrsprachige Kinder ihre Sprachen gelegentlich mischen, ist kein Grund zur Sorge. Fachleute sehen darin eher ein Zeichen dafür, dass das Kind alle verfügbaren Mittel geschickt nutzt.
+Moderatorin: Eltern wird häufig geraten, mit ihrem Kind vor allem die Sprache zu sprechen, in der sie sich selbst am sichersten fühlen. Ein reicher, lebendiger Wortschatz in der Familiensprache bildet nämlich eine gute Grundlage, auch für das Deutsche.
+Moderatorin: Wichtig ist allerdings, dass das Kind ausreichend Kontakt zu jeder seiner Sprachen hat. Für viele Familien spielt dabei die Kita eine zentrale Rolle, weil die Kinder dort täglich Deutsch hören und sprechen.
+Moderatorin: Manche Kinder durchlaufen anfangs eine stille Phase, in der sie in der neuen Sprache kaum sprechen, obwohl sie schon vieles verstehen.
+Moderatorin: Hält diese Phase jedoch ungewöhnlich lange an oder entwickelt sich das Kind in keiner seiner Sprachen altersgemäß, sollte man sich fachlich beraten lassen, etwa in der Kinderarztpraxis.
+Moderatorin: Im zweiten Teil der Sendung erzählt uns eine Erzieherin, wie ihre Kita die Familiensprachen der Kinder in den Alltag einbezieht.
+```
+
+### sb-c1-l8 — خطأ في الشهر الأول (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c1/sb-c1-l8-listen.mp3`
+
+Voices: Kai → Sadaltager
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace. This is a listening exercise for learners of German (CEFR C1). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Kai: Den Fehler, von dem ich erzählen will, habe ich in meinem ersten Monat bei Tom gemacht. Ich sollte für eine Kundin in Charlottenburg das Material für eine komplette Küchensanierung bestellen.
+Kai: Ich war stolz, dass er mir das zutraute, und habe die Liste abends schnell zwischen zwei Baustellen zusammengestellt. Kontrolliert habe ich sie danach nicht mehr.
+Kai: Eine Woche später stand ein Lieferwagen vor der Tür, beladen mit zehnmal so vielen Kabelrollen wie nötig. Ich hatte bei der Menge eine Null zu viel eingetippt.
+Kai: Mir wurde heiß und kalt. Einen Moment lang überlegte ich ernsthaft, die Rollen heimlich im Lager zu verstauen und zu hoffen, dass niemand nachzählt.
+Kai: Stattdessen bin ich zu Tom gegangen und habe es ihm gesagt, bevor ich es mir anders überlegen konnte. Ich rechnete mit einem gewaltigen Donnerwetter.
+Kai: Tom hörte zu, nickte und griff zum Telefon. Nach zehn Minuten hatte er mit dem Großhändler vereinbart, dass wir den Großteil gegen eine kleine Gebühr zurückgeben konnten.
+Kai: Dann sagte er nur: „Fehler passieren. Schlimm wird es erst, wenn man sie versteckt.“ Seitdem prüfen wir jede Bestellung zu zweit: er meine und ich seine.
+Kai: Und wenn heute jemand Neues bei uns anfängt, erzähle ich als Erstes diese Geschichte.
+```
+
+### cp-c1-1 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c1/cp-c1-1-listen.mp3`
+
+Voices: Sabine → Achernar, Felix → Alnilam
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Sabine: Na, wie war's? Du kommst ja aus dem Meeting, als hättest du 'nen Marathon hinter dir.
+Felix: Ach, frag nicht. Zwei Stunden. Zwei! Und am Ende haben wir beschlossen … dass wir nächste Woche noch mal drüber reden.
+Sabine: Oh, wie produktiv. Da hat sich das ja richtig gelohnt.
+Felix: Total. Also, äh, der neue Bereichsleiter hat erst mal vierzig Folien gezeigt, über, ich zitiere, „Synergien und Agilität“. Ich hab irgendwann aufgehört mitzuzählen, wie oft das Wort „Mehrwert“ vorkam.
+Sabine: Und das Budget? Darum ging's doch eigentlich, oder?
+Felix: Tja. Das kam in den letzten fünf Minuten. Sinngemäß: Wir sollen mit weniger Leuten mehr schaffen, aber natürlich mit „voller Motivation“.
+Sabine: Klingt, als ob da jemand Stellen streichen will, ohne es laut zu sagen.
+Felix: Genau mein Gedanke. Ich hab dann nachgefragt, ob Stellen wegfallen, und er meinte nur, man wolle „keinen Entscheidungen vorgreifen“.
+Sabine: Na, das ist ja beruhigend. Ich glaub, ich aktualisier heute Abend mal meinen Lebenslauf.
+```
+
+### cp-c1-2 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c1/cp-c1-2-listen.mp3`
+
+Voices: Moderatorin → Callirrhoe, Herr Lindner → Achird
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Moderatorin: Und damit zu unserem nächsten Anrufer. Herr Lindner, Sie haben ja ’ne ziemlich klare Meinung zum Thema Homeoffice, hab ich gehört?
+Herr Lindner: Ja, also, klar ist die vielleicht nicht, eher … gemischt. Ich arbeite seit drei Jahren fast komplett von zu Hause, und am Anfang war das, ehrlich gesagt, der Himmel auf Erden. Kein Stau, keine Kantine, kein Kollege, der einem ungefragt seine Urlaubsfotos zeigt.
+Moderatorin: Klingt doch traumhaft.
+Herr Lindner: Ja, nee, eben nicht ganz. Irgendwann hab ich gemerkt, dass ich zwar mehr schaffe, aber nix mehr mitkriege. Wer befördert wird, wer kündigt, was die Chefin eigentlich plant – das läuft alles so nebenbei, in der Kaffeeküche. Und da steh ich halt nicht.
+Moderatorin: Also zurück ins Büro?
+Herr Lindner: Na ja, zwei Tage die Woche geh ich jetzt wieder hin. Freiwillig! Hätte ich vor drei Jahren nie gedacht. Meine Frau sagt, ich vermisse die Urlaubsfotos.
+```
+
+### cp-c1-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c1/cp-c1-3-listen.mp3`
+
+Voices: Jana → Achernar, Omar → Algieba
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Jana: Und? Wie war die Besichtigung? Du hast doch so von der Wohnung geschwärmt, nach den Fotos.
+Omar: Ja, die Fotos. Die waren, sagen wir mal, sehr … kreativ. Also, „lichtdurchflutet“ heißt anscheinend: Es gibt ein Fenster. Zum Hinterhof.
+Jana: Oh nein. Und die Größe? Sechzig Quadratmeter stand da, oder?
+Omar: Stand da, ja. Ich glaub, da haben sie den Keller und das Treppenhaus gleich mitgerechnet. Na ja, und dann waren da noch, keine Ahnung, dreißig andere Leute. Bei einer Besichtigung von zehn Minuten!
+Jana: Wahnsinn. Hast du trotzdem die Unterlagen abgegeben?
+Omar: Hm … ja. Ich weiß, ich weiß. Aber ehrlich, die Lage ist super, fünf Minuten zur Arbeit, und so wie der Markt gerade ist … Wählerisch sein kann ich mir grad nicht leisten.
+Jana: Versteh ich. Und wenn's nicht klappt, ist es vielleicht auch kein Weltuntergang.
 ```
 
 ## C2
@@ -886,4 +1915,219 @@ Sprecherin: Erzählt wird in der Ich-Form, aus der Sicht der zwölfjährigen Ada
 Sprecherin: Anders als ein Sachbuch erklärt der Roman nichts – er zeigt. Was die Figuren fühlen, erfährt man aus kleinen Gesten.
 Sprecherin: Die Sprache ist knapp, viele Sätze sind nur drei, vier Wörter lang. Das verlangt Geduld, belohnt sie aber reichlich.
 Sprecherin: Hanna Lind liest am 20. November um 19:30 Uhr in der Stadtbibliothek. Der Eintritt ist frei, eine Anmeldung ist aber erforderlich.
+```
+
+### sb-c2-l1 — بعد اجتماع أولياء الأمور: منع الهواتف في المدرسة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l1-listen.mp3`
+
+Voices: Katrin → Achernar, Jonas → Umbriel
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Katrin: Und, was sagst du? Ich fand, das Handyverbot wurde ja geradezu begeistert aufgenommen.
+Jonas: Begeistert ist gut. Die Hälfte hat während der Abstimmung aufs Handy geschaut.
+Katrin: Eben. Das hat der Debatte eine gewisse Komik verliehen. Aber im Ernst: Ich bin dafür, zumindest in den Pausen.
+Jonas: Grundsätzlich ich auch. Mich stört nur, dass man es den Kindern verbietet, ohne ihnen zu zeigen, wie man vernünftig damit umgeht.
+Katrin: Das eine schließt das andere doch nicht aus. Medienbildung steht ohnehin im Lehrplan.
+Jonas: Auf dem Papier, ja. Frag mal meine Tochter, wann sie das zuletzt im Unterricht hatte.
+Katrin: Na ja, die Schule kann nicht alles auffangen, was zu Hause versäumt wird.
+Jonas: Das klingt, als hättest du jemand Bestimmten im Sinn.
+Katrin: Ich nenne keine Namen. Aber wer sein Kind um Mitternacht noch Nachrichten schreiben lässt, sollte sich über ein Verbot in der Schule nicht beschweren.
+Jonas: Touché. Wobei – meine schreibt um Mitternacht auch noch. Ich sag's dir lieber gleich, bevor du es von ihr erfährst.
+```
+
+### sb-c2-l2 — في العيادة: هل يلزم تصوير بالرنين المغناطيسي؟ (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l2-listen.mp3`
+
+Voices: Herr Brandl → Achird, Dr. Sommer → Laomedeia
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Herr Brandl: Frau Doktor, ich will ehrlich sein: Ich habe ein bisschen recherchiert, und nach allem, was ich gelesen habe, brauche ich ein MRT.
+Dr. Sommer: Recherchiert. Wie schön. Darf ich fragen, wo?
+Herr Brandl: In verschiedenen Foren. Viele hatten genau meine Symptome, und am Ende war es oft der Meniskus.
+Dr. Sommer: Das kann sein. Es kann aber genauso gut eine Reizung sein, die nach ein paar Wochen Schonung von selbst abklingt. Ihr Befund spricht eher dafür.
+Herr Brandl: Und wenn nicht? Dann habe ich wertvolle Zeit verloren.
+Dr. Sommer: Bei Ihrem Befund verlieren Sie nichts, wenn wir vier bis sechs Wochen abwarten. Ein MRT würde jetzt womöglich Veränderungen zeigen, die in Ihrem Alter sehr viele haben – und die mit Ihren Schmerzen gar nichts zu tun haben.
+Herr Brandl: Das heißt, das Bild könnte mich eher verunsichern als beruhigen?
+Dr. Sommer: Genau. Wir behandeln Menschen, nicht Bilder. Physiotherapie, kühlen, beim Sport vorerst keine Sprünge – und dann sehen wir weiter.
+Herr Brandl: Und wenn es nach sechs Wochen nicht besser ist?
+Dr. Sommer: Dann reden wir noch einmal darüber. Und bis dahin, wenn ich das sagen darf: weniger Foren, mehr Geduld mit Ihrem Knie.
+```
+
+### sb-c2-l3 — تعليق إذاعي ساخر: ورشة البناء الأبدية (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l3-listen.mp3`
+
+Voices: Kommentatorin → Pulcherrima
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). It is a recorded message or announcement by "Kommentatorin" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Kommentatorin: Liebe Hörerinnen und Hörer, heute feiern wir ein Jubiläum: Seit genau drei Jahren ist die Brückenstraße eine Baustelle.
+Kommentatorin: Anfangs hieß es, die Arbeiten dauerten acht Monate. Acht Monate – das war, wie wir heute wissen, eher als Richtwert gemeint. Als Anregung zum Träumen, sozusagen.
+Kommentatorin: Inzwischen hat sich die Baustelle so harmonisch in unser Stadtbild eingefügt, dass Besucher sie fotografieren. Die rot-weißen Absperrungen sind gewissermaßen unser neues Wahrzeichen.
+Kommentatorin: Die Stadt betont, man liege voll im Zeitplan. Es wurde nur nie gesagt, in welchem.
+Kommentatorin: Für Radfahrende gibt es übrigens eine ausgeschilderte Umleitung. Sie ist gut einen Kilometer länger und führt über Kopfsteinpflaster – ein kostenloses Fitnessprogramm, wenn Sie so wollen.
+Kommentatorin: Wir wollen aber nicht ungerecht sein: Die Ampel an der Kreuzung ist neu. Sie ist zwar noch nicht in Betrieb, aber sie steht schon sehr überzeugend da.
+Kommentatorin: In diesem Sinne: Herzlichen Glückwunsch, Brückenstraße. Wir sehen uns zum vierten Jubiläum.
+```
+
+### sb-c2-l4 — قصة: التشيلو في الحادية والستين (story)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l4-listen.mp3`
+
+Voices: Erzählerin → Zephyr
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). It is a short story told by a narrator: warm, lively storytelling.
+
+```
+Erzählerin: Mit einundsechzig beschloss Rudolf, Cello zu lernen. Seine Kinder hielten es für eine Laune, seine Frau für eine Krise, und er selbst wusste nur, dass er es viel zu lange aufgeschoben hatte.
+Erzählerin: Die Lehrerin war jünger als seine Tochter und sagte in der ersten Stunde einen Satz, den er nicht mehr vergaß: „Sie müssen nicht schön spielen. Sie müssen nur ehrlich spielen.“
+Erzählerin: Ehrlich klang es tatsächlich. So ehrlich, dass die Nachbarn bald wussten, wann er übte, und der Hund das Zimmer verließ, sobald er den Bogen ansetzte.
+Erzählerin: Nach einem halben Jahr spielte er zum ersten Mal ein ganzes Stück ohne Unterbrechung. Es war ein Kinderlied, und es dauerte keine zwei Minuten.
+Erzählerin: Als er den Bogen sinken ließ, war es still. Dann klopfte es leise an der Wand. Rudolf erstarrte. Er rechnete mit einer Beschwerde.
+Erzählerin: Doch es klopfte noch einmal, rhythmisch, wie Applaus. Und irgendwo im Treppenhaus rief jemand: „Zugabe!“
+Erzählerin: Er hat seitdem nicht mehr aufgehört. Der Hund, so viel sei verraten, verlässt das Zimmer allerdings immer noch.
+```
+
+### sb-c2-l5 — قبل المحاضرة في المؤتمر: كم شريحة تكفي؟ (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l5-listen.mp3`
+
+Voices: Daniel → Alnilam, Ulrike → Erinome
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Daniel: Sag ehrlich: Sind dreiundvierzig Folien für zwanzig Minuten zu viel?
+Ulrike: Kommt drauf an, ob das Publikum zuhören oder mitschreiben soll. Für beides reicht die Zeit jedenfalls nicht.
+Daniel: Aber jede Folie hat ihre Berechtigung. Ich kann doch nicht die Hälfte meiner Ergebnisse unterschlagen.
+Ulrike: Du unterschlägst nichts, du wählst aus. Das ist ein Unterschied. Was soll bei den Leuten hängen bleiben, wenn sie den Saal verlassen?
+Daniel: Dass die neue Methode die Fehlerquote halbiert.
+Ulrike: Na bitte. Ein Satz. Und wie viele Folien brauchst du, um den zu belegen?
+Daniel: Vielleicht acht. Die Details könnte ich in den Anhang packen und auf Nachfrage zeigen.
+Ulrike: Genau. Und streich die Folie mit dem Organigramm. Es interessiert niemanden, wer in deinem Institut wem unterstellt ist.
+Daniel: Die war eigentlich für meinen Chef gedacht. Er sitzt in der ersten Reihe.
+Ulrike: Dann lass sie drin – aber sprich nicht länger als zehn Sekunden darüber.
+```
+
+### sb-c2-l6 — مقابلة عمل: فجوة في السيرة الذاتية (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l6-listen.mp3`
+
+Voices: Frau Lenz → Vindemiatrix, Herr Kessler → Fenrir
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Lenz: Herr Kessler, in Ihrem Lebenslauf fällt eine Lücke von fast zwei Jahren auf. Wie kam es dazu?
+Herr Kessler: Ich habe meinen Vater gepflegt. Er ist im vergangenen Frühjahr gestorben.
+Frau Lenz: Das tut mir leid. Und wie haben Sie in dieser Zeit den Anschluss an Ihr Fach gehalten?
+Herr Kessler: Ehrlich gesagt nur teilweise. Ich habe Fachzeitschriften gelesen und zwei Online-Kurse abgeschlossen. Aber ich mache mir nichts vor: In der Praxis hat sich manches verändert.
+Frau Lenz: Eine ungewöhnlich offene Antwort. Die meisten erzählen mir an dieser Stelle von einer „Auszeit zur Neuorientierung“. Ich frage mich nur, ob Sie sich nicht unter Wert verkaufen. Wer zwei Jahre lang Pflege, Arzttermine und Behörden koordiniert, hat einiges gelernt.
+Herr Kessler: So habe ich das nie betrachtet. Organisieren unter Druck musste ich jedenfalls täglich.
+Frau Lenz: Genau das suchen wir. Fachliche Lücken lassen sich schließen. Die Haltung, die Sie gerade gezeigt haben, eher nicht.
+Herr Kessler: Darf ich das als gutes Zeichen verstehen?
+Frau Lenz: Sie dürfen es zumindest nicht als schlechtes verstehen.
+```
+
+### sb-c2-l7 — مقتطف من محاضرة: لماذا ننسى ما نتعلّمه؟ (announce)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l7-listen.mp3`
+
+Voices: Professorin → Gacrux
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). It is a recorded message or announcement by "Professorin" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.
+
+```
+Professorin: Meine Damen und Herren, beginnen wir mit einer unbequemen Wahrheit: Von dem, was Sie heute hier hören, werden Sie in einer Woche einen Großteil vergessen haben.
+Professorin: Das ist kein Vorwurf an Sie, sondern ein gut belegter Befund. Schon Ende des 19. Jahrhunderts hat Hermann Ebbinghaus in Selbstversuchen gezeigt, dass wir neu Gelerntes anfangs besonders schnell vergessen.
+Professorin: Die gute Nachricht: Diese Kurve lässt sich abflachen. Wer den Stoff in zeitlichen Abständen wiederholt, statt ihn in einer Nacht vor der Prüfung zu pauken, behält ihn deutlich länger.
+Professorin: Noch wirksamer ist es, sich selbst abzufragen. Das aktive Abrufen festigt das Gedächtnis stärker als bloßes Wiederlesen, auch wenn es sich mühsamer anfühlt.
+Professorin: Genau darin liegt die Ironie: Die Methoden, die sich beim Lernen gut anfühlen, sind oft die weniger wirksamen. Ganze Seiten mit Leuchtstift zu markieren, vermittelt ein angenehmes Gefühl von Fleiß – und wenig mehr.
+Professorin: Ich werde Ihnen deshalb am Ende jeder Sitzung drei Fragen stellen. Nicht, um Sie zu prüfen, sondern damit Sie diese Vorlesung nicht so schnell vergessen wie die meisten anderen.
+```
+
+### sb-c2-l8 — خلاف لطيف في مدخل العمارة (dialog)
+
+Unit: Übung (Fertigkeiten) · Grammar: — · File: `audio/c2/sb-c2-l8-listen.mp3`
+
+Voices: Frau Hartmann → Despina, Herr Vogel → Rasalgethi
+
+Style: Standard German (Hochdeutsch) without regional accent, at a natural native pace, with natural intonation and nuance. This is a listening exercise for learners of German (CEFR C2). Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.
+
+```
+Frau Hartmann: Herr Vogel, gut, dass ich Sie treffe. Ihr Fahrrad steht schon wieder im Hausflur.
+Herr Vogel: Ach, stört es Sie? Ich dachte, es steht ziemlich platzsparend hinter der Treppe.
+Frau Hartmann: Platzsparend schon. Nur leider genau da, wo ich morgens mit dem Kinderwagen rangieren muss.
+Herr Vogel: Oh. Das war mir gar nicht bewusst. Ich dachte, der Zettel neulich im Briefkasten käme von den Leuten aus dem dritten Stock.
+Frau Hartmann: Welcher Zettel?
+Herr Vogel: Ohne Unterschrift: „Der Flur ist kein Abstellraum. Danke für Ihr Verständnis.“ Mit drei Ausrufezeichen hinter dem Danke.
+Frau Hartmann: Von mir war der nicht. Ich spreche Leute lieber direkt an – wie Sie merken.
+Herr Vogel: Das merke ich, und ehrlich gesagt ist mir das hundertmal lieber. Ich stelle das Rad ab morgen in den Hof.
+Frau Hartmann: Danke. Und wenn Sie wissen wollen, wer die Zettel schreibt: Achten Sie auf die Ausrufezeichen. Davon gibt es im ganzen Haus nur einen großen Liebhaber.
+Herr Vogel: Dann weiß ich ja, wem ich zu Weihnachten eine Packung Punkte schenke.
+```
+
+### cp-c2-1 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c2/cp-c2-1-listen.mp3`
+
+Voices: Sabine → Achernar, Micha → Enceladus
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Sabine: Na, wie war's? Du warst doch gerade beim neuen Chef, zum, äh, „Entwicklungsgespräch“.
+Micha: Ja. War … interessant. Er hat mir erst mal zehn Minuten erklärt, wie wichtig ihm offenes Feedback ist.
+Sabine: Oh, schön. Und dann?
+Micha: Dann hab ich ihm offenes Feedback gegeben. Also, ganz vorsichtig, ne? Dass die neuen Wochenberichte halt ziemlich viel Zeit fressen.
+Sabine: Und?
+Micha: Er hat genickt, gelächelt und gesagt: „Spannender Punkt. Nehm ich mit.“
+Sabine: Oh je. „Nehm ich mit“ – das heißt bei dem doch: landet in der Schublade.
+Micha: Na ja, warte. Er hat's ja mitgenommen. Heute Mittag kam 'ne Mail: Ab nächster Woche gibt's zusätzlich noch 'nen Bericht. Über die Effizienz der Wochenberichte.
+Sabine: Das ist jetzt nicht dein Ernst. Und lass mich raten, wer den schreiben darf …
+Micha: Genau. Der mit dem offenen Feedback. Ich sag dir, nächstes Mal lob ich einfach die Kaffeemaschine. Die kann sich wenigstens nicht wehren.
+Sabine: Ach komm, die hat auch schon bessere Tage gesehen. Aber gut, ich hab übermorgen mein Gespräch – und da sag ich lieber nix.
+```
+
+### cp-c2-2 — اختبار الكفاءة: استماع (announce)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c2/cp-c2-2-listen.mp3`
+
+Voices: Monika → Achernar
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.
+
+```
+Monika: Hi Thomas, ich bin's. Du, kurz wegen Weihnachten … Mama hat angerufen. Sie hat gemeint, dieses Jahr will sie's „ganz entspannt“ machen. Nur die Familie, nur ein kleines Essen.
+Monika: Hm. Das hat sie letztes Jahr auch gesagt, gell? Und dann standen wir zu vierzehnt in der Küche, und Onkel Herbert hat wieder die Geschichte mit dem Traktor erzählt. Zum dritten Mal.
+Monika: Jedenfalls … sie hat gefragt, ob wir heuer vielleicht bei dir feiern könnten. Weil du ja jetzt die große Wohnung hast. Ich hab gesagt, ich frag dich mal.
+Monika: Ich hab ihr natürlich nicht erzählt, dass du über die Feiertage eigentlich nach Lissabon wolltest. Das, äh … das überlass ich dir. Ganz bewusst.
+Monika: Ich bring jedenfalls den Kartoffelsalat mit. Wie immer. Egal wo.
+Monika: Und, äh, Thomas? Wenn du ihr absagst, dann bitte nicht per Nachricht, sondern ruf sie an. Sonst ruft sie danach mich an, und ich darf mir das zwei Stunden lang anhören. Also. Meld dich. Ciao!
+```
+
+### cp-c2-3 — اختبار الكفاءة: استماع (dialog)
+
+Unit: Kompetenztest · Grammar: — · File: `audio/c2/cp-c2-3-listen.mp3`
+
+Voices: Reporterin → Gacrux, Käsehändler → Umbriel
+
+Style: Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners. Each speaker with a clearly different voice.
+
+```
+Reporterin: Moin! Ich bin vom Stadtradio. Die Stadt will den Wochenmarkt ja ab Frühjahr auf den Parkplatz am Bahnhof verlegen. Was halten Sie davon?
+Käsehändler: Moin. Tja, was soll ich sagen. Ganz tolle Idee. Endlich Asphalt statt Kopfsteinpflaster, da rollt die Sackkarre besser. Das ist ja das Wichtigste.
+Reporterin: Die Stadt sagt, der Marktplatz soll „aufgewertet“ werden. Mit Cafés und so.
+Käsehändler: Ja, ja, aufgewertet. Wissen Sie, ich steh hier seit, warten Sie mal, einunddreißig Jahren. Vorher stand meine Mutter hier. Die Leute kommen doch nicht wegen dem Käse. Die kommen, weil das hier ihr Platz ist. Das Café können die gern bauen. Nur wer trinkt da dann Kaffee, wenn keiner mehr herkommt?
+Reporterin: Werden Sie denn mit umziehen?
+Käsehändler: Nö, ich glaub, ich mach dann Schluss. Nee, Quatsch, natürlich zieh ich mit. Was soll ich denn sonst machen, Briefmarken sammeln? Aber freuen tu ich mich nicht.
+Reporterin: Und Ihre Kundschaft?
+Käsehändler: Sehen Sie die Dame da mit dem Rollator? Die kommt jede Woche. Zum Bahnhof sind das für sie zwanzig Minuten. Fragen Sie die mal, ob sie das „aufgewertet“ findet.
 ```

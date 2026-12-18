@@ -106,5 +106,47 @@ if(!only&&fs.existsSync(bankFile)){
   }
   console.log(`${f}: ${Object.values(B).flat().length} items checked`);
 }
+/* practice banks (js/bank-<level>.js → D.BANK.<LEVEL>): unit reading for the path, skills practice, competency listening */
+const genderWarn=(w,obj)=>{if(!masc)return;const ar=[];const walk=(v,k)=>{if(typeof v==='string'){if(/[\u0600-\u06FF]/.test(v)&&!/translation_ar|^ar$/.test(k))ar.push(v)}else if(v&&typeof v==='object')for(const[kk,vv]of Object.entries(v))walk(vv,kk)};walk(obj,'');
+  for(const s of ar){const m=masc(s);for(const wd of m.match(/[\u0600-\u06FF]+ين(?![\u0600-\u06FF])/g)||[])if(/^(ت|ي)\S+ين$/.test(wd)&&!/(سنين|عشرين|ثلاثين|أربعين|خمسين|ستين|سبعين|ثمانين|تسعين|الذين|اللذين)/.test(wd))warn(w,`gender.js may leave «${wd}» feminine in: ${m}`)}};
+const checkQs=(w,qs,{min=4,ar=false}={})=>{
+  if((qs||[]).length<min)err(w,`needs at least ${min} questions`);
+  for(const q of qs||[]){
+    if(ar){if(!q.q_ar)err(w,'question without q_ar');if(!Array.isArray(q.options_ar)||q.options_ar[q.answer]==null)err(w,`question "${q.q_ar}" has no valid answer`);else if(new Set(q.options_ar).size!==q.options_ar.length)err(w,`question "${q.q_ar}" has duplicate options`);continue}
+    if(!q.q_de)err(w,'question without q_de');
+    if(q.type==='mc'){if(!Array.isArray(q.options_de)||q.options_de[q.answer]==null)err(w,`question "${q.q_de}" has no valid answer`);else if(new Set(q.options_de).size!==q.options_de.length)err(w,`question "${q.q_de}" has duplicate options`)}
+    else if(q.type==='tf'){if(typeof q.answer!=='boolean')err(w,`tf "${q.q_de}" needs answer true/false`)}
+    else err(w,`question "${q.q_de}" has unknown type ${q.type}`);
+  }};
+const TOPIC_IDS=(()=>{const c=fs.readFileSync(path.join(root,'js/core.js'),'utf8');const m=c.match(/const TOPICS=\{([\s\S]*?)\n\};/);return m?new Set([...m[1].matchAll(/^\s*([a-z_]+):\[/gm)].map(x=>x[1])):null})();
+const bankFiles=fs.readdirSync(path.join(root,'js')).filter(f=>/^bank-[a-c][12]\.js$/.test(f)&&(!only||f===`bank-${only}.js`));
+const allIds=new Set();
+for(const f of bankFiles){
+  const level=f.match(/bank-(\w\d)/)[1].toUpperCase();
+  if(!index.includes(`js/${f}`))err(f,'not loaded in index.html');
+  if(!sw.includes(`js/${f}`))err(f,'missing from the SHELL list in sw.js');
+  const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'js',f),'utf8'),{window:win});
+  const B=((win.DT.BANK||{})[level])||null;if(!B){err(f,`does not define D.BANK.${level}`);continue}
+  const course=(()=>{const cf=path.join(root,'js',`course-${level.toLowerCase()}.js`);if(!fs.existsSync(cf))return[];const w2={DT:{}};vm.runInNewContext(fs.readFileSync(cf,'utf8'),{window:w2});return(w2.DT.COURSE||{})[level]||[]})();
+  const id=(w,x)=>{if(!x.id||allIds.has(x.id))err(w,`missing or duplicate id ${x.id}`);allIds.add(x.id)};
+  const topic=(w,x)=>{if(TOPIC_IDS&&!TOPIC_IDS.has(x.topic))err(w,`unknown topic "${x.topic}"`)};
+  const read=(w,x)=>{if(!x.title_de||!x.text_de)err(w,'reading needs title_de and text_de');if(!x.translation_ar)warn(w,'no translation_ar');if((x.glossary||[]).length<4)warn(w,'glossary has fewer than 4 words');checkQs(w,x.questions,{min:5})};
+  const listen=(w,x)=>{if(!(x.lines||[]).length)err(w,'no lines');for(const l of x.lines||[]){if(!l.speaker||!l.de)err(w,'line without speaker or de');if(!['m','f'].includes(l.gender))err(w,`line of ${l.speaker} needs gender m or f`)}
+    if(new Set((x.lines||[]).map(l=>l.speaker)).size>2)err(w,'at most 2 speakers (TTS limit)')};
+  (B.unitRead||[]).forEach((x,i)=>{const w=`${f} unitRead ${i+1} (${x.id||'?'})`;if(x.id!==`${level.toLowerCase()}-${i+1}-read`)err(w,`id must be ${level.toLowerCase()}-${i+1}-read`);id(w,x);read(w,x);genderWarn(w,x)});
+  if(course.length&&(B.unitRead||[]).length!==course.length)err(f,`unitRead has ${(B.unitRead||[]).length} texts for ${course.length} units`);
+  const need={listen:['dialog','announce','story'],read:['email','ads','info','story'],write:['email','sms','describe','opinion']};
+  for(const x of B.listen||[]){const w=`${f} listen ${x.id||'?'}`;id(w,x);topic(w,x);if(!need.listen.includes(x.kind))err(w,`kind must be ${need.listen.join('|')}`);listen(w,x);if(!x.translation_ar)warn(w,'no translation_ar');checkQs(w,x.questions);genderWarn(w,x)}
+  for(const x of B.read||[]){const w=`${f} read ${x.id||'?'}`;id(w,x);topic(w,x);if(!need.read.includes(x.kind))err(w,`kind must be ${need.read.join('|')}`);read(w,x);genderWarn(w,x)}
+  for(const x of B.diktat||[]){const w=`${f} diktat ${x.id||'?'}`;id(w,x);topic(w,x);if((x.sentences||[]).length<4)err(w,'needs at least 4 sentences');for(const s of x.sentences||[])if(!s.de||!s.ar)err(w,'sentence needs de and ar');genderWarn(w,x)}
+  for(const x of B.write||[]){const w=`${f} write ${x.id||'?'}`;id(w,x);topic(w,x);if(!need.write.includes(x.kind))err(w,`kind must be ${need.write.join('|')}`);if(!x.situation_ar||!x.situation_de||(x.points_de||[]).length<3)err(w,'needs situation_ar, situation_de and 3+ points_de');genderWarn(w,x)}
+  for(const x of B.comp||[]){const w=`${f} comp ${x.id||'?'}`;id(w,x);listen(w,x);checkQs(w,x.questions,{min:3,ar:true});genderWarn(w,x)}
+  for(const x of B.compRead||[]){const w=`${f} compRead ${x.id||'?'}`;id(w,x);if(!x.title_de||!x.text_de)err(w,'needs title_de and text_de');checkQs(w,x.questions,{min:3,ar:true});genderWarn(w,x)}
+  const n=k=>(B[k]||[]).length;
+  for(const[k,m]of[['listen',8],['read',8],['diktat',5],['write',8],['comp',3],['compRead',3]])if(n(k)<m)err(f,`${k}: needs at least ${m} items (has ${n(k)})`);
+  /* the skills page uses a bank item when its topic matches: spread the topics */
+  for(const k of['listen','read','write']){const ts=new Set((B[k]||[]).map(x=>x.topic));if(n(k)>=8&&ts.size<6)warn(f,`${k}: only ${ts.size} different topics, spread them wider`)}
+  console.log(`${f}: ${n('unitRead')} unit texts, ${n('listen')} listen, ${n('read')} read, ${n('diktat')} diktat, ${n('write')} write, ${n('comp')} competency listening, ${n('compRead')} competency reading`);
+}
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);
 process.exit(errors?1:0);

@@ -174,10 +174,25 @@ function thinkView(){
 const back=()=>h('button',{class:'mini',type:'button',text:'← فكّري بالألمانية',onclick:thinkView});
 const need=()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return false}return true};
 
+/* reviewed bank (js/bridge-bank.js) for Arabic speakers: items of her level and the one below, unseen first;
+   Gemini writes a round only when the bank has no unseen ones left for her */
+const BSEEN='dt_bridge_bank_seen_v1';
+function bankSet(list,n){
+  if(!isAr()||!Array.isArray(list)||!list.length)return null;
+  const i=lvIdx(),seen=store.get(BSEEN,[]);
+  const fit=list.filter(x=>{const k=LV.indexOf(x.lv);return k>=0&&k<=i&&k>=i-1});
+  const fresh=shuffle(fit.filter(x=>!seen.includes(x.id)));
+  if(fresh.length<n&&S.key||fit.length<n)return null;
+  const pick=[...fresh,...shuffle(fit.filter(x=>seen.includes(x.id)))].slice(0,n);
+  store.set(BSEEN,[...seen.filter(id=>!pick.some(x=>x.id===id)),...pick.map(x=>x.id)].slice(-400));
+  return pick;
+}
 async function trapMode(){
   const box=h('div');area.replaceChildren(back(),box);
   let items=null;
-  if(S.key){box.replaceChildren(h('div',{class:'typing',text:'أجهّز الجمل…'}));
+  const bk=bankSet(D.BRIDGE.TRAPS,6);
+  if(bk)items=bk.map(x=>({q:x.ar,qLang:'ar',opts:[{t:x.natural,lang:'de'},{t:x.literal,lang:'de'},{t:x.other||'—',lang:'de'}],ans:0,why:x.why_ar,say:x.natural}));
+  if(!items&&S.key){box.replaceChildren(h('div',{class:'typing',text:'أجهّز الجمل…'}));
     try{const r=await D.ask(`${D.persona()} Erstelle 6 Aufgaben gegen "Denken in der Muttersprache (${NL()})", Niveau ${lvl()}. Jede Aufgabe: ein Alltagssatz auf ${NL()}${isAr()?' (levantinisch oder Hocharabisch)':''} und drei deutsche Varianten: "natural" (was Deutsche wirklich sagen), "literal" (eine typische wörtliche Übersetzung, die Muttersprachler von ${NL()} wirklich bilden – Lehnübersetzung oder arabische Struktur), "other" (eine andere unpassende Variante). Wähle verschiedene Bereiche: Gefühle, Höflichkeit, Zeit, Wohnen, Arbeit, Einkaufen. Gib NUR JSON: {"items":[{"ar":"","natural":"","literal":"","other":"","why_ar":"warum Deutsche es so sagen (1 Satz)"}]}`,{temp:.9});
       items=(r.items||[]).filter(x=>x.ar&&x.natural&&x.literal).map(x=>({q:x.ar,qLang:'ar',opts:[{t:x.natural,lang:'de'},{t:x.literal,lang:'de'},{t:x.other||'—',lang:'de'}],ans:0,why:x.why_ar,say:x.natural}))}
     catch(e){toast(D.failMsg(e))}}
@@ -190,7 +205,8 @@ async function trapMode(){
 
 async function reformMode(){
   if(!need())return;const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز الجمل…'}));
-  let r;try{r=await D.ask(`${D.persona()} Erstelle 5 deutsche Sätze auf Niveau ${lvl()}, wie sie Lernende mit Muttersprache ${NL()} typischerweise bilden: verständlich, aber wörtlich ${ausNL()} gedacht (Struktur der Muttersprache, Lehnübersetzung, Redewendung, falsche Verbwahl wie "Ich bin kalt", "Mein Alter ist 30", "Ich habe gesagt ihm die Wahrheit"). Jeweils verschiedene Phänomene. Gib NUR JSON: {"items":[{"calque_de":"","arabic_source":"der Gedanke dahinter auf ${NL()}","natural_de":"","why_ar":"1 Satz"}]}`,{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+  const bk=bankSet(D.BRIDGE.CALQUES,5);
+  let r;try{r=bk?{items:bk.map(x=>({...x,natural_de:x.natural_de+((x.alt_de||[]).length?' / '+x.alt_de.join(' / '):'')}))}:await D.ask(`${D.persona()} Erstelle 5 deutsche Sätze auf Niveau ${lvl()}, wie sie Lernende mit Muttersprache ${NL()} typischerweise bilden: verständlich, aber wörtlich ${ausNL()} gedacht (Struktur der Muttersprache, Lehnübersetzung, Redewendung, falsche Verbwahl wie "Ich bin kalt", "Mein Alter ist 30", "Ich habe gesagt ihm die Wahrheit"). Jeweils verschiedene Phänomene. Gib NUR JSON: {"items":[{"calque_de":"","arabic_source":"der Gedanke dahinter auf ${NL()}","natural_de":"","why_ar":"1 Satz"}]}`,{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
   area.lastChild.remove();
   const items=(r.items||[]).filter(x=>x.calque_de&&x.natural_de);const ins=[];const helps=items.map(()=>false);
   box.append(instr('So denkt man auf Arabisch. Schreib die Sätze so, wie Deutsche sie sagen.','هكذا يفكّر من يترجم من العربية. أعيدي كتابة الجمل كما يقولها الألمان.'));
@@ -214,8 +230,10 @@ async function defineMode(){
   const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز التعريفات…'}));
   const mine=shuffle([...S.words.values()].filter(w=>w.de&&w.de.split(' ').length<=3)).slice(0,6);
   let items=[];
-  if(S.key){try{const r=await D.ask(`Schreibe einfache deutsche Definitionen auf Niveau ${lvl()} (ohne das Wort selbst, ohne Wörter derselben Wortfamilie, ohne Übersetzung). ${mine.length?`Nimm diese Wörter: ${mine.map(w=>w.de).join(', ')}${mine.length<6?` und ergänze nützliche Wörter auf Niveau ${lvl()} bis 6`:''}.`:`Wähle 6 nützliche Alltagswörter auf Niveau ${lvl()}.`} Gib NUR JSON: {"items":[{"word":"Grundform, bei Nomen mit Artikel","def_de":"","gap_de":"Beispielsatz, in dem das Wort durch ___ ersetzt ist","ar":"arabische Bedeutung"}]}`,{temp:.5});items=(r.items||[]).filter(x=>x.word&&x.def_de)}catch(e){toast(D.failMsg(e))}}
-  if(!items.length){for(const w of mine){const e=(await D.dictLookup(w.de.replace(/^(der|die|das) /,'')))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de);if(s)items.push({word:w.de,def_de:s.de,gap_de:s.ex?s.ex.replace(new RegExp(w.de.replace(/^(der|die|das) /,''),'i'),'___'):'',ar:w.ar})}}
+  /* her own words, defined by the local dictionary; Gemini only fills up a round the dictionary cannot */
+  for(const w of mine){const base=w.de.replace(/^(der|die|das) /,'');const e=(await D.dictLookup(base).catch(()=>[]))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de&&!norm(s.de).includes(norm(base)));
+    if(s)items.push({word:w.de,def_de:s.de,gap_de:s.ex&&new RegExp(base,'i').test(s.ex)?s.ex.replace(new RegExp(base,'i'),'___'):'',ar:w.ar})}
+  if(items.length<4&&S.key){try{const r=await D.ask(`Schreibe einfache deutsche Definitionen auf Niveau ${lvl()} (ohne das Wort selbst, ohne Wörter derselben Wortfamilie, ohne Übersetzung). ${mine.length?`Nimm diese Wörter: ${mine.map(w=>w.de).join(', ')}${mine.length<6?` und ergänze nützliche Wörter auf Niveau ${lvl()} bis 6`:''}.`:`Wähle 6 nützliche Alltagswörter auf Niveau ${lvl()}.`} Gib NUR JSON: {"items":[{"word":"Grundform, bei Nomen mit Artikel","def_de":"","gap_de":"Beispielsatz, in dem das Wort durch ___ ersetzt ist","ar":"arabische Bedeutung"}]}`,{temp:.5});const have=new Set(items.map(x=>bare(x.word)));items=[...items,...(r.items||[]).filter(x=>x.word&&x.def_de&&!have.has(bare(x.word)))].slice(0,6)}catch(e){toast(D.failMsg(e))}}
   area.lastChild.remove();
   if(!items.length){box.replaceChildren(h('div',{class:'empty',text:'أضيفي كلمات إلى بطاقاتكِ أو مفتاح Gemini أولاً.'}));return}
   let i=0,ok=0;

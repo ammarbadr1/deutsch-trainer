@@ -14,7 +14,7 @@ function stat(){
   const xs=S.scores.filter(s=>s.skill===cur);const avg=D.skillAvg(cur);const best=xs.length?Math.max(...xs.map(s=>s.score)):null;const t=xs.filter(s=>s.date===D.today()).length;
   $('#s-stat').replaceChildren(h('span',{},'تمارين: ',h('b',{text:xs.length})),h('span',{},'متوسط آخر 5: ',h('b',{text:avg==null?'—':avg+'%'})),h('span',{},'أفضل نتيجة: ',h('b',{text:best==null?'—':best+'%'})),h('span',{},'اليوم: ',h('b',{text:t})));
 }
-D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
+D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();if(opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
   if(opt&&opt.topic&&$('#s-topic').querySelector(`option[value="${opt.topic}"]`))$('#s-topic').value=opt.topic;
   if(opt&&opt.kind&&$('#s-kind').querySelector(`option[value="${opt.kind}"]`))$('#s-kind').value=opt.kind;
   if(opt&&opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;
@@ -55,11 +55,32 @@ const TEXT_OPT={deep:true,temp:.6};
    kept on the device and shared without personal details. Practice aimed at her own weak points stays private. */
 async function obtain(kind,lvl,sub,gen){
   const pool=`${sub}|${$('#s-topic').value}`,personal=!!(D.focusText&&D.focusText().trim());
+  const b=fromBank(kind,lvl,sub);if(b)return b;
   if(!redoPrev&&!personal&&D.shared){const hit=await D.shared.pick(kind,lvl,pool);if(hit)return hit}
   const sh=!personal&&!!(D.shared&&D.shared.enabled());
   const r=await gen(sh);
   return D.shared?D.shared.keep(kind,lvl,pool,r,{title:r.title_de||r.title_ar||'',personal:!sh}):r;
 }
+/* reviewed practice texts shipped with the app (js/bank-<level>.js): an unseen one of this level, type and topic is used
+   without a request; without a key any unseen one of the type (then any). Practice aimed at her weak points and
+   «النص غير منطقي» still go to Gemini, and so does a topic the bank lacks. */
+const BANK_SEEN='dt_bank_seen_v1';
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* a copy with the options of every choice question in random order (the bank writes the right one first) */
+D.bankPrep=x=>{const r=JSON.parse(JSON.stringify(x));const key=['options_de','options_ar','options'];
+  r.questions=(r.questions||[]).map(q=>{const k=key.find(k=>Array.isArray(q[k]));if(!k||q.type==='tf')return q;
+    const o=shuf(q[k].map((t,i)=>[t,i===+q.answer]));return{...q,[k]:o.map(x=>x[0]),answer:o.findIndex(x=>x[1])}});
+  r._id=r._id||x.id;return r};
+D.bankPick=(cat,lvl,kind,topic,{redo,personal}={})=>{
+  if(redo||personal)return null;
+  const xs=((D.BANK&&D.BANK[lvl]&&D.BANK[lvl][cat])||[]).filter(x=>!kind||!x.kind||x.kind===kind);if(!xs.length)return null;
+  const seen=store.get(BANK_SEEN,[]),fresh=xs.filter(x=>!seen.includes(x.id)),one=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+  const x=one(fresh.filter(x=>!topic||x.topic===topic))||(!S.key?one(fresh)||one(xs):null);
+  if(!x)return null;
+  if(!seen.includes(x.id)){seen.push(x.id);store.set(BANK_SEEN,seen.slice(-600))}
+  return D.bankPrep(x);
+};
+const fromBank=(kind,lvl,sub)=>D.bankPick(kind,lvl,kind==='diktat'?'':sub,$('#s-topic').value==='frei'?'':$('#s-topic').value,{redo:!!redoPrev,personal:!!(D.focusText&&D.focusText().trim())});
 const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
 /* open an exercise from «مكتبة المجتمع» */
 D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;D.show('skills');D.skillsShow(sk);busy=true;
@@ -203,7 +224,7 @@ Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation
 async function genWrite(lvl,topic,kind){
   const shape={email:'eine halbformelle oder formelle Mitteilung wie im DTZ Schreiben (z. B. an Vermieter, Lehrerin, Arztpraxis, Kollegin) mit 4 Leitpunkten',sms:'eine kurze private Nachricht (SMS/WhatsApp) an eine Freundin oder Nachbarin mit 3 Leitpunkten',describe:'einen kurzen Text über einen Tag oder eine Erfahrung mit 3–4 Leitfragen',opinion:'einen Meinungstext zu einer Frage mit 3 Leitpunkten (Meinung, Gründe, Beispiel)'}[kind];
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
-  const r=await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe auf Niveau ${lvl}: ${shape}. Thema: ${topic}. Gib NUR JSON: {"situation_ar":"Situation auf Arabisch (2 Sätze)","situation_de":"Aufgabe auf Deutsch","points_de":["Leitpunkt 1","..."],"useful":[{"de":"nützliche Redewendung","ar":""}]}`);
+  const r=fromBank('write',lvl,kind)||await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe auf Niveau ${lvl}: ${shape}. Thema: ${topic}. Gib NUR JSON: {"situation_ar":"Situation auf Arabisch (2 Sätze)","situation_de":"Aufgabe auf Deutsch","points_de":["Leitpunkt 1","..."],"useful":[{"de":"nützliche Redewendung","ar":""}]}`);
   renderWrite(r,lvl);
 }
 function renderWrite(r,lvl){

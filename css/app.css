@@ -194,6 +194,9 @@ textarea:focus{border-color:var(--ink)}
 /* settings */
 .keyrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}
 .keyrow input{min-height:48px;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.keyacts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.keyacts .btn{flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.keyacts .nudge{animation:pulse 1.4s ease-in-out 4}
+.keymsg:empty{display:none}.keymsg.ok{color:var(--ok)}.keymsg.no{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 4px}
 .status{font-size:15px;font-weight:600;margin-inline-start:8px}
 .status.ok{color:var(--ok)}.status.no{color:var(--red)}
@@ -360,7 +363,11 @@ bdi[dir=ltr]{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-s
 .ksenses li{padding:6px 0;border-bottom:1px dashed var(--line)}
 .ksenses li.more{display:none}.ksenses.all li.more,.ksenses li.show{display:list-item}
 .ksenses li.hit{background:var(--hl);border-radius:8px;padding:6px 8px}
+.mini.del{color:var(--red)}
+.toast .mini{margin-inline-start:8px;vertical-align:middle}
 .kar{font-size:21px;font-weight:700;line-height:1.7}
+/* the German meaning in the dictionary: transparent yellow highlighter, readable in light and dark */
+.kdef{background:rgba(255,214,10,.32);border-radius:4px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .kex{font-size:15px;font-style:italic;color:var(--mut)}
 #dictpop .sheet-in{max-height:85vh}
 

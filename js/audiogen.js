@@ -33,7 +33,10 @@ async function castVoices(lines){
 }
 function style(level,x){
   const base=`Standard German (Hochdeutsch) without regional accent, ${PACE[level]}. This is a listening exercise for learners of German (CEFR ${level}).`;
+  /* competency clips (cp-*): real speed and casual speech at every level, fillers and contractions spoken as written */
+  if(x.comp)return `Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.${new Set(x.lines.map(l=>l.speaker)).size>1?' Each speaker with a clearly different voice.':''}`;
   if(x.kind==='dialog')return `${base} Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.`;
+  if(x.kind==='story')return `${base} It is a short story told by a narrator: warm, lively storytelling.`;
   return `${base} It is a recorded message or announcement by "${x.lines[0].speaker}" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.`;
 }
 const label=s=>s.normalize('NFKD').replace(/[^A-Za-z0-9]/g,'')||'Speaker';
@@ -56,6 +59,17 @@ async function items(model){
     it.file=`audio/${lv}/${it.id}-listen.mp3`;
     out.push(it);
   }
+  /* the practice bank: skills listening (sb-*) and competency clips (cp-*) */
+  for(const lv of LEVELS){const B=(D.BANK||{})[lv.toUpperCase()]||{};
+    for(const x0 of[...(B.listen||[]),...(B.comp||[]).map(x=>({...x,comp:true,kind:new Set((x.lines||[]).map(l=>l.speaker)).size>1?'dialog':'announce',title_ar:'اختبار الكفاءة: استماع'}))]){
+      if(!(x0.lines||[]).length)continue;
+      const lines=x0.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
+      const level=lv.toUpperCase(),voices=await castVoices(lines);
+      const it={id:x0.id,lv,level,text:textKey(x0.lines),kind:x0.kind,title_ar:x0.title_ar||'',unit:x0.comp?'Kompetenztest':'Übung',lines,voices,style:style(level,{...x0,lines}),model};
+      it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
+      it.file=`audio/${lv}/${it.id}-listen.mp3`;
+      out.push(it);
+    }}
   return out;
 }
 

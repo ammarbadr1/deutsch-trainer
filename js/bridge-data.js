@@ -70,5 +70,5 @@ const L=[
 {id:'e12',cat:'en',lv:'A1',t:'das Handy',tl:'de',lit:'handy',mean:'الهاتف المحمول',de:['Mein Handy ist leer.','Das ist praktisch. (= handy)'],note:'كلمة تبدو إنجليزية لكن الإنجليز لا يستخدمونها بهذا المعنى. وhandy الإنجليزية (= مفيد، عملي) تقابلها praktisch.',ex:'Hast du dein Handy dabei?'}
 ];
 const CATS={idiom:'تعابير ألمانية لا تُترجم حرفياً',ar2de:'عبارات عربية بلا مقابل حرفي',think:'طريقة تفكير مختلفة',culture:'فروق ثقافية',en:'فخاخ الإنجليزية'};
-window.DT.BRIDGE={L,CATS};
+Object.assign(window.DT.BRIDGE=window.DT.BRIDGE||{},{L,CATS});
 })();

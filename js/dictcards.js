@@ -75,5 +75,7 @@ function todayStats(){
   const done=[...S.words.values()].filter(w=>isDict(w)&&today(new Date(w.created||0))===t&&w.mem&&w.mem.reps>0).length;
   return{intro:s.n,done,dose:dose()};
 }
-D.dictCards={dose,setDose,promote,enrich,skip,isDict,today:todayStats,DOSES};
+/* undo a deletion: the word may come back from her lookups again */
+function unskip(de){const s=state();const k=bare(de);s.skip=s.skip.filter(x=>x!==k);store.set(K,s)}
+D.dictCards={dose,setDose,promote,enrich,skip,unskip,isDict,today:todayStats,DOSES};
 })();

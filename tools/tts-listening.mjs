@@ -67,7 +67,10 @@ const PACE={A1:'very slowly and very clearly, with short pauses between sentence
             B2:'at a natural pace',C1:'at a natural native pace',C2:'at a natural native pace, with natural intonation and nuance'};
 function style(level,x){
   const base=`Standard German (Hochdeutsch) without regional accent, ${PACE[level]}. This is a listening exercise for learners of German (CEFR ${level}).`;
+  /* competency clips (cp-*): real speed and casual speech at every level, fillers and contractions spoken as written */
+  if(x.comp)return `Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.${new Set(x.lines.map(l=>l.speaker)).size>1?' Each speaker with a clearly different voice.':''}`;
   if(x.kind==='dialog')return `${base} Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.`;
+  if(x.kind==='story')return `${base} It is a short story told by a narrator: warm, lively storytelling.`;
   const who=x.lines[0].speaker;
   return `${base} It is a recorded message or announcement by "${who}" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.`;
 }
@@ -86,12 +89,26 @@ for(const lv of LEVELS)for(const L of loadCourse(lv)){
   it.key=hash(JSON.stringify([MODEL,it.style,it.voices,it.lines]));
   items.push(it);
 }
+/* the practice bank (js/bank-<lv>.js): skills listening (sb-*) and competency clips (cp-*), same file naming */
+function loadBank(lv){
+  const f=path.join(root,'js',`bank-${lv}.js`);if(!fs.existsSync(f))return[];
+  const w={DT:{}};vm.runInNewContext(fs.readFileSync(f,'utf8'),{window:w});const B=(w.DT.BANK||{})[lv.toUpperCase()]||{};
+  return[...(B.listen||[]).map(x=>({x,unit:'Übung (Fertigkeiten)'})),...(B.comp||[]).map(x=>({x:{...x,comp:true,kind:new Set(x.lines.map(l=>l.speaker)).size>1?'dialog':'announce',title_ar:'اختبار الكفاءة: استماع'},unit:'Kompetenztest'}))]
+    .filter(({x})=>(x.lines||[]).length);
+}
+for(const lv of LEVELS)for(const {x,unit} of loadBank(lv)){
+  const lines=x.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
+  const voices=castVoices(lines),level=lv.toUpperCase();
+  const it={id:x.id,text:textKey(x.lines),level,unit,grammar:'—',kind:x.kind,title_ar:x.title_ar||'',lines,voices,style:style(level,{...x,lines})};
+  it.key=hash(JSON.stringify([MODEL,it.style,it.voices,it.lines]));
+  items.push(it);
+}
 const selected=items.filter(it=>onlyLv.includes(it.level.toLowerCase())&&(!onlyId||it.id===onlyId));
 
 /* ---------- transcript list (for review, and for pasting into AI Studio by hand) ---------- */
 function writeTranscripts(){
   const md=['# Listening transcripts','',
-    'Generated from `js/course-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.','',
+    'Generated from `js/course-*.js` and `js/bank-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.','',
     `Model: \`${MODEL}\`. To make one clip by hand in Google AI Studio → Generate speech: choose multi-speaker for a dialog (single-speaker for an announcement), set the speaker names and voices as listed, paste the style line into the style instructions and the lines below it as the text.`,''];
   for(const lv of LEVELS){
     const xs=items.filter(it=>it.level===lv.toUpperCase());if(!xs.length)continue;

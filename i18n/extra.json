@@ -1338,5 +1338,69 @@
  "مراجعة {0}: كل الوحدات مفتوحة، ويمكنكِ إعادة أي خطوة. التقدّم هنا لا يغيّر مستواكِ.": [
   "Review {0}: all units are open and you can redo any step. Progress here doesn't change your level.",
   "Wiederholung {0}: Alle Einheiten sind offen, und du kannst jeden Schritt wiederholen. Der Fortschritt hier ändert dein Niveau nicht."
+ ],
+ "اختاري التعبير الذي يعني: «{0}»": [
+  "Choose the expression that means: “{0}”",
+  "Wähle den Ausdruck, der bedeutet: „{0}“"
+ ],
+ "اختبار الكفاءة: استماع": [
+  "Competency test: listening",
+  "Kompetenztest: Hören"
+ ],
+ "حذف «{0}» من كلماتي؟": [
+  "Delete “{0}” from my words?",
+  "„{0}“ aus meinen Wörtern löschen?"
+ ],
+ "تراجع": [
+  "Undo",
+  "Rückgängig"
+ ],
+ "حذف من كلماتي": [
+  "Delete from my words",
+  "Aus meinen Wörtern löschen"
+ ],
+ "حذف {0}": [
+  "Delete {0}",
+  "{0} löschen"
+ ],
+ "حُذفت «{0}»": [
+  "Deleted “{0}”",
+  "„{0}“ gelöscht"
+ ],
+ "اضغطي «احصلي على المفتاح» وسجّلي الدخول بحساب Google.": [
+  "Tap “Get the key” and sign in with your Google account.",
+  "Tippe auf „Schlüssel holen“ und melde dich mit deinem Google-Konto an."
+ ],
+ "اضغطي «Create API key» ثم «Copy».": [
+  "Tap “Create API key”, then “Copy”.",
+  "Tippe auf „Create API key“ und dann auf „Copy“."
+ ],
+ "ارجعي إلى هنا واضغطي «الصقي المفتاح». يُحفظ في هذا المتصفح فقط ولا يُرسل إلا إلى Google.": [
+  "Come back here and tap “Paste the key”. It is stored only in this browser and sent only to Google.",
+  "Komm hierher zurück und tippe auf „Schlüssel einfügen“. Er wird nur in diesem Browser gespeichert und nur an Google gesendet."
+ ],
+ "احصلي على المفتاح": [
+  "Get the key",
+  "Schlüssel holen"
+ ],
+ "الصقي المفتاح": [
+  "Paste the key",
+  "Schlüssel einfügen"
+ ],
+ "اضغطي «احصلي على المفتاح»، ثم «Create API key» و«Copy»، وارجعي هنا واضغطي «الصقي المفتاح» (يُحفظ في جهازكِ فقط):": [
+  "Tap “Get the key”, then “Create API key” and “Copy”, come back here and tap “Paste the key” (stored only on your device):",
+  "Tippe auf „Schlüssel holen“, dann auf „Create API key“ und „Copy“, komm zurück und tippe auf „Schlüssel einfügen“ (wird nur auf deinem Gerät gespeichert):"
+ ],
+ "تمّ حفظ المفتاح ✓": [
+  "Key saved ✓",
+  "Schlüssel gespeichert ✓"
+ ],
+ "هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza وطوله 39 حرفاً تقريباً.": [
+  "This is not a Gemini key: a key starts with AIza and is about 39 characters long.",
+  "Das ist kein Gemini-Schlüssel: Ein Schlüssel beginnt mit AIza und ist etwa 39 Zeichen lang."
+ ],
+ "لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».": [
+  "Couldn't read the clipboard: long-press the field and choose “Paste”.",
+  "Die Zwischenablage ließ sich nicht lesen: Halte das Feld gedrückt und wähle „Einfügen“."
  ]
 }

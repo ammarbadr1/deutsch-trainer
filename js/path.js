@@ -96,8 +96,12 @@ function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();de
 function launch(unitId,step){
   const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
-  if(!course&&!cl&&!S.key){toast(D.failMsg({code:'no_key'}));return}
+  /* the unit's own reading text (js/bank-*.js) and the course writing task: no request to write them */
+  const ur=step==='read'&&C&&D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]||null,cw=step==='write'&&C&&C.write||null;
+  if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!S.key){toast(D.failMsg({code:'no_key'}));return}
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;
+  if(ur){D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
+  if(cw){D.show('skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
   if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
   if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.i+1} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.i+1} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
@@ -258,10 +262,22 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r
 }
 D.lessonView=lessonView;
 
+/* unit test from the reviewed course lesson: 4 of its exercises, 2 of its short test and 2 expressions from its text,
+   drawn at random so a repeat is not the same test */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function courseTest(C){
+  const cl=x=>JSON.parse(JSON.stringify(x||[]));
+  const g=[...shuffle(cl(C.exercises)).slice(0,4),...shuffle(cl(C.test)).slice(0,2)];
+  const ch=shuffle((C.chunks||[]).filter(x=>x&&x.de&&x.ar));
+  const voc=ch.length>=3?ch.slice(0,2).map((x,k)=>{const others=ch.filter(y=>y!==x&&y.de!==x.de).slice(k*2,k*2+2);if(others.length<2)return null;
+    const o=shuffle([x.de,...others.map(y=>y.de)]);return{type:'mc',q_ar:`اختاري التعبير الذي يعني: «${x.ar}»`,options:o,answer:o.indexOf(x.de),explain_ar:`${x.de} = ${x.ar}`}}).filter(Boolean):[];
+  return shuffle([...g,...voc]);
+}
 async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
-    const r=await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen. ${GAP_RULE}
+    const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);
+    const r=C?{exercises:courseTest(C)}:await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen. ${GAP_RULE}
 Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}]}`);
     area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.i+1}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
@@ -283,16 +299,23 @@ Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","
 /* placement and level-up questions: drawn from the reviewed bank (js/placement-bank.js), 2 grammar + 2 vocab + 1 reading,
    questions she has not seen first; Gemini writes them only for a level the bank lacks */
 const hasBank=L=>!!(D.PLACEMENT&&(D.PLACEMENT[L]||[]).length>=5);
-function bankItems(L){
+/* used: what this test (or level-up test) has shown so far — no two questions in one test share the right answer or the
+   same set of options, so answers do not repeat from stage to stage */
+function bankItems(L,used={}){
   const bank=D.PLACEMENT[L],seen=new Set(store.get('dt_place_seen_v1',[]));
+  const ans=used.ans||(used.ans=new Set()),sets=used.sets||(used.sets=new Set());
+  const kA=x=>norm(String(x.options[+x.answer]||'')),kS=x=>x.options.map(o=>norm(o)).sort().join('|');
   const pick=(type,n)=>{const all=bank.filter(x=>x.type===type),fresh=all.filter(x=>!seen.has(x.id));
-    const xs=D.shuffle(fresh.length>=n?fresh:all).slice(0,n);return xs};
+    const order=[...D.shuffle(fresh),...D.shuffle(all.filter(x=>seen.has(x.id)))],xs=[];
+    for(const x of order){if(xs.length>=n)break;if(ans.has(kA(x))||sets.has(kS(x)))continue;xs.push(x);ans.add(kA(x));sets.add(kS(x))}
+    for(const x of order){if(xs.length>=n)break;if(!xs.includes(x))xs.push(x)} /* never fewer than n */
+    return xs};
   const items=[...pick('grammar',2),...pick('vocab',2),...pick('reading',1)];
   const kept=[...seen].filter(id=>!items.some(x=>x.id===id));store.set('dt_place_seen_v1',[...kept,...items.map(x=>x.id)].slice(-400));
   return items.map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
 }
-async function stageItems(L){
-  if(hasBank(L))return bankItems(L);
+async function stageItems(L,used){
+  if(hasBank(L))return bankItems(L,used);
   const r=await D.ask(`Erstelle 5 Einstufungsfragen für Deutsch exakt auf GER-Niveau ${L} (${LEVELS[L][1]}): 2 Grammatik (Lückensatz), 2 Wortschatz/Ausdruck, 1 Leseverstehen (kurzer Text mit 2–4 Sätzen plus Frage). Je 4 Optionen, genau eine richtig, die falschen plausibel. ${['A1','A2'].includes(L)?'Fragen dürfen eine arabische Anweisung haben.':'Fragen auf Deutsch.'}
 Gib NUR JSON: {"items":[{"type":"grammar|vocab|reading","text_de":"nur bei reading, sonst leer","q":"Frage oder Satz mit ___","options":["","","",""],"answer":0}]}`,{temp:.5});
   return(r.items||[]).filter(x=>Array.isArray(x.options)&&x.options.length>=3).map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
@@ -300,14 +323,14 @@ Gib NUR JSON: {"items":[{"type":"grammar|vocab|reading","text_de":"nur bei readi
 async function startPlacement(){
   if(!S.key&&!LV.every(hasBank)){toast(D.failMsg({code:'no_key'}));return}
   D.show('path');const area=$('#p-area');
-  const st={L:D.P().level&&!D.P().place?D.P().level:'A2',res:{},types:{},n:0};
+  const st={L:D.P().level&&!D.P().place?D.P().level:'A2',res:{},types:{},n:0,used:{}};
   area.dataset.busy='1';
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار تحديد المستوى (A1–C2)'}),h('p',{text:'أسئلة قصيرة في القواعد والمفردات والقراءة. تصبح أصعب إذا أجبتِ جيداً وأسهل إذا واجهتِ صعوبة. أجيبي دون مساعدة لتكون النتيجة دقيقة. المدة: 5–10 دقائق.',style:'margin:0'})));
   area.scrollIntoView({block:'start'});
   const box=h('div',{class:'s-area'});area.append(box);
   async function stage(){
     st.n++;box.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));
-    let items;try{items=await stageItems(st.L)}catch(e){box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
+    let items;try{items=await stageItems(st.L,st.used)}catch(e){box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
     const sel=items.map(()=>null);
     box.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     items.forEach((x,i)=>{const q=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}.`}),x.q_ar?h('p',{class:'why',text:x.q_ar}):null,x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'));

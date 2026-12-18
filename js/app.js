@@ -211,8 +211,10 @@ function renderOnb(){
     body.append(h('h2',{text:`جاهزة يا ${onbName(x)||'صديقتي'}!`}),
       h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
       h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}.`}));
-    if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'خذيه من aistudio.google.com/apikey والصقيه هنا (يُحفظ في جهازكِ فقط):'}),
-      h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza…',autocomplete:'off',spellcheck:'false'})));
+    if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'اضغطي «احصلي على المفتاح»، ثم «Create API key» و«Copy»، وارجعي هنا واضغطي «الصقي المفتاح» (يُحفظ في جهازكِ فقط):'}),
+      ...(()=>{const inp=h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'}),msg=h('p',{class:'hint keymsg',role:'status'});
+        const say=(t,ok)=>{msg.textContent=t;msg.className='hint keymsg '+(ok?'ok':'no')};
+        return[keyTools(inp,k=>{S.key=k;store.set('dt_key',k);say('تمّ حفظ المفتاح ✓',true);refreshModels(true)},say),inp,msg]})()));
   }
 }
 $('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);renderOnb()});
@@ -227,7 +229,8 @@ $('#onb-next').addEventListener('click',async()=>{
     if(!x.nameLat||!D.isLatinName(x.nameLat)){toast(NAME_MSG.lat);return}
   }
   if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
-  const k=$('#o-key')&&$('#o-key').value.trim();
+  const k=$('#o-key')&&$('#o-key').value.trim().replace(/\s+/g,'');
+  if(k&&!KEY_RE.test(k)){toast(KEY_BAD);$('#o-key').focus();return}
   const place=!!x.place;delete x.place;
   if(!x.name)x.name=x.nameLat; // no Arabic name (other interfaces): the Latin one everywhere
   D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
@@ -601,13 +604,15 @@ function renderWords(){
   if(ls.length){const sec=h('div',{class:'cat'},h('h3',{},'كلمات بحثتِ عنها',h('small',{text:'('+ls.length+')'})));
     for(const[w,x]of ls.slice(0,60)){const saved=S.words.has('w'+D.hid(norm(x.de||w)));
       sec.append(h('div',{class:'wrow'},de('div',x.de||w,D.gcls(x.de||w).trim()),h('div',{text:x.ar||''}),h('div',{class:'meta'},h('span',{class:'badge',text:`بحثتِ ${D.n(x.n,'marra')}`}),D.sayBtn(x.de||w),
-        saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'أضيفي لكلماتي',onclick:()=>{D.addWord({de:x.de||w,ar:x.ar});renderWords()}}))))}
+        saved?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'أضيفي لكلماتي',onclick:()=>{D.addWord({de:x.de||w,ar:x.ar});renderWords()}}),
+        /* off the list: it will not come to her cards */
+        h('button',{class:'mini del',type:'button',text:'حذف','aria-label':'حذف '+(x.de||w),onclick:()=>{const c=store.get('dt_lookups_v1',{});delete c[w];store.set('dt_lookups_v1',c);renderWords()}}))))}
     box.append(sec)}
   const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
   const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})),
     h('p',{class:'glegend'},h('b',{class:'de g-m',text:'der'}),h('span',{text:'مذكّر'}),h('b',{class:'de g-f',text:'die'}),h('span',{text:'مؤنّث'}),h('b',{class:'de g-n',text:'das'}),h('span',{text:'محايد'})));
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
-  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{D.removeWord(w.id);renderWords()}})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
+  for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini del',type:'button',text:'حذف','aria-label':'حذف '+w.de,onclick:()=>D.deleteWord(w.id,renderWords)})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
   box.append(sec);
 }
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
@@ -791,8 +796,8 @@ function koView(res,context,close){
     const senses=(p.senses||[]).filter(s=>s.ar||s.de);
     const list=h('ol',{class:'ksenses'});
     const nat=!D.native||D.native()==='ar';
-    senses.forEach((s,i)=>{const mean=nat?s.ar:(s.de||s.ar);const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},nat?h('span',{class:'kar',text:s.ar||'—'}):de('span',s.de||'—','kar'),mean?addBtn(head,mean):null),
-      s.label?h('span',{class:'chip de',text:s.label}):null,nat&&s.de?de('div',s.de,'why'):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
+    senses.forEach((s,i)=>{const mean=nat?s.ar:(s.de||s.ar);const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},nat?h('span',{class:'kar',text:s.ar||'—'}):de('span',s.de||'—','kar kdef'),mean?addBtn(head,mean):null),
+      s.label?h('span',{class:'chip de',text:s.label}):null,nat&&s.de?h('div',{class:'why',dir:'ltr',style:'text-align:left'},de('span',s.de,'kdef')):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
       allSenses.push({li,s,head});list.append(li)});
     ph.append(list);
     if(senses.length>4)ph.append(h('button',{class:'mini',type:'button',text:`كل المعاني (${senses.length})`,onclick:ev=>{list.classList.add('all');ev.currentTarget.remove()}}));
@@ -942,7 +947,27 @@ async function refreshModels(quiet){
     status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();
   }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err))}
 }
-$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim();if(!k)return;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);refreshModels(false)});
+/* Gemini key: «احصلي على المفتاح» opens AI Studio; back in the app, «الصقي المفتاح» pulses and reads the clipboard.
+   A pasted key is checked and saved at once, so there is no field to find and no «حفظ» to press. */
+const KEY_RE=/^AIza[0-9A-Za-z_-]{30,45}$/;
+const KEY_BAD='هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza وطوله 39 حرفاً تقريباً.';
+let keyAway=false;
+const keyBack=()=>{if(!keyAway||document.visibilityState!=='visible')return;keyAway=false;
+  const b=[...document.querySelectorAll('.keypaste')].find(x=>x.offsetParent);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');b.focus()}};
+document.addEventListener('visibilitychange',keyBack);window.addEventListener('focus',keyBack);
+function keyTools(input,save,say){
+  const take=v=>{v=(v||'').trim().replace(/\s+/g,'');if(!v)return;input.value=v;if(KEY_RE.test(v))save(v);else say(KEY_BAD,false)};
+  const paste=h('button',{class:'btn keypaste',type:'button',text:'الصقي المفتاح'});
+  paste.addEventListener('click',async()=>{paste.classList.remove('nudge');let v='';try{v=await navigator.clipboard.readText()}catch{}
+    if(v)take(v);else{input.focus();say('لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».',false)}});
+  input.addEventListener('paste',e=>{const v=e.clipboardData&&e.clipboardData.getData('text');if(v){e.preventDefault();take(v)}});
+  const get=h('a',{class:'btn ghost',href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener',text:'احصلي على المفتاح',onclick:()=>{keyAway=true}});
+  return h('div',{class:'keyacts'},get,paste);
+}
+const keyMsg=(t,ok)=>{const m=$('#keyMsg');m.textContent=t;m.className='hint keymsg '+(ok?'ok':'no')};
+const saveKey=k=>{S.key=k;store.set('dt_key',k);keyMsg('',true);status('يتحقّق …',true);refreshModels(false)};
+$('#keyActs').replaceWith(keyTools($('#key'),saveKey,keyMsg));
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){keyMsg(KEY_BAD,false);return}saveKey(k)});
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
 $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal:+$('#goal').value})});

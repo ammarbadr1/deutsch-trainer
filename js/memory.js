@@ -84,11 +84,26 @@ function overview(){
 /* ---------------- review session ---------------- */
 let sess=null;
 const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(D.dictCards&&D.dictCards.isDict(it.x)&&(!m.reps||m.s<1.5))return'flash';if(!m.reps||m.s<1.5)return'mc';if(m.s<4)return'recall';if(m.s<12||it.x.kind==='p')return'cloze';return'use'};
+/* a dictionary example in which the word stands as one token (inflected forms too): that token becomes the gap */
+async function dictCloze(w){
+  if(!D.dictLookup||!w||!w.de)return null;const base=String(w.de).replace(/^(der|die|das|sich)\s+/i,'').trim();if(!base||/\s/.test(base))return null;
+  const L='A-Za-zÄÖÜäöüß';
+  for(const e of await D.dictLookup(base)||[]){if(String(e.word||'').toLowerCase()!==base.toLowerCase())continue;
+    const forms=new Set([e.word,...(e.forms||[])].map(f=>String(f).toLowerCase()));
+    for(const p of e.parts||[])for(const sn of(p.senses||[]).slice(0,3)){const ex=String(sn.ex||'');if(!ex||ex.length>140||sn.label)continue;
+      const m=[...ex.matchAll(new RegExp(`[${L}]+`,'g'))].find(t=>forms.has(t[0].toLowerCase()));
+      if(!m)continue;const rest=(ex.slice(0,m.index)+' '+ex.slice(m.index+m[0].length)).toLowerCase();
+      if(rest.includes(base.toLowerCase().slice(0,Math.min(5,base.length))))continue; /* another form of the word would give it away */
+      return{sentence_de:ex.slice(0,m.index)+'___'+ex.slice(m.index+m[0].length),answer:m[0],ar:''}}}
+  return null;
+}
 async function start(list){
   const q=list.slice(0,15).map(it=>({...it,mode:modeOf(it)}));
-  if(!S.key)for(const x of q)if(x.mode==='cloze'||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
   sess={q,i:0,ok:0,log:[]};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
-  const need=q.filter(x=>x.mode==='cloze');
+  /* gap sentences from the example sentences of the local dictionary first; Gemini writes only those it lacks */
+  for(const x of q.filter(x=>x.mode==='cloze'))x.cloze=await dictCloze(x.x).catch(()=>null)||undefined;
+  if(!S.key)for(const x of q)if(x.mode==='cloze'&&!x.cloze||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
+  const need=q.filter(x=>x.mode==='cloze'&&!x.cloze);
   if(need.length){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${D.P().level||'A2'} (neuer Alltagskontext, der zu ihren Zielen passt). Die Lücke ___ ersetzt genau das Wort (passend gebeugt). ${D.persona()}
 Wörter:
 ${need.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
@@ -112,7 +127,9 @@ function renderQ(){
   const done=(ok,g,extra,opt={})=>{
     if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
     function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget))}
-    fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null)),adjRow,
+    fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null,
+        /* delete the word and go on without grading it */
+        it.k==='w'&&D.deleteWord?h('button',{class:'mini del',type:'button',text:'حذف من كلماتي',onclick:()=>D.deleteWord(x.id,()=>{if(sess===s&&!S.words.has(x.id)){s.q.splice(s.i,1);renderQ()}})}):null)),adjRow,
       h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;renderQ()}}));
   };
   const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};

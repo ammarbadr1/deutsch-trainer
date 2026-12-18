@@ -102,6 +102,20 @@ function addWord(w,kind='w'){
 }
 const updateWord=w=>{S.words.set(w.id,w);persistW()};
 const removeWord=id=>{S.words.delete(id);persistW()};
+/* «حذف» from her words: asks first, keeps a word she looked up from coming back with the daily cards, and can be undone */
+const deleteWord=(id,after)=>{
+  const w=S.words.get(id);if(!w)return false;
+  if(!confirm(`حذف «${w.de}» من كلماتي؟`))return false;
+  const keep=JSON.parse(JSON.stringify(w));
+  if(window.DT.dictCards)window.DT.dictCards.skip(id);else removeWord(id);
+  emit();after&&after();
+  const e=$('#toast');clearTimeout(toastT);
+  e.replaceChildren(document.createTextNode(`حُذفت «${w.de}»`),h('button',{class:'mini',type:'button',text:'تراجع',onclick:()=>{
+    S.words.set(keep.id,keep);persistW();if(window.DT.dictCards&&window.DT.dictCards.unskip)window.DT.dictCards.unskip(keep.de);
+    e.hidden=true;emit();after&&after()}}));
+  e.hidden=false;toastT=setTimeout(()=>e.hidden=true,6000);
+  return true;
+};
 const openMistakes=()=>[...S.mistakes.values()].filter(m=>!m.mastered).sort((a,b)=>(b.count-a.count)||(a.streak-b.streak)||(b.last-a.last));
 
 /* ---------- activity, xp, badges ---------- */
@@ -417,7 +431,7 @@ function importAll(obj){
 }
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
-  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
+  addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
