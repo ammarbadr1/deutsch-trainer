@@ -234,7 +234,7 @@ $('#onb-next').addEventListener('click',async()=>{
   $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender();
   if(k){S.key=k;store.set('dt_key',k);refreshModels(true)}
   applyProfile();renderToday();
-  if(place&&S.key&&D.startPlacement){show('path');D.startPlacement()}
+  if(place&&(S.key||D.PLACEMENT)&&D.startPlacement){show('path');D.startPlacement()}
   else if(place)toast('أضيفي المفتاح ثم ابدئي اختبار المستوى من «مساري»');
 });
 function applyProfile(){D.fillLevel($('#level'),'speak');D.fillLevel($('#l-level'),'speak');if(D.skillsShow&&!$('#v-skills').hidden)D.skillsShow();D.fillTopics($('#topic'));D.fillTopics($('#l-topic'),{exam:true});if(S.prefs.topic&&$('#topic').querySelector(`option[value="${S.prefs.topic}"]`))$('#topic').value=S.prefs.topic;D.emit()}

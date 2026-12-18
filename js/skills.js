@@ -17,6 +17,7 @@ function stat(){
 D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
   if(opt&&opt.topic&&$('#s-topic').querySelector(`option[value="${opt.topic}"]`))$('#s-topic').value=opt.topic;
   if(opt&&opt.kind&&$('#s-kind').querySelector(`option[value="${opt.kind}"]`))$('#s-kind').value=opt.kind;
+  if(opt&&opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;
   stat();if(!ex||ex.skill!==cur||opt)intro();if(opt&&opt.go)gen()};
 for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{if(busy)return;D.speak&&D.stopSpeak();cur=b.dataset.s;ex=null;D.skillsShow()});
 $('#s-kind').addEventListener('change',()=>D.savePrefs({['skind_'+cur]:$('#s-kind').value}));

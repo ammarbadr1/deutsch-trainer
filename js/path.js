@@ -21,17 +21,31 @@ const CATDE={artikel:'Artikel (der, die, das) und Genus',kasus:'Akkusativ und Da
 /* =================== path state =================== */
 const loadPath=()=>store.get('dt_path_v1',null);
 const savePath=p=>{store.set('dt_path_v1',p);D.emit()};
+/* paths of the other levels: kept when she moves on, so earlier levels stay open for review */
+const loadArch=()=>store.get('dt_paths_v1',{});
+const saveArch=a=>store.set('dt_paths_v1',a);
+const levelOf=unitId=>String(unitId).split('-')[0];
+function getPath(lv){const cur=loadPath();if(cur&&cur.level===lv)return cur;return loadArch()[lv]||makePath(lv)}
+function putPath(p){const cur=loadPath();if(cur&&cur.level===p.level){savePath(p);return}const a=loadArch();a[p.level]=p;saveArch(a);D.emit()}
+let viewLv=null; /* level shown in «مساري»; null = her current level */
 function buildPath(force){
   const prof=D.P();if(!S.profile)return null;
   const lv=prof.level||'A2';const old=loadPath();
   if(old&&old.level===lv&&!force)return old;
   if(old&&old.level===lv&&force&&old.units.some(u=>Object.keys(u.done||{}).length))return old;
+  const a=loadArch();
+  if(old&&old.level!==lv&&old.units.some(u=>Object.keys(u.done||{}).length))a[old.level]=old;
+  const back=a[lv];delete a[lv];saveArch(a);
+  if(back){savePath(back);return back}
+  const p=makePath(lv);savePath(p);return p;
+}
+function makePath(lv){
+  const prof=D.P();
   let tps=D.goalTopics();if(!tps.length)tps=['alltag','einkaufen','arzt','freizeit','wohnung','arbeit','verkehr','nachbarn'];
   const needs=prof.needs||[];
   const order=['lesson','chat','listen','read','write'].sort((a,b)=>pri(b)-pri(a));
   function pri(s){if(s==='lesson')return 9;const m={chat:'Sprechen',listen:'Hören',read:'Lesen',write:'Schreiben'};return needs.includes(m[s])?2:needs.length?0:1}
-  const p={level:lv,built:today(),order:[...order,'test'],units:GRAMMAR[lv].map((g,i)=>({id:lv+'-'+i,i,grammar:g,topic:tps[i%tps.length],done:{},scores:{},complete:false}))};
-  savePath(p);return p;
+  return{level:lv,built:today(),order:[...order,'test'],units:GRAMMAR[lv].map((g,i)=>({id:lv+'-'+i,i,grammar:g,topic:tps[i%tps.length],done:{},scores:{},complete:false}))};
 }
 D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
@@ -44,8 +58,8 @@ D.pathNext=()=>{
   const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);return s?{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,go:()=>{D.show('path');launch(u.id,s)}}:null};
 
 function completeStep(unitId,step,score){
-  const p=loadPath();if(!p)return;const u=p.units.find(x=>x.id===unitId);if(!u)return;
-  const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));savePath(p);
+  if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
+  const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
   if(first){D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
 }
 D.completeStep=completeStep;D.loadPath=loadPath;
@@ -54,29 +68,33 @@ D.completeStep=completeStep;D.loadPath=loadPath;
 function pathShow(){
   const head=$('#p-head'),list=$('#p-units'),area=$('#p-area');
   if(!S.profile){head.replaceChildren(h('div',{class:'empty'},'أكملي التعريف بنفسكِ أولاً.',h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>D.openOnboarding()}))));list.replaceChildren();return}
-  const p=buildPath(false);const lv=p.level;const doneN=p.units.filter(u=>u.complete).length;
-  head.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:`مستواكِ الحالي: ${LEVELS[lv][0]}`}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''})))),
-    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
-    h('p',{class:'why',style:'margin-top:10px',text:`الوحدات المكتملة: ${doneN} من ${D.n(p.units.length,'wahda')}. كل وحدة: درس قواعد مبسّط، ثم تطبيقه في محادثة واستماع وقراءة وكتابة على موضوع من أهدافكِ، ثم اختبار قصير.`}));
-  const cu=curUnit(p);list.replaceChildren();
+  const curP=buildPath(false),curLv=curP.level,ci=LV.indexOf(curLv);
+  if(viewLv&&LV.indexOf(viewLv)>=ci)viewLv=null;
+  const review=!!viewLv,p=review?getPath(viewLv):curP;const lv=p.level;const doneN=p.units.filter(u=>u.complete).length;
+  const tabs=ci>0?h('div',{class:'acts lvtabs',role:'group','aria-label':'المستويات',style:'margin-top:10px'},LV.slice(0,ci+1).map(l=>h('button',{type:'button',class:'mini de','aria-pressed':String(l===lv),text:l,onclick:()=>{viewLv=l===curLv?null:l;area.replaceChildren();pathShow()}}))):null;
+  head.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:review?`مراجعة المستوى ${lv}`:`مستواكِ الحالي: ${LEVELS[lv][0]}`}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''})))),
+    review?null:h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
+    tabs,
+    review?h('p',{class:'why',style:'margin-top:10px',text:`مراجعة ${lv}: كل الوحدات مفتوحة، ويمكنكِ إعادة أي خطوة. التقدّم هنا لا يغيّر مستواكِ.`}):h('p',{class:'why',style:'margin-top:10px',text:`الوحدات المكتملة: ${doneN} من ${D.n(p.units.length,'wahda')}. كل وحدة: درس قواعد مبسّط، ثم تطبيقه في محادثة واستماع وقراءة وكتابة على موضوع من أهدافكِ، ثم اختبار قصير.`}));
+  const cu=review?null:curUnit(p);list.replaceChildren();
   if(lv==='A1'&&D.alphabetOpen){const ok=D.abcDone();
     list.append(h('div',{id:'p-abc',class:'unit'+(ok?' done':' cur')},h('h3',{},'البداية: الأبجدية الألمانية',h('small',{text:ok?'مكتملة ✓':''})),
       h('p',{class:'g',text:ok?'الحروف وأسماؤها والتهجئة.':'ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.'}),
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
   p.units.forEach((u,i)=>{
-    const unlocked=i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
+    const unlocked=review||i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
     const steps=h('div',{class:'stepsrow'},p.order.map(s=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(isCur&&nextStep(u,p)===s?' next':''),disabled:!unlocked,text:(u.done[s]?'✓ ':'')+STEP_AR[s]+(u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?` ${u.scores[s]}%`:''),onclick:()=>launch(u.id,s)})));
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
-      !u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
+      !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
-  if(!cu)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
+  if(!cu&&!review)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
   if(!area.dataset.keep)area.replaceChildren();
 }
 D.pathShow=pathShow;D.on(()=>{if(!$('#v-path').hidden&&!$('#p-area').dataset.busy)renderUnitsOnly()});
 function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();delete a.dataset.keep}
 
 function launch(unitId,step){
-  const p=loadPath();const u=p.units.find(x=>x.id===unitId);if(!u)return;
+  const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
   if(!course&&!cl&&!S.key){toast(D.failMsg({code:'no_key'}));return}
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;
@@ -84,8 +102,8 @@ function launch(unitId,step){
   if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.i+1} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.i+1} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='test'){unitTest(u,p);return}
-  if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
-  D.show('skills');D.skillsShow(step,{topic:u.topic,go:true});
+  if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
+  D.show('skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
 }
 D.onChatSentence=good=>{
   if(CTX.step!=='chat'||!CTX.unit)return;CTX.count++;if(good)CTX.good++;
@@ -250,9 +268,9 @@ Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","
         if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
         if(out)out.remove();
         if(sc>=70){
-          const pp=loadPath();const uu=pp.units.find(x=>x.id===u.id);const was=uu.complete;uu.done.test=true;uu.scores.test=Math.max(uu.scores.test||0,sc);uu.complete=true;
+          const pp=getPath(p.level);const uu=pp.units.find(x=>x.id===u.id);const was=uu.complete;uu.done.test=true;uu.scores.test=Math.max(uu.scores.test||0,sc);uu.complete=true;
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
-          savePath(pp);
+          putPath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
           area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
@@ -262,13 +280,25 @@ Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","
 }
 
 /* =================== CEFR placement (adaptive) =================== */
+/* placement and level-up questions: drawn from the reviewed bank (js/placement-bank.js), 2 grammar + 2 vocab + 1 reading,
+   questions she has not seen first; Gemini writes them only for a level the bank lacks */
+const hasBank=L=>!!(D.PLACEMENT&&(D.PLACEMENT[L]||[]).length>=5);
+function bankItems(L){
+  const bank=D.PLACEMENT[L],seen=new Set(store.get('dt_place_seen_v1',[]));
+  const pick=(type,n)=>{const all=bank.filter(x=>x.type===type),fresh=all.filter(x=>!seen.has(x.id));
+    const xs=D.shuffle(fresh.length>=n?fresh:all).slice(0,n);return xs};
+  const items=[...pick('grammar',2),...pick('vocab',2),...pick('reading',1)];
+  const kept=[...seen].filter(id=>!items.some(x=>x.id===id));store.set('dt_place_seen_v1',[...kept,...items.map(x=>x.id)].slice(-400));
+  return items.map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
+}
 async function stageItems(L){
+  if(hasBank(L))return bankItems(L);
   const r=await D.ask(`Erstelle 5 Einstufungsfragen für Deutsch exakt auf GER-Niveau ${L} (${LEVELS[L][1]}): 2 Grammatik (Lückensatz), 2 Wortschatz/Ausdruck, 1 Leseverstehen (kurzer Text mit 2–4 Sätzen plus Frage). Je 4 Optionen, genau eine richtig, die falschen plausibel. ${['A1','A2'].includes(L)?'Fragen dürfen eine arabische Anweisung haben.':'Fragen auf Deutsch.'}
 Gib NUR JSON: {"items":[{"type":"grammar|vocab|reading","text_de":"nur bei reading, sonst leer","q":"Frage oder Satz mit ___","options":["","","",""],"answer":0}]}`,{temp:.5});
   return(r.items||[]).filter(x=>Array.isArray(x.options)&&x.options.length>=3).map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
 }
 async function startPlacement(){
-  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  if(!S.key&&!LV.every(hasBank)){toast(D.failMsg({code:'no_key'}));return}
   D.show('path');const area=$('#p-area');
   const st={L:D.P().level&&!D.P().place?D.P().level:'A2',res:{},types:{},n:0};
   area.dataset.busy='1';
@@ -280,7 +310,7 @@ async function startPlacement(){
     let items;try{items=await stageItems(st.L)}catch(e){box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
     const sel=items.map(()=>null);
     box.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
-    items.forEach((x,i)=>{const q=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}.`}),x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'));
+    items.forEach((x,i)=>{const q=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}.`}),x.q_ar?h('p',{class:'why',text:x.q_ar}):null,x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'));
       const ob=h('div',{class:'opts2'});x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de',text:o,onclick:()=>{sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
       q.append(ob,h('button',{class:'mini',type:'button',text:'لا أعرف',style:'margin-top:6px',onclick:()=>{sel[i]=-1;[...ob.children].forEach(c=>c.classList.remove('sel'));toast('لا بأس')}}));box.append(q)});
     box.append(h('button',{class:'btn',type:'button',text:'التالي',onclick:()=>{
@@ -313,7 +343,7 @@ async function levelUpTest(){
   const p=loadPath();const next=LV[LV.indexOf(p.level)+1];const area=$('#p-area');area.dataset.busy='1';
   area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الانتقال…'}));area.scrollIntoView({block:'start'});
   let items;try{items=await stageItems(next)}catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
-  const ex=items.map(x=>({type:'mc',q_ar:'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));let out=null,leveled=false;
+  const ex=items.map(x=>({type:'mc',q_ar:x.q_ar||'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));let out=null,leveled=false;
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار الانتقال إلى '+next}),h('p',{class:'why',text:'تحتاجين 4 من 5 للانتقال.',style:'margin:0'})),exercisesBlock(ex,(sc,ok,n)=>{
     if(leveled)return;
     if(out)out.remove();

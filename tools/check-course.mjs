@@ -80,5 +80,31 @@ for(const f of files){
   });
   console.log(`${f}: ${C.length} lessons checked`);
 }
+/* placement bank (js/placement-bank.js): used by the placement and level-up tests instead of Gemini */
+const bankFile=path.join(root,'js/placement-bank.js');
+if(!only&&fs.existsSync(bankFile)){
+  const f='placement-bank.js';
+  if(!index.includes(`js/${f}`))err(f,'not loaded in index.html');
+  if(!sw.includes(`js/${f}`))err(f,'missing from the SHELL list in sw.js');
+  const win={DT:{}};vm.runInNewContext(fs.readFileSync(bankFile,'utf8'),{window:win});
+  const B=win.DT.PLACEMENT||{},ids=new Set();
+  for(const lv of Object.keys(GRAMMAR)){
+    const xs=B[lv]||[];const n=t=>xs.filter(x=>x.type===t).length;
+    if(n('grammar')<6||n('vocab')<6||n('reading')<3)err(`${f} ${lv}`,`needs at least 6 grammar, 6 vocab, 3 reading (has ${n('grammar')}/${n('vocab')}/${n('reading')})`);
+    for(const x of xs){
+      const w=`${f} ${lv} ${x.id||'?'}`;
+      if(!x.id||ids.has(x.id))err(w,'missing or duplicate id');ids.add(x.id);
+      if(!['grammar','vocab','reading'].includes(x.type))err(w,`unknown type ${x.type}`);
+      if(!x.q)err(w,'no question');
+      if(!Array.isArray(x.options)||x.options.length!==4)err(w,'needs exactly 4 options');
+      else{if(new Set(x.options.map(o=>String(o).trim().toLowerCase())).size!==4)err(w,'duplicate options');if(x.options[x.answer]==null)err(w,'answer index is not an option')}
+      if((String(x.q).match(/___/g)||[]).length>1)err(w,'question may contain ___ at most once');
+      if(x.type==='reading'&&!x.text_de)err(w,'reading item has no text_de');
+      if(x.type!=='reading'&&x.text_de)warn(w,'text_de is only for reading items');
+      if(masc&&x.q_ar){const m=masc(x.q_ar);for(const wd of m.match(/[\u0600-\u06FF]+ين(?![\u0600-\u06FF])/g)||[])if(/^(ت|ي)\S+ين$/.test(wd))warn(w,`gender.js may leave «${wd}» feminine in: ${m}`)}
+    }
+  }
+  console.log(`${f}: ${Object.values(B).flat().length} items checked`);
+}
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);
 process.exit(errors?1:0);

@@ -1326,5 +1326,17 @@
  "كل مقطع طلب واحد إلى Gemini. مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.": [
   "Each clip is one Gemini request. With a free key the daily limit for audio models is small: if it runs out, continue tomorrow. Generated clips stay on this device and are used here right away.",
   "Jede Aufnahme ist eine Gemini-Anfrage. Mit einem kostenlosen Schlüssel ist das Tageslimit für Audiomodelle klein: Ist es erreicht, mach morgen weiter. Erzeugte Aufnahmen bleiben auf diesem Gerät und werden hier sofort genutzt."
+ ],
+ "المستويات": [
+  "Levels",
+  "Niveaus"
+ ],
+ "مراجعة المستوى {0}": [
+  "Review of level {0}",
+  "Wiederholung Niveau {0}"
+ ],
+ "مراجعة {0}: كل الوحدات مفتوحة، ويمكنكِ إعادة أي خطوة. التقدّم هنا لا يغيّر مستواكِ.": [
+  "Review {0}: all units are open and you can redo any step. Progress here doesn't change your level.",
+  "Wiederholung {0}: Alle Einheiten sind offen, und du kannst jeden Schritt wiederholen. Der Fortschritt hier ändert dein Niveau nicht."
  ]
 }
