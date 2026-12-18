@@ -46,7 +46,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson}={})=>{
   const drawMode=()=>{modeBar.replaceChildren(...[['play','تشغيل'],['tr','ترجمة']].map(([m,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(mode===m),text:t,onclick:()=>{mode=m;store.set('dt_ytmode',m);drawMode()}})));
     txt.classList.toggle('de',mode==='tr');txt.classList.toggle('ytb-play',mode==='play');
     hint.textContent=mode==='play'?'اضغطي على أي جملة ليعود الفيديو إليها.':'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'};
-  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← مكتبتي',onclick:back}):null,
+  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
         toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('انتظري حتى يظهر النص');return}toLesson(S.map(x=>x.de).join(' '))}}):null),

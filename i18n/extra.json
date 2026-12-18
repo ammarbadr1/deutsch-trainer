@@ -1402,5 +1402,69 @@
  "لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».": [
   "Couldn't read the clipboard: long-press the field and choose “Paste”.",
   "Die Zwischenablage ließ sich nicht lesen: Halte das Feld gedrückt und wähle „Einfügen“."
+ ],
+ "من محتواك": [
+  "Your content",
+  "Deine Inhalte"
+ ],
+ "← من محتواك": [
+  "← Your content",
+  "← Deine Inhalte"
+ ],
+ "شبكة الكلمات": [
+  "Word web",
+  "Wortnetz"
+ ],
+ "تعلّمي من محتوى يهمّكِ": [
+  "Learn from content you care about",
+  "Lerne mit Inhalten, die dich interessieren"
+ ],
+ "فيديو أو مقالة أو كتاب أو بودكاست. اقرئيه كما هو مع ترجمة كل كلمة تضغطين عليها، أو حوّليه إلى درس بمستواكِ.": [
+  "A video, article, book or podcast. Read it as it is, with a translation of every word you tap, or turn it into a lesson at your level.",
+  "Ein Video, Artikel, Buch oder Podcast. Lies ihn im Original mit Übersetzung jedes angetippten Wortes oder mach daraus eine Lektion auf deinem Niveau."
+ ],
+ "الصقي رابطاً (YouTube، مقالة، PDF) أو نصاً بالألمانية…": [
+  "Paste a link (YouTube, article, PDF) or a German text…",
+  "Füge einen Link (YouTube, Artikel, PDF) oder einen deutschen Text ein…"
+ ],
+ "حوّليه إلى درس": [
+  "Turn it into a lesson",
+  "Daraus eine Lektion machen"
+ ],
+ "اقرئيه كما هو": [
+  "Read it as it is",
+  "Im Original lesen"
+ ],
+ "أو اختاري ملفاً": [
+  "or choose a file",
+  "oder Datei wählen"
+ ],
+ "فيديو طويل؟ اختاري الدقائق (اختياري)": [
+  "Long video? Choose the minutes (optional)",
+  "Langes Video? Minuten wählen (optional)"
+ ],
+ "الفيديو يجب أن يكون عاماً. المواقع التي تحتاج اشتراكاً لا يمكن قراءتها: الصقي نصها بدلاً من ذلك.": [
+  "The video must be public. Sites that need a subscription can't be read: paste their text instead.",
+  "Das Video muss öffentlich sein. Seiten mit Abo können nicht gelesen werden: Füge stattdessen den Text ein."
+ ],
+ "لم نقِس كفاءتكِ بعد": [
+  "We haven't measured your skills yet",
+  "Wir haben deine Kompetenz noch nicht gemessen"
+ ],
+ "المستوى الذي اخترتِه في البداية نقطة انطلاق فقط. ستظهر كفاءتكِ هنا بعد أول تمرين أو اختبار قصير.": [
+  "The level you chose at the start is only a starting point. Your skills will show here after your first exercise or short check.",
+  "Das Niveau, das du am Anfang gewählt hast, ist nur ein Startpunkt. Deine Kompetenz erscheint hier nach der ersten Übung oder einem kurzen Test."
+ ],
+ "ابدئي باختبار القراءة (3 دقائق)": [
+  "Start with the reading check (3 minutes)",
+  "Mit dem Lesetest beginnen (3 Minuten)"
+ ],
+ "لم تُختبَر بعد": [
+  "Not checked yet",
+  "Noch nicht getestet"
+ ],
+ "لم تُختبَر بعد · التقدير من التمارين فقط": [
+  "Not checked yet · estimate from exercises only",
+  "Noch nicht getestet · Schätzung nur aus Übungen"
  ]
 }

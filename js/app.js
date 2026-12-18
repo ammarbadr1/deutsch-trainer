@@ -6,8 +6,8 @@ const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CAT
 /* =================== navigation =================== */
 const VIEWS=['today','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
-const ACT={};let back=null,curView='';
-const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():(v==='settings'?'الإعدادات':v)};
+const ACT={};let back=null,curView='',pillT=0;
+const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
 D.activityStart=(view,label,resume)=>{ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
 D.activityDone=view=>{delete ACT[view];if(back&&back.v===view)back=null;pill()};
 D.activityLabel=view=>ACT[view]&&ACT[view].label;
@@ -20,21 +20,21 @@ function pill(){
   if(!el){el=h('div',{id:'backpill',role:'region','aria-label':'رجوع'});document.body.append(el)}
   el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>goBack(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:(ACT[target]?'أكملي: ':'ارجعي إلى: ')+label})),
     h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];if(back&&back.v===target)back=null;pill()}}));
-  el.hidden=false;
+  el.hidden=false;clearTimeout(pillT);pillT=setTimeout(()=>{el.hidden=true},6000);
 }
 function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 D.goBack=goBack;
-const HUBS={"today": ["today"], "learn": ["path", "learn", "stories", "grammar"], "practice": ["chat", "live", "skills", "pron", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
+const HUBS={"today": ["today"], "learn": ["path", "learn", "stories", "grammar", "bridge"], "practice": ["chat", "live", "skills", "pron", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
   if(curView&&curView!==v){
-    if(opt.user)back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
+    if(opt.user||hubOf(curView)===hubOf(v))back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
     if(ACT[curView])ACT[curView].y=window.scrollY;
   }
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub);
-  curView=v;
-  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  curView=v;document.body.dataset.view=v;
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v||b.dataset.also===v);
   revealTab();
   {const hub=hubOf(v);document.body.dataset.hub=hub||'none';
    for(const b of document.querySelectorAll('.bnav [data-hubgo]')){const on=b.dataset.hubgo===hub;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -91,14 +91,16 @@ function renderToday(){
   $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
   $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
   const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;$('#t-mins').textContent=Math.round(d.mins||0);
+  /* only the counters that say something: a new learner sees no wall of zeros */
+  {const vals={'t-due':due,'t-open':D.openMistakes().length,'t-words':S.words.size,'t-mins':Math.round(d.mins||0)};let any=0;for(const[id,v]of Object.entries(vals)){const t=$('#'+id).closest('.tile');t.hidden=!v;if(v)any++}$('#t-tiles').hidden=!any}
   renderNext();
   // tip
   const tip=$('#t-tip');tip.replaceChildren();
   const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
-  if(!S.key)tip.append('ابدئي بإضافة مفتاح Gemini المجاني.',tipBtn('الإعدادات',()=>show('settings')));
-  else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
-  else if(sent<goal){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
-  else{const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
+  if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
+  else if(sent<goal&&S.key){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
+  else if(sent>=goal){const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
+  tip.hidden=!tip.childNodes.length;
   // today's new dictionary words
   let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
   const dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
@@ -108,7 +110,7 @@ function renderToday(){
   const rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
   if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
   // plan + challenges
-  renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');
+  renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');$('#t-chal-h').hidden=!$('#t-chal').childElementCount;
 }
 /* points, rank, badges and the last 7 days: shown in «تقدّمي ← إنجازاتي» */
 function renderStats(box){

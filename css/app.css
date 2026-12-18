@@ -711,3 +711,7 @@ details.adv>summary .hint{margin:0;font-weight:400}
 ul.goals li,ul.rules li{margin:4px 0}
 .studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
 .studio-row .badge{margin-top:4px;display:inline-block}
+/* the chat screens keep their input bar at the bottom: no floating return button there */
+body:is([data-view=chat],[data-view=live]) #backpill{display:none}
+/* narrow phones: the sub-tabs of a section fit on one line */
+@media (max-width:480px){.tabs{gap:3px}.tabs button{padding:6px 9px;font-size:15px}}

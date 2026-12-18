@@ -37,18 +37,17 @@
 <nav class="wrap tabs" role="tablist" aria-label="أقسام فرعية">
   <button role="tab" data-v="today" data-hub="today" aria-selected="true">اليوم</button>
   <button role="tab" data-v="path" data-hub="learn" aria-selected="false">مساري</button>
-  <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">مكتبتي</button>
+  <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">من محتواك</button>
   <button role="tab" data-v="stories" data-hub="learn" aria-selected="false">قصص</button>
   <button role="tab" data-v="grammar" data-hub="learn" aria-selected="false">القواعد</button>
-  <button role="tab" data-v="chat" data-hub="practice" aria-selected="false">محادثة</button>
-  <button role="tab" data-v="live" data-hub="practice" aria-selected="false">مكالمة صوتية</button>
+  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">جسر اللغات</button>
+  <button role="tab" data-v="chat" data-also="live" data-hub="practice" aria-selected="false">محادثة</button>
   <button role="tab" data-v="skills" data-hub="practice" aria-selected="false">مهارات</button>
   <button role="tab" data-v="pron" data-hub="practice" aria-selected="false">النطق</button>
-  <button role="tab" data-v="bridge" data-hub="practice" aria-selected="false">جسر اللغات</button>
-  <button role="tab" data-v="exam" data-hub="practice" aria-selected="false">امتحان DTZ</button>
+    <button role="tab" data-v="exam" data-hub="practice" aria-selected="false">امتحان DTZ</button>
   <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
   <button role="tab" data-v="book" data-hub="review" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
-  <button role="tab" data-v="graph" data-hub="review" aria-selected="false">خريطتي</button>
+  <button role="tab" data-v="graph" data-hub="review" aria-selected="false">شبكة الكلمات</button>
   <button role="tab" data-v="progress" data-hub="progress" aria-selected="false">تقدّمي</button>
 </nav>
 
@@ -71,22 +70,13 @@
     </div>
   </div>
   <p class="tip" id="t-tip"></p>
-  <h2 class="h2">تحديات اليوم</h2>
+  <h2 class="h2" id="t-chal-h">تحديات اليوم</h2>
   <div class="chal" id="t-chal"></div>
-  <div class="tiles">
+  <div class="tiles" id="t-tiles">
     <button class="tile" data-go="review-cards"><b id="t-due">0</b><span>بطاقات للمراجعة اليوم</span></button>
     <button class="tile" data-go="review-quiz"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
     <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
-    <div class="tile"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
-  </div>
-  <h2 class="h2">ابدئي من هنا</h2>
-  <div class="starts">
-    <button class="start" data-go="path"><b>مساري</b><span>دروس منظّمة خطوة بخطوة حسب مستواكِ</span></button>
-    <button class="start" data-go="chat"><b>محادثة مكتوبة</b><span>تكتبين أو تتكلّمين، ويُصحَّح كل خطأ فوراً</span></button>
-    <button class="start" data-go="live"><b>مكالمة صوتية</b><span>حديث مباشر كالهاتف، والتصحيح في النهاية</span></button>
-    <button class="start" data-go="learn"><b>تعلّمي من أي شيء</b><span>فيديو، مقالة، كتاب أو بودكاست يتحوّل إلى درس</span></button>
-    <button class="start" data-go="skills"><b>استماع · قراءة · كتابة</b><span>تمارين قصيرة ممتعة بمستواكِ وأهدافكِ</span></button>
-    <button class="start" data-go="exam"><b>امتحان DTZ الشفهي</b><span>محاكاة الأجزاء الثلاثة مع تقييم</span></button>
+    <div class="tile" id="t-mins-t"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
   </div>
 </section>
 
@@ -138,6 +128,10 @@
 
 <!-- ================= CHAT ================= -->
 <section id="v-chat" hidden>
+  <div class="subtabs chatmode">
+    <button class="mini" type="button" data-go="chat" aria-pressed="true">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+  </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="topic"></select></label>
@@ -183,6 +177,10 @@
 
 <!-- ================= LIVE ================= -->
 <section id="v-live" hidden>
+  <div class="subtabs chatmode">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="true">مكالمة صوتية</button>
+  </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="l-level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="l-topic"></select></label>
