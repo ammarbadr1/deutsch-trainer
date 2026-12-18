@@ -79,5 +79,63 @@
   },
   "seconds": 37.1,
   "made": "2026-12-18T00:01:45.777Z"
+ },
+ "a1-8": {
+  "file": "audio/a1/a1-8-listen.mp3",
+  "text": "e16f4daa",
+  "key": "a61201eb13cce261443af6d0c878fd7b28aef0e1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Hausverwaltung": "Zephyr"
+  },
+  "seconds": 31.9,
+  "made": "2026-12-18T00:02:09.727Z"
+ },
+ "a2-1": {
+  "file": "audio/a2/a2-1-listen.mp3",
+  "text": "f6577b57",
+  "key": "3a80896c97acfdce59c2cd6de6c9c00d68ed61ed",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Schmidt": "Despina",
+   "Herr Yilmaz": "Sadaltager"
+  },
+  "seconds": 32.9,
+  "made": "2026-12-18T00:02:34.298Z"
+ },
+ "a2-2": {
+  "file": "audio/a2/a2-2-listen.mp3",
+  "text": "dd1a34cb",
+  "key": "83ab3fa6d659671ae9af2531ed9159161151c773",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Buchhandlung": "Erinome"
+  },
+  "seconds": 26.8,
+  "made": "2026-12-18T00:02:56.495Z"
+ },
+ "a2-3": {
+  "file": "audio/a2/a2-3-listen.mp3",
+  "text": "2d97506b",
+  "key": "d15242a08881c21d1f73a9ac09c7445a3b7f584a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Jonas": "Umbriel",
+   "Maria": "Erinome"
+  },
+  "seconds": 27.7,
+  "made": "2026-12-18T00:03:19.445Z"
+ },
+ "a2-4": {
+  "file": "audio/a2/a2-4-listen.mp3",
+  "text": "64ba907b",
+  "key": "b6c2adbb4d4fb781edd5bc292786cdddfc17ecae",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Lange": "Autonoe",
+   "Herr Demir": "Enceladus"
+  },
+  "seconds": 32.6,
+  "made": "2026-12-18T00:03:43.350Z"
  }
 }
