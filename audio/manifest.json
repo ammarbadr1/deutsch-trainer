@@ -1,0 +1,83 @@
+{
+ "a1-1": {
+  "file": "audio/a1/a1-1-listen.mp3",
+  "text": "475e977",
+  "key": "40cabc8ac636c555ef217ec4b201b9d8384bcb6b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Anna": "Pulcherrima",
+   "Yusuf": "Schedar"
+  },
+  "seconds": 32.5,
+  "made": "2026-12-17T23:59:22.037Z"
+ },
+ "a1-2": {
+  "file": "audio/a1/a1-2-listen.mp3",
+  "text": "89a7ad7e",
+  "key": "c962b46b77b98a61ee1db822dce0f559496577d1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Hausmeister": "Alnilam"
+  },
+  "seconds": 30.5,
+  "made": "2026-12-17T23:59:46.112Z"
+ },
+ "a1-3": {
+  "file": "audio/a1/a1-3-listen.mp3",
+  "text": "4adef42c",
+  "key": "3029eeb7ab1b72a00b382351e19fc60deaac4c10",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Verkäuferin": "Autonoe",
+   "Herr Weber": "Fenrir"
+  },
+  "seconds": 30.5,
+  "made": "2026-12-18T00:00:10.731Z"
+ },
+ "a1-4": {
+  "file": "audio/a1/a1-4-listen.mp3",
+  "text": "a268196e",
+  "key": "d628c08b854597ceca93b9c04863fc98e3c5fa79",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Samira": "Leda"
+  },
+  "seconds": 29.1,
+  "made": "2026-12-18T00:00:33.714Z"
+ },
+ "a1-5": {
+  "file": "audio/a1/a1-5-listen.mp3",
+  "text": "bbb357c3",
+  "key": "8ad34fa5e8f42f236c345ae4acb8cd262ae953c1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Friseurin": "Callirrhoe",
+   "Herr Said": "Enceladus"
+  },
+  "seconds": 30.7,
+  "made": "2026-12-18T00:00:59.070Z"
+ },
+ "a1-6": {
+  "file": "audio/a1/a1-6-listen.mp3",
+  "text": "f3ad09a9",
+  "key": "efe4699876fae5ab7024aef6ce72f311f7ba6a27",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Ansage": "Laomedeia"
+  },
+  "seconds": 26.9,
+  "made": "2026-12-18T00:01:20.057Z"
+ },
+ "a1-7": {
+  "file": "audio/a1/a1-7-listen.mp3",
+  "text": "4c8a72e9",
+  "key": "ef2dc18e8992cdfb6d68e1d9f3aec5a01c606df1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Becker": "Aoede",
+   "Tom": "Puck"
+  },
+  "seconds": 37.1,
+  "made": "2026-12-18T00:01:45.777Z"
+ }
+}
