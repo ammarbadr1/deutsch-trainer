@@ -989,6 +989,7 @@ function langCard(){
     h('label',{class:'fld'},h('span',{text:'لغتي الأم'}),nat),other);
 }
 function renderSettings(){
+  D.noGermanVoice().then(n=>{let w=$('#noDeVoice');const lab=$('#voice').closest('label');if(!w){w=h('p',{id:'noDeVoice',class:'tip',role:'note',text:D.NO_DE_VOICE});lab.after(w)}w.hidden=!n});
   const p=D.P();$('#goal').value=String(p.goal||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;

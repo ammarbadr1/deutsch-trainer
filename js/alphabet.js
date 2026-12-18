@@ -122,6 +122,7 @@ D.alphabetOpen=(area,{back}={})=>{
     back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
     h('p',{class:'why',text:'اضغطي على أي حرف لتسمعي اسمه. الأبجدية 26 حرفاً، ومعها Ä وÖ وÜ وß.'}),
+    (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),
     h('div',{class:'abc-grid'},ABC.map(card)),
     h('p',{class:'abc-cap'},h('span',{text:'في الألمانية تبدأ كل الأسماء بحرف كبير: '}),de('b','das Haus, die Frau, der Tisch')),
     h('h3',{text:'حروف تُقرأ معاً'}),

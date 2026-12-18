@@ -1486,5 +1486,9 @@
  "الأبجدية": [
   "Alphabet",
   "Alphabet"
+ ],
+ "جهازكِ لا يملك صوتاً ألمانياً، لذلك يقرأ الألمانية بصوت لغة أخرى. ثبّتي الألمانية من إعدادات الجهاز: الإعدادات ← النظام ← اللغة ← تحويل النص إلى كلام ← محرّك Google ← تثبيت بيانات الصوت ← Deutsch، ثم أعيدي فتح التطبيق.": [
+  "Your device has no German voice, so it reads German with another language's voice. Install German in the device settings: Settings → System → Language → Text-to-speech → Google engine → Install voice data → Deutsch, then reopen the app.",
+  "Dein Gerät hat keine deutsche Stimme und liest Deutsch deshalb mit einer anderen Stimme. Installiere Deutsch in den Geräteeinstellungen: Einstellungen → System → Sprache → Text-in-Sprache → Google → Sprachdaten installieren → Deutsch, dann App neu öffnen."
  ]
 }

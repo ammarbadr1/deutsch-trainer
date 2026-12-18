@@ -320,6 +320,10 @@ async function loadModels(){
 /* ---------- speech out ---------- */
 const speakRate=()=>{const r=+S.prefs.rate;return r>0?r:1}; // «سرعة التحدث» in settings, for every default reading
 const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
+/* true when the device lists voices but none is German: it then reads German with another voice (often Arabic) */
+const noGermanVoice=()=>new Promise(res=>{try{if(!('speechSynthesis'in window))return res(false);const chk=()=>{const all=speechSynthesis.getVoices();return all.length?!all.some(v=>/^de/i.test(v.lang)):null};
+  const r=chk();if(r!==null)return res(r);const t=setTimeout(()=>res(chk()===true),2000);speechSynthesis.addEventListener('voiceschanged',()=>{clearTimeout(t);res(chk()===true)},{once:true})}catch{res(false)}});
+const NO_DE_VOICE='جهازكِ لا يملك صوتاً ألمانياً، لذلك يقرأ الألمانية بصوت لغة أخرى. ثبّتي الألمانية من إعدادات الجهاز: الإعدادات ← النظام ← اللغة ← تحويل النص إلى كلام ← محرّك Google ← تثبيت بيانات الصوت ← Deutsch، ثم أعيدي فتح التطبيق.';
 /* dialogue voices: each speaker keeps one sound; a male/female German voice when the device has one, otherwise the
    same voice at a lower (man) or higher (woman) pitch, a little apart for two speakers of the same gender */
 const MALE_V=/markus|yannick|stefan|hans|conrad|\bmale|mann|männ|daniel|florian|killian|ralf|jonas|bernd|christoph|kasper/i,FEMALE_V=/anna|petra|helena|marlene|katja|vicki|hedda|female|frau|amala|louisa|seraphina|katharina|elke|ingrid|gisela|sabine|google deutsch$/i;
@@ -432,6 +436,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
