@@ -188,7 +188,7 @@ function renderQ(){
     const finish=(ok,g)=>{acts.replaceChildren();skipB.remove();done(ok,g,null,{noAdj:true})};
     const reveal=()=>{const g=used?2:4;hb.after(answer());acts.replaceChildren(btn('نعم، هذا ما قصدته',()=>finish(true,g),'btn'),btn('لا، أخطأت',()=>finish(false,1)))};
     const hint=()=>{const v=hints[used++];if(gc)front.classList.add(gc);hb.append(hintEl(v)); /* the gender colour is the first, gentlest hint */if(used>=hints.length){hb.after(answer());finish(false,1);return}acts.replaceChildren(btn('عرفتها',reveal,'btn'),btn('تلميح آخر',hint))};
-    const skipB=h('button',{class:'mini',type:'button',text:'لا أريد تعلّمها',onclick:()=>{D.dictCards.skip(x.id);s.q.splice(s.i,1);renderQ()}});
+    const skipB=h('button',{class:'mini',type:'button',text:'لا أريد تعلّمها',onclick:()=>{D.deleteWord(x.id,()=>{if(sess!==s)return;const at=s.q.indexOf(it);if(!S.words.has(x.id)&&at>=0){s.q.splice(at,1);renderQ()}})}});
     acts.append(btn('أعرفها تماماً',reveal,'btn'),btn('أعرفها لكن لستُ متأكدة',hint),btn('لا أعرف',hint));
     const front=de('div',word,'front');
     card.append(front,h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(word)),hb,acts,skipB);

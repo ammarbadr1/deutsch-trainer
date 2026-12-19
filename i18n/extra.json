@@ -1550,5 +1550,21 @@
  "أضيفي مفتاح Gemini في الإعدادات ليتحقّق المدرّب من القواعد والمعنى أيضاً.": [
   "Add a Gemini key in Settings so the coach also checks grammar and meaning.",
   "Füge in den Einstellungen einen Gemini-Schlüssel hinzu, damit der Coach auch Grammatik und Bedeutung prüft."
+ ],
+ "الكلمات المحذوفة": [
+  "Deleted words",
+  "Gelöschte Wörter"
+ ],
+ "يمكنكِ استرجاع أي كلمة حذفتِها، فتعود إلى بطاقاتكِ كما كانت.": [
+  "You can restore any word you deleted; it returns to your cards as it was.",
+  "Du kannst jedes gelöschte Wort wiederherstellen; es kommt so zurück in deine Karten, wie es war."
+ ],
+ "استرجاع": [
+  "Restore",
+  "Wiederherstellen"
+ ],
+ "إفراغ القائمة": [
+  "Empty the list",
+  "Liste leeren"
  ]
 }

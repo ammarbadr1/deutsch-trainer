@@ -611,6 +611,14 @@ function renderWords(){
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
   for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini del',type:'button',text:'حذف','aria-label':'حذف '+w.de,onclick:()=>D.deleteWord(w.id,renderWords)})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
   box.append(sec);
+  /* deleted words: restorable */
+  const tr=D.trashedWords();
+  if(tr.length){const fmt=t=>new Date(t).toLocaleDateString(D.locale?D.locale():'ar',{day:'numeric',month:'short'});
+    box.append(h('details',{class:'cat trash'},h('summary',{},h('b',{text:'الكلمات المحذوفة'}),' ',h('small',{text:'('+tr.length+')'})),
+      h('p',{class:'hint',text:'يمكنكِ استرجاع أي كلمة حذفتِها، فتعود إلى بطاقاتكِ كما كانت.'}),
+      ...tr.map(({w,at})=>h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar||''}),h('div',{class:'meta'},h('span',{class:'badge',text:'حُذفت '+fmt(at)}),D.sayBtn(w.de),
+        S.words.has(w.id)?h('span',{class:'badge m',text:'في كلماتي'}):h('button',{class:'mini',type:'button',text:'استرجاع',onclick:()=>{D.restoreWord(w);toast(`عادت «${w.de}» إلى كلماتي`);renderWords();const d=$('#words details.trash');if(d)d.open=true}})))),
+      h('div',{class:'acts'},h('button',{class:'mini del',type:'button',text:'إفراغ القائمة',onclick:()=>{store.set('dt_deleted_v1',[]);renderWords()}}))))}
 }
 $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#aw-de').value.trim(),ar:$('#aw-ar').value.trim()};if(!w.de||!w.ar)return;D.addWord(w)?toast('أُضيفت إلى البطاقات'):toast('الكلمة موجودة مسبقاً');$('#aw-de').value='';$('#aw-ar').value='';renderWords()});
 
