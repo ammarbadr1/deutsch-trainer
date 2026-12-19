@@ -724,3 +724,8 @@ body:is([data-view=chat],[data-view=live]) #backpill{display:none}
 /* touch screens: every tappable control at least 44px high; secondary buttons with a visible edge (3:1) */
 .mini{border-color:light-dark(#aaa69a,#55565c)}
 @media (pointer:coarse){.mini{min-height:44px;padding-inline:14px}.tabs button{min-height:44px}.subtabs .mini,.filters .mini{min-height:44px}}
+.ptimer{position:fixed;z-index:26;inset-inline-end:12px;bottom:calc(16px + env(safe-area-inset-bottom));padding:6px 12px;border-radius:20px;background:var(--ink);color:var(--bg);font:700 16px/1.2 system-ui,sans-serif;direction:ltr;font-variant-numeric:tabular-nums;box-shadow:0 2px 10px rgb(0 0 0 / .2)}
+.ptimer.low{background:#c0392b;color:#fff}
+body:not([data-view=path]) .ptimer{display:none}
+@media (max-width:899px){body:has(.bnav) .ptimer{bottom:calc(84px + env(safe-area-inset-bottom))}}
+body[data-view=path]:has(.ptimer) #backpill{display:none}

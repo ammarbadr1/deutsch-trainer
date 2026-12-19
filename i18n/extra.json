@@ -1490,5 +1490,29 @@
  "جهازكِ لا يملك صوتاً ألمانياً، لذلك يقرأ الألمانية بصوت لغة أخرى. ثبّتي الألمانية من إعدادات الجهاز: الإعدادات ← النظام ← اللغة ← تحويل النص إلى كلام ← محرّك Google ← تثبيت بيانات الصوت ← Deutsch، ثم أعيدي فتح التطبيق.": [
   "Your device has no German voice, so it reads German with another language's voice. Install German in the device settings: Settings → System → Language → Text-to-speech → Google engine → Install voice data → Deutsch, then reopen the app.",
   "Dein Gerät hat keine deutsche Stimme und liest Deutsch deshalb mit einer anderen Stimme. Installiere Deutsch in den Geräteeinstellungen: Einstellungen → System → Sprache → Text-in-Sprache → Google → Sprachdaten installieren → Deutsch, dann App neu öffnen."
+ ],
+ "هل تريدين الاختبار بتوقيت؟": [
+  "Do you want a timed test?",
+  "Möchtest du den Test mit Zeitlimit machen?"
+ ],
+ "التوقيت للاختبار كله لا لكل سؤال. عند انتهاء الوقت يُحسب ما لم تجيبي عنه «لا أعرف» وتظهر النتيجة.": [
+  "The time limit is for the whole test, not per question. When time runs out, unanswered questions count as “I don't know” and you see your result.",
+  "Das Zeitlimit gilt für den ganzen Test, nicht pro Frage. Wenn die Zeit abläuft, zählen offene Fragen als „Weiß nicht“ und du siehst dein Ergebnis."
+ ],
+ "بتوقيت (10 دقائق)": [
+  "Timed (10 minutes)",
+  "Mit Zeitlimit (10 Minuten)"
+ ],
+ "بلا توقيت": [
+  "No timer",
+  "Ohne Zeitlimit"
+ ],
+ "انتهى الوقت": [
+  "Time's up",
+  "Die Zeit ist um"
+ ],
+ "الوقت المتبقي": [
+  "Time left",
+  "Verbleibende Zeit"
  ]
 }

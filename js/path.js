@@ -331,27 +331,43 @@ async function startPlacement(){
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار تحديد المستوى (A1–C2)'}),h('p',{text:'أسئلة قصيرة في القواعد والمفردات والقراءة. تصبح أصعب إذا أجبتِ جيداً وأسهل إذا واجهتِ صعوبة. أجيبي دون مساعدة لتكون النتيجة دقيقة. المدة: 5–10 دقائق.',style:'margin:0'})));
   area.scrollIntoView({block:'start'});
   const box=h('div',{class:'s-area'});area.append(box);
+  /* timed or not, for the whole test: with a timer, what is unanswered when time runs out counts as «لا أعرف» */
+  let tEnd=0,tInt=0,tEl=null,grade=null;
+  const stopTimer=()=>{clearInterval(tInt);tInt=0;if(tEl){tEl.remove();tEl=null}};
+  const tick=()=>{if(!box.isConnected){stopTimer();return}
+    const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
+    tEl.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;tEl.classList.toggle('low',left<=60);
+    if(!left){stopTimer();toast('انتهى الوقت');if(grade)grade(true);else done()}};
+  const begin=min=>{if(min){tEnd=Date.now()+min*60000;tEl=document.body.appendChild(h('div',{class:'ptimer',role:'timer','aria-label':'الوقت المتبقي'}));tick();tInt=setInterval(tick,1000)}stage()};
+  box.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'هل تريدين الاختبار بتوقيت؟'}),
+    h('p',{class:'why',style:'margin:0',text:'التوقيت للاختبار كله لا لكل سؤال. عند انتهاء الوقت يُحسب ما لم تجيبي عنه «لا أعرف» وتظهر النتيجة.'}),
+    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'بتوقيت (10 دقائق)',onclick:()=>begin(10)}),h('button',{class:'btn ghost',type:'button',text:'بلا توقيت',onclick:()=>begin(0)}))));
   async function stage(){
     st.n++;box.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));
-    let items;try{items=await stageItems(st.L,st.used)}catch(e){box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
+    grade=null;let items;try{items=await stageItems(st.L,st.used)}catch(e){stopTimer();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
+    if(tEnd&&!tInt)return; // time ran out while the questions were loading
     const sel=items.map(()=>null);
     box.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     items.forEach((x,i)=>{const q=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}.`}),x.q_ar?h('p',{class:'why',text:x.q_ar}):null,x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'));
       const ob=h('div',{class:'opts2'});x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de',text:o,onclick:()=>{sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
       q.append(ob,h('button',{class:'mini',type:'button',text:'لا أعرف',style:'margin-top:6px',onclick:()=>{sel[i]=-1;[...ob.children].forEach(c=>c.classList.remove('sel'));toast('لا بأس')}}));box.append(q)});
-    box.append(h('button',{class:'btn',type:'button',text:'التالي',onclick:()=>{
-      if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أو اختاري «لا أعرف»');return}
-      let ok=0;items.forEach((x,i)=>{const r=sel[i]===x.answer;if(r)ok++;const t=st.types[x.type]||(st.types[x.type]={ok:0,n:0});t.n++;if(r)t.ok++});
+    grade=timeUp=>{
+      if(timeUp)sel.forEach((x,i)=>{if(x==null)sel[i]=-1});
+      else if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أو اختاري «لا أعرف»');return}
+      grade=null;let ok=0;items.forEach((x,i)=>{const r=sel[i]===x.answer;if(r)ok++;const t=st.types[x.type]||(st.types[x.type]={ok:0,n:0});t.n++;if(r)t.ok++});
       const i=LV.indexOf(st.L);
+      if(timeUp){st.res[st.L]=ok>=3?'pass':'fail';return done()}
       if(ok>=4){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<6){st.L=LV[i+1];return stage()}return done()}
       if(ok===3){st.res[st.L]='pass';return done()}
       st.res[st.L]='fail';const lowerPassed=LV.slice(0,i).some(l=>st.res[l]==='pass');
       if(!lowerPassed&&i>0&&st.n<6){st.L=LV[i-1];return stage()}
       return done();
-    }}));
+    };
+    box.append(h('button',{class:'btn',type:'button',text:'التالي',onclick:()=>grade&&grade(false)}));
     box.scrollIntoView({block:'start'});
   }
   function done(){
+    stopTimer();grade=null;
     const passed=LV.filter(l=>st.res[l]==='pass');const lv=passed.length?passed[passed.length-1]:'A1';
     const prof=D.P();D.saveProfile({...prof,level:lv,place:false,skillLv:{speak:lv,listen:lv,read:lv,write:lv}});
     D.addScore('placement',LV.indexOf(lv)/5*100,{level:lv});if(D.compSeedFromPlacement)D.compSeedFromPlacement(lv);buildPath(true);if(D.applyProfile)D.applyProfile();
@@ -362,7 +378,6 @@ async function startPlacement(){
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي مساري',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
     delete area.dataset.busy;D.emit();
   }
-  stage();
 }
 D.startPlacement=startPlacement;
 async function levelUpTest(){
