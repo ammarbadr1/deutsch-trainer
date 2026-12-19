@@ -778,5 +778,28 @@
   },
   "seconds": 40.3,
   "made": "2026-12-19T16:39:45.768Z"
+ },
+ "cp-a1-1": {
+  "file": "audio/a1/cp-a1-1-listen.mp3",
+  "text": "10acc6d",
+  "key": "26efe5b8e0d14c2043dfef9cfcadd1e49299a5ea",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Kerstin": "Pulcherrima"
+  },
+  "seconds": 20.3,
+  "made": "2026-12-19T16:45:33.260Z"
+ },
+ "cp-a1-2": {
+  "file": "audio/a1/cp-a1-2-listen.mp3",
+  "text": "ae340713",
+  "key": "c73b8edd660b0537f682ab65f8db228baaa7c617",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Verkäufer": "Enceladus",
+   "Kundin": "Sulafat"
+  },
+  "seconds": 20.7,
+  "made": "2026-12-19T16:45:57.870Z"
  }
 }
