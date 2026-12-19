@@ -113,6 +113,39 @@ Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzt
     for(const x of need)if(!x.cloze)x.mode='recall';}
   renderQ();
 }
+/* her own sentence with the word: used, in the right meaning, grammar (Gemini, as writing correction) */
+async function checkUse(target,txt){
+  const r=await D.ask(`Eine Deutschlernerin (Niveau ${D.P().level||'A2'}) sollte "${target}" in einem eigenen Satz korrekt und sinnvoll benutzen. Ihr Satz: "${txt}". Prüfe: Kommt das Wort (passend gebeugt) vor? Ist es in der richtigen Bedeutung benutzt? Ist der Satz grammatisch korrekt und natürlich?
+Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"corrected":"korrigierter Satz oder leer","feedback_ar":"ein kurzer Satz auf Arabisch",${D.CORR_SCHEMA}}`,{temp:.2});
+  const ok=!!(r.used&&r.meaning_ok);const g=!ok?1:(r.grammar_ok&&r.natural)?3:2;
+  const{card:fc,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''},{pron:true});for(const c of cs)D.addMistake(c);
+  if(ok&&D.memUsage)D.memUsage(txt,cs); // a wrong meaning is no successful use
+  return{ok,g,extra:h('div',{},h('p',{style:'margin:0 0 6px',text:r.feedback_ar||''}),r.corrected&&norm(r.corrected)!==norm(txt)?de('div',r.corrected,'gap'):null,cs.length||(r.better||[]).length?fc:null)};
+}
+/* the second miss of a word's meaning in a row: show the meaning and have her use the word in her own sentence,
+   checked like her writing; without a key (or when Gemini fails) only whether the word is in it can be checked */
+function useAfterMiss(x,next){
+  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false',autocomplete:'off','aria-label':'جملتكِ'});
+  const res=h('div'),acts=h('div',{class:'acts'});
+  const finish=()=>{const w=S.words.get(x.id);if(w&&w.mem)D.updateWord({...w,mem:{...w.mem,miss:0}});next()};
+  const go=h('button',{class:'btn',type:'button',text:'تحقّقي من جملتي',onclick:async()=>{const txt=ta.value.trim();
+    if(txt.split(/\s+/).length<3){toast('اكتبي جملة كاملة');return}
+    if(!stemRe(x.de).test(txt)){res.replaceChildren(h('div',{class:'verdict no'},h('p',{style:'margin:0',text:`لم أجد «${x.de.replace(/^(der|die|das|sich)\s+/i,'')}» في جملتكِ. استخدميها ثم حاولي مرة أخرى.`})));return}
+    go.disabled=true;go.textContent='…';ta.disabled=true;
+    let r=null,why='';
+    if(S.key){try{r=await checkUse(x.de,txt)}catch(e){why=D.failMsg(e)}}else why='أضيفي مفتاح Gemini في الإعدادات ليتحقّق المدرّب من القواعد والمعنى أيضاً.';
+    if(!r){res.replaceChildren(h('div',{class:'verdict ok'},h('h4',{text:'استخدمتِ الكلمة ✓'}),h('p',{class:'why',style:'margin:0',text:'لم أتحقّق من القواعد والمعنى هذه المرة. '+why})));go.remove();acts.replaceChildren(h('button',{class:'btn',type:'button',text:'التالي',onclick:finish}));return}
+    res.replaceChildren(h('div',{class:'verdict '+(r.ok?'ok':'no')},h('h4',{text:r.ok?'أحسنتِ! استخدمتِها بشكل صحيح':'ليس بعد'}),r.extra));
+    if(r.ok){go.remove();acts.replaceChildren(h('button',{class:'btn',type:'button',text:'التالي',onclick:finish}))}
+    else{ta.disabled=false;go.disabled=false;go.textContent='حاولي مرة أخرى'}}});
+  acts.append(go,h('button',{class:'btn ghost',type:'button',text:'تخطّي',onclick:next}));
+  const gc=D.gcls?D.gcls(x.de).trim():'';
+  box.replaceChildren(h('div',{class:'fc'},h('div',{class:'kind',text:'أخطأتِ في معناها مرتين: لنثبّتها بجملة'}),
+    de('div',x.de,'front'+(gc?' '+gc:'')),h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(x.de)),
+    h('div',{class:'far',style:'text-align:center;font-size:20px;font-weight:700;margin:6px 0',text:x.ar||''}),x.def?de('div',x.def,'why'):null,
+    h('p',{class:'why',text:'اكتبي جملة من حياتكِ تستخدمين فيها هذه الكلمة بهذا المعنى.'}),ta,res,acts));
+  setTimeout(()=>ta.focus(),50);
+}
 function renderQ(){
   const s=sess;if(!s)return overview();
   if(s.i>=s.q.length){const n=s.q.length;box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${s.ok}/${n}`}),
@@ -130,7 +163,10 @@ function renderQ(){
     fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null,
         /* delete the word and go on without grading it */
         it.k==='w'&&D.deleteWord?h('button',{class:'mini del',type:'button',text:'حذف من كلماتي',onclick:()=>D.deleteWord(x.id,()=>{if(sess===s&&!S.words.has(x.id)){s.q.splice(s.i,1);renderQ()}})}):null)),adjRow,
-      h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;renderQ()}}));
+      h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);
+        if(it.k==='w')n.miss=ok?0:(M(x).miss||0)+1;
+        save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;
+        if(it.k==='w'&&n.miss>=2)useAfterMiss(x,renderQ);else renderQ()}}));
   };
   const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};
   if(it.mode==='mc'){
@@ -179,12 +215,8 @@ function renderQ(){
     card.append(de('div',target,'front'),h('p',{class:'why',text:it.k==='m'?'اكتبي جملة جديدة من تأليفكِ تستخدمين فيها هذه الصيغة الصحيحة.':`اكتبي جملة جديدة من حياتكِ تستخدمين فيها هذه الكلمة (${x.ar||''}).`}));
     const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false',autocomplete:'off','aria-label':'جملتكِ'});
     const btn=h('button',{class:'btn',type:'button',text:'قيّمي جملتي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<3){toast('اكتبي جملة كاملة');return}btn.disabled=true;btn.textContent='…';
-      try{const r=await D.ask(`Eine Deutschlernerin (Niveau ${D.P().level||'A2'}) sollte "${target}" in einem eigenen Satz korrekt und sinnvoll benutzen. Ihr Satz: "${txt}". Prüfe: Kommt das Wort (passend gebeugt) vor? Ist es in der richtigen Bedeutung benutzt? Ist der Satz grammatisch korrekt und natürlich?
-Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"corrected":"korrigierter Satz oder leer","feedback_ar":"ein kurzer Satz auf Arabisch",${D.CORR_SCHEMA}}`,{temp:.2});
-        const ok=!!(r.used&&r.meaning_ok);const g=!ok?1:(r.grammar_ok&&r.natural)?3:2;
-        const{card:fc,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''},{pron:true});for(const c of cs)D.addMistake(c);
-        ta.disabled=true;btn.remove();done(ok,g,h('div',{},h('p',{style:'margin:0 0 6px',text:r.feedback_ar||''}),r.corrected&&norm(r.corrected)!==norm(txt)?de('div',r.corrected,'gap'):null,cs.length||(r.better||[]).length?fc:null));
-        if(D.memUsage)D.memUsage(txt,cs);
+      try{const{ok,g,extra}=await checkUse(target,txt);
+        ta.disabled=true;btn.remove();done(ok,g,extra);
       }catch(e){btn.disabled=false;btn.textContent='قيّمي جملتي';toast(D.failMsg(e))}}});
     card.append(ta,btn);
   }

@@ -729,3 +729,6 @@ body:is([data-view=chat],[data-view=live]) #backpill{display:none}
 body:not([data-view=path]) .ptimer{display:none}
 @media (max-width:899px){body:has(.bnav) .ptimer{bottom:calc(84px + env(safe-area-inset-bottom))}}
 body[data-view=path]:has(.ptimer) #backpill{display:none}
+/* the pill comes back when a text field loses focus: the tap that blurred the field must not land on it */
+#backpill{animation:pillIn .45s}
+@keyframes pillIn{from{opacity:0;pointer-events:none}99%{pointer-events:none}to{opacity:1}}

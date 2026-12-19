@@ -1514,5 +1514,41 @@
  "الوقت المتبقي": [
   "Time left",
   "Verbleibende Zeit"
+ ],
+ "تحقّقي من جملتي": [
+  "Check my sentence",
+  "Meinen Satz prüfen"
+ ],
+ "تخطّي": [
+  "Skip",
+  "Überspringen"
+ ],
+ "حاولي مرة أخرى": [
+  "Try again",
+  "Noch einmal versuchen"
+ ],
+ "أخطأتِ في معناها مرتين: لنثبّتها بجملة": [
+  "You missed its meaning twice: let's fix it with a sentence",
+  "Zweimal die Bedeutung verfehlt: Festigen wir sie mit einem Satz"
+ ],
+ "اكتبي جملة من حياتكِ تستخدمين فيها هذه الكلمة بهذا المعنى.": [
+  "Write a sentence from your life using this word with this meaning.",
+  "Schreib einen Satz aus deinem Leben mit diesem Wort in dieser Bedeutung."
+ ],
+ "أحسنتِ! استخدمتِها بشكل صحيح": [
+  "Well done! You used it correctly",
+  "Super! Richtig benutzt"
+ ],
+ "استخدمتِ الكلمة ✓": [
+  "You used the word ✓",
+  "Wort benutzt ✓"
+ ],
+ "لم أتحقّق من القواعد والمعنى هذه المرة. ": [
+  "I didn't check grammar and meaning this time. ",
+  "Grammatik und Bedeutung habe ich diesmal nicht geprüft. "
+ ],
+ "أضيفي مفتاح Gemini في الإعدادات ليتحقّق المدرّب من القواعد والمعنى أيضاً.": [
+  "Add a Gemini key in Settings so the coach also checks grammar and meaning.",
+  "Füge in den Einstellungen einen Gemini-Schlüssel hinzu, damit der Coach auch Grammatik und Bedeutung prüft."
  ]
 }
