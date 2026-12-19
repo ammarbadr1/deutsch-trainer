@@ -217,9 +217,11 @@ async function open(){
     const shown=all.filter(it=>!lvSel.value||it.lv===lvSel.value);const st={};
     for(const it of all)st[it.id]=await state(it,mf,local);
     const count=k=>shown.filter(it=>st[it.id]===k).length;
-    say(`${shown.length} تمريناً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${count('none')+count('site-old')} لم يُولَّد.`);
+    const lettersOnly=shown.length&&shown.every(it=>it.lv==='abc'),piper=shown.filter(it=>st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')).length;
+    say(lettersOnly?`${shown.length} حرفاً: ${count('site')} بصوت Gemini، ${count('local')} على جهازكِ ينتظر الرفع ${piper?`، ${piper} بصوت مؤقت (Piper)`:''}${count('none')+count('site-old')-piper?`، ${count('none')+count('site-old')-piper} بلا صوت`:''}. «ولّدي الناقص» يولّدها كلها في طلب واحد إلى Gemini.`
+      :`${shown.length} تمريناً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${count('none')+count('site-old')} لم يُولَّد.`);
     list.replaceChildren(...shown.map(it=>h('div',{class:'exm studio-row'},
-      h('div',{},h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]})),
+      h('div',{},h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')?'صوت مؤقت (Piper)، سيُستبدل':LABEL[st[it.id]]})),
       h('div',{class:'acts',style:'margin:0'},
         st[it.id]!=='none'?h('button',{class:'mini',type:'button',text:'استمعي',onclick:async()=>{const c=local[it.id];player.src=c&&c.key===it.key?URL.createObjectURL(c.mp3):(mf[it.id]||{}).file;player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
         h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
@@ -271,7 +273,8 @@ async function open(){
     h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener',text:'أنشئي رمزاً على GitHub ↗'}),
     h('div',{class:'grid2'},h('label',{class:'f'},'رمز GitHub',tok),h('label',{class:'f'},'الريبو',repo)),
     h('div',{class:'acts'},pubBtn));
-  await draw();
+  /* letters still without a Gemini voice: open on «الأبجدية», so «ولّدي الناقص» makes only them (one request) */
+  const st0=await draw();if(Object.entries(st0).some(([id,v])=>id.startsWith('abc-')&&v!=='site')){lvSel.value='abc';await draw()}
 }
 D.audioStudioMount=mount;D.audioStudioItems=items;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
