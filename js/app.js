@@ -696,7 +696,10 @@ async function sepVerb(at,ko){
   const toks=clauseOf(at.text,at.pos);if(toks.length<2)return null;
   const last=toks[toks.length-1],part=last.w.toLowerCase();if(!SEP_PARTS.has(part))return null;
   const me=toks.find(t=>t.i===at.pos);if(!me)return null;
-  const rest=toks.slice(0,-1);const cands=me===last?[rest[1],rest[0],...rest.slice(2)].filter(Boolean).slice(0,8):[me];
+  /* the finite verb is lowercase inside the clause; a capitalised word there is a noun or a name
+     («Das Unternehmen … stellt … her» is herstellen, not her+unternehmen) — only the clause's first word may be capitalised */
+  const verbish=t=>t===toks[0]||!/^[A-ZÄÖÜ]/.test(t.w);
+  const rest=toks.slice(0,-1);const cands=(me===last?[rest[1],rest[0],...rest.slice(2)]:[me]).filter(t=>t&&verbish(t)).slice(0,8);
   for(const t of cands)for(const lem of await verbLemmas(t.w,ko)){
     const comp=part+lem;
     const es=(await ko.d.lookup(comp)).filter(e=>String(e.word||'').toLowerCase()===comp&&(e.parts||[]).some(isVerbPart)&&hasArabic(e));
