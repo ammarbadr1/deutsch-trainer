@@ -587,15 +587,15 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .abc-res{font-size:20px;font-weight:700}
 .gt-abc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0}
 
-/* example and rule-table rows: German above its translation, both on the page's side, never squeezed */
+/* example and rule-table rows: German above its translation, never squeezed (German left, Arabic right) */
 .examples .exm>div{min-width:0}
 .examples .exm .de{overflow-wrap:anywhere}
-html[dir=rtl] .examples .de{text-align:right}
 .rtable .exm .de{font-weight:700}
 
 /* reading questions in German */
 .q .qt .de{font-weight:700}
-html[dir=rtl] .q .opt[dir=ltr]{text-align:right}
+.q .opt[dir=ltr]{text-align:left}
+.q .qt[dir=ltr]{text-align:left}
 .q .qtrbtn{margin:-4px 0 6px}
 .q .qtr{margin:0 0 8px}
 
@@ -732,3 +732,5 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 /* the pill comes back when a text field loses focus: the tap that blurred the field must not land on it */
 #backpill{animation:pillIn .45s}
 @keyframes pillIn{from{opacity:0;pointer-events:none}99%{pointer-events:none}to{opacity:1}}
+/* German on the left, Arabic on the right: an inline German line above a block (its translation) gets its own left-aligned line */
+:is(b,span,strong).de:has(+ :is(div,p,.gt-ar)){display:block}

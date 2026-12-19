@@ -100,12 +100,12 @@ async function history(a){
 function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area'});const sel=qs.map(()=>null);
   qs.forEach((q,i)=>{
-    const deQ=!!q.q_de,opts=q.type==='tf'?['richtig — صحيح','falsch — خطأ']:q.options_de||q.options_ar||q.options||[];
+    const deQ=!!q.q_de,deO=deQ&&(q.type==='tf'||!!q.options_de),opts=q.type==='tf'?(deQ?['richtig','falsch']:['صحيح','خطأ']):q.options_de||q.options_ar||q.options||[];
     const tr=deQ&&q.q_ar?h('p',{class:'qtr why',hidden:true,text:q.q_ar}):null;
-    const box=h('div',{class:'q'},deQ?h('p',{class:'qt'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
+    const box=h('div',{class:'q'},deQ?h('p',{class:'qt',dir:'ltr',lang:'de'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
       tr?h('button',{type:'button',class:'trbtn qtrbtn',text:'ترجمة السؤال',onclick:()=>{tr.hidden=!tr.hidden}}):null,tr);
     const ob=h('div',{class:'opts2'});
-    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(q.options_de&&q.type!=='tf'?{dir:'ltr',lang:'de'}:{}),onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
+    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(deO?{dir:'ltr',lang:'de'}:{}),onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
     box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
   });
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
