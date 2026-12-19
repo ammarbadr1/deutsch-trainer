@@ -63,7 +63,17 @@ const say=t=>D.speak(t,{rate:.8});
 const sayL=async x=>{try{const u=D.courseAudio&&await D.courseAudio(x.clipId,x.clipLines);if(u&&await D.playClip(u,{rate:1}))return}catch{}say(x.say)};
 const spell=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>{const x=BY[c.toUpperCase()]||BY[c];return x?x.say:c}).join(', ');
 const spellShown=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>{const x=BY[c.toUpperCase()]||BY[c];return x?x.name:c}).join(' – ');
-const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:'button',text,onclick:()=>say(get())});
+/* a spelled word: the recorded letter names one after another (the device voice reads letter names badly);
+   if a letter has no recording, the device voice reads the whole spelling as before */
+const lettersOf=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>BY[c.toUpperCase()]||BY[c]);
+let spellRun=0;
+async function saySpelled(w){
+  const run=++spellRun,xs=lettersOf(w);
+  try{if(xs.every(Boolean)&&D.courseAudio){const urls=await Promise.all(xs.map(x=>D.courseAudio(x.clipId,x.clipLines)));
+    if(urls.every(Boolean)){for(const u of urls){if(run!==spellRun)return;if(!await D.playClip(u,{rate:1}))break;await new Promise(r=>setTimeout(r,250))}return}}}catch{}
+  if(run===spellRun)say(spell(w));
+}
+const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:'button',text,onclick:()=>saySpelled(get())});
 
 function saveEx(n,score){
   const s=st();s.ex[n]=Math.max(s.ex[n]||0,score);
@@ -97,18 +107,18 @@ function typed(q,prompt,get,check,show,done){
   const inp=h('input',{type:'text',dir:'ltr',lang:'de',autocomplete:'off',autocapitalize:'characters',spellcheck:'false'});
   const b=h('button',{class:'btn abc-check',type:'button',text:'تحقّقي',onclick:()=>{if(b.disabled)return;const v=inp.value.trim();if(!v)return;b.disabled=true;inp.disabled=true;const r=check(v);if(!r)q.append(h('p',{class:'why'},h('span',{text:'الصحيح: '}),de('b',show())));done(r)}});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')b.click()});
-  q.append(h('p',{text:prompt}),playBtn(get),inp,b);setTimeout(()=>inp.focus(),30);say(get());
+  q.append(h('p',{text:prompt}),playBtn(get),inp,b);setTimeout(()=>inp.focus(),30);saySpelled(get());
 }
 function ex2(box){ // letter dictation: abbreviations she will meet
-  quiz(box,2,shuffle(ABBR).slice(0,5),(q,a,done)=>typed(q,'اسمعي الحروف واكتبيها:',()=>spell(a[0]),v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],
+  quiz(box,2,shuffle(ABBR).slice(0,5),(q,a,done)=>typed(q,'اسمعي الحروف واكتبيها:',()=>a[0],v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],
     ()=>a[0]+' — '+(arUI()?a[1]:a[2]),r=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r)}));
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
   const nm=D.nameLat&&D.nameLat();
-  const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>spell(nm),'استمعي')):null;
+  const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>nm,'استمعي')):null;
   const tip=h('p',{class:'why'},h('span',{text:'في الهاتف أو في الدائرة يسألونكِ: '}),de('b','Können Sie das bitte buchstabieren?'));
   const qbox=h('div');box.replaceChildren(...[own,tip,qbox].filter(Boolean));
-  quiz(qbox,3,shuffle(SURNAMES).slice(0,4),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>spell(w),v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace('ß','ss'),()=>w,done));
+  quiz(qbox,3,shuffle(SURNAMES).slice(0,4),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>w,v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace('ß','ss'),()=>w,done));
 }
 
 D.alphabetOpen=(area,{back}={})=>{
