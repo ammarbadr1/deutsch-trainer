@@ -1566,5 +1566,9 @@
  "إفراغ القائمة": [
   "Empty the list",
   "Liste leeren"
+ ],
+ "هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza أو بـ AQ. كما يظهر في Google AI Studio.": [
+  "This is not a Gemini key: a key starts with AIza or AQ., as shown in Google AI Studio.",
+  "Das ist kein Gemini-Schlüssel: Ein Schlüssel beginnt mit AIza oder AQ., wie in Google AI Studio angezeigt."
  ]
 }

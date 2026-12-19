@@ -213,7 +213,7 @@ function renderOnb(){
       h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
       h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}.`}));
     if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'اضغطي «احصلي على المفتاح»، ثم «Create API key» و«Copy»، وارجعي هنا واضغطي «الصقي المفتاح» (يُحفظ في جهازكِ فقط):'}),
-      ...(()=>{const inp=h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'}),msg=h('p',{class:'hint keymsg',role:'status'});
+      ...(()=>{const inp=h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza… أو AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'}),msg=h('p',{class:'hint keymsg',role:'status'});
         const say=(t,ok)=>{msg.textContent=t;msg.className='hint keymsg '+(ok?'ok':'no')};
         return[keyTools(inp,k=>{S.key=k;store.set('dt_key',k);say('تمّ حفظ المفتاح ✓',true);refreshModels(true)},say),inp,msg]})()));
   }
@@ -963,8 +963,10 @@ async function refreshModels(quiet){
 }
 /* Gemini key: «احصلي على المفتاح» opens AI Studio; back in the app, «الصقي المفتاح» pulses and reads the clipboard.
    A pasted key is checked and saved at once, so there is no field to find and no «حفظ» to press. */
-const KEY_RE=/^AIza[0-9A-Za-z_-]{30,45}$/;
-const KEY_BAD='هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza وطوله 39 حرفاً تقريباً.';
+/* a first, offline look at the format only; whether the key works is checked by asking Google for the models list.
+   Google AI Studio gives two formats: the classic «AIza…» (39 characters) and, for newer accounts, «AQ.…» (longer) */
+const KEY_RE=/^(AIza[0-9A-Za-z_-]{30,45}|AQ\.[0-9A-Za-z_.-]{20,300})$/;
+const KEY_BAD='هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza أو بـ AQ. كما يظهر في Google AI Studio.';
 let keyAway=false;
 const keyBack=()=>{if(!keyAway||document.visibilityState!=='visible')return;keyAway=false;
   const b=[...document.querySelectorAll('.keypaste')].find(x=>x.offsetParent);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');b.focus()}};
