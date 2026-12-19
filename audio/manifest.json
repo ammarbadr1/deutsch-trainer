@@ -686,5 +686,97 @@
   },
   "seconds": 1,
   "made": "2026-12-19T16:32:50.485Z"
+ },
+ "sb-a1-l1": {
+  "file": "audio/a1/sb-a1-l1-listen.mp3",
+  "text": "3fe95a5",
+  "key": "2f591785465c3182cffa4f123da08f8120c46a6c",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Mia": "Pulcherrima",
+   "Jonas": "Umbriel"
+  },
+  "seconds": 36.4,
+  "made": "2026-12-19T16:36:04.279Z"
+ },
+ "sb-a1-l2": {
+  "file": "audio/a1/sb-a1-l2-listen.mp3",
+  "text": "e6a77ab8",
+  "key": "a43626f238a5217d6a6ad10b6588ada694028ee4",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Lehmann": "Zephyr",
+   "Herr Nowak": "Enceladus"
+  },
+  "seconds": 28,
+  "made": "2026-12-19T16:36:42.235Z"
+ },
+ "sb-a1-l3": {
+  "file": "audio/a1/sb-a1-l3-listen.mp3",
+  "text": "4d2170d5",
+  "key": "d319cc2ec3163412120f58731ef28b0b0e6255c8",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Herr Brandt": "Algieba"
+  },
+  "seconds": 43.1,
+  "made": "2026-12-19T16:37:13.595Z"
+ },
+ "sb-a1-l4": {
+  "file": "audio/a1/sb-a1-l4-listen.mp3",
+  "text": "51a5b627",
+  "key": "a4978413d1a9ba1a37df083e8369dc5a6ed37dd6",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzählerin": "Zephyr"
+  },
+  "seconds": 38.8,
+  "made": "2026-12-19T16:37:43.398Z"
+ },
+ "sb-a1-l5": {
+  "file": "audio/a1/sb-a1-l5-listen.mp3",
+  "text": "228d9c1a",
+  "key": "e5384eec745ba26da09d28568b5542e1b4510558",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Verkäufer": "Enceladus",
+   "Kundin": "Sulafat"
+  },
+  "seconds": 31.6,
+  "made": "2026-12-19T16:38:13.382Z"
+ },
+ "sb-a1-l6": {
+  "file": "audio/a1/sb-a1-l6-listen.mp3",
+  "text": "28f63f60",
+  "key": "7b5446d8cbd61c913c181b855b313f777b48597a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Dr. Klein": "Zephyr",
+   "Herr Haddad": "Enceladus"
+  },
+  "seconds": 33.3,
+  "made": "2026-12-19T16:38:42.246Z"
+ },
+ "sb-a1-l7": {
+  "file": "audio/a1/sb-a1-l7-listen.mp3",
+  "text": "f2c45bd0",
+  "key": "137ff0c9d504c82d1946ddfed5e1f1a32de5ad01",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Ansage": "Laomedeia"
+  },
+  "seconds": 30.5,
+  "made": "2026-12-19T16:39:10.949Z"
+ },
+ "sb-a1-l8": {
+  "file": "audio/a1/sb-a1-l8-listen.mp3",
+  "text": "3a6bc31a",
+  "key": "16e8cb5a803f4b0371dca601a15ad83bfcf41746",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Algieba"
+  },
+  "seconds": 40.3,
+  "made": "2026-12-19T16:39:45.768Z"
  }
 }
