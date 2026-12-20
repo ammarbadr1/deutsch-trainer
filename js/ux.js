@@ -74,7 +74,23 @@ const backupDue=()=>{
 };
 const lastLine=()=>{const last=store.get('dt_backup_last',0);return last?'آخر نسخة: '+new Date(last).toLocaleDateString(D.lang&&D.lang()==='de'?'de':D.lang&&D.lang()==='en'?'en':'ar'):'لم تحفظي نسخة بعد.'};
 function doExport(after){D.exportAll();toast('تمّ تنزيل ملف النسخة ✓ احتفظي به في مكان آمن');for(const el of document.querySelectorAll('[data-backupline]'))el.textContent=lastLine();if(after)after()}
-/* «اليوم»: returns true when it shows the card, so no other suggestion card is added beside it */
+/* «اليوم» shows one suggestion card at a time: the backup first, then «خصّصي خطتكِ», then (in app.js) the Latin name */
+const planDue=()=>{const p=S.profile;return!!p&&!p.planSet&&!(p.goals&&p.goals.length)&&activeDays()>=1&&Date.now()>store.get('dt_plan_snooze',0)};
+function planCard(){
+  const nf=$('#nameFix');if(nf)nf.remove();
+  const card=h('div',{id:'planCard',class:'card namefix'},
+    h('p',{style:'margin:0 0 4px;font-weight:700',text:'خصّصي خطتكِ'}),
+    h('p',{class:'why',style:'margin:0 0 8px',text:'لماذا تتعلّمين الألمانية؟ امتحان، عمل، حياة يومية… أخبرينا لنقترح عليكِ المواضيع والتمارين المناسبة.'}),
+    h('div',{class:'acts'},
+      h('button',{class:'btn',type:'button',text:'خصّصي الآن',onclick:()=>{card.remove();D.openOnboarding('plan')}}),
+      h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_plan_snooze',Date.now()+7*DAY);card.remove()}})));
+  const hero=$('#v-today .hero');if(!hero)return false;
+  hero.insertAdjacentElement('afterend',card);D.applyGender&&D.applyGender();return true;
+}
+D.todayCard=()=>{for(const id of['backupCard','planCard']){const o=$('#'+id);if(o)o.remove()}
+  if(backupDue())return D.backupCard();
+  if(planDue())return planCard();
+  return false};
 D.backupCard=()=>{
   const old=$('#backupCard');if(old)old.remove();
   if(!backupDue())return false;
@@ -89,7 +105,7 @@ D.backupCard=()=>{
   hero.insertAdjacentElement('afterend',card);D.applyGender&&D.applyGender();return true;
 };
 /* «اليوم» was drawn before this file loaded */
-if(!$('#v-today').hidden)D.backupCard();
+if(!$('#v-today').hidden)D.todayCard();
 /* «تقدّمي»: the same backup, where she looks at what she has achieved */
 {const sec=$('#v-progress');if(sec){
   const line=h('p',{class:'hint',style:'margin:6px 0 0','data-backupline':''});

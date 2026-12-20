@@ -103,7 +103,7 @@ function nameFixCard(){
 function renderToday(){
   const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
   $('#t-hello').textContent=D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!';
-  if(!(D.backupCard&&D.backupCard()))nameFixCard();
+  if(!(D.todayCard&&D.todayCard()))nameFixCard();
   const st=D.streak();$('#t-streak').textContent=st;$('#t-streak-l').textContent=st===1?'يوم تدريب':st===2?'يوما تدريب متتاليان':st>=3&&st<=10?'أيام تدريب متتالية':'يوم تدريب متتالٍ';
   $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
   $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
@@ -170,15 +170,21 @@ function renderPlan(){
 D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
 
 /* =================== onboarding =================== */
-const onb={step:0,data:null};const N_ONB=5;
-/* first launch: the very first screen chooses the app language (Ammar, 2026-12-20), then the address form and the name */
-function openOnboarding(){onb.step=!S.profile&&!store.get('dt_lang_chosen',false)?-1:0;onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
+const onb={step:0,pos:0,seq:[0],mode:'new',data:null};
+/* steps: -1 app language · 0 address form + name · 1 goals · 2 needs · 3 level · 5 daily goal.
+   First launch (Ammar, 2026-12-20): language, then name, then level, and she is in. Goals, needs and the daily goal
+   are asked later on «اليوم» («خصّصي خطتكِ», mode 'plan'); «تعديل الاسم والأهداف» in the settings shows them all. */
+function openOnboarding(mode){
+  mode=typeof mode==='string'?mode:(S.profile?'edit':'new');
+  onb.mode=mode;onb.seq=mode==='plan'?[1,2,5]:mode==='edit'?[0,1,2,3,5]:[...(!store.get('dt_lang_chosen',false)?[-1]:[]),0,3];
+  onb.pos=0;onb.step=onb.seq[0];onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
 const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',get lat(){return'اكتبي اسمكِ بالأحرف اللاتينية، مثل '+(D.isMale&&D.isMale()?'Samer':'Salma')}};
 D.openOnboarding=openOnboarding;
 function renderOnb(){
+  onb.step=onb.seq[onb.pos];
   const x=onb.data,body=$('#onb-body');body.replaceChildren();
   $('#onb-dots').hidden=$('#onb .onb-nav').hidden=onb.step===-1;
   if(onb.step===-1){
@@ -186,13 +192,15 @@ function renderOnb(){
     body.append(h('h2',{text:'اختر لغة التطبيق',style:'margin-top:4px','data-noi18n':'',lang:'ar',dir:'rtl'}),
       h('p',{class:'why',dir:'ltr',lang:'en','data-noi18n':'',style:'margin:0;text-align:left',text:'Choose the app language · Wähle die Sprache der App'}),
       h('div',{class:'goals',role:'group','aria-label':'لغة التطبيق','data-noi18n':''},Object.keys(D.LANGS).map(k=>h('button',{type:'button',class:'gopt','data-noi18n':'',lang:k,dir:k==='ar'?'rtl':'ltr','aria-pressed':String(D.lang()===k),
-        onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',k==='en'?'en':'ar');onb.step=0;renderOnb()}},
+        onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',k==='en'?'en':'ar');onb.pos++;renderOnb()}},
         h('b',{text:(LT[k]||[D.LANGS[k]])[0],'data-noi18n':''}),h('span',{text:(LT[k]||['',''])[1],'data-noi18n':''})))));
     setTimeout(()=>{const b=body.querySelector('.gopt');b&&b.focus()},50);
     return;
   }
-  const N=5;$('#onb-dots').replaceChildren(...[...Array(N)].map((_,i)=>h('i',{class:i<=onb.step?'on':''})));
-  $('#onb-back').hidden=onb.step===0&&!!S.profile; // a new learner can go back to the language screen$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
+  const vis=onb.seq.filter(v=>v!==-1),vi=vis.indexOf(onb.step),last=onb.pos===onb.seq.length-1;
+  $('#onb-dots').replaceChildren(...vis.map((_,i)=>h('i',{class:i<=vi?'on':''})));
+  $('#onb-back').hidden=onb.pos===0;
+  $('#onb-next').textContent=!last?'التالي':onb.mode!=='new'?'حفظ':(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب');
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     /* address form first: until it is chosen, the texts on this screen are neutral */
@@ -233,40 +241,36 @@ function renderOnb(){
     const desc={A1:'أعرف كلمات وجملاً بسيطة جداً',A2:'أتكلّم عن أمور يومية بجمل بسيطة',B1:'أتدبّر معظم المواقف اليومية',B2:'أتكلّم بطلاقة نسبية في مواضيع كثيرة',C1:'أفهم نصوصاً صعبة وأعبّر بدقّة',C2:'قريبة من مستوى اللغة الأم'};
     for(const[v,[t]]of Object.entries(LEVELS))grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.level===v),onclick:()=>{x.level=v;x.place=false;renderOnb()}},h('b',{text:t}),h('span',{text:desc[v]})));
     grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(!!x.place),onclick:()=>{x.place=!x.place;renderOnb()}},h('b',{text:'لا أعرف / اختبريني'}),h('span',{text:'اختبار قصير يتكيّف مع إجاباتكِ ويحدّد مستواكِ من A1 إلى C2'})));
-    body.append(grid,h('h2',{text:'كم جملة تريدين أن تتكلّمي يومياً؟',style:'font-size:20px;margin-top:16px'}));
+    body.append(grid);
+  }
+  if(onb.step===5){
+    body.append(h('h2',{text:'كم جملة تريدين أن تتكلّمي يومياً؟'}));
     const row=h('div',{class:'acts'});for(const n of[5,10,15,20,30])row.append(h('button',{class:'mini',type:'button','aria-pressed':String(+x.goal===n),text:n+(n===10?' (مقترح)':''),onclick:()=>{x.goal=n;renderOnb()}}));
     body.append(row,h('p',{class:'why',text:'الاستمرار اليومي أهم من الكمية: 10 جمل يومياً أفضل من 70 جملة مرة في الأسبوع.',style:'margin-top:8px'}));
   }
-  if(onb.step===4){
-    const gs=x.goals.map(id=>GOALS.find(g=>g.id===id).t);
-    body.append(h('h2',{text:`جاهزة يا ${onbName(x)||'صديقتي'}!`}),
-      h('p',{class:'why',text:gs.length?'أهدافكِ: '+gs.join('، ')+(x.other?'، '+x.other:'')+'.':'لم تختاري أهدافاً، يمكنكِ إضافتها لاحقاً من الإعدادات.'}),
-      h('p',{class:'why',text:`المستوى: ${x.place?'سنحدّده باختبار قصير الآن':x.level} · هدف اليوم: ${D.n(x.goal,'jumla')}.`}));
-    if(!S.key)body.append(h('div',{class:'sugg'},h('p',{text:'خطوة أخيرة: مفتاح Gemini المجاني'}),h('p',{class:'why',text:'اضغطي «احصلي على المفتاح»، ثم «Create API key» و«Copy»، وارجعي هنا واضغطي «الصقي المفتاح» (يُحفظ في جهازكِ فقط):'}),
-      ...(()=>{const inp=h('input',{type:'text',id:'o-key',dir:'ltr',placeholder:'AIza… أو AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'}),msg=h('p',{class:'hint keymsg',role:'status'});
-        const say=(t,ok)=>{msg.textContent=t;msg.className='hint keymsg '+(ok?'ok':'no')};
-        return[keyTools(inp,k=>{S.key=k;store.set('dt_key',k);say('تمّ حفظ المفتاح ✓',true);refreshModels(true)},say),inp,msg]})()));
-  }
 }
-$('#onb-back').addEventListener('click',()=>{onb.step=Math.max(onb.step===0&&!S.profile?-1:0,onb.step-1);renderOnb()});
+$('#onb-back').addEventListener('click',()=>{onb.pos=Math.max(0,onb.pos-1);renderOnb()});
+/* a problem in the step is shown in the step, next to the button, and goes away once she fixes it */
+const onbErr=t=>{let e=$('#onb-err');if(!e){e=h('p',{id:'onb-err',class:'onb-err',role:'alert'});$('#onb .onb-nav').before(e)}e.textContent=t;e.hidden=!t;D.applyGender&&D.applyGender()};
+$('#onb').addEventListener('click',e=>{if(e.target.closest('.gopt'))onbErr('')});
+$('#onb').addEventListener('input',()=>onbErr(''));
 $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
-  if(onb.step===0&&!x.gender){toast('صيغة المخاطبة مطلوبة أولاً');return}
+  if(onb.step===0&&!x.gender){onbErr('اختاري صيغة المخاطبة أولاً');return}
   if(onb.step===0){
-    if(!x.name&&!x.nameLat){toast('اكتبي اسمكِ أولاً');return}
-    if(x.nameLat&&!D.isLatinName(x.nameLat)&&!x.name){toast('اكتبي اسمكِ بحروف عربية أو لاتينية');return}
+    if(!x.name&&!x.nameLat){onbErr('اكتبي اسمكِ أولاً');const f=$('#o-name1');f&&f.focus();return}
+    if(x.nameLat&&!D.isLatinName(x.nameLat)&&!x.name){onbErr('اكتبي اسمكِ بحروف عربية أو لاتينية');return}
   }
-  if(onb.step<N_ONB-1){onb.step++;renderOnb();return}
-  const k=$('#o-key')&&$('#o-key').value.trim().replace(/\s+/g,'');
-  if(k&&!KEY_RE.test(k)){toast(KEY_BAD);$('#o-key').focus();return}
+  onbErr('');
+  if(onb.pos<onb.seq.length-1){onb.pos++;renderOnb();return}
+  if(onb.mode==='plan'){D.saveProfile({...S.profile,goals:x.goals,other:x.other,prof:x.prof,needs:x.needs||[],goal:x.goal,planSet:true});$('#onb').hidden=true;applyProfile();renderToday();toast('حُفظت خطتكِ ✓');return}
   const place=!!x.place;delete x.place;
   if(!x.name)x.name=x.nameLat; // no Arabic name (other interfaces): the Latin one everywhere
   D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
   $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender();
-  if(k){S.key=k;store.set('dt_key',k);refreshModels(true)}
   applyProfile();renderToday();
   if(place&&(S.key||D.PLACEMENT)&&D.startPlacement){show('path');D.startPlacement()}
-  else if(place)toast('أضيفي المفتاح ثم ابدئي اختبار المستوى من «مساري»');
+  else if(place){show('path');D.needKey()}
 });
 function applyProfile(){D.fillLevel($('#level'),'speak');D.fillLevel($('#l-level'),'speak');if(D.skillsShow&&!$('#v-skills').hidden)D.skillsShow();D.fillTopics($('#topic'));D.fillTopics($('#l-topic'),{exam:true});if(S.prefs.topic&&$('#topic').querySelector(`option[value="${S.prefs.topic}"]`))$('#topic').value=S.prefs.topic;D.emit()}
 D.applyProfile=applyProfile;
