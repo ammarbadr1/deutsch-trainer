@@ -1642,5 +1642,9 @@
  "{0}: {1} (مثلاً «{2}» ← «{3}»)": [
   "{0}: {1} (e.g. «{2}» → «{3}»)",
   "{0}: {1} (z. B. «{2}» → «{3}»)"
+ ],
+ "اضغطي على البطاقة: تسمعين الصوت وحده أولاً (حيث يمكن نطقه وحده)، ثم في الكلمة.": [
+  "Tap a card: you hear the sound on its own first (where it can be said alone), then in the word.",
+  "Tippe auf eine Karte: Du hörst zuerst den Laut allein (wo das geht), dann im Wort."
  ]
 }

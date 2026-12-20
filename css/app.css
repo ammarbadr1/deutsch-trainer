@@ -757,3 +757,4 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 @keyframes fb-shrink{to{transform:scaleX(0)}}
 @media (max-width:899px){.flowbar{bottom:calc(78px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.opt.fixme,.shake,.flowbar .fb-ring{animation:none}}
+.abc-hl{color:var(--red);text-decoration:underline;text-underline-offset:3px}

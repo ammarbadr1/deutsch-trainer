@@ -73,6 +73,13 @@ async function saySpelled(w){
     if(urls.every(Boolean)){for(const u of urls){if(run!==spellRun)return;if(!await D.playClip(u,{rate:1}))break;await new Promise(r=>setTimeout(r,250))}return}}}catch{}
   if(run===spellRun)say(spell(w));
 }
+/* letters read together: a recorded clip with the sound alone, then the example word(s) (audio/abc/combo-*.mp3,
+   made with Piper thorsten-high); the device voice reads the word if the clip cannot play */
+const comboKey=c=>c.split(' · ')[0];
+const sayCombo=async(c,ex)=>{try{if(await D.playClip(`audio/abc/combo-${comboKey(c)}.mp3`,{rate:1}))return}catch{}say(ex.split(' · ')[0])};
+/* the example word with the letters that are read together in bold */
+const markCombo=(c,ex)=>{const keys=c.split(' · ').sort((a,b)=>b.length-a.length);const re=new RegExp('('+keys.join('|')+')','i');
+  return h('span',{class:'de',lang:'de',dir:'ltr'},...ex.split(' · ').flatMap((w,i)=>{const m=w.match(re);const parts=m?[w.slice(0,m.index),h('b',{class:'abc-hl',text:m[0]}),w.slice(m.index+m[0].length)]:[w];return i?[' · ',...parts]:parts}))};
 const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:'button',text,onclick:()=>saySpelled(get())});
 
 function saveEx(n,score){
@@ -138,8 +145,9 @@ D.alphabetOpen=(area,{back}={})=>{
     h('div',{class:'abc-grid'},ABC.map(card)),
     h('p',{class:'abc-cap'},h('span',{text:'في الألمانية تبدأ كل الأسماء بحرف كبير: '}),de('b','das Haus, die Frau, der Tisch')),
     h('h3',{text:'حروف تُقرأ معاً'}),
-    h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn])=>h('button',{type:'button',class:'abc-c',onclick:()=>say(ex.split(' · ')[0])},de('b',c),arUI()?h('span',{text:ar}):null,
-      h('span',{class:'abc-ex1'},de('span',ex),' ',h('small',{text:arUI()?exAr:exEn}))))),
+    h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت وحده أولاً (حيث يمكن نطقه وحده)، ثم في الكلمة.'}),
+    h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn])=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(c,ex)},de('b',c),arUI()?h('span',{text:ar}):null,
+      h('span',{class:'abc-ex1'},markCombo(c,ex),' ',h('small',{text:arUI()?exAr:exEn}))))),
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في مختبر النطق',onclick:()=>D.show('pron')})),
     h('h3',{text:'تمارين'}),
     h('div',{class:'acts'},exBtn(1,'اسمعي واختاري الحرف'),exBtn(2,'إملاء الحروف'),exBtn(3,'التهجئة')),
