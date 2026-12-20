@@ -46,10 +46,10 @@ for(const x of ABC){x.ipa=IPA[x.l];x.clipId='abc-'+(CODE[x.l]||x.l);x.clipLines=
 D.ABC=ABC;
 const BY=Object.fromEntries(ABC.map(x=>[x.l,x]));
 const COMBOS=[
-['sch','ش','Schule','مدرسة','school'],['ch','خ بعد a/o/u، و«ي» مهموسة بعد e/i','Buch · ich','كتاب · أنا','book · I'],
-['ei','آي','drei','ثلاثة','three'],['ie','إي طويلة','sieben','سبعة','seven'],['eu · äu','أوي','neu · Häuser','جديد · بيوت','new · houses'],
-['au','آو','Auto','سيارة','car'],['sp · st','شپ · شت في أول الكلمة','Sport · Stadt','رياضة · مدينة','sport · city'],
-['ck','ك','Zucker','سكّر','sugar'],['tz','تس','Katze','قطة','cat'],['pf','پف','Apfel','تفاحة','apple'],['ng','نغ أنفية، بلا غ واضحة','lang','طويل','long'],
+['sch','ش','Schule','مدرسة','school','sch'],['ch','خ بعد a/o/u','Buch','كتاب','book','ch-x'],['ch','«ي» مهموسة بعد e/i','ich','أنا','I','ch-c'],
+['ei','آي','drei','ثلاثة','three','ei'],['ie','إي طويلة','sieben','سبعة','seven','ie'],['eu','أوي','neu','جديد','new','eu'],['äu','أوي، مثل eu','Häuser','بيوت','houses','aeu'],
+['au','آو','Auto','سيارة','car','au'],['sp','شپ في أول الكلمة','Sport','رياضة','sport','sp'],['st','شت في أول الكلمة','Stadt','مدينة','city','st'],
+['ck','ك','Zucker','سكّر','sugar','ck'],['tz','تس','Katze','قطة','cat','tz'],['pf','پف','Apfel','تفاحة','apple','pf'],['ng','نغ أنفية، بلا غ واضحة','lang','طويل','long','ng'],
 ];
 const CONFUSE=[['B','P'],['E','I','Ä'],['V','F','W'],['G','J','K','Q'],['O','U','Ö','Ü'],['C','Z','S','ß'],['M','N'],['D','T'],['A','R','H'],['L','X','Y']];
 const ABBR=[['ICE','قطار سريع','high-speed train'],['DB','السكك الحديدية الألمانية','German railways'],['LKW','شاحنة','lorry'],['PKW','سيارة','car'],['WLAN','واي فاي','Wi-Fi'],['VW','فولكسفاغن','Volkswagen'],['EU','الاتحاد الأوروبي','EU'],['BMW','بي إم دبليو','BMW']];
@@ -75,8 +75,7 @@ async function saySpelled(w){
 }
 /* letters read together: a recorded clip with the sound alone, then the example word(s) (audio/abc/combo-*.mp3,
    made with Piper thorsten-high); the device voice reads the word if the clip cannot play */
-const comboKey=c=>c.split(' · ')[0];
-const sayCombo=async(c,ex)=>{try{if(await D.playClip(`audio/abc/combo-${comboKey(c)}.mp3`,{rate:1}))return}catch{}say(ex.split(' · ')[0])};
+const sayCombo=async(clip,ex)=>{try{if(await D.playClip(`audio/abc/combo-${clip}.mp3`,{rate:1}))return}catch{}say(ex.split(' · ')[0])};
 /* the example word with the letters that are read together in bold */
 const markCombo=(c,ex)=>{const keys=c.split(' · ').sort((a,b)=>b.length-a.length);const re=new RegExp('('+keys.join('|')+')','i');
   return h('span',{class:'de',lang:'de',dir:'ltr'},...ex.split(' · ').flatMap((w,i)=>{const m=w.match(re);const parts=m?[w.slice(0,m.index),h('b',{class:'abc-hl',text:m[0]}),w.slice(m.index+m[0].length)]:[w];return i?[' · ',...parts]:parts}))};
@@ -146,7 +145,7 @@ D.alphabetOpen=(area,{back}={})=>{
     h('p',{class:'abc-cap'},h('span',{text:'في الألمانية تبدأ كل الأسماء بحرف كبير: '}),de('b','das Haus, die Frau, der Tisch')),
     h('h3',{text:'حروف تُقرأ معاً'}),
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت وحده مرتين، ثم في الكلمة.'}),
-    h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn])=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(c,ex)},de('b',c),arUI()?h('span',{text:ar}):null,
+    h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn,clip])=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(clip,ex)},de('b',c),arUI()?h('span',{text:ar}):null,
       h('span',{class:'abc-ex1'},markCombo(c,ex),' ',h('small',{text:arUI()?exAr:exEn}))))),
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>D.show('pron')})),
     h('h3',{text:'تمارين'}),
