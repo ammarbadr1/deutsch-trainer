@@ -1,11 +1,12 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#151515,#f2f1ec);--mut:light-dark(#5e5d58,#a9a8a1);--line:light-dark(#e7e4dc,#2c2d31);--card:light-dark(#f6f4ee,#1c1d21);--gold:#ffcc00;--gink:#151515;--red:light-dark(#c8102e,#ff7480);--ok:light-dark(#0f6b3a,#72d9a0);--btn:light-dark(#151515,#ffcc00);--btnink:light-dark(#fff,#151515);--okbg:light-dark(#d9f2e3,#173a26);--nobg:light-dark(#fde3e6,#3d151a);--hl:light-dark(#fff2b3,#3b3205)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#151515,#f2f1ec);--mut:light-dark(#5e5d58,#a9a8a1);--line:light-dark(#e7e4dc,#2c2d31);--card:light-dark(#f6f4ee,#1c1d21);--gold:#ffcc00;--focus:light-dark(#151515,#ffcc00);--gink:#151515;--red:light-dark(#c8102e,#ff7480);--ok:light-dark(#0f6b3a,#72d9a0);--btn:light-dark(#151515,#ffcc00);--btnink:light-dark(#fff,#151515);--okbg:light-dark(#d9f2e3,#173a26);--nobg:light-dark(#fde3e6,#3d151a);--hl:light-dark(#fff2b3,#3b3205)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :root.i18n-pending body{visibility:hidden}
 .langpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .langpick .gopt{align-items:center;text-align:center}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band :focus-visible{outline-color:var(--gink)}
 [hidden]{display:none!important}
 a{color:inherit;text-underline-offset:3px}
 .wrap{max-width:860px;margin-inline:auto;padding-inline:16px}
@@ -785,3 +786,18 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 .lh-card b{font-size:17px}.lh-card span{color:var(--mut);font-size:14px;line-height:1.4}
 .lh-card:hover,.lh-path:hover{outline:2px solid var(--gold)}
 @media (max-width:480px){.lh-grid{grid-template-columns:1fr;gap:8px}.lh-card{min-height:0;padding:12px 14px}}
+
+/* ux.js: «this needs a key» card, key sheet, level line, backup card */
+.needkey{margin:0 0 14px;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:light-dark(#fff8d6,#3b3205)}
+.needkey .nk-t{margin:0 0 4px;font-weight:700;font-size:17px}
+.needkey .why{margin:0 0 10px}
+.needkey.nk-pulse{animation:nkpulse .6s ease-out}
+@keyframes nkpulse{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:none}}
+.ksteps{margin:8px 0 12px;padding-inline-start:22px}.ksteps li{margin:2px 0}
+#keysheet .keyrow{margin-top:10px}
+.lvline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 10px;min-height:44px}
+.lvline .lv-v{font-weight:700;direction:ltr;unicode-bidi:isolate}
+.lvline .hint{margin:0;font-size:14px}
+.linkbtn{min-height:44px;padding:0 6px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.backup2{margin-top:18px}
+@media (prefers-reduced-motion:reduce){.needkey.nk-pulse{animation:none}}

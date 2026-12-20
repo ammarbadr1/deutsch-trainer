@@ -196,7 +196,7 @@ function mount(){
 }
 async function open(){
   const card=document.getElementById('audioCard');
-  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  if(!S.key){D.needKey();return}
   const box=h('div',{class:'studio'},h('div',{class:'typing',text:'أجهّز القائمة…'}));card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'استوديو الأصوات'}),box);
   let models=[];try{models=await listModels()}catch(e){box.replaceChildren(h('p',{class:'why',text:'تعذّر جلب النماذج: '+D.failMsg(e)}));return}
   if(!models.length){box.replaceChildren(h('p',{class:'why',text:'مفتاحكِ لا يتيح أي نموذج لتحويل النص إلى صوت (TTS).'}));return}

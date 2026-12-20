@@ -295,7 +295,7 @@ WICHTIG: Der vorige Text war für die Lernende unlogisch oder unnatürlich (selt
 """${String(prev).slice(0,1500)}"""`:'';
 function failMsg(e){
   const c=e&&e.code;
-  if(c==='no_key')return'أضيفي مفتاح Gemini أولاً من تبويب «الإعدادات».';
+  if(c==='no_key'){if(window.DT&&window.DT.needKey)setTimeout(()=>window.DT.needKey(),0);return'هذه الميزة تحتاج مفتاح Gemini المجاني.'}
   if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
   if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
   if(c==='timeout')return'استغرق Gemini وقتاً أطول من المسموح دون أن يرد، فأوقفتُ الانتظار. حاولي مرة أخرى؛ الفيديوهات والنصوص الطويلة قد تحتاج محاولة ثانية.';
@@ -420,10 +420,15 @@ const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie ge
 const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
 
 /* ---------- backup ---------- */
+const BACKUP_SKIP=/^dt_(key|gh_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_)/;
 function exportAll(){
-  const data={v:3,profile:S.profile,prefs:S.prefs,mistakes:[...S.mistakes.values()],words:[...S.words.values()],days:S.days,scores:S.scores,xp:S.xp};
+  /* «extra»: every other saved state (path, units, lessons from content, stories, dictionary cards …), so a new device gets the whole progress back.
+     Secrets and device-only values stay out: the Gemini key, the GitHub token, the library login, chosen models, the last screen. */
+  const extra={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dt_/.test(k)&&!BACKUP_SKIP.test(k))extra[k]=localStorage.getItem(k)}
+  const data={v:4,profile:S.profile,prefs:S.prefs,mistakes:[...S.mistakes.values()],words:[...S.words.values()],days:S.days,scores:S.scores,xp:S.xp,extra};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=h('a',{href:URL.createObjectURL(blob),download:'deutsch-trainer-'+today()+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  store.set('dt_backup_last',Date.now());
 }
 function importAll(obj){
   let n=0;
@@ -434,6 +439,9 @@ function importAll(obj){
   if(Array.isArray(arr.scores)){const seen=new Set(S.scores.map(s=>s.t));for(const s of arr.scores)if(!seen.has(s.t))S.scores.push(s);S.scores.sort((a,b)=>a.t-b.t)}
   if(arr.xp>S.xp)S.xp=arr.xp;
   if(arr.profile&&!S.profile)S.profile=arr.profile;
+  /* other saved state: only filled in where this device has nothing yet, so an import never overwrites newer progress here */
+  let restored=0;if(arr.extra&&typeof arr.extra==='object')for(const[k,v]of Object.entries(arr.extra))if(/^dt_/.test(k)&&!BACKUP_SKIP.test(k)&&typeof v==='string'&&localStorage.getItem(k)==null){try{localStorage.setItem(k,v);restored++}catch{}}
+  importAll.restored=restored;
   store.set('dt_mistakes_v1',[...S.mistakes.values()]);store.set('dt_words_v1',[...S.words.values()]);store.set('dt_days_v1',S.days);store.set('dt_scores_v1',S.scores);store.set('dt_xp_v1',S.xp);store.set('dt_profile_v1',S.profile);
   emit();return n;
 }

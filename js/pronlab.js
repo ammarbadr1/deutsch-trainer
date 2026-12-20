@@ -159,7 +159,7 @@ function analyzeView(){
     h('div',{class:'call'},rec,h('div',{style:'flex:1'},status,time,meter)),res);
   rec.addEventListener('click',async()=>{
     if(R.on){finish();return}
-    if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+    if(!S.key){D.needKey();return}
     target=ta.value.trim();if(!target){toast('اكتبي جملة أولاً');return}
     D.stopSpeak();res.replaceChildren();
     try{await recStart(l=>meter.firstChild.style.width=Math.min(100,l*140)+'%')}catch{status.textContent='الميكروفون غير مسموح. اسمحي به من إعدادات المتصفح.';return}

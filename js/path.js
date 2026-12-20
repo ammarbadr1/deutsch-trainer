@@ -127,7 +127,7 @@ function launch(unitId,step){
   const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
   /* the unit's own reading text (js/bank-*.js) and the course writing task: no request to write them */
   const ur=step==='read'&&C&&D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]||null,cw=step==='write'&&C&&C.write||null;
-  if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!S.key){toast(D.failMsg({code:'no_key'}));return}
+  if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!S.key){D.needKey();return}
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;CTX.flow=u.id;D.flowBarClose&&D.flowBarClose();
   if(ur){D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
   if(cw){D.show('skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
@@ -352,7 +352,7 @@ Gib NUR JSON: {"items":[{"type":"grammar|vocab|reading","text_de":"nur bei readi
   return(r.items||[]).filter(x=>Array.isArray(x.options)&&x.options.length>=3).map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
 }
 async function startPlacement(){
-  if(!S.key&&!LV.every(hasBank)){toast(D.failMsg({code:'no_key'}));return}
+  if(!S.key&&!LV.every(hasBank)){D.needKey();return}
   D.show('path');const area=$('#p-area');
   const st={L:D.P().level&&!D.P().place?D.P().level:'A2',res:{},types:{},n:0,used:{}};
   area.dataset.busy='1';

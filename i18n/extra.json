@@ -1734,5 +1734,97 @@
  "اكتبي اسمكِ بالأحرف اللاتينية، مثل Samer": [
   "Write your name in Latin letters, e.g. Samer",
   "Schreiben Sie Ihren Namen in lateinischen Buchstaben, z. B. Samer"
+ ],
+ "هذه الميزة تحتاج مفتاح Gemini المجاني.": [
+  "This feature needs a free Gemini key.",
+  "Diese Funktion braucht einen kostenlosen Gemini-Schlüssel."
+ ],
+ "هذه الميزة تحتاج مفتاح Gemini المجاني": [
+  "This feature needs a free Gemini key",
+  "Diese Funktion braucht einen kostenlosen Gemini-Schlüssel"
+ ],
+ "إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ. حتى ذلك الحين تعمل بلا مفتاح: الدروس، الاستماع والقراءة، المراجعة، والمعجم.": [
+  "A one-time setup, about two minutes, and the key stays on your device. Until then these work without a key: lessons, listening and reading, review, and the dictionary.",
+  "Einmalige Einrichtung, etwa zwei Minuten, und der Schlüssel bleibt auf deinem Gerät. Bis dahin funktionieren ohne Schlüssel: Lektionen, Hören und Lesen, Wiederholung und Wörterbuch."
+ ],
+ "أضيفي المفتاح الآن": [
+  "Add the key now",
+  "Schlüssel jetzt hinzufügen"
+ ],
+ "مفتاح Gemini المجاني": [
+  "Free Gemini key",
+  "Kostenloser Gemini-Schlüssel"
+ ],
+ "إعداد لمرة واحدة، دقيقتان تقريباً. المفتاح يُحفظ في هذا الجهاز فقط، ولا يُرسل إلا إلى Google.": [
+  "A one-time setup, about two minutes. The key is saved on this device only and is sent only to Google.",
+  "Einmalige Einrichtung, etwa zwei Minuten. Der Schlüssel wird nur auf diesem Gerät gespeichert und nur an Google gesendet."
+ ],
+ "في الصفحة التي تفتح اضغطي «Create API key» ثم «Copy».": [
+  "On the page that opens, tap «Create API key», then «Copy».",
+  "Tippe auf der Seite, die sich öffnet, auf «Create API key» und dann auf «Copy»."
+ ],
+ "ارجعي إلى هنا واضغطي «الصقي المفتاح».": [
+  "Come back here and tap «Paste the key».",
+  "Komm hierher zurück und tippe auf «Schlüssel einfügen»."
+ ],
+ "بلا مفتاح تعمل: دروس المسار والقواعد، تمارين الاستماع والقراءة، المراجعة، المعجم، واختبار المستوى.": [
+  "Without a key these work: path and grammar lessons, listening and reading exercises, review, the dictionary, and the placement test.",
+  "Ohne Schlüssel funktionieren: Lektionen im Lernpfad und in der Grammatik, Hör- und Leseübungen, Wiederholung, Wörterbuch und Einstufungstest."
+ ],
+ "أتحقّق من المفتاح…": [
+  "Checking the key…",
+  "Schlüssel wird geprüft…"
+ ],
+ "لم يقبل Google هذا المفتاح. انسخيه من جديد من AI Studio وحاولي مرة أخرى.": [
+  "Google did not accept this key. Copy it again from AI Studio and try again.",
+  "Google hat diesen Schlüssel nicht akzeptiert. Kopiere ihn erneut aus AI Studio und versuche es noch einmal."
+ ],
+ "تمّ حفظ المفتاح ✓ يمكنكِ المتابعة الآن": [
+  "Key saved ✓ You can continue now",
+  "Schlüssel gespeichert ✓ Du kannst jetzt weitermachen"
+ ],
+ "احفظي نسخة من تقدّمكِ": [
+  "Save a copy of your progress",
+  "Speichere eine Kopie deines Fortschritts"
+ ],
+ "كل تقدّمكِ محفوظ في هذا المتصفح فقط. نسخة في ملف تحميه إذا مُسحت بيانات المتصفح أو غيّرتِ الجهاز.": [
+  "All your progress is saved in this browser only. A copy in a file protects it if the browser data is cleared or you change devices.",
+  "Dein ganzer Fortschritt ist nur in diesem Browser gespeichert. Eine Kopie als Datei schützt ihn, wenn die Browserdaten gelöscht werden oder du das Gerät wechselst."
+ ],
+ "تنزيل نسخة": [
+  "Download a copy",
+  "Kopie herunterladen"
+ ],
+ "احفظي تقدّمكِ": [
+  "Save your progress",
+  "Fortschritt sichern"
+ ],
+ "كل تقدّمكِ محفوظ في هذا المتصفح فقط. خذي نسخة كل شهر، أو قبل تغيير الجهاز. تستعيدينها من الإعدادات ← «نسخة احتياطية».": [
+  "All your progress is saved in this browser only. Make a copy every month, or before changing devices. You restore it in Settings → «Backup».",
+  "Dein ganzer Fortschritt ist nur in diesem Browser gespeichert. Mach jeden Monat eine Kopie oder bevor du das Gerät wechselst. Wiederherstellen kannst du sie in den Einstellungen → «Sicherung»."
+ ],
+ "تمّ تنزيل ملف النسخة ✓ احتفظي به في مكان آمن": [
+  "Backup file downloaded ✓ Keep it somewhere safe",
+  "Sicherungsdatei heruntergeladen ✓ Bewahre sie an einem sicheren Ort auf"
+ ],
+ "لم تحفظي نسخة بعد.": [
+  "You have not saved a copy yet.",
+  "Du hast noch keine Kopie gespeichert."
+ ],
+ "آخر نسخة: {0}": [
+  "Last copy: {0}",
+  "Letzte Kopie: {0}"
+ ],
+ "مستواكِ:": [
+  "Your level:",
+  "Dein Niveau:"
+ ],
+ "يتكيّف تلقائياً مع أدائكِ": [
+  "adapts automatically to how you do",
+  "passt sich automatisch an deine Leistung an"
+ ],
+ "غيّري": [
+  "Change",
+  "Ändern"
  ]
 }

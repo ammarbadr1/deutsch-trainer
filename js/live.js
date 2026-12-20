@@ -50,7 +50,7 @@ function addText(role,text){
 /* ---------- start / stop ---------- */
 async function start(opts={}){
   if(L.on)return;
-  if(!S.key){toast(D.failMsg({code:'no_key'}));D.show('settings');return}
+  if(!S.key){D.needKey();return}
   if(!navigator.mediaDevices||!window.AudioContext&&!window.webkitAudioContext){toast('هذا المتصفح لا يدعم المكالمة الصوتية. جرّبي Chrome.');return}
   L.exam=opts.exam?{...opts.exam,...opts.exam.make()}:null;
   if(opts.exam){$('#l-topic').value=opts.exam.id}else{const v=$('#l-topic').value;const ex=EXAM.find(x=>x.id===v);if(ex)L.exam={...ex,...ex.make()}}

@@ -61,7 +61,7 @@ function setup(w){
   const mode=h('div',{class:'goals'},[['read','قراءة واستماع','النص ظاهر، ويمكنكِ الاستماع.'],['listen','استماع فقط','النص مخفي: افهمي من السمع (أصعب).']].map(([v,t,d],k)=>h('button',{type:'button',class:'gopt','aria-pressed':String(k===0),'data-m':v,onclick:ev=>{[...mode.children].forEach(c=>c.setAttribute('aria-pressed',String(c===ev.currentTarget)))}},h('b',{text:t}),h('span',{text:d}))));
   const prem=w?null:h('textarea',{rows:'3',dir:'auto','aria-label':'فكرة القصة',placeholder:'مثلاً: أنا طبيبة في مستشفى صغير في القرية، وحدث شيء غريب في ليلة عاصفة…'});
   const go=h('button',{class:'btn',type:'button',text:'ابدئي القصة',onclick:async()=>{
-    if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+    if(!S.key){D.needKey();return}
     if(prem&&prem.value.trim().length<10){toast('اكتبي فكرة القصة');prem.focus();return}
     const p=D.P();const premise=w?(w.id==='goal'?`Eine Geschichte aus dem Leben der Hauptfigur in Deutschland, passend zu ihren Zielen und ihrem Beruf. ${D.persona()}`:w.p):prem.value.trim();
     const th=lvSel.value==='auto'?th0:LV.indexOf(lvSel.value)+.3;

@@ -115,7 +115,7 @@ Gib NUR JSON: {"ok":true,"ar":"","problem_ar":""}`,{temp:.1,deep:true});
 /* «خطأ في الترجمة؟» next to a translated sentence. get() → {de,ar}; apply(newAr) shows it */
 D.transBtn=(get,apply)=>{
   const b=h('button',{class:'trbtn',type:'button',text:'خطأ في الترجمة؟',title:'أعد ترجمة هذه الجملة بدقة'});
-  b.onclick=async()=>{const{de:g,ar}=get();const clean=String(g).replace(/\[\[|\]\]/g,'');if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  b.onclick=async()=>{const{de:g,ar}=get();const clean=String(g).replace(/\[\[|\]\]/g,'');if(!S.key){D.needKey();return}
     b.disabled=true;b.textContent='أتحقّق…';
     try{const v=await D.retranslate(clean,ar);if(v.ok){toast('الترجمة صحيحة'+(v.why?': '+v.why:''));b.textContent='خطأ في الترجمة؟';b.disabled=false;return}
       D.trSet(g,ar,v.ar);apply(v.ar);toast('صحّحتُ الترجمة');b.remove()}

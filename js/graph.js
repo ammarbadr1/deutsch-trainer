@@ -118,7 +118,7 @@ let focusWord=null;
 async function explore(word,force){
   D.show('graph');const box=$('#gr-card');const map=$('#gr-map');
   const n0=get(word);if(n0&&n0.enriched&&!force){focusWord=n0;render();return}
-  if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  if(!S.key){D.needKey();return}
   box.replaceChildren(h('div',{class:'typing',text:`أبني خريطة «${word}»…`}));
   try{focusWord=await enrich(word,force);render()}catch(e){box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   function render(){drawMap(map,focusWord);box.replaceChildren(card(focusWord));stat();map.scrollIntoView({block:'start'})}

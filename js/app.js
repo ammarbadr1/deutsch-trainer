@@ -44,6 +44,7 @@ function show(v,sub,opt={}){
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
   if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
+  if(!S.key&&['chat','live','exam'].includes(v)&&D.needKey)D.needKey($('#v-'+v),{quiet:true});
   if(v==='today')renderToday();
   if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');
@@ -102,7 +103,7 @@ function nameFixCard(){
 function renderToday(){
   const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
   $('#t-hello').textContent=D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!';
-  nameFixCard();
+  if(!(D.backupCard&&D.backupCard()))nameFixCard();
   const st=D.streak();$('#t-streak').textContent=st;$('#t-streak-l').textContent=st===1?'يوم تدريب':st===2?'يوما تدريب متتاليان':st>=3&&st<=10?'أيام تدريب متتالية':'يوم تدريب متتالٍ';
   $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
   $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
@@ -170,7 +171,8 @@ D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
 
 /* =================== onboarding =================== */
 const onb={step:0,data:null};const N_ONB=5;
-function openOnboarding(){onb.step=0;onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
+/* first launch: the very first screen chooses the app language (Ammar, 2026-12-20), then the address form and the name */
+function openOnboarding(){onb.step=!S.profile&&!store.get('dt_lang_chosen',false)?-1:0;onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
@@ -178,8 +180,19 @@ const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',get lat
 D.openOnboarding=openOnboarding;
 function renderOnb(){
   const x=onb.data,body=$('#onb-body');body.replaceChildren();
+  $('#onb-dots').hidden=$('#onb .onb-nav').hidden=onb.step===-1;
+  if(onb.step===-1){
+    const LT={ar:['العربية','واجهة التطبيق بالعربية'],en:['English','App in English'],de:['Deutsch','App auf Deutsch']};
+    body.append(h('h2',{text:'اختر لغة التطبيق',style:'margin-top:4px','data-noi18n':'',lang:'ar',dir:'rtl'}),
+      h('p',{class:'why',dir:'ltr',lang:'en','data-noi18n':'',style:'margin:0;text-align:left',text:'Choose the app language · Wähle die Sprache der App'}),
+      h('div',{class:'goals',role:'group','aria-label':'لغة التطبيق','data-noi18n':''},Object.keys(D.LANGS).map(k=>h('button',{type:'button',class:'gopt','data-noi18n':'',lang:k,dir:k==='ar'?'rtl':'ltr','aria-pressed':String(D.lang()===k),
+        onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',k==='en'?'en':'ar');onb.step=0;renderOnb()}},
+        h('b',{text:(LT[k]||[D.LANGS[k]])[0],'data-noi18n':''}),h('span',{text:(LT[k]||['',''])[1],'data-noi18n':''})))));
+    setTimeout(()=>{const b=body.querySelector('.gopt');b&&b.focus()},50);
+    return;
+  }
   const N=5;$('#onb-dots').replaceChildren(...[...Array(N)].map((_,i)=>h('i',{class:i<=onb.step?'on':''})));
-  $('#onb-back').hidden=onb.step===0;$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
+  $('#onb-back').hidden=onb.step===0&&!!S.profile; // a new learner can go back to the language screen$('#onb-next').textContent=onb.step===N-1?(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب'):'التالي';
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     /* address form first: until it is chosen, the texts on this screen are neutral */
@@ -191,8 +204,8 @@ function renderOnb(){
     body.append(h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:4px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))),
       h('label',{class:'namef',for:'o-name1',style:'margin-top:18px'},h('span',{text:'ما اسمك؟',style:'font-size:20px;font-weight:700'})),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),
-      nameIn,
-      h('details',{class:'onb-lang',style:'margin-top:16px'},h('summary',{class:'hint',text:'لغة الواجهة'}),langPick(true)));
+      nameIn
+      );
     setTimeout(()=>{const f=$('#o-name1');f&&x.gender&&f.focus()},50);
   }
   if(onb.step===1){
@@ -235,7 +248,7 @@ function renderOnb(){
         return[keyTools(inp,k=>{S.key=k;store.set('dt_key',k);say('تمّ حفظ المفتاح ✓',true);refreshModels(true)},say),inp,msg]})()));
   }
 }
-$('#onb-back').addEventListener('click',()=>{onb.step=Math.max(0,onb.step-1);renderOnb()});
+$('#onb-back').addEventListener('click',()=>{onb.step=Math.max(onb.step===0&&!S.profile?-1:0,onb.step-1);renderOnb()});
 $('#onb-next').addEventListener('click',async()=>{
   const x=onb.data;
   if(onb.step===0&&!x.gender){toast('صيغة المخاطبة مطلوبة أولاً');return}
@@ -936,7 +949,7 @@ D.dictOpen=dictOpen;
 /* ---- dictionary for any word: search sheet (German ⇄ your language) + translate any selected text ---- */
 const LATIN=/[A-Za-zÄÖÜäöüß]/,ARAB=/[\u0600-\u06FF]/;
 async function toGerman(q,box){
-  if(!S.key){box.replaceChildren(h('p',{class:'why',text:D.failMsg({code:'no_key'})}));return}
+  if(!S.key){box.replaceChildren(D.keyCard());return}
   box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
   try{const r=await D.ask(`Übersetze ins Deutsche: "${q}" (Sprache automatisch erkennen). Gib die häufigsten deutschen Entsprechungen, vom üblichsten zum seltensten. Gib NUR JSON: {"items":[{"de":"Nomen mit Artikel, Verben im Infinitiv, oder kurze Wendung","pos":"Nomen|Verb|Adjektiv|Adverb|Wendung|andere","when_ar":"wann man es benutzt, kurz auf Arabisch","example_de":"kurzer Beispielsatz"}]} – höchstens 4 Einträge.`,{temp:.2});
     const items=(r.items||[]).filter(x=>x&&x.de);
@@ -988,9 +1001,13 @@ async function refreshModels(quiet){
     sel.value=m.text.some(x=>x.id===S.model)?S.model:sel.options[0].value;S.model=sel.value;store.set('dt_model_v2',S.model);
     const ls=$('#liveModel');ls.replaceChildren(...m.live.map(x=>h('option',{value:x.id,text:x.label})));if(!m.live.length)ls.append(h('option',{value:'gemini-2.5-flash-native-audio-preview-12-2025',text:'gemini-2.5-flash-native-audio-preview-12-2025'}));
     ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);S.ttsModel=m.tts[0]||'';
-    status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();
-  }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err))}
+    status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();return{ok:true};
+  }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err));return{ok:false,err}}
 }
+/* one way to save a key, used by the key sheet (js/ux.js): a key Google refuses is not kept; a network problem keeps it */
+D.setKey=async k=>{const prev=S.key;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);const r=await refreshModels(true);
+  if(!r.ok&&r.err&&r.err.code==='bad_key'){S.key=prev;store.set('dt_key',prev||'');if(prev)refreshModels(true);else status('',true);return r}
+  D.emit();return r};
 /* Gemini key: «احصلي على المفتاح» opens AI Studio; back in the app, «الصقي المفتاح» pulses and reads the clipboard.
    A pasted key is checked and saved at once, so there is no field to find and no «حفظ» to press. */
 /* a first, offline look at the format only; whether the key works is checked by asking Google for the models list.
@@ -1013,6 +1030,7 @@ function keyTools(input,save,say){
 const keyMsg=(t,ok)=>{const m=$('#keyMsg');m.textContent=t;m.className='hint keymsg '+(ok?'ok':'no')};
 const saveKey=k=>{S.key=k;store.set('dt_key',k);keyMsg('',true);status('يتحقّق …',true);refreshModels(false)};
 $('#keyActs').replaceWith(keyTools($('#key'),saveKey,keyMsg));
+D.keyTools=keyTools;D.KEY_RE=KEY_RE;D.KEY_BAD=KEY_BAD;
 $('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){keyMsg(KEY_BAD,false);return}saveKey(k)});
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
@@ -1050,7 +1068,7 @@ function renderSettings(){
 }
 $('#editProf').addEventListener('click',openOnboarding);
 $('#export').addEventListener('click',D.exportAll);
-$('#import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const n=D.importAll(JSON.parse(await f.text()));$('#backupMsg').textContent=`تمّ الاستيراد (${n} عنصر).`;applyProfile()}catch{$('#backupMsg').textContent='الملف غير صالح.'}e.target.value=''});
+$('#import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const n=D.importAll(JSON.parse(await f.text()));const r=D.importAll.restored||0;$('#backupMsg').textContent=`تمّ الاستيراد (${n+r} عنصر).`;applyProfile();if(r)setTimeout(()=>location.reload(),1200)}catch{$('#backupMsg').textContent='الملف غير صالح.'}e.target.value=''});
 $('#dictForm').addEventListener('submit',async e=>{e.preventDefault();const u=$('#dictUrl').value.trim();
   if(!u||(/\/$/.test(u)&&!/\{w\}/.test(u))){D.savePrefs({koBase:u,dictUrl:''});DICT.koP=null;DICT.ko=undefined;await dictStatus(true);return}
   D.savePrefs({dictUrl:u});DICT.map=null;

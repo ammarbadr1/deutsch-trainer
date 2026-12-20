@@ -71,7 +71,7 @@ function compareView(pre){
   const ctx=h('input',{type:'text',dir:'auto','aria-label':'الموقف (اختياري)',placeholder:'الموقف (اختياري): مع مديري، رسالة لصديقة…'});
   const out=h('div');
   const go=h('button',{class:'btn',type:'button',text:'اعبري الجسر',onclick:()=>run()});
-  async function run(){const q=inp.value.trim();if(!q){inp.focus();return}if(!S.key){toast(D.failMsg({code:'no_key'}));return}
+  async function run(){const q=inp.value.trim();if(!q){inp.focus();return}if(!S.key){D.needKey();return}
     go.disabled=true;out.replaceChildren(h('div',{class:'typing',text:'أقارن بين اللغات…'}));
     const personal=!!ctx.value.trim();
     const gen=shared=>D.ask(`${D.personaFor(shared)} Du bist eine Sprachbrücke zwischen ${NL()}, Deutsch und Englisch für Niveau ${lvl()}. Eingabe: """${q}"""${ctx.value.trim()?` Situation: ${ctx.value.trim()}`:''}
@@ -175,7 +175,7 @@ function thinkView(){
     h('div',{class:'weak'},MODES.map(m=>h('div',{class:'wk'},h('b',{text:m.t}),h('p',{class:'why',style:'margin:4px 0',text:m.d}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>RUN[m.id]()}))))));
 }
 const back=()=>h('button',{class:'mini',type:'button',text:'← فكّري بالألمانية',onclick:thinkView});
-const need=()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return false}return true};
+const need=()=>{if(!S.key){D.needKey();return false}return true};
 
 /* reviewed bank (js/bridge-bank.js) for Arabic speakers: items of her level and the one below, unseen first;
    Gemini writes a round only when the bank has no unseen ones left for her */
@@ -201,7 +201,7 @@ async function trapMode(){
     catch(e){toast(D.failMsg(e))}}
   if((!items||!items.length)&&isAr()){const pool=shuffle(D.BRIDGE.L.filter(i=>(i.cat==='think'||i.cat==='ar2de')&&i.lit)).slice(0,6);
     items=pool.map(it=>{const o=shuffle(D.BRIDGE.L.filter(x=>x.id!==it.id&&x.de&&x.cat===it.cat))[0];const c=s=>s.replace(/\(.*?\)/g,'').trim();return{q:it.t.split('←')[0].trim(),qLang:'ar',opts:[{t:c(it.de[0]),lang:'de'},{t:it.lit,lang:'de'},{t:c(o.de[0]),lang:'de'}],ans:0,why:it.note,say:c(it.de[0])}})}
-  if(!items||!items.length){box.replaceChildren(h('div',{class:'empty',text:D.failMsg({code:'no_key'})}));return}
+  if(!items||!items.length){box.replaceChildren(D.keyCard());return}
   items.forEach(x=>x.instr=instr('Welchen Satz würde eine Deutsche wirklich sagen?','أيّ جملة يقولها الألمان فعلاً؟'));
   mcRun(box,items,{mode:'trap',onDone:sc=>{D.gainXP&&D.gainXP(Math.round(sc/10))}});
 }

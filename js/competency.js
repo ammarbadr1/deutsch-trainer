@@ -101,7 +101,7 @@ function resultView(dim,theta,lines){
     lines||null,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'خريطة الكفاءة',onclick:overview})));
   area().lastChild.scrollIntoView({block:'center'});
 }
-const need=()=>{if(!S.key){toast(D.failMsg({code:'no_key'}));return false}return true};
+const need=()=>{if(!S.key){D.needKey();return false}return true};
 
 /* 1) speaking: 60–90 s spontaneous monologue, local fluency metrics + Gemini rubric */
 async function speakCheck(){
