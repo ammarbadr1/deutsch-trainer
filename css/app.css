@@ -203,8 +203,9 @@ textarea:focus{border-color:var(--ink)}
 
 /* v3 additions */
 .hello{margin:0 0 12px;font-size:22px;font-weight:700}
-.plan{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:2px dashed var(--ink)}
-.plan h3{margin:0 0 6px;font-size:17px}.plan ul{margin:0;padding-inline-start:20px}
+.plan{margin:14px 0 0;padding:0 16px;border-radius:14px;border:1px solid var(--line)}
+.plan>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:17px}
+.plan[open]{padding-bottom:14px}.plan ul{margin:0;padding-inline-start:20px}
 .skillbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:520px){.skillbars{grid-template-columns:1fr}}
 .sk{padding:12px 14px;border-radius:12px;background:var(--card)}
@@ -275,7 +276,8 @@ textarea:focus{border-color:var(--ink)}
 .unit{padding:14px;border-radius:14px;border:1px solid var(--line)}
 .unit.cur{border:2px solid var(--ink)}
 .unit.done{background:var(--okbg);border-color:var(--okbg)}
-.unit.locked{opacity:.7}
+.unit.locked{background:var(--card);border-color:transparent}
+.unit.locked h3{color:var(--mut)}
 .unit h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}
 .unit h3 small{font-weight:400;color:var(--mut);font-size:14px}
 .unit .g{margin:2px 0 8px;font-size:14px;color:var(--mut)}
@@ -544,8 +546,8 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 
 /* translated lines: «wrong translation?» and the review's correction note */
 .trl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
-.trbtn{background:none;border:0;padding:2px 0;min-height:24px;font:inherit;font-size:12.5px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.trbtn:hover,.trbtn:focus-visible{opacity:1}
+.trbtn{background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.trbtn:hover,.trbtn:focus-visible{color:var(--ink)}
 .trbtn:disabled{opacity:.5;cursor:default}
 .trnote{flex-basis:100%;margin:2px 0 0;font-size:14px;color:light-dark(#166534,#86efac)}
 
@@ -564,7 +566,7 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 
 /* name in two scripts */
 label.namef{display:block;margin:10px 0 4px;font-weight:600}
-.namefix input{width:100%}
+.namefix{margin:14px 0 0}.namefix input{width:100%}
 
 /* alphabet unit */
 .abc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
@@ -668,6 +670,8 @@ body[data-hub=learn] .tabs button[data-hub=learn]:not(.tab-home):not([aria-selec
 body[data-view=learnhub] .tabs{display:none}
 .tabs .tab-home::before{content:'‹ ';font-weight:700}
 [dir=rtl] .tabs .tab-home::before{content:'› '}
+/* «كل الأقسام» is a way back, not another tab: a plain link with a chevron on the leading side */
+.tabs .tab-home.tab-home{border-color:transparent;background:none;color:var(--ink);padding-inline:6px}
 body[data-hub=today] .tabs,body[data-hub=progress] .tabs,body[data-hub=none] .tabs{display:none}
 @media (max-width:899px){
   .bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;max-width:none;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);

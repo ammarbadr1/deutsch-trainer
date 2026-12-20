@@ -97,7 +97,7 @@ function nameFixCard(){
         if(needLat?!D.isLatinName(v):!D.isArabicName(v)){toast(needLat?NAME_MSG.lat:NAME_MSG.ar);return}
         D.saveProfile(needLat?{...S.profile,nameLat:v}:{...S.profile,name:v,nameLat:S.profile.nameLat||lat});card.remove();renderToday()}}),
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_namefix_skip',true);card.remove()}})));
-  $('#t-hello').insertAdjacentElement('afterend',card);
+  $('#v-today .hero').insertAdjacentElement('afterend',card); // after the next step and the daily goal: the name can wait
 }
 function renderToday(){
   const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
@@ -156,7 +156,7 @@ function weakestSkill(){let best='listen',v=999;for(const k of['listen','read','
 function renderPlan(){
   const p=D.P(),box=$('#t-plan');const gs=D.profGoals();
   if(!gs.length){box.hidden=true;return}
-  box.hidden=false;box.replaceChildren(h('h3',{text:'خطّتكِ حسب أهدافكِ'}));
+  box.hidden=false;box.replaceChildren(h('summary',{text:'خطّتكِ حسب أهدافكِ'}));
   const ul=h('ul');
   ul.append(h('li',{text:`كل يوم: ${D.n(p.goal||10,'jumla')} في المحادثة + مراجعة البطاقات المستحقّة.`}));
   const tps=D.goalTopics().slice(0,4).map(id=>TOPICS[id][0]);if(tps.length)ul.append(h('li',{text:'مواضيعكِ الأهم: '+tps.join('، ')+'.'}));
