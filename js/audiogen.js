@@ -42,7 +42,7 @@ function style(level,x){
 const label=s=>s.normalize('NFKD').replace(/[^A-Za-z0-9]/g,'')||'Speaker';
 function request(it){
   const speakers=Object.keys(it.voices);
-  if(speakers.length===1)return{contents:[{parts:[{text:`${it.style}\nRead the following text aloud exactly as written, without adding anything:\n\n${it.lines.map(l=>l.de).join('\n')}`}]}],
+  if(speakers.length===1)return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${it.style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${it.lines.map(l=>l.de).join('\n')}`}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:it.voices[speakers[0]]}}}}};
   if(speakers.length>2)throw new Error(`${it.id}: ${speakers.length} speakers; Gemini multi-speaker TTS supports 2`);
   return{contents:[{parts:[{text:`${it.style}\nPerform the following conversation between ${speakers.map(label).join(' and ')} exactly as written, without reading the speaker names:\n\n${it.lines.map(l=>`${label(l.speaker)}: ${l.de}`).join('\n')}`}]}],
@@ -90,7 +90,10 @@ const db=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexe
 const urls={};
 const published=D.courseAudio;
 D.courseAudio=async(id,lines)=>{
-  try{const c=await db.get(id);if(c&&c.mp3&&c.text===textKey(lines)){return urls[id]&&urls[id].k===c.key?urls[id].u:(urls[id]={k:c.key,u:URL.createObjectURL(c.mp3)}).u}}catch{}
+  try{const c=await db.get(id);
+    /* a letter name lasts about a second: a longer clip has the instructions read into it — drop it, use the published one */
+    if(c&&/^abc-/.test(id)&&(c.seconds||0)>2.5){await db.del(id);delete urls[id];c.mp3=null}
+    if(c&&c.mp3&&c.text===textKey(lines)){return urls[id]&&urls[id].k===c.key?urls[id].u:(urls[id]={k:c.key,u:URL.createObjectURL(c.mp3)}).u}}catch{}
   return published?published(id,lines):null;
 };
 let siteMf=null;
@@ -135,6 +138,8 @@ async function genAbc(list,stopped,say){
   const{pcm,rate}=await tts(one,stopped,say);
   const parts=splitAtPauses(pcm,rate,list.length);
   if(!parts)throw new Error('لم أستطع تقطيع التسجيل إلى حروف منفصلة. أعيدي المحاولة لاحقاً.');
+  /* a letter name lasts about a second; a longer piece means the voice also read the instructions */
+  if(parts.some(p=>p.length/rate>2.5))throw new Error('قرأ Gemini التعليمات مع الحروف، فلم أحفظ شيئاً. أعيدي المحاولة.');
   for(let i=0;i<list.length;i++){const it=list[i],blob=await mp3(parts[i],rate);
     await db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices:it.voices,seconds:Math.round(parts[i].length/rate*10)/10,made:new Date().toISOString(),mp3:blob})}
   return list.length;
