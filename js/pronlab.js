@@ -245,10 +245,15 @@ function openSound(id){
       h('button',{class:'btn ghost',type:'button',text:'حلّلي جملة تدريبية',onclick:()=>D.pronLabShow('analyze',s.s)}),
       h('button',{class:'btn ghost',type:'button',text:'جمل جديدة لهذا الصوت',onclick:e=>moreSentences(s,e.currentTarget)})));
 }
-async function moreSentences(s,btn){
-  btn.disabled=true;try{const r=await D.ask(`Erstelle 4 kurze, natürliche deutsche Übungssätze auf Niveau ${D.P().level||'A2'}, die den Laut ${s.t} (${s.ipa}) sehr oft enthalten. Plus 1 Zungenbrecher dazu. Gib NUR JSON: {"sentences":["",""],"twister":""}`,{temp:.8});
-    btn.parentNode.after(h('div',{class:'examples'},[...(r.sentences||[]),r.twister].filter(Boolean).map(t=>h('div',{class:'exm'},de('div',t),h('div',{class:'acts',style:'margin:0'},D.sayBtn(t),h('button',{class:'mini',type:'button',text:'حلّلي',onclick:()=>D.pronLabShow('analyze',t)}))))))}
-  catch(e){toast(D.failMsg(e))}btn.disabled=false;
+/* «جمل جديدة لهذا الصوت»: from the shared list (js/pron-bank.js), 4 sentences + 1 tongue twister per tap, the ones not shown yet first */
+const pronSeen=()=>store.get('dt_pron_sent_v1',{});
+function moreSentences(s,btn){
+  const b=D.PRON_SENT&&D.PRON_SENT[s.id];if(!b){toast('لا جمل إضافية لهذا الصوت بعد');return}
+  const seen=pronSeen(),mine=seen[s.id]||[];const pick=(list,n)=>{const fresh=list.filter(t=>!mine.includes(t));const out=D.shuffle(fresh).slice(0,n);
+    if(out.length<n)out.push(...D.shuffle(list.filter(t=>!out.includes(t))).slice(0,n-out.length));return out};
+  const ss=pick(b.s,4),tw=pick(b.tw,1);seen[s.id]=[...mine.filter(t=>![...ss,...tw].includes(t)),...ss,...tw].slice(-(b.s.length+b.tw.length-3));store.set('dt_pron_sent_v1',seen);
+  const old=btn.parentNode.nextElementSibling;if(old&&old.classList.contains('pron-more'))old.remove();
+  btn.parentNode.after(h('div',{class:'examples pron-more'},[...ss,...tw].map((t,k)=>h('div',{class:'exm'},k===ss.length?h('div',{class:'why',style:'margin:0',text:'جملة صعبة النطق:'}):null,de('div',t),h('div',{class:'acts',style:'margin:0'},D.sayBtn(t),h('button',{class:'mini',type:'button',text:'حلّلي',onclick:()=>D.pronLabShow('analyze',t)}))))));
 }
 /* production with minimal pairs via speech recognition */
 function pairSpeak(s){

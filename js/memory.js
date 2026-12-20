@@ -102,16 +102,34 @@ async function start(list){
   sess={q,i:0,ok:0,log:[]};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
   /* gap sentences from the example sentences of the local dictionary first; Gemini writes only those it lacks */
   for(const x of q.filter(x=>x.mode==='cloze'))x.cloze=await dictCloze(x.x).catch(()=>null)||undefined;
+  /* then gap sentences someone already has (this device, then the shared library); Gemini writes only the rest, once for everyone */
+  await sharedCloze(q.filter(x=>x.mode==='cloze'&&!x.cloze));
   if(!S.key)for(const x of q)if(x.mode==='cloze'&&!x.cloze||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
-  const need=q.filter(x=>x.mode==='cloze'&&!x.cloze);
-  if(need.length){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${D.P().level||'A2'} (neuer Alltagskontext, der zu ihren Zielen passt). Die Lücke ___ ersetzt genau das Wort (passend gebeugt). ${D.persona()}
+  for(const x of q)if(x.mode==='cloze'&&!x.cloze)x.mode='recall';
+  renderQ();
+}
+/* gap sentences per word + meaning + level: kept on the device and in the shared library (kind «cloze»), so a word
+   gets its sentence written once for everyone. The prompt is neutral (no name or goals) because the result is shared. */
+const CZ='dt_cloze_v1';
+const czKey=x=>norm(label(x))+'|'+norm(x.x.ar||'');
+async function sharedCloze(need){
+  if(!need.length)return;
+  const lv=D.P().level||'A2',loc=store.get(CZ,{}),fresh={};
+  for(const x of need){const c=loc[lv+'|'+czKey(x)];if(c)x.cloze=c}
+  let rest=need.filter(x=>!x.cloze);
+  const sh=D.shared&&D.shared.enabled();
+  if(rest.length&&sh)await Promise.all(rest.map(async x=>{try{const d=await Promise.race([D.shared.get('cloze',czKey(x),lv),new Promise(r=>setTimeout(()=>r(null),4000))]);
+    if(d&&d.data&&d.data.sentence_de&&d.data.answer){x.cloze=d.data;fresh[lv+'|'+czKey(x)]=d.data}}catch{}}));
+  rest=rest.filter(x=>!x.cloze);
+  if(rest.length&&S.key){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${lv} (Alltag in Deutschland). Die Lücke ___ ersetzt genau das Wort (passend gebeugt), in der angegebenen Bedeutung. ${D.personaFor?D.personaFor(true):''}
 Wörter:
-${need.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
+${rest.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
 ${D.TRANS_RULE||''} Die Übersetzung gilt für den ganzen Satz mit eingesetzter Form.
 Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzte Form","ar":"Übersetzung des Satzes"}]}`,{temp:.5,deep:true});
-    for(const it of r.items||[]){const x=need[+it.i];if(x&&it.sentence_de&&it.answer)Object.assign(x,{cloze:it})}}catch{}
-    for(const x of need)if(!x.cloze)x.mode='recall';}
-  renderQ();
+    for(const it of r.items||[]){const x=rest[+it.i];if(!x||!it.sentence_de||!it.answer||!/_{2,}/.test(it.sentence_de))continue;
+      const c={sentence_de:String(it.sentence_de),answer:String(it.answer),ar:String(it.ar||'')};x.cloze=c;fresh[lv+'|'+czKey(x)]=c;
+      if(sh)D.shared.put('cloze',czKey(x),lv,c,{title:label(x)}).catch(e=>console.warn('shared cloze',e))}}catch{}}
+  if(Object.keys(fresh).length){const all={...loc,...fresh},ks=Object.keys(all);for(const k of ks.slice(0,Math.max(0,ks.length-600)))delete all[k];store.set(CZ,all)}
 }
 /* her own sentence with the word: used, in the right meaning, grammar (Gemini, as writing correction) */
 async function checkUse(target,txt){
@@ -230,7 +248,7 @@ function renderQ(){
   }
   box.replaceChildren(steps,card,fb);
 }
-D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
+D.memSharedCloze=sharedCloze;D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
 D.memStart=list=>start(list);
 /* a session with the dictionary words only: due ones, else weak ones */
 D.memDictList=()=>{

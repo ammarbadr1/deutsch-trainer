@@ -1614,5 +1614,33 @@
  "الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية": [
   "Auto-advance: a right answer takes you to the next question, and after each step of the path the next one starts",
   "Automatisch weiter: Eine richtige Antwort führt zur nächsten Frage, und nach jedem Schritt des Lernpfads startet der nächste"
+ ],
+ "لا جمل إضافية لهذا الصوت بعد": [
+  "No more sentences for this sound yet",
+  "Noch keine weiteren Sätze für diesen Laut"
+ ],
+ "جملة صعبة النطق:": [
+  "Tongue twister:",
+  "Zungenbrecher:"
+ ],
+ "تكلّمتِ {0}، منها {1} بلا أي تصحيح.": [
+  "You spoke {0}; {1} needed no correction.",
+  "Du hast {0} gesprochen, {1} davon ohne Korrektur."
+ ],
+ "ممتاز! كلامكِ صحيح تقريباً في كل جملة.": [
+  "Excellent! Almost every sentence was correct.",
+  "Ausgezeichnet! Fast jeder Satz war richtig."
+ ],
+ "أحسنتِ، معظم جملكِ صحيحة. ركّزي على النقاط أدناه.": [
+  "Well done, most of your sentences were correct. Focus on the points below.",
+  "Gut gemacht, die meisten Sätze waren richtig. Achte auf die Punkte unten."
+ ],
+ "كل تصحيح خطوة إلى الأمام. تدرّبي على الصيغ الصحيحة أدناه ثم جرّبي محادثة جديدة.": [
+  "Every correction is a step forward. Practise the correct forms below, then try a new chat.",
+  "Jede Korrektur ist ein Schritt nach vorn. Übe die richtigen Formen unten und starte dann ein neues Gespräch."
+ ],
+ "{0}: {1} (مثلاً «{2}» ← «{3}»)": [
+  "{0}: {1} (e.g. «{2}» → «{3}»)",
+  "{0}: {1} (z. B. «{2}» → «{3}»)"
  ]
 }

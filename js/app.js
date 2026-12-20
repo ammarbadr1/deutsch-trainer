@@ -265,11 +265,12 @@ Regeln:
 - ${D.BETTER_RULE}
 - new_words: 0–2 nützliche Wörter aus reply_de, die für ihr Niveau neu sein könnten (Nomen mit Artikel), mit arabischer Bedeutung.
 - explain_ar, why_ar, praise_ar: einfaches Arabisch, je ein kurzer Satz.
+- ideas: 2 kurze, einfache mögliche Antworten der Lernerin auf deine Frage in reply_de (ihr Niveau, in ihrer Rolle), mit arabischer Bedeutung. Sie werden nur gezeigt, wenn sie um Hilfe bittet.
 ${open?`- Etwa in jeder dritten Antwort, wenn es natürlich passt, stelle eine Frage, deren Antwort eine dieser früheren Fehlerstellen braucht:\n${open}`:''}${D.memTargetText?D.memTargetText(3):''}
 Bisheriges Gespräch:
 ${hist||'(noch nichts)'}
 ${userText==null?'':`Letzte Nachricht der Lernerin: """${userText}"""`}
-Gib NUR JSON zurück: {${D.CORR_SCHEMA},"corrected":"ihr ganzer Satz korrigiert, leer wenn keine Fehler","praise_ar":"","reply_de":"","reply_ar":"arabische Übersetzung","new_words":[{"de":"der Termin","ar":"موعد"}]}`;
+Gib NUR JSON zurück: {${D.CORR_SCHEMA},"corrected":"ihr ganzer Satz korrigiert, leer wenn keine Fehler","praise_ar":"","reply_de":"","reply_ar":"arabische Übersetzung","new_words":[{"de":"der Termin","ar":"موعد"}],"ideas":[{"de":"","ar":""}]}`;
 }
 function examPrompt(userText){
   const x=C.exam,lvl=$('#level').value;
@@ -301,7 +302,7 @@ async function startChat(){
   stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam=null;$('#end').textContent='إنهاء وملخّص';
   log.append(h('div',{class:'note'},h('h3',{text:'محادثة جديدة: '+$('#topic').selectedOptions[0].textContent+' — المستوى '+$('#level').value})));
   setBusy(true);const t=typing();
-  try{const r=await D.ask(coachPrompt(null));t.remove();C.turns.push({role:'coach',de:r.reply_de});coachMsg(r);$('#start').textContent='محادثة جديدة'}
+  try{const r=await D.ask(coachPrompt(null));t.remove();C.turns.push({role:'coach',de:r.reply_de,ideas:r.ideas});coachMsg(r);$('#start').textContent='محادثة جديدة'}
   catch(e){t.remove();C.active=false;note('لم تبدأ المحادثة',D.failMsg(e))}
   setBusy(false);if(C.active)$('#input').focus();
 }
@@ -339,8 +340,8 @@ $('#composer').addEventListener('submit',async ev=>{
       coachMsg(r);if(r.done)await evaluateExam();
     }else{
       const r=await D.ask(coachPrompt(text));t.remove();
-      C.turns.push({role:'me',de:text},{role:'coach',de:r.reply_de});
       const{card,cs}=D.fixCard(r);log.append(card);
+      C.turns.push({role:'me',de:text,ok:!cs.length},{role:'coach',de:r.reply_de,ideas:r.ideas});
       for(const c of cs){const m=D.addMistake(c);if(m)C.session.push(m)}
       if(D.memUsage)D.memUsage(text,cs);
       D.act('sent');if(!cs.length)D.act('good');D.gainXP(cs.length?1:2);if(D.onChatSentence)D.onChatSentence(!cs.length);
@@ -352,14 +353,19 @@ $('#composer').addEventListener('submit',async ev=>{
 $('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#composer').requestSubmit()}});
 $('#input').addEventListener('input',()=>{if(!$('#input').value)C.voice=false});
 
+/* end of a written chat: the summary is built here from what the chat already recorded (each sentence's corrections),
+   no Gemini call: how many sentences were right, the kinds of mistakes, and the right forms to practise */
 async function summary(){
-  setBusy(true);const t=typing();
-  const hist=C.turns.map(x=>(x.role==='coach'?'Trainer: ':'Lernerin: ')+x.de).join('\n');
-  const errs=C.session.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')||'keine';
-  try{
-    const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Fasse diese Übungsstunde (Niveau ${$('#level').value}) zusammen. Gespräch:\n${hist}\nFehler: ${errs}\nGib NUR JSON zurück: {"summary_ar":"2 kurze ermutigende Sätze auf Arabisch","focus_ar":["bis zu 3 Punkte auf Arabisch"],"practice":[{"de":"Übungssatz mit der richtigen Form","ar":"Bedeutung"}],"score":0-100} — genau 3 Übungssätze. score = Gesamteindruck Sprechen (Verständlichkeit, Korrektheit, Wortschatz).`);
-    t.remove();renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{topic:$('#topic').value});
-  }catch(e){t.remove();note('تعذّر إعداد الملخّص',D.failMsg(e))}
+  const me=C.turns.filter(x=>x.role==='me'),n=me.length,good=me.filter(x=>x.ok).length;
+  if(!n){C.active=false;setBusy(false);return}
+  const rate=good/n,score=Math.round(30+70*rate);
+  const byCat={};for(const m of C.session)(byCat[m.cat]||(byCat[m.cat]=[])).push(m);
+  const cats=Object.entries(byCat).sort((a,b)=>b[1].length-a[1].length).slice(0,3);
+  const head=`تكلّمتِ ${D.n(n,'jumla')}، منها ${good} بلا أي تصحيح.`;
+  const cheer=rate>=.9?'ممتاز! كلامكِ صحيح تقريباً في كل جملة.':rate>=.6?'أحسنتِ، معظم جملكِ صحيحة. ركّزي على النقاط أدناه.':'كل تصحيح خطوة إلى الأمام. تدرّبي على الصيغ الصحيحة أدناه ثم جرّبي محادثة جديدة.';
+  const focus=cats.map(([c,ms])=>`${CATS[c]||CATS.andere}: ${ms.length===1?'مرة واحدة':D.n(ms.length,'marra')} (مثلاً «${ms[0].wrong}» ← «${ms[0].right}»)`);
+  const seen=new Set(),practice=[];for(const m of C.session){const k=norm(m.right);if(seen.has(k))continue;seen.add(k);practice.push({de:m.right,ar:m.explain||''});if(practice.length>=3)break}
+  renderSummary({summary_ar:head+' '+cheer,focus_ar:focus,practice},log);D.addScore('speak',score,{topic:$('#topic').value,local:true});
   C.active=false;setBusy(false);
 }
 function renderSummary(r,el){
@@ -410,7 +416,9 @@ $('#end').addEventListener('click',()=>{if(C.busy)return;if(C.exam)evaluateExam(
 $('#h-idea').addEventListener('click',async()=>{
   if(C.busy||!C.active)return;const btn=$('#h-idea');btn.disabled=true;
   const last=[...C.turns].reverse().find(t=>t.role==='coach');
-  try{const r=await D.ask(`${D.persona()} Niveau ${$('#level').value}. Der Trainer hat gefragt: "${last?last.de:''}". Schlage 2 kurze, einfache mögliche Antworten auf Deutsch vor (auf ihrem Niveau), mit arabischer Bedeutung. Gib NUR JSON: {"ideas":[{"de":"","ar":""}]}`);
+  /* the ideas came with the coach's last reply (same request); Gemini is asked again only for an older chat without them */
+  const ready=last&&(last.ideas||[]).filter(i=>i&&i.de);
+  try{const r=ready&&ready.length?{ideas:ready}:await D.ask(`${D.persona()} Niveau ${$('#level').value}. Der Trainer hat gefragt: "${last?last.de:''}". Schlage 2 kurze, einfache mögliche Antworten auf Deutsch vor (auf ihrem Niveau), mit arabischer Bedeutung. Gib NUR JSON: {"ideas":[{"de":"","ar":""}]}`);
     const n=h('div',{class:'note'},h('h3',{text:'أفكار للجواب (قوليها بكلماتكِ)'}));
     for(const i of r.ideas||[])n.append(h('div',{class:'full'},de('div',i.de),h('div',{class:'why',text:i.ar,style:'margin:2px 0 0'}),h('div',{class:'acts'},D.sayBtn(i.de))));
     log.append(n);scrollEnd()}
