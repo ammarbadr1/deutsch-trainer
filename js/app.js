@@ -1062,6 +1062,7 @@ $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value})
 D.syncRate=()=>{const r=String(D.speakRate()),s=$('#rate');if(s)s.value=[...s.options].some(o=>o.value===r)?r:'1'};D.syncRate();
 $('#rate').addEventListener('change',()=>D.savePrefs({rate:+$('#rate').value}));
 /* «الانتقال التلقائي» (js/flow.js): on unless she turned it off */
+$('#sounds').checked=S.prefs.sounds!==false;$('#sounds').addEventListener('change',e=>{D.savePrefs({sounds:e.target.checked});if(e.target.checked&&D.chime)D.chime(true,{force:true})});
 $('#autoNext').checked=S.prefs.autoNext!==false;$('#autoNext').addEventListener('change',e=>{D.savePrefs({autoNext:e.target.checked});if(!e.target.checked&&D.flowBarClose)D.flowBarClose()});
 $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}

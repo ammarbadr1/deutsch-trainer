@@ -42,6 +42,10 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
   },{level,rule:(g.rules_ar||[])[0]||''});
 
+  /* the questions card can always show the text again (Ammar, 2026-12-21) */
+  const qBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
+  const qShow=h('button',{class:'btn ghost',type:'button',text:'أظهري النص','aria-expanded':'false',onclick:()=>{qBox.hidden=!qBox.hidden;qShow.textContent=qBox.hidden?'أظهري النص':'أخفي النص';qShow.setAttribute('aria-expanded',String(!qBox.hidden))}});
+  const qText=lines.length?h('div',{class:'qtext'},h('div',{class:'acts'},qShow),qBox):null;
   area.replaceChildren(
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{class:'why',style:'margin:0',text:title}),h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar}),de('p',L.title_de,''),
       h('p',{style:'opacity:.85;margin-top:6px',text:L.context_ar||''})),
@@ -49,7 +53,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
-    sec('questions','أسئلة الفهم',D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level})),
+    sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level}))),
     sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de)))),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل التعابير إلى ذاكرتي',onclick:e=>{let k=0;for(const x of chunks)if(D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined))k++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${k} ✓`}})))),
     sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,

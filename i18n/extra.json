@@ -2142,5 +2142,17 @@
  "تابعتِ من حيث توقّفتِ": [
   "Picked up where you left off",
   "Weiter, wo du aufgehört hast"
+ ],
+ "أصوات الإجابة: نغمة قصيرة عند الإجابة الصحيحة وأخرى عند الخطأ.": [
+  "Answer sounds: a short chime for a right answer and another for a mistake.",
+  "Antworttöne: ein kurzer Ton bei richtiger Antwort und ein anderer bei einem Fehler."
+ ],
+ "السؤال {0} من {1}": [
+  "Question {0} of {1}",
+  "Frage {0} von {1}"
+ ],
+ "التمرين {0} من {1}": [
+  "Exercise {0} of {1}",
+  "Übung {0} von {1}"
  ]
 }

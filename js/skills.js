@@ -97,17 +97,12 @@ async function history(a){
 
 /* ---------- shared: questions ---------- */
 /* opts: {text, level, sharedId}. onDone(score,ok,{n}) — called again with {n,prev} after a successful dispute */
+/* comprehension questions, one at a time (Ammar, 2026-12-21): the answer is judged at once, with a sound.
+   Right: on to the next question by itself. Wrong: the explanation shows and she taps the right option to go on.
+   At the end every question shows again, for a look back. */
 function questions(qs,onDone,opts={}){
-  const wrap=h('div',{class:'s-area'});const sel=qs.map(()=>null);
-  qs.forEach((q,i)=>{
-    const deQ=!!q.q_de,deO=deQ&&(q.type==='tf'||!!q.options_de),opts=q.type==='tf'?(deQ?['richtig','falsch']:['صحيح','خطأ']):q.options_de||q.options_ar||q.options||[];
-    const tr=deQ&&q.q_ar?h('p',{class:'qtr why',hidden:true,text:q.q_ar}):null;
-    const box=h('div',{class:'q'},deQ?h('p',{class:'qt',dir:'ltr',lang:'de'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
-      tr?h('button',{type:'button',class:'trbtn qtrbtn',text:'ترجمة السؤال',onclick:()=>{tr.hidden=!tr.hidden}}):null,tr);
-    const ob=h('div',{class:'opts2'});
-    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(deO?{dir:'ltr',lang:'de'}:{}),onclick:()=>{if(wrap.dataset.done)return;sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
-    box.append(ob);wrap.append(box);q._ob=ob;q._box=box;
-  });
+  const wrap=h('div',{class:'s-area qflow'});const sel=qs.map(()=>null);let cur=0;
+  const pos=h('p',{class:'why qpos','aria-live':'polite'});
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
@@ -117,21 +112,32 @@ function questions(qs,onDone,opts={}){
     const prev=res;
     if(v.verdict==='learner_right'){q._st='right';q._box.classList.add('right');const c=q._ob.children[sel[i]];c&&c.classList.replace('wrong','right')}
     else{q._st='void';q._box.classList.add('void')}
-    res=tally();onDone(res.sc,res.ok,{n:res.n,prev});
+    if(wrap.dataset.done){res=tally();onDone(res.sc,res.ok,{n:res.n,prev})}
   },{sharedId:opts.sharedId});
-  const check=force=>{
-    if(wrap.dataset.done)return;
-    if(!force&&sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أولاً');return}
-    wrap.dataset.done='1';btn.hidden=true;
-    qs.forEach((q,i)=>{const ans=ansOf(q);const right=sel[i]===ans;q._st=right?'right':'wrong';
-      [...q._ob.children].forEach((c,k)=>{if(k===ans)c.classList.add('right');else if(k===sel[i])c.classList.add('wrong')});
-      if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}));
-      if(!right&&sel[i]!=null)q._box.append(dispute(q,i))});
-    res=tally();onDone(res.sc,res.ok,{n:res.n});
-  };
-  const btn=h('button',{class:'btn',type:'button',text:'تحقّقي من إجاباتي',onclick:()=>check(false)});
-  wrap.finish=()=>check(true);wrap.unanswered=()=>sel.filter(x=>x==null).length;
-  wrap.append(btn);return wrap;
+  const showQ=()=>{qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
+  const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';pos.remove();
+    qs.forEach((q,i)=>{q._box.hidden=false;if(q._st)return;q._st='wrong';const ans=ansOf(q);[...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right')});
+      if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
+    res=tally();onDone(res.sc,res.ok,{n:res.n})};
+  const next=()=>{if(wrap.dataset.done)return;if(cur<qs.length-1){cur++;showQ();const f=qs[cur]._ob.querySelector('.opt');f&&f.focus({preventScroll:true})}else end()};
+  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';
+    const kids=[...q._ob.children];kids.forEach((c,k)=>{c.classList.toggle('sel',k===j);if(k===j)c.classList.add(right?'right':'wrong')});
+    const ex=q.explain_ar?h('p',{class:'ex',text:q.explain_ar}):null;
+    if(right){kids.forEach(c=>c.disabled=true);if(ex)q._box.append(ex);D.autoNext(q._box,next,{delay:ex?2200:900,label:i+1<qs.length?'التالي':'النتيجة'});return}
+    if(ex)q._box.append(ex);q._box.append(dispute(q,i));
+    D.fixChoice(q._ob,kids[ans],()=>{kids.forEach(c=>c.disabled=true);D.autoNext(q._box,next,{delay:700,label:i+1<qs.length?'التالي':'النتيجة'})})};
+  qs.forEach((q,i)=>{
+    const deQ=!!q.q_de,deO=deQ&&(q.type==='tf'||!!q.options_de),opts=q.type==='tf'?(deQ?['richtig','falsch']:['صحيح','خطأ']):q.options_de||q.options_ar||q.options||[];
+    const tr=deQ&&q.q_ar?h('p',{class:'qtr why',hidden:true,text:q.q_ar}):null;
+    const box=h('div',{class:'q'},deQ?h('p',{class:'qt',dir:'ltr',lang:'de'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
+      tr?h('button',{type:'button',class:'trbtn qtrbtn',text:'ترجمة السؤال',onclick:()=>{tr.hidden=!tr.hidden}}):null,tr);
+    const ob=h('div',{class:'opts2'});
+    opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(deO?{dir:'ltr',lang:'de'}:{}),onclick:()=>answer(q,i,j)})));
+    box.append(ob);wrap.append(box);q._ob=ob;q._box=box;q._st=null;
+  });
+  wrap.prepend(pos);if(qs.length)showQ();else wrap.dataset.done='1';
+  wrap.finish=()=>end();wrap.unanswered=()=>qs.filter(q=>!q._st).length;
+  return wrap;
 }
 D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
 function result(score,label,extra){

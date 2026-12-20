@@ -169,7 +169,7 @@ function exercisesBlock(items,onScore,opts={}){
         const j=wrong[Math.floor(Math.random()*wrong.length)];if(j!=null&&x._ob){const c=x._ob.children[j];c.disabled=true;c.classList.add('elim')}return'حذفتُ إجابة خاطئة.'}
       return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:ans.split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
     const box=h('div',{class:'exhints'});let k=0;
-    const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done)return;x._hint=true;
+    const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done||x._st)return;x._hint=true;
       const v=steps[k++]();box.append(typeof v==='string'?h('p',{class:'exhint',text:v}):h('p',{class:'exhint'},v));
       if(k>=steps.length)b.remove();else b.textContent='تلميح آخر'}});
     return[b,box];
@@ -180,8 +180,8 @@ function exercisesBlock(items,onScore,opts={}){
     x._meaningShown=!!meaning;
     const row=h('div',{class:'ex-row'},x._num=h('b',{text:`${i+1}. ${x.q_ar||''}`}),x.prompt_de?h('div',{class:'gapline'},de('span',x.prompt_de,'gap'),cue?de('span',`(${cue})`,'cue'):null):null,meaning?h('p',{class:'cue-ar',text:meaning}):null);
     if(mc(x)){const ob=h('div',{class:'opts2 q',style:'border:0;padding:0'});if(x._opts!==JSON.stringify(x.options))x._sel=null;x._opts=JSON.stringify(x.options);
-      x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de'+(x._sel===j?' sel':''),text:o,onclick:()=>{if(wrap.dataset.done)return;x._sel=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));row.append(ob);x._ob=ob;x._in=null}
-    else{const prev=x._in?x._in.value:'';x._in=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});x._in.value=prev;row.append(x._in);x._ob=null}
+      x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de'+(x._sel===j?' sel':''),text:o,onclick:()=>{if(wrap.dataset.done||x._st)return;x._sel=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j));judge(x)}})));row.append(ob);x._ob=ob;x._in=null}
+    else{const prev=x._in?x._in.value:'';x._in=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});x._in.value=prev;const chk=h('button',{class:'btn',type:'submit',text:'تحقّقي'});row.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();if(wrap.dataset.done||x._st||!x._in.value.trim())return;chk.remove();judge(x)}},x._in,chk));x._ob=null}
     if(opts.hints!==false)row.append(...hintBox(x));
     x._row=row;return row};
   list.append(...live.map(build));
@@ -193,23 +193,39 @@ function exercisesBlock(items,onScore,opts={}){
     const prev=res;
     if(v.verdict==='learner_right'){x._st='right';x._row.classList.replace('wrong','right');if(x._ob&&x._sel!=null)x._ob.children[x._sel].classList.replace('wrong','right');if(!x._ob)x.answer_de=[x.answer_de,x._in.value.trim()].filter(Boolean).join('/')}
     else{x._st='void';x._row.classList.replace('wrong','void')}
-    res=tally();onScore(res.sc,res.ok,res.n,{prev});
+    if(wrap.dataset.done){res=tally();onScore(res.sc,res.ok,res.n,{prev})}
   },{sharedId:opts.sharedId});
-  const btn=h('button',{class:'btn',type:'button',text:'تحقّقي',onclick:()=>{
-    wrap.dataset.done='1';btn.hidden=true;wrap.querySelectorAll('.hintbtn').forEach(b=>b.remove());
-    for(const x of live){let right;
-      if(x._ob){right=x._sel===+x.answer;[...x._ob.children].forEach((c,k)=>{if(k===+x.answer)c.classList.add('right');else if(k===x._sel)c.classList.add('wrong')})}
-      else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true;if(!right)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]))}
-      x._st=right?'right':'wrong';x._row.classList.add(x._st);if(right&&x._hint)x._row.append(h('p',{class:'withhint',text:'صحيح بتلميح'}));if(x.explain_ar)x._row.append(h('p',{class:'ex',style:'margin:0',text:x.explain_ar}));
-      if(!right)x._row.append(dispute(x))}
-    res=tally();onScore(res.sc,res.ok,res.n);
-  }});
-  wrap.append(note,list,btn);
+  /* one exercise at a time (Ammar, 2026-12-21): judged at once, with a sound; right → the next one by itself,
+     wrong → the right answer and the explanation show, she gives the right answer, then on. At the end all show again. */
+  let cur=0;const pos=h('p',{class:'why qpos','aria-live':'polite'});
+  const showX=()=>{if(wrap.dataset.done)return;live.forEach((x,k)=>x._row.hidden=k!==cur);pos.textContent=live.length?`التمرين ${cur+1} من ${live.length}`:''};
+  const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';pos.remove();wrap.querySelectorAll('.hintbtn').forEach(b=>b.remove());
+    for(const x of live){x._row.hidden=false;if(x._st)continue;x._st='wrong';x._row.classList.add('wrong');
+      if(x._ob)[...x._ob.children].forEach((c,k)=>{c.disabled=true;if(k===+x.answer)c.classList.add('right')});
+      else{x._in.disabled=true;const f=x._in.closest('form');f&&f.querySelector('button')?.remove();x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]))}}
+    res=tally();onScore(res.sc,res.ok,res.n)};
+  const next=()=>{if(wrap.dataset.done)return;if(cur<live.length-1){cur++;showX();const f=live[cur]._row.querySelector('.opt,input');f&&f.focus({preventScroll:true})}else end()};
+  function judge(x){
+    const i=live.indexOf(x),lbl=i+1<live.length?'التالي':'النتيجة';let right;
+    if(x._ob){right=x._sel===+x.answer;[...x._ob.children].forEach((c,k)=>{if(k===x._sel)c.classList.add(right?'right':'wrong')})}
+    else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true}
+    x._st=right?'right':'wrong';x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
+    if(right&&x._hint)x._row.append(h('p',{class:'withhint',text:'صحيح بتلميح'}));
+    const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',text:x.explain_ar}):null;
+    if(right){if(x._ob)[...x._ob.children].forEach(c=>c.disabled=true);if(ex)x._row.append(ex);D.autoNext(x._row,next,{delay:ex?2200:900,label:lbl});return}
+    if(!x._ob)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]));
+    if(ex)x._row.append(ex);x._row.append(dispute(x));
+    const go=()=>D.autoNext(x._row,next,{delay:700,label:lbl});
+    if(x._ob)D.fixChoice(x._ob,x._ob.children[+x.answer],()=>{[...x._ob.children].forEach(c=>c.disabled=true);go()});
+    else D.fixTyped(x._row.lastElementChild,v=>String(x.answer_de||'').split('/').some(a=>norm(a)===norm(v)),go);
+  }
+  const wait=h('p',{class:'hint',hidden:true,text:'لحظة، أراجع صحّة التمارين…'});
+  wrap.append(note,pos,wait,list);showX();
   /* review the generated items before she submits (runs while she reads the lesson; at most once per set) */
   const exNeed=live.some(D.exNeedsReview);
   if(exNeed||(opts.trans&&opts.trans.length)){
-    if(exNeed){btn.disabled=true;btn.textContent='لحظة، أراجع صحّة التمارين…'}
-    const ready=()=>{if(btn.disabled){btn.disabled=false;btn.textContent='تحقّقي'}};const t=setTimeout(ready,30000);
+    if(exNeed){wait.hidden=false;list.hidden=true}
+    const ready=()=>{wait.hidden=true;list.hidden=false;showX()};const t=setTimeout(ready,30000);
     D.checkExercises(live,{level:opts.level,neutral:opts.neutral,trans:opts.trans}).then(r=>{
       if(r.trans&&r.trans.length&&opts.onTrans)opts.onTrans(r.trans);
       if(wrap.dataset.done)return;
@@ -219,7 +235,7 @@ function exercisesBlock(items,onScore,opts={}){
         nr.append(h('p',{class:'fixnote'},h('b',{text:'صُحّح هذا التمرين قبل أن تبدئي.'}),c.problem?' ':null,c.problem?h('span',{text:c.problem}):null));
       }
       live=r.items;live.forEach((x,i)=>{x._num.textContent=`${i+1}. ${x.q_ar||''}`});
-      if(!live.length){btn.remove();list.replaceChildren(h('div',{class:'empty',text:'لم تجتز هذه التمارين المراجعة. جرّبي درساً آخر.'}))}
+      if(!live.length){pos.remove();list.replaceChildren(h('div',{class:'empty',text:'لم تجتز هذه التمارين المراجعة. جرّبي درساً آخر.'}))}
       opts.onChecked&&opts.onChecked(live.map(D.exClean));
     }).catch(e=>console.warn('exercise review',e)).finally(()=>{clearTimeout(t);ready()});
   }
