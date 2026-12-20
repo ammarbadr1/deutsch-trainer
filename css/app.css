@@ -662,10 +662,15 @@ body:has(:is(input,textarea,select):focus) #backpill{display:none}
 .bnav button.on{background:var(--gold);color:var(--gink);border-color:var(--gold)}
 .bnav .bn{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:light-dark(#fff,#151515);font-size:12px;font-weight:700;line-height:20px;text-align:center}
 /* the sub-tabs show only the screens of the current section */
-body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=practice] .tabs button:not([data-hub=practice]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
+body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
+/* «أتعلّم» has many screens: inside one, the strip shows only «كل الأقسام» and the open screen; on the overview no strip */
+body[data-hub=learn] .tabs button[data-hub=learn]:not(.tab-home):not([aria-selected=true]){display:none}
+body[data-view=learnhub] .tabs{display:none}
+.tabs .tab-home::before{content:'‹ ';font-weight:700}
+[dir=rtl] .tabs .tab-home::before{content:'› '}
 body[data-hub=today] .tabs,body[data-hub=progress] .tabs,body[data-hub=none] .tabs{display:none}
 @media (max-width:899px){
-  .bnav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:0;max-width:none;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;max-width:none;position:fixed;inset-inline:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
     padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));box-shadow:0 -2px 12px rgb(0 0 0 / .06)}
   .bnav button{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:6px 2px;border:0;border-radius:14px;font-size:13px;font-weight:600;line-height:1.2}
   .bnav svg{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:14px}
@@ -758,3 +763,15 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 @media (max-width:899px){.flowbar{bottom:calc(78px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.opt.fixme,.shake,.flowbar .fb-ring{animation:none}}
 .abc-hl{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+
+/* «أتعلّم»: overview of cards */
+#lh-body{display:grid;gap:18px;margin-top:8px}
+.lh-path{display:grid;gap:4px;text-align:start;padding:16px 18px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);font:inherit;cursor:pointer}
+.lh-path small{opacity:.75;font-size:14px}.lh-path b{font-size:19px;line-height:1.35}
+.lh-path .lh-go{justify-self:end;margin-top:4px;padding:6px 14px;border-radius:20px;background:var(--gold);color:var(--gink);font-weight:700}
+.lh-grp h3{margin:0 0 8px;font-size:17px}
+.lh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lh-card{display:grid;gap:4px;align-content:start;text-align:start;min-height:84px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.lh-card b{font-size:17px}.lh-card span{color:var(--mut);font-size:14px;line-height:1.4}
+.lh-card:hover,.lh-path:hover{outline:2px solid var(--gold)}
+@media (max-width:480px){.lh-grid{grid-template-columns:1fr;gap:8px}.lh-card{min-height:0;padding:12px 14px}}

@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
 const ACT={};let back=null,curView='',pillT=0;
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
@@ -24,7 +24,8 @@ function pill(){
 }
 function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 D.goBack=goBack;
-const HUBS={"today": ["today"], "learn": ["path", "learn", "stories", "grammar", "bridge"], "practice": ["chat", "live", "skills", "pron", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
+/* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
+const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
@@ -44,6 +45,7 @@ function show(v,sub,opt={}){
   pill();
   if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
   if(v==='today')renderToday();
+  if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');
   if(v==='book')bookTab(sub||'mistakes');
   if(v==='settings')renderSettings();
@@ -65,6 +67,19 @@ for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('cli
 for(const b of document.querySelectorAll('.bnav [data-hubgo]'))b.addEventListener('click',()=>{const hb=b.dataset.hubgo,H=HUBS[hb],last=store.get('dt_hublast_v1',{})[hb];
   show(H.includes(curView)?H[0]:(last&&H.includes(last)?last:H[0]),undefined,{user:true})});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
+
+/* =================== «أتعلّم»: overview =================== */
+const LH=[
+  ['الدروس',[['grammar','القواعد','كل موضوعات القواعد من A1 إلى C2، مع درس لكل موضوع'],['learn','من محتواك','درس من فيديو أو نص أو رابط من اختياركِ'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ']]],
+  ['الكلام',[['chat','محادثة','حديث مكتوب مع المدرّب، يصحّح كل جملة'],['live','مكالمة','حديث صوتي مع المدرّب'],['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']]],
+  ['المهارات والامتحان',[['skills','استماع وقراءة وكتابة','تمارين المهارات بمستواكِ'],['bridge','جسر اللغات','التفكير بالألمانية بدل الترجمة الحرفية'],['exam','امتحان DTZ','محاكاة الامتحان الشفهي']]]];
+function learnHub(){
+  const n=D.pathNext&&D.pathNext();
+  const card=(v,t,d)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>show(v)},h('b',{text:t}),h('span',{text:d}));
+  $('#lh-body').replaceChildren(
+    h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
+    ...LH.map(([g,xs])=>h('div',{class:'lh-grp'},h('h3',{text:g}),h('div',{class:'lh-grid'},xs.map(x=>card(...x))))));
+}
 
 /* =================== today =================== */
 const DAYN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
