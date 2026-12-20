@@ -89,7 +89,7 @@ function nameFixCard(){
   const p=S.profile;if(!p||store.get('dt_namefix_skip',false))return;
   const lat=D.nameLat(),needLat=!lat,needAr=!needLat&&D.lang()==='ar'&&!D.nameAr();
   if(!needLat&&!needAr)return;
-  const inp=h('input',{type:'text',dir:needLat?'ltr':'rtl',lang:needLat?'en':'ar',placeholder:needLat?'Salma':'سلمى',autocomplete:needLat?'given-name':'off',...(needLat?{}:{'data-noi18n':''})});
+  const inp=h('input',{type:'text',dir:needLat?'ltr':'rtl',lang:needLat?'en':'ar',placeholder:D.isMale&&D.isMale()?(needLat?'Samer':'سامر'):(needLat?'Salma':'سلمى'),autocomplete:needLat?'given-name':'off',...(needLat?{}:{'data-noi18n':''})});
   const card=h('div',{id:'nameFix',class:'card namefix'},
     h('p',{style:'margin:0 0 4px;font-weight:700',text:needLat?'اكتبي اسمكِ بالأحرف اللاتينية':'اكتبي اسمكِ بالعربية'}),
     h('p',{class:'why',style:'margin:0 0 8px',text:needLat?'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.':'حتى يظهر صحيحاً في واجهة التطبيق.'}),inp,
@@ -174,7 +174,7 @@ function openOnboarding(){onb.step=0;onb.orig=null;onb.data={name:'',nameLat:'',
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
-const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',lat:'اكتبي اسمكِ بالأحرف اللاتينية، مثل Salma'};
+const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',get lat(){return'اكتبي اسمكِ بالأحرف اللاتينية، مثل '+(D.isMale&&D.isMale()?'Samer':'Salma')}};
 D.openOnboarding=openOnboarding;
 function renderOnb(){
   const x=onb.data,body=$('#onb-body');body.replaceChildren();
@@ -1066,5 +1066,7 @@ if(S.key){$('#key').value=S.key;status('متصل',true);refreshModels(true)}else
 counts();
 const start=(location.hash||'').slice(1);
 show(VIEWS.includes(start)?start:'today');
+/* a link straight to a screen whose script loads after this one (#path, #progress …): render it again once every script is in */
+if(VIEWS.includes(start)&&start!=='today')document.addEventListener('DOMContentLoaded',()=>{if(curView===start)show(start)},{once:true});
 if(!S.profile)openOnboarding();
 })();

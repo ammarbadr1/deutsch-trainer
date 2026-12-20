@@ -16,6 +16,12 @@ a{color:inherit;text-underline-offset:3px}
 .mini{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
 .mini[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
+/* touch screens: every tap target at least 44px (Apple HIG, accessibility › controls) */
+@media (pointer:coarse){
+  .trbtn,.flowbar .fb-x,.opts label{min-height:44px}
+}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--ink)}
+label.acts:has(>input[type=checkbox]){flex-wrap:nowrap;min-height:44px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header + tabs */
@@ -566,7 +572,7 @@ body:has(#backpill:not([hidden])) #readchip{bottom:calc(132px + env(safe-area-in
 
 /* name in two scripts */
 label.namef{display:block;margin:10px 0 4px;font-weight:600}
-.namefix{margin:14px 0 0}.namefix input{width:100%}
+.namefix{margin:14px 0 0}.namefix input{width:100%;min-height:48px;font-size:17px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
 
 /* alphabet unit */
 .abc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
