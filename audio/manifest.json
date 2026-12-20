@@ -801,5 +801,17 @@
   },
   "seconds": 20.7,
   "made": "2026-12-19T16:45:57.870Z"
+ },
+ "cp-a1-3": {
+  "file": "audio/a1/cp-a1-3-listen.mp3",
+  "text": "6c6eb4f5",
+  "key": "ac3580294c96db9a610af5d0d43aef9849c60671",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Nachbar": "Fenrir",
+   "Frau Aydın": "Zephyr"
+  },
+  "seconds": 21.9,
+  "made": "2026-12-20T15:26:54.390Z"
  }
 }
