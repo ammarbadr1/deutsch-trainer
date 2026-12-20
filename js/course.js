@@ -39,7 +39,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   const testBox=h('div');
   const test=D.exercisesBlock(clone(L.test),(sc)=>{
     testBox.replaceChildren(result(sc,h('div',{class:'acts'},back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):null)));
-    D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
+    cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
   },{level,rule:(g.rules_ar||[])[0]||''});
 
   area.replaceChildren(
@@ -49,20 +49,21 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
-    sec('questions','أسئلة الفهم',D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص'},{text:lines.map(l=>l.de).join(' '),level})),
+    sec('questions','أسئلة الفهم',D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level})),
     sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de)))),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل التعابير إلى ذاكرتي',onclick:e=>{let k=0;for(const x of chunks)if(D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined))k++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${k} ✓`}})))),
     sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(unmark(x.de))))):null)),
-    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>{},{level,rule:(g.rules_ar||[])[0]||''})),
+    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||''})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'محادثة مكتوبة',onclick:()=>talk(L,key,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية',onclick:()=>talk(L,key,'live')})))):h('span'),
     sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
-  if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null});else area.scrollIntoView({block:'start'});
+  if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key});else area.scrollIntoView({block:'start'});
 }
+const cardDone=(area,k)=>{const d=area.querySelector(`details.lsec[data-k=${k}]`);if(d)d.dispatchEvent(new CustomEvent('card-done',{bubbles:true}))};
 function talk(L,id,mode){
   D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),`${L.talk.role_de} Wortschatz und Redemittel aus der Lektion: ${(L.chunks||[]).map(x=>x.de).join(' | ')}. Grammatik der Lektion: ${L.grammar}. ${L.talk.focus_de||''}`];
   const sel=document.querySelector(mode==='chat'?'#topic':'#l-topic');

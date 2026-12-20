@@ -832,3 +832,14 @@ body[data-focus] .band,body[data-focus] .bnav,body[data-focus] .tabs,body[data-f
 body:not(.dev) .devonly{display:none!important}
 #v-book > .subtabs{display:none}
 .plinks{gap:14px}
+/* the lesson as cards: one section at a time */
+.cards details.lsec[hidden]{display:none}
+.cards details.lsec{min-height:52vh}
+.cards details.lsec>summary{cursor:default;list-style:none}
+.cards details.lsec>summary::-webkit-details-marker{display:none}
+.cards details.lsec>summary:focus{outline:none}
+.focus-head .fh-bar button{flex:1;height:22px;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center}
+.focus-head .fh-bar button::before{content:'';flex:1;height:5px;border-radius:3px;background:var(--line)}
+.focus-head .fh-bar button.on::before{background:var(--ink)}.focus-head .fh-bar button.cur::before{background:var(--gold)}
+.fc-nav{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:14px;border-top:1px solid var(--line)}
+.fc-nav .btn{flex:1;min-height:48px}

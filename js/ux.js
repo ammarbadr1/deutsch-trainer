@@ -137,22 +137,55 @@ D.levelLinesSync=()=>{for(const f of lvLines)f()};
 
 
 /* ---------- a lesson is a screen of its own: header with ✕, the lesson title and how far she is (sections seen / all) ---------- */
-D.focusOn=(area,{kicker='',title='',close=null}={})=>{
+/* cards: a storage key. Then the lesson shows one section at a time, as a card (Ammar, 2026-12-21):
+   «السابقة / التالية» at the bottom, a swipe, or a tap on the bar; the card she stopped at opens next time. */
+const CPOS='dt_cardpos_v1';
+D.focusOn=(area,{kicker='',title='',close=null,cards=null}={})=>{
   const old=area.querySelector(':scope > .focus-head');if(old)old.remove();
+  const oldNav=area.querySelector(':scope > .fc-nav');if(oldNav)oldNav.remove();
   const secs=()=>[...area.querySelectorAll('details.lsec')];
-  const bar=h('div',{class:'fh-bar','aria-hidden':'true'}),cnt=h('small',{class:'fh-n'});
+  const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'إغلاق الدرس',title:'إغلاق الدرس',text:'✕',onclick:()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})}});
   const head=h('div',{class:'focus-head'},x,t,cnt,bar);
   area.prepend(head);
-  const upd=()=>{const s=secs();let cur=-1;s.forEach((d,i)=>{if(d.open){d.dataset.seen='1';cur=i}});
+  let cur=0,nav=null,prev=null,next=null;
+  const S0=secs();
+  if(cards){
+    area.classList.add('cards');
+    const pos=store.get(CPOS,{});const saved=pos[cards];
+    if(saved&&saved.i>0&&saved.i<S0.length){cur=saved.i;setTimeout(()=>toast('تابعتِ من حيث توقّفتِ'),300)}
+    S0.forEach(d=>{const sm=d.querySelector(':scope > summary');if(sm){sm.tabIndex=-1;sm.addEventListener('click',e=>{if(area.classList.contains('cards'))e.preventDefault()})}});
+    prev=h('button',{class:'btn ghost',type:'button',text:'السابقة',onclick:()=>go(cur-1)});
+    next=h('button',{class:'btn',type:'button',text:'التالية',onclick:()=>{if(cur<secs().length-1)go(cur+1);else x.click()}});
+    nav=h('div',{class:'fc-nav'},prev,next);area.append(nav);
+    /* swipe: in Arabic the next card lies to the left, so the finger moves to the right */
+    let sx=0,sy=0,ok=false;
+    area.addEventListener('touchstart',e=>{const el=e.target;ok=!el.closest('input,textarea,select,.gtable-wrap,.focus-head');const p=e.touches[0];sx=p.clientX;sy=p.clientY},{passive:true});
+    area.addEventListener('touchend',e=>{if(!ok||!area.classList.contains('cards'))return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+      if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const rtl=getComputedStyle(area).direction==='rtl';go(cur+((dx>0)===rtl?1:-1))},{passive:true});
+    /* a finished quiz moves on by itself; the final test ends the lesson and the next visit starts from the beginning */
+    area.addEventListener('card-done',e=>{const s=secs(),d=e.target.closest&&e.target.closest('details.lsec');const i=s.indexOf(d);
+      if(i<0)return;d.dataset.seen='1';if(i===s.length-1){const p=store.get(CPOS,{});delete p[cards];store.set(CPOS,p);upd();return}
+      setTimeout(()=>{if(cur===i&&area.isConnected)go(i+1)},1400)});
+  }
+  function go(i){const s=secs();if(i<0||i>=s.length)return;cur=i;
+    if(cards){const p=store.get(CPOS,{});if(i>0)p[cards]={i,t:Date.now()};else delete p[cards];store.set(CPOS,p)}
+    upd();window.scrollTo({top:0});const sm=s[i].querySelector(':scope > summary');(sm||t).focus({preventScroll:true})}
+  const upd=()=>{const s=secs();
+    if(cards){s.forEach((d,i)=>{d.hidden=i!==cur;if(i===cur){d.open=true;d.dataset.seen='1'}});
+      const hero=area.querySelector(':scope > .lvlhero');if(hero)hero.hidden=cur!==0;
+      cnt.textContent=(cur+1)+' / '+s.length;prev.disabled=cur===0;next.textContent=cur===s.length-1?'إغلاق الدرس':'التالية';
+      bar.replaceChildren(...s.map((d,i)=>{const sm=d.querySelector(':scope > summary');return h('button',{type:'button',class:i===cur?'cur':d.dataset.seen?'on':'','aria-label':(i+1)+'. '+(sm?sm.textContent.replace(/^\S+\s*/,''):''),'aria-current':i===cur?'step':null,onclick:()=>go(i)})}));
+      return}
+    let c=-1;s.forEach((d,i)=>{if(d.open){d.dataset.seen='1';c=i}});
     const seenN=s.filter(d=>d.dataset.seen).length;cnt.textContent=seenN+' / '+s.length;
-    bar.replaceChildren(...s.map((d,i)=>h('i',{class:i===cur?'cur':d.dataset.seen?'on':''})))};
-  area.addEventListener('toggle',upd,true);upd();
+    bar.setAttribute('aria-hidden','true');bar.replaceChildren(...s.map((d,i)=>h('i',{class:i===c?'cur':d.dataset.seen?'on':''})))};
+  if(!cards)area.addEventListener('toggle',upd,true);upd();
   const set=()=>{if(head.isConnected&&!head.closest('[hidden]'))document.body.dataset.focus='lesson';else delete document.body.dataset.focus};
   const mo=new MutationObserver(()=>{if(!head.isConnected)off()});mo.observe(area,{childList:true});
   const mv=new MutationObserver(()=>requestAnimationFrame(set));mv.observe(document.body,{attributes:true,attributeFilter:['data-view']});
-  function off(){delete document.body.dataset.focus;mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
+  function off(){delete document.body.dataset.focus;area.classList.remove('cards');mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
   set();D.applyGender&&D.applyGender();
   requestAnimationFrame(()=>{window.scrollTo({top:0});t.focus({preventScroll:true})});
 };
