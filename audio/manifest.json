@@ -813,5 +813,108 @@
   },
   "seconds": 21.9,
   "made": "2026-12-20T15:26:54.390Z"
+ },
+ "cp-a2-1": {
+  "file": "audio/a2/cp-a2-1-listen.mp3",
+  "text": "bd1b143c",
+  "key": "e0748331eb8f1b9c664c896b4fff0675dec7622a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Nadine": "Zephyr"
+  },
+  "seconds": 20.3,
+  "made": "2026-12-20T15:32:24.219Z"
+ },
+ "sb-a2-l1": {
+  "file": "audio/a2/sb-a2-l1-listen.mp3",
+  "text": "74fd74a6",
+  "key": "b97f3987db3b33656168a49139b950bf1ee48df6",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Kundin": "Sulafat",
+   "Verkäufer": "Enceladus"
+  },
+  "seconds": 35.1,
+  "made": "2026-12-20T15:28:12.652Z"
+ },
+ "sb-a2-l2": {
+  "file": "audio/a2/sb-a2-l2-listen.mp3",
+  "text": "9df65bf3",
+  "key": "098e69116d6c9be78309958f2dda32ebb01d6c4b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Herr Krüger": "Enceladus",
+   "Frau Demir": "Laomedeia"
+  },
+  "seconds": 37.1,
+  "made": "2026-12-20T15:28:45.048Z"
+ },
+ "sb-a2-l3": {
+  "file": "audio/a2/sb-a2-l3-listen.mp3",
+  "text": "131f9d7f",
+  "key": "fa66d578c4cd6110c859a1409948ccac02949260",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Ansage": "Laomedeia"
+  },
+  "seconds": 37.1,
+  "made": "2026-12-20T15:29:12.727Z"
+ },
+ "sb-a2-l4": {
+  "file": "audio/a2/sb-a2-l4-listen.mp3",
+  "text": "e0a98573",
+  "key": "2d9bb2e0e9c8d3a02d0797043ebbc998f5297d38",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzählerin": "Zephyr"
+  },
+  "seconds": 45.1,
+  "made": "2026-12-20T15:29:50.719Z"
+ },
+ "sb-a2-l5": {
+  "file": "audio/a2/sb-a2-l5-listen.mp3",
+  "text": "49e252e6",
+  "key": "4d22be09faef4c32af1646e8d51f3adb51b1d7f4",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Berger": "Gacrux",
+   "Herr Haddad": "Enceladus"
+  },
+  "seconds": 42.6,
+  "made": "2026-12-20T15:30:21.249Z"
+ },
+ "sb-a2-l6": {
+  "file": "audio/a2/sb-a2-l6-listen.mp3",
+  "text": "f007c988",
+  "key": "d89dcf59198d25fef151606cab91118648b5c07f",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Herr Vogel": "Rasalgethi",
+   "Frau Saleh": "Pulcherrima"
+  },
+  "seconds": 37.5,
+  "made": "2026-12-20T15:30:49.783Z"
+ },
+ "sb-a2-l7": {
+  "file": "audio/a2/sb-a2-l7-listen.mp3",
+  "text": "ab29ae6d",
+  "key": "eb3c03abebb71f11b096e704e46b0c3915da128a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Ansage": "Laomedeia"
+  },
+  "seconds": 40.1,
+  "made": "2026-12-20T15:31:17.993Z"
+ },
+ "sb-a2-l8": {
+  "file": "audio/a2/sb-a2-l8-listen.mp3",
+  "text": "5160865",
+  "key": "c57cdb0c415c71cfda57116211e615f433e87c98",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzählerin": "Zephyr"
+  },
+  "seconds": 64.3,
+  "made": "2026-12-20T15:31:53.527Z"
  }
 }
