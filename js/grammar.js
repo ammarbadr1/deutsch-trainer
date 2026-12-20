@@ -16,6 +16,11 @@ function status(g,p){
 }
 function open(g,lv){
   const p=D.loadPath(),u=p&&p.units.find(x=>x.grammar[0]===g[0]);
+  const done=sc=>{const p2=D.loadPath(),u2=p2&&p2.units.find(x=>x.grammar[0]===g[0]);if(u2&&sc>=60)D.completeStep(u2.id,'lesson',sc);renderList()};
+  const back={text:'رجوع إلى القواعد',fn:()=>{renderList();window.scrollTo({top:0})}};
+  /* every topic has its reviewed course lesson (js/course-*.js), the same one the path opens: no Gemini */
+  const i=(D.GRAMMAR[lv]||[]).findIndex(x=>x[0]===g[0]),C=i>=0&&D.courseLesson&&D.courseLesson(lv,i,g[0]);
+  if(C&&D.courseView){D.courseView($('#gr-area'),C,{level:lv,title:'القواعد · '+lv,back,onDone:done});return}
   D.lessonView($('#gr-area'),{grammar:g[0],level:lv,topic:D.topicText(u?u.topic:(D.goalTopics()[0]||'alltag')),title:'القواعد · '+lv,
     back:{text:'رجوع إلى القواعد',fn:()=>{renderList();window.scrollTo({top:0})}},
     onDone:sc=>{const p2=D.loadPath(),u2=p2&&p2.units.find(x=>x.grammar[0]===g[0]);if(u2&&sc>=60)D.completeStep(u2.id,'lesson',sc);renderList()}});
