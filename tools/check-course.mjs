@@ -41,10 +41,13 @@ for(const f of files){
   const G=GRAMMAR[level]||[];
   if(C.length!==G.length)warn(f,`${C.length} lessons for ${G.length} units`);
   const ids=new Set();
-  C.forEach((L,i)=>{
-    const w=`${level} unit ${i+1} (${L.id||'?'})`;
+  /* start lessons (D.COURSE_START.<LEVEL>): shown before unit 1, not tied to a GRAMMAR unit */
+  const S0=((win.DT.COURSE_START||{})[level])||[];
+  [...S0.map((L,i)=>[L,i,true]),...C.map((L,i)=>[L,i,false])].forEach(([L,i,start])=>{
+    const w=start?`${level} start ${i+1} (${L.id||'?'})`:`${level} unit ${i+1} (${L.id||'?'})`;
     if(ids.has(L.id))err(w,'duplicate id');ids.add(L.id);
-    if(!G[i]||L.grammar!==G[i][0])err(w,`grammar must be exactly "${G[i]&&G[i][0]}"`);
+    if(start){if(!L.grammar)err(w,'missing grammar')}
+    else if(!G[i]||L.grammar!==G[i][0])err(w,`grammar must be exactly "${G[i]&&G[i][0]}"`);
     for(const k of['title_de','title_ar','context_ar'])if(!L[k])err(w,`missing ${k}`);
     if(!(L.goals_ar||[]).length)err(w,'no goals');
     if((L.text||[]).length<4)err(w,'text needs at least 4 lines');
@@ -78,7 +81,7 @@ for(const f of files){
         for(const wd of left)if(/^(ت|ي)\S+ين$/.test(wd)&&!/(سنين|عشرين|ثلاثين|أربعين|خمسين|ستين|سبعين|ثمانين|تسعين|الذين|اللذين)/.test(wd))warn(w,`gender.js may leave «${wd}» feminine in: ${m}`)}
     }
   });
-  console.log(`${f}: ${C.length} lessons checked`);
+  console.log(`${f}: ${C.length} lessons${S0.length?` + ${S0.length} start lesson(s)`:''} checked`);
 }
 /* placement bank (js/placement-bank.js): used by the placement and level-up tests instead of Gemini */
 const bankFile=path.join(root,'js/placement-bank.js');

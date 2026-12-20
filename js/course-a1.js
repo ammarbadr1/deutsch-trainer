@@ -362,4 +362,58 @@ const LISTEN=[
  words:[{de:'die Hausverwaltung',ar:'إدارة العقار'},{de:'der Mieter',ar:'المستأجر'},{de:'der Aufzug',ar:'المصعد'},{de:'die Wäsche',ar:'الغسيل'}]}
 ];
 D.COURSE.A1.forEach((x,i)=>{x.listen=LISTEN[i]});
+
+/* ---------- البداية: الضمائر — before unit 1, after the alphabet (not a path unit: D.COURSE_START) ---------- */
+const PRON='أكملي بالضمير المناسب';
+D.COURSE_START=D.COURSE_START||{};
+D.COURSE_START.A1=[
+{id:'a1-0',grammar:'Personalpronomen (ich, du, er, sie, es, wir, ihr, sie, Sie)',minutes:12,
+ title_de:'Wer ist wer?',title_ar:'من هو؟ ومن هي؟',
+ context_ar:'قبل أول درس في دورة الألمانية: Samira ترافق Lina إلى مدرسة اللغة، ومعها طفلتها الصغيرة Mia. هناك تلتقيان بـ Tom وبالمعلّمة Frau Becker.',
+ goals_ar:['أن تعرفي الضمائر ich وdu وer وsie وes وwir وihr وsie وSie.','أن تضعي الضمير مكان الاسم: بدل Tom نقول er، وبدل Samira نقول sie.','أن تختاري بين du وSie حسب الشخص الذي أمامكِ.'],
+ text:[{s:'Samira',g:'f',de:'Lina, wir sind da! Das ist die Sprachschule.'},{s:'Lina',g:'f',de:'Super! Oh, wer ist der Mann da? Ist er auch im Kurs?'},
+  {s:'Tom',g:'m',de:'Hallo! Ja, ich bin im Kurs A1. Ich bin Tom. Und wer seid ihr?'},{s:'Lina',g:'f',de:'Ich bin Lina, und das ist Samira. Sie ist meine Freundin.'},
+  {s:'Samira',g:'f',de:'Hallo Tom! Ich bin nicht im Kurs. Ich bin nur heute hier, mit Mia.'},{s:'Tom',g:'m',de:'Oh, ein Baby! Wie alt ist es?'},
+  {s:'Samira',g:'f',de:'Es ist sechs Monate alt.'},{s:'Tom',g:'m',de:'Und die Frau da? Ist sie die Lehrerin?'},
+  {s:'Frau Becker',g:'f',de:'Ja, ich bin Frau Becker, die Lehrerin. Guten Tag! Sind Sie im Kurs A1?'},{s:'Lina',g:'f',de:'Ja, wir sind im Kurs A1. Tschüs, Samira!'}],
+ questions:[Q('Wer ist Samira?','من هي Samira؟',['Linas Freundin','die Lehrerin','Toms Schwester'],0),
+  TF('Samira ist im Kurs A1.','Samira في دورة A1.',false,'Samira تقول: Ich bin nicht im Kurs.'),
+  Q('Wie alt ist das Baby?','كم عمر الطفلة؟',['sechs Monate','sechs Jahre','zwei Monate'],0),
+  Q('Wer ist die Lehrerin?','من المعلّمة؟',['Frau Becker','Samira','Lina'],0),
+  TF('Tom und Lina sind im Kurs A1.','Tom وLina في دورة A1.',true)],
+ chunks:[{de:'Wer ist das?',ar:'من هذا؟ / من هذه؟'},{de:'Ich bin Tom.',ar:'أنا Tom.'},{de:'Das ist Samira.',ar:'هذه Samira.'},
+  {de:'Sie ist meine Freundin.',ar:'هي صديقتي.'},{de:'Ist er auch im Kurs?',ar:'هل هو أيضاً في الدورة؟'},{de:'Und wer seid ihr?',ar:'ومن أنتم؟'},
+  {de:'Wie alt ist es?',ar:'كم عمره؟ (عن طفل: das Baby، das Kind)'},{de:'Sind Sie im Kurs A1?',ar:'هل حضرتك في دورة A1؟ (رسمي)'},{de:'Wir sind da!',ar:'وصلنا!'}],
+ grammar_box:{intro_ar:'في الحوار: «Ist er auch im Kurs?» عن Tom، و«Sie ist meine Freundin» عن Samira، و«Wie alt ist es?» عن das Baby. الضمير يأخذ مكان الاسم حتى لا نكرّره.',
+  head:['بالعربية','Pronomen','sein'],firstAr:true,
+  rows:[['أنا','[[ich]]','bin'],['أنت (لرجل أو امرأة)','[[du]]','bist'],['هو','[[er]]','ist'],['هي','[[sie]]','ist'],['هو / هي (das Kind, das Baby)','[[es]]','ist'],
+   ['نحن','[[wir]]','sind'],['أنتم / أنتنّ','[[ihr]]','seid'],['هم / هنّ','[[sie]]','sind'],['حضرتك (رسمي، لواحد أو أكثر)','[[Sie]]','sind']],
+  rules_ar:['الضمير يحلّ محلّ الاسم: بدل Tom نقول er، وبدل Samira نقول sie، وبدل Tom und ich نقول wir.','نستعمل du مع الأصدقاء والعائلة والأطفال، ونستعمل Sie (بحرف كبير دائماً) مع الكبار الذين لا نعرفهم، وفي العمل والدوائر.','الضمير sie بحرف صغير له معنيان: «هي» مع ist، و«هم» مع sind.','لا فرق بين المذكّر والمؤنث في المخاطَب: نقول du للرجل وللمرأة، وihr لأكثر من شخص.','مع das Kind وdas Baby نستعمل es.'],
+  examples:[{de:'Das ist Tom. [[Er]] ist im Kurs.',ar:'هذا Tom. هو في الدورة.'},{de:'Frau Becker, [[Sie]] sind die Lehrerin.',ar:'سيدة Becker، حضرتك المعلّمة.'},
+   {de:'Lina und Tom? [[Sie]] sind im Kurs.',ar:'Lina وTom؟ هما في الدورة.'},{de:'Das Baby ist klein. [[Es]] ist sechs Monate alt.',ar:'الطفلة صغيرة. عمرها ستة أشهر.'}]},
+ exercises:[G(PRON,'Das ist Tom. ___ ist im Kurs.','Er','','Tom رجل، ونتكلّم عنه.'),
+  G(PRON,'Das ist Samira. ___ ist Linas Freundin.','Sie','','Samira امرأة، ونتكلّم عنها.'),
+  G(PRON,'Das Baby heißt Mia. ___ ist sechs Monate alt.','Es','','انظري إلى الأداة: das Baby.'),
+  M(CH,'Lina und ich, ___ sind im Kurs.',['wir','ihr','sie'],0,'أنا + شخص آخر.'),
+  G(PRON,'Lina und Tom, ___ seid im Kurs, richtig?','ihr','','الكلام موجّه إلى صديقين.'),
+  M(CH,'Frau Becker, sind ___ die Lehrerin?',['Sie','du','sie'],0,'الكلام موجّه إلى المعلّمة بشكل رسمي.','الضمير Sie بحرف كبير للمخاطَب الرسمي، وsie بحرف صغير يعني «هي» أو «هم».'),
+  M(CH,'Tom und Samira sind im Café. ___ trinken Kaffee.',['Sie','Er','Ihr'],0,'شخصان، ونتكلّم عنهما.')],
+ write:{situation_ar:'عندكِ صورة لكِ مع أشخاص تعرفينهم. اكتبي 4 جمل قصيرة عن الصورة.',situation_de:'Ein Foto: Wer ist das?',points_de:['Das bin ich. Ich bin …','Das ist … Er ist … / Sie ist …','Das sind … Sie sind …','Wir sind …']},
+ talk:{task_ar:'في استراحة الدورة يسألكِ Karim عن الأشخاص في الصف. أجيبي بجمل قصيرة مع er وsie وwir.',role_de:'Du bist Karim, ein neuer Kursteilnehmer. Es ist Pause im Deutschkurs. Frag die Lernerin nach Personen im Kurs: Wer ist das? Ist er auch neu? Ist sie die Lehrerin? Seid ihr Freunde? Sprich sehr einfach (A1), nur kurze Sätze mit sein.',focus_de:'Achte auf die richtigen Personalpronomen (ich, du, er, sie, es, wir, ihr, sie, Sie) und die passende Form von sein.'},
+ test:[G(PRON,'Das ist Frau Becker. ___ ist Lehrerin.','Sie','','Frau Becker امرأة.'),
+  G(PRON,'Tom kommt aus Polen. ___ ist Elektriker.','Er','','Tom رجل.'),
+  G(PRON,'Das Kind ist drei Jahre alt. ___ heißt Ben.','Es','','انظري إلى الأداة: das Kind.'),
+  M(CH,'Entschuldigung, sind ___ Herr Müller?',['Sie','du','er'],0,'رجل غريب: الكلام رسمي.'),
+  M(CH,'Samira und ich, ___ sind Freundinnen.',['wir','sie','ihr'],0,'أنا + شخص آخر.')],
+ listen:{kind:'dialog',title_ar:'صورة عائلة Tom',
+  lines:[L('Tom','m','Schau mal, Lina! Das ist meine Familie in Polen.'),L('Lina','f','Oh, schön! Wer ist die Frau? Ist sie deine Schwester?'),
+   L('Tom','m','Nein, das ist meine Mutter. Sie heißt Anna.'),L('Lina','f','Und der Mann? Ist er dein Vater?'),
+   L('Tom','m','Nein, er ist mein Bruder Piotr. Er ist Busfahrer.'),L('Lina','f','Und das Kind? Wie alt ist es?'),
+   L('Tom','m','Vier. Das ist Ola, Piotrs Tochter.'),L('Lina','f','Seid ihr alle in Polen?'),
+   L('Tom','m','Nein. Meine Mutter und Ola sind in Warschau. Piotr und ich, wir sind hier in Berlin.'),L('Lina','f','Ah, ihr seid zusammen hier. Toll!')],
+  translation_ar:'Tom: انظري يا Lina! هذه عائلتي في بولندا. Lina: آه، جميل! من المرأة؟ هل هي أختك؟ Tom: لا، هذه أمي. اسمها Anna. Lina: والرجل؟ هل هو أبوك؟ Tom: لا، هو أخي Piotr. هو سائق حافلة. Lina: والطفلة؟ كم عمرها؟ Tom: أربع سنوات. هذه Ola، ابنة Piotr. Lina: هل أنتم كلكم في بولندا؟ Tom: لا. أمي وOla في وارسو. Piotr وأنا، نحن هنا في برلين. Lina: آه، أنتما هنا معاً. رائع!',
+  questions:[LQ('Wer ist Anna?','من Anna؟',['Toms Mutter','Toms Schwester','Piotrs Tochter'],0),LQ('Was ist Piotr von Beruf?','ما مهنة Piotr؟',['Busfahrer','Elektriker','Lehrer'],0),
+   TF('Ola ist vier Jahre alt.','عمر Ola أربع سنوات.',true),TF('Toms Mutter ist in Berlin.','أمّ Tom في برلين.',false,'هي في Warschau. Tom وPiotr في برلين.')],
+  words:[{de:'die Familie',ar:'العائلة'},{de:'die Mutter',ar:'الأم'},{de:'der Bruder',ar:'الأخ'},{de:'das Kind',ar:'الطفل'}]}}
+];
 })();

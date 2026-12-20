@@ -50,7 +50,7 @@ function request(it){
 }
 async function items(model){
   const out=[];
-  for(const lv of LEVELS)for(const L of(D.COURSE[lv.toUpperCase()]||[])){
+  for(const lv of LEVELS)for(const L of[...((D.COURSE_START||{})[lv.toUpperCase()]||[]),...(D.COURSE[lv.toUpperCase()]||[])]){
     const x=L.listen;if(!x||!(x.lines||[]).length)continue;
     const lines=x.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
     const level=lv.toUpperCase(),voices=await castVoices(lines);

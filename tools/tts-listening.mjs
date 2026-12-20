@@ -79,7 +79,7 @@ function style(level,x){
 function loadCourse(lv){
   const f=path.join(root,'js',`course-${lv}.js`);if(!fs.existsSync(f))return[];
   const w={DT:{}};vm.runInNewContext(fs.readFileSync(f,'utf8'),{window:w});
-  return(w.DT.COURSE[lv.toUpperCase()]||[]).filter(L=>L.listen&&(L.listen.lines||[]).length);
+  return[...((w.DT.COURSE_START||{})[lv.toUpperCase()]||[]),...(w.DT.COURSE[lv.toUpperCase()]||[])].filter(L=>L.listen&&(L.listen.lines||[]).length);
 }
 const items=[];
 for(const lv of LEVELS)for(const L of loadCourse(lv)){

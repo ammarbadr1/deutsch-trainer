@@ -51,10 +51,24 @@ D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
 const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+/* «البداية: الضمائر»: a course lesson after the alphabet and before unit 1 (D.COURSE_START.A1 in js/course-a1.js).
+   Not a path unit: its result is kept apart (dt_start_v1), so the units and saved paths stay as they are. */
+const KS='dt_start_v1';
+const startL=()=>((D.COURSE_START||{}).A1||[])[0]||null;
+const startDone=()=>{const L=startL();return!L||!!store.get(KS,{})[L.id]};
+D.startDone=startDone;
+D.startOpen=(area,back)=>{const L=startL();if(!L)return;
+  D.courseView(area,L,{level:'A1',title:'البداية: الضمائر',back,onDone:sc=>{
+    if(sc<60){toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس');return}
+    const s=store.get(KS,{}),first=!s[L.id];s[L.id]=Math.max(s[L.id]||0,sc);store.set(KS,s);
+    if(first){D.act&&D.act('path');toast('✓ أكملتِ «البداية: الضمائر»')}D.emit&&D.emit()}})};
+D.startListen=()=>{const L=startL();if(L&&L.listen&&D.skillsOpenShared)D.skillsOpenShared({kind:'listen',level:'A1',key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})};
+const openStart=()=>D.startOpen($('#p-area'),{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}});
 D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
-  if(S.profile&&(D.P().level||'A2')==='A1'&&D.abcDone&&!D.abcDone()){const p0=loadPath();
-    if(!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length)))return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}}}
+  if(S.profile&&(D.P().level||'A2')==='A1'){const p0=loadPath(),fresh=!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length));
+    if(fresh&&D.abcDone&&!D.abcDone())return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}};
+    if(fresh&&!startDone())return{label:'البداية: الضمائر',go:()=>{D.show('path');openStart()}}}
   const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);return s?{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,go:()=>{D.show('path');launch(u.id,s)}}:null};
 
 function completeStep(unitId,step,score){
@@ -85,6 +99,11 @@ function pathShow(){
     list.append(h('div',{id:'p-abc',class:'unit'+(ok?' done':' cur')},h('h3',{},'البداية: الأبجدية الألمانية',h('small',{text:ok?'مكتملة ✓':''})),
       h('p',{class:'g',text:ok?'الحروف وأسماؤها والتهجئة.':'ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.'}),
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
+  if(lv==='A1'&&startL()){const ok=startDone(),ready=!D.abcDone||D.abcDone(),L0=startL();
+    list.append(h('div',{id:'p-start',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: الضمائر',h('small',{text:ok?'مكتملة ✓':''})),
+      h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span','ich, du, er, sie, es, wir, ihr, sie, Sie')),
+      h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openStart}),
+        L0.listen&&D.skillsOpenShared?h('button',{class:'btn ghost',type:'button',text:'استماع',onclick:D.startListen}):null)))}
   p.units.forEach((u,i)=>{
     const unlocked=review||i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
     /* numbered steps in their order; the next one is the filled button */
