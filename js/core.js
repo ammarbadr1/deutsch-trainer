@@ -341,18 +341,76 @@ const voiceCast=()=>{const m=new Map();return(name,g)=>{
 async function playDialogue(lines,{rate,cast=voiceCast(),gap=350,stop=()=>false}={}){
   for(const l of lines||[]){if(stop())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
 }
-function speak(text,{rate,voice,pitch,onWord}={}){
+/* ---------- highlight what is being read ----------
+   Whenever German is read aloud and the same text is visible on screen, the line being read is highlighted and the
+   word being said gets a stronger mark. The text is found on its own (nearest visible German element to the button
+   that was pressed), so every «استمعي» button, dialogue and chat reply gets it without changes at the call site.
+   Hidden texts (listening before «أظهري النص») and answer options (buttons, .opt) are never marked, so nothing is given away.
+   Word positions come from the voice where it reports them (desktop); otherwise (Chrome on Android) they are estimated
+   from the speaking rate. Uses the CSS Custom Highlight API, so the text's DOM is untouched. */
+const HL=!!(window.CSS&&CSS.highlights&&window.Highlight);
+const nz=raw=>{let s='',m=[],sp=true;for(let i=0;i<raw.length;i++){const c=raw[i];if(/\s/.test(c)){if(!sp){s+=' ';m.push(i);sp=true}}else{s+=c.toLowerCase();m.push(i);sp=false}}
+  if(s.endsWith(' ')){s=s.slice(0,-1);m.pop()}return{s,m}};
+const NO_HL='button,label,select,textarea,input,.opt,.gopt,[role=radio],[role=option],[contenteditable]';
+function findSpoken(text){
+  const t=nz(text).s;if(!t||!HL)return null;
+  const ok=el=>el.isConnected&&el.getClientRects().length&&!el.closest(NO_HL)&&nz(el.textContent).s.includes(t);
+  const pick=root=>{let best=null;for(const el of root.querySelectorAll('.de,[lang=de]'))if((!best||el.textContent.length<best.textContent.length)&&ok(el))best=el;return best};
+  const a=document.activeElement;
+  for(let n=a&&a!==document.body?a.parentElement:null;n&&n!==document.body;n=n.parentElement){const b=pick(n);if(b)return b}
+  return pick(document.body);
+}
+/* maps the spoken text onto the element's text nodes; returns paint(c,len) for a word, or the whole text when c is null */
+function spokenMap(el,text){
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];let raw='',n;
+  while((n=tw.nextNode())){nodes.push([n,raw.length]);raw+=n.nodeValue}
+  const E=nz(raw),T=nz(text),k=E.s.indexOf(T.s);if(k<0)return null;
+  const at=i=>{for(let j=nodes.length-1;j>=0;j--)if(nodes[j][1]<=i)return[nodes[j][0],i-nodes[j][1]]};
+  const range=(a,b)=>{const r=document.createRange(),s=at(E.m[k+a]),e=at(E.m[k+b]);r.setStart(s[0],s[1]);r.setEnd(e[0],e[1]+1);return r};
+  const tn=i=>{let j=0;while(j<T.m.length&&T.m[j]<i)j++;return Math.min(j,T.s.length-1)}; // text index → normalised index
+  const line=range(0,T.s.length-1);
+  return(c,len)=>{try{
+    if(c==null){CSS.highlights.set('dt-read',new Highlight(line));CSS.highlights.delete('dt-word');keepInView(line);return}
+    if(!len){const w=text.slice(c).match(/^[\p{L}\p{N}'’-]+/u);len=w?w[0].length:1}
+    const a=tn(c),b=Math.max(a,tn(c+Math.max(1,len))-(c+len<text.length?1:0));
+    let e=b;while(e>a&&T.s[e]===' ')e--;
+    const w=range(a,e);CSS.highlights.set('dt-word',new Highlight(w));keepInView(w)}catch{}};
+}
+/* scrolls (the page, or the chat/sheet box holding the text) so the part being read stays in sight, above the tab bar */
+const keepInView=r=>{try{const q=r.getBoundingClientRect();if(!q.height)return;
+  for(let n=r.startContainer.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){
+    if(!/(auto|scroll)/.test(getComputedStyle(n).overflowY)||n.scrollHeight<=n.clientHeight+2)continue;
+    const b=n.getBoundingClientRect();if(q.top<b.top+8||q.bottom>b.bottom-8){n.scrollBy({top:q.top-b.top-b.height/3,behavior:'smooth'});return}break}
+  if(q.top<64||q.bottom>innerHeight-90)scrollBy({top:q.top-innerHeight/3,behavior:'smooth'})}catch{}};
+let hlRun=0,hlOwn=0;
+const hlClear=my=>{if(my===hlRun&&my===hlOwn&&HL){hlOwn=0;try{CSS.highlights.delete('dt-read');CSS.highlights.delete('dt-word')}catch{}}};
+/* word starts and lengths, with an estimated time for each, for voices that do not report words */
+function wordPlan(text,rate){
+  const out=[],re=/[\p{L}\p{N}'’-]+/gu;let m,t=0;const cps=14*(rate||1);
+  while((m=re.exec(text))){out.push([t,m.index,m[0].length]);t+=(m[0].length+1)/cps*1000;if(/^[^\p{L}\p{N}]*[.!?…;:]/u.test(text.slice(m.index+m[0].length)))t+=300;else if(text[m.index+m[0].length]===',')t+=150}
+  return out;
+}
+function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
+    if(hlOwn){if(!onWord&&HL){try{CSS.highlights.delete('dt-read');CSS.highlights.delete('dt-word')}catch{}}hlOwn=0}
+    let my=++hlRun,timers=[],real=false;
+    const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
+    const word=onWord||paint;
+    const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
     try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
-      if(onWord)u.onboundary=e=>{if(e.name==='word')onWord(e.charIndex,e.charLength||0)};
-      u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,2500+text.length*90)}catch{res()}
+      if(paint){hlOwn=my;paint(null)}
+      if(word){
+        u.onboundary=e=>{if(e.name!=='word'||my!==hlRun)return;if(!real){real=true;timers.forEach(clearTimeout);timers=[]}word(e.charIndex,e.charLength||0)};
+        u.onstart=()=>{if(real||my!==hlRun)return;for(const[t,c,l]of wordPlan(text,u.rate))timers.push(setTimeout(()=>{if(!real&&my===hlRun)word(c,l)},t+(t?120:0)))};
+      }
+      u.onend=u.onerror=done;speechSynthesis.speak(u);setTimeout(done,2500+text.length*90)}catch{done()}
   });
 }
 /* recorded clips (course listening, made by tools/tts-listening.mjs): played instead of the device voice when one matches the text */
 let clip=null;
-const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}};
+const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}hlClear(hlRun)};
 /* same fingerprint as textKey() in tools/tts-listening.mjs: audio made for an older text is never played */
 const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
 let audioMf=null;
@@ -448,6 +506,6 @@ function importAll(obj){
 
 window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

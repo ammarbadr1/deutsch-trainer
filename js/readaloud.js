@@ -24,7 +24,7 @@ function paint(el,s,w){
   if(!HL)return;
   try{const r=s&&rangeOf(el,s[0],s[1]);if(r)CSS.highlights.set('dt-read',new Highlight(r));else CSS.highlights.delete('dt-read');
     const rw=w&&rangeOf(el,w[0],w[1]);if(rw)CSS.highlights.set('dt-word',new Highlight(rw));else CSS.highlights.delete('dt-word');
-    if(r&&!w){const q=r.getBoundingClientRect();if(q.bottom>innerHeight-90||q.top<60)scrollBy({top:q.top-innerHeight/3,behavior:'smooth'})}}catch{}
+    if(rw||r)D.keepInView(rw||r)}catch{}
 }
 const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?m[0].length:1};
 
