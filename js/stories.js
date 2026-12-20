@@ -142,7 +142,7 @@ function render(s,fresh){
     sc.title_de?de('h3',sc.title_de,'sttitle'):null,
     sc.narration_de?de('p',sc.narration_de,'narr'):null,
     h('div',{class:'dlg'},(sc.dialogue||[]).map(l=>h('div',{class:'line '+(l.gender==='m'?'m':'f')},h('span',{class:'who'},h('b',{class:'de',text:l.speaker}),l.role_ar?h('small',{text:' · '+l.role_ar}):null),de('div',l.de,'said')))));
-  const playBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للمشهد',onclick:()=>playScene(sc,s.th,playBtn)});
+  const playBtn=h('button',{class:'btn ghost spk',type:'button',text:'استمعي للمشهد',onclick:()=>playScene(sc,s.th,playBtn)});
   const tr=h('div');
   const open=sc===s.scenes[s.scenes.length-1]&&((sc.type==='choice'&&sc.picked==null)||(sc.type==='free'&&sc.free==null));
   const redoBtn=open?h('button',{class:'mini',type:'button',text:'النص غير منطقي',title:'اكتب هذا المشهد من جديد بشكل أوضح وأكثر منطقية',onclick:()=>{D.stopSpeak&&D.stopSpeak();nextScene(s,{redo:sc})}}):null;

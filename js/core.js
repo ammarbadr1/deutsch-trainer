@@ -424,7 +424,10 @@ const playClip=(url,{rate}={})=>new Promise(res=>{
   a.onplaying=()=>{started=true};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
   a.play().catch(()=>end(false))});
 const clipRate=v=>{if(clip)clip.playbackRate=v};
-const sayBtn=(text,label='استمعي')=>h('button',{class:'mini',type:'button',text:label,onclick:()=>speak(text)});
+/* the speaker icon used for every «listen» button (Ammar, 2026-12-21): the icon replaces the word, the label stays for screen readers */
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const spkIcon=()=>{const t=document.createElement('template');t.innerHTML=SPK;return t.content.firstChild};
+const sayBtn=(text,label='استمعي')=>h('button',{class:'mini sayico',type:'button','aria-label':label,title:label,onclick:()=>speak(text)},spkIcon());
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -504,7 +507,7 @@ function importAll(obj){
   emit();return n;
 }
 
-window.DT={n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
+window.DT={spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};

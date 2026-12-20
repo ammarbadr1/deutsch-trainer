@@ -154,7 +154,7 @@ function analyzeView(){
   const status=h('p',{class:'callstate',text:'اضغطي الزرّ الأحمر واقرئي الجملة بصوت واضح'});
   const res=h('div',{class:'s-area'});
   a.append(h('div',{class:'task-card'},h('h3',{text:'الجملة التي ستقرئينها'}),ta,h('p',{class:'why',text:'اقتراحات حسب أصواتكِ الأضعف وأخطائكِ الأخيرة:',style:'margin:8px 0 4px'}),chips,
-      h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'استمعي (صوت المتصفح)',onclick:()=>D.speak(ta.value.trim(),{rate:.85})}),
+      h('div',{class:'acts'},h('button',{class:'mini spk',type:'button',text:'استمعي (صوت المتصفح)',onclick:()=>D.speak(ta.value.trim(),{rate:.85})}),
         h('button',{class:'mini',type:'button',text:'صوت مرجعي أصلي (Gemini)',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const r=await nativeRef(ta.value.trim());b.disabled=false;if(r)playPCM(r.data,r.rate);else{toast('الصوت المرجعي من Gemini غير متاح بمفتاحكِ الآن، استخدمي صوت المتصفح');D.speak(ta.value.trim(),{rate:.85})}}}))),
     h('div',{class:'call'},rec,h('div',{style:'flex:1'},status,time,meter)),res);
   rec.addEventListener('click',async()=>{
@@ -237,7 +237,7 @@ function openSound(id){
   const s=SBYID[id];const a=area();a.replaceChildren();
   a.append(h('button',{class:'mini',type:'button',text:'← كل الأصوات',onclick:soundsView}),
     h('div',{class:'task-card'},h('h3',{text:s.t+'  '},h('span',{class:'de why',text:'/'+s.ipa+'/'})),h('p',{text:s.tip}),
-      h('div',{class:'words'},s.ex.map(w=>h('button',{class:'mini de',type:'button',text:'🔊 '+w,onclick:()=>D.speak(w,{rate:.75})})))),
+      h('div',{class:'words'},s.ex.map(w=>h('button',{class:'mini de spk',type:'button',text:w,onclick:()=>D.speak(w,{rate:.75})})))),
     s.pairs.length?h('div',{class:'q'},h('b',{text:'أزواج متقاربة (كلمتان تختلفان بهذا الصوت فقط)'}),h('div',{class:'examples',style:'margin-top:6px'},s.pairs.map(([x,y])=>h('div',{class:'exm'},h('div',{class:'de'},h('b',{text:x}),'  ↔  ',h('b',{text:y})),h('div',{class:'acts',style:'margin:0'},D.sayBtn(x,x),D.sayBtn(y,y)))))):null,
     h('div',{class:'acts'},
       s.pairs.length?h('button',{class:'btn',type:'button',text:'لعبة التمييز السمعي',onclick:()=>earGame([s])}):null,
@@ -279,7 +279,7 @@ function earGame(sounds){
     if(i>=rounds.length){box.replaceChildren(h('div',{class:'score de',text:`${ok}/${rounds.length}`}),h('p',{class:'task',text:ok>=9?'أذن ممتازة! 🎧':ok>=7?'جيد جداً':'استمعي للأزواج في «أصواتي» ثم العبي مرة أخرى.'}),h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:()=>earGame(sounds)}));D.addScore('ear',ok*10);D.act('pron');D.gainXP(ok);return}
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
-    box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'🔊 استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
+    box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
     setTimeout(()=>D.speak(word,{rate:.8}),250);
   }
   round();

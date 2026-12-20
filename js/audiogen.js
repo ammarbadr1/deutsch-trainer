@@ -228,7 +228,7 @@ async function open(){
     list.replaceChildren(...shown.map(it=>h('div',{class:'exm studio-row'},
       h('div',{},h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')?'صوت مؤقت (Piper)، سيُستبدل':LABEL[st[it.id]]})),
       h('div',{class:'acts',style:'margin:0'},
-        st[it.id]!=='none'?h('button',{class:'mini',type:'button',text:'استمعي',onclick:async()=>{const c=local[it.id];player.src=c&&c.key===it.key?URL.createObjectURL(c.mp3):(mf[it.id]||{}).file;player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
+        st[it.id]!=='none'?h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:async()=>{const c=local[it.id];player.src=c&&c.key===it.key?URL.createObjectURL(c.mp3):(mf[it.id]||{}).file;player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
         h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
     pubBtn.disabled=!count('local')&&!Object.values(st).includes('local');
     return st;

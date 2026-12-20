@@ -843,3 +843,12 @@ body:not(.dev) .devonly{display:none!important}
 .focus-head .fh-bar button.on::before{background:var(--ink)}.focus-head .fh-bar button.cur::before{background:var(--gold)}
 .fc-nav{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:14px;border-top:1px solid var(--line)}
 .fc-nav .btn{flex:1;min-height:48px}
+/* speaker icon for «listen» buttons */
+.sayico{min-width:40px;min-height:40px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center}
+.sayico svg{display:block}
+.spk{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.spk::before{content:'';flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--spk) center/contain no-repeat;mask:var(--spk) center/contain no-repeat}
+:root{--spk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h3l5-4v14l-5-4H4z' fill='black'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E")}
+.exm-acts{display:flex;gap:6px;align-items:center;flex:none}
+.addone{min-width:40px;min-height:40px;font-size:20px;font-weight:700;padding:0}
+.addone[disabled]{opacity:1;color:var(--ok);border-color:var(--ok)}

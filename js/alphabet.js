@@ -105,7 +105,7 @@ function quiz(box,n,items,render){
 function ex1(box){ // hear a letter name → choose the letter
   const items=shuffle(ABC).slice(0,8).map(x=>{const g=CONFUSE.find(c=>c.includes(x.l))||[];const pool=[...shuffle(g.filter(l=>l!==x.l)),...shuffle(ABC.map(y=>y.l).filter(l=>l!==x.l&&!g.includes(l)))].slice(0,3);return{x,opts:shuffle([x.l,...pool])}});
   quiz(box,1,items,(q,it,done)=>{let answered=false;
-    q.append(h('p',{text:'اسمعي اسم الحرف واختاريه:'}),h('button',{class:'mini abc-play',type:'button',text:'استمعي للحرف',onclick:()=>sayL(it.x)}),
+    q.append(h('p',{text:'اسمعي اسم الحرف واختاريه:'}),h('button',{class:'mini abc-play spk',type:'button',text:'استمعي للحرف',onclick:()=>sayL(it.x)}),
       h('div',{class:'abc-opts'},it.opts.map(l=>h('button',{class:'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===it.x.l;ev.currentTarget.classList.add(r?'right':'wrong');
         const rb=[...q.querySelectorAll('.opt')].find(o=>o.textContent===it.x.l);if(!r)rb.classList.add('right');done(r,then=>D.fixChoice(rb.parentNode,rb,then))}}))));
     sayL(it.x);

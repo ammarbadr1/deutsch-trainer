@@ -31,7 +31,7 @@ const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?
 /* el: the element holding the German text; key: keeps the place for this text between visits */
 D.readAloud=(el,{key=''}={})=>{
   let idx=key?(store.get(PK,{})[key]||0):0,state='idle',slow=false,run=0;
-  const play=h('button',{class:'btn',type:'button'}),stop=h('button',{class:'btn ghost',type:'button',text:'إيقاف'}),
+  const play=h('button',{class:'btn spk',type:'button'}),stop=h('button',{class:'btn ghost',type:'button',text:'إيقاف'}),
     sl=h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء'});
   const bar=h('div',{class:'acts readbar'},play,stop,sl);
   const save=()=>{if(!key)return;const p=store.get(PK,{});if(idx>0)p[key]=idx;else delete p[key];store.set(PK,p)};

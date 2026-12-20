@@ -23,7 +23,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   /* text: listen first, then read */
   const lines=L.text||[];let stop=false,playing=false;
   const textBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
-  const play=h('button',{class:'btn',type:'button',text:'استمعي إلى النص',onclick:async()=>{
+  const play=h('button',{class:'btn spk',type:'button',text:'استمعي إلى النص',onclick:async()=>{
     if(playing){stop=true;return}
     playing=true;stop=false;play.textContent='إيقاف';
     try{await D.playDialogue(lines.map(l=>({speaker:l.s||'-',gender:l.g||'',de:l.de})),{stop:()=>stop})}finally{playing=false;play.textContent='استمعي مرة أخرى'}}});
@@ -42,6 +42,13 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
   },{level,rule:(g.rules_ar||[])[0]||''});
 
+  /* each expression has its own «+» to add it to her words (Ammar, 2026-12-21); already saved → ✓ */
+  const known=x=>D.S.words.has('w'+D.hid(D.norm(x.de)));
+  const addOne=x=>{const b=h('button',{class:'mini addone',type:'button'});
+    const done=()=>{b.textContent='✓';b.disabled=true;b.setAttribute('aria-label','في كلماتي');b.title='في كلماتي'};
+    if(known(x))done();else{b.textContent='+';b.setAttribute('aria-label','أضيفي إلى كلماتي: '+x.de);b.title='أضيفي إلى كلماتي';
+      b.onclick=()=>{D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined);done()}}
+    return b};
   /* the questions card can always show the text again (Ammar, 2026-12-21) */
   const qBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
   const qShow=h('button',{class:'btn ghost',type:'button',text:'أظهري النص','aria-expanded':'false',onclick:()=>{qBox.hidden=!qBox.hidden;qShow.textContent=qBox.hidden?'أظهري النص':'أخفي النص';qShow.setAttribute('aria-expanded',String(!qBox.hidden))}});
@@ -54,8 +61,8 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
     sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level}))),
-    sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(x.de)))),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل التعابير إلى ذاكرتي',onclick:e=>{let k=0;for(const x of chunks)if(D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined))k++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${k} ✓`}})))),
+    sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),h('div',{class:'exm-acts'},D.sayBtn(x.de),addOne(x))))),
+      chunks.length>1?h('p',{class:'lh-more'},h('button',{class:'linkbtn',type:'button',text:'أضيفي كلها',onclick:e=>{for(const b of e.currentTarget.closest('details').querySelectorAll('.addone:not([disabled])'))b.click();e.currentTarget.disabled=true}})):null)),
     sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),D.sayBtn(unmark(x.de))))):null)),

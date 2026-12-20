@@ -170,7 +170,7 @@ Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren(...[badge(r)].filter(Boolean));
   let rate=D.speakRate();
-  const playBtn=h('button',{class:'btn',type:'button',text:'▶ استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await playAll(rate);playBtn.disabled=false;playBtn.textContent='▶ استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
+  const playBtn=h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await playAll(rate);playBtn.disabled=false;playBtn.textContent='استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
   const plays=h('span',{text:'',style:'font-size:14px;opacity:.8'});
   a.append(h('h3',{text:r.title_ar||'استمعي',style:'margin:0'}),
     h('div',{class:'player'},playBtn,speedBar(()=>rate,v=>{rate=v;D.clipRate&&D.clipRate(v);D.savePrefs({rate:v});D.syncRate&&D.syncRate()}),h('button',{class:'mini',type:'button',text:'إيقاف',onclick:()=>{ex.stop=true;D.stopSpeak()}}),plays),
@@ -193,7 +193,7 @@ Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder
 function renderDiktat(r){
   ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(...[badge(r)].filter(Boolean),h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}),h('div',{class:'acts'},redoBtn((r.sentences||[]).map(s=>s.de).join(' '))));
   const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
-    a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini',type:'button',text:'▶ استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
+    a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
     btn.hidden=true;let tot=0,ok=0;
     (r.sentences||[]).forEach((s,i)=>{const tw=s.de.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean),hw=inputs[i].value.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean);

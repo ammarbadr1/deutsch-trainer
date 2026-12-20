@@ -2154,5 +2154,37 @@
  "التمرين {0} من {1}": [
   "Exercise {0} of {1}",
   "Übung {0} von {1}"
+ ],
+ "أضيفي كلها": [
+  "Add them all",
+  "Alle hinzufügen"
+ ],
+ "أضيفي إلى كلماتي": [
+  "Add to my words",
+  "Zu meinen Wörtern"
+ ],
+ "أضيفي إلى كلماتي: {0}": [
+  "Add to my words: {0}",
+  "Zu meinen Wörtern: {0}"
+ ],
+ "تسجيلي": [
+  "My recording",
+  "Meine Aufnahme"
+ ],
+ "الأصلي": [
+  "Native",
+  "Original"
+ ],
+ "بالتناوب": [
+  "Alternate",
+  "Abwechselnd"
+ ],
+ "استمعي (مرتان كحدّ أقصى)": [
+  "Listen (twice at most)",
+  "Anhören (höchstens zweimal)"
+ ],
+ "استمعي مرة أخيرة": [
+  "Listen one last time",
+  "Ein letztes Mal hören"
  ]
 }
