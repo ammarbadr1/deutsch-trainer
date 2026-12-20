@@ -1826,5 +1826,129 @@
  "غيّري": [
   "Change",
   "Ändern"
+ ],
+ "خطوتكِ التالية في المسار: اضغطي هنا كل يوم وتابعي من حيث توقّفتِ.": [
+  "Your next step in the path: tap here every day and continue where you stopped.",
+  "Dein nächster Schritt im Lernpfad: Tippe jeden Tag hier und mach dort weiter, wo du aufgehört hast."
+ ],
+ "تعلّمي من أي محتوى: الصقي رابط فيديو أو مقالة، ويصبح درساً بمستواكِ.": [
+  "Learn from any content: paste a video or article link and it becomes a lesson at your level.",
+  "Lerne mit beliebigen Inhalten: Füge einen Video- oder Artikellink ein, und daraus wird eine Lektion auf deinem Niveau."
+ ],
+ "تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً.": [
+  "Today's challenges: small tasks that earn you points.",
+  "Herausforderungen des Tages: kleine Aufgaben, die dir Punkte bringen."
+ ],
+ "الأقسام الأربعة: اليوم، أتعلّم، أراجع، وتقدّمي.": [
+  "The four sections: Today, Learn, Review and Progress.",
+  "Die vier Bereiche: Heute, Lernen, Wiederholen und Fortschritt."
+ ],
+ "مساركِ: الوحدة التي تعملين عليها الآن.": [
+  "Your path: the unit you are working on now.",
+  "Dein Lernpfad: die Einheit, an der du gerade arbeitest."
+ ],
+ "الدروس: القواعد، دروس من محتواكِ، وقصص تفاعلية.": [
+  "Lessons: grammar, lessons from your own content, and interactive stories.",
+  "Lektionen: Grammatik, Lektionen aus deinen Inhalten und interaktive Geschichten."
+ ],
+ "الكلام: محادثة مكتوبة، مكالمة صوتية، وتدريب النطق.": [
+  "Speaking: written chat, voice call, and pronunciation practice.",
+  "Sprechen: Chat, Sprachanruf und Ausspracheübungen."
+ ],
+ "المهارات والامتحان: استماع وقراءة وكتابة، وتدريب على امتحان DTZ.": [
+  "Skills and exam: listening, reading and writing, and DTZ exam practice.",
+  "Fertigkeiten und Prüfung: Hören, Lesen und Schreiben sowie Training für die DTZ-Prüfung."
+ ],
+ "مستواكِ الحالي في المسار.": [
+  "Your current level in the path.",
+  "Dein aktuelles Niveau im Lernpfad."
+ ],
+ "كل وحدة 6 خطوات بالترتيب: درس، محادثة، استماع، قراءة، كتابة، ثم اختبار قصير.": [
+  "Each unit has 6 steps in order: lesson, conversation, listening, reading, writing, then a short test.",
+  "Jede Einheit hat 6 Schritte: Lektion, Gespräch, Hören, Lesen, Schreiben und zum Schluss ein kurzer Test."
+ ],
+ "الوحدات التالية تُفتح عندما تكملين التي قبلها.": [
+  "The next units open when you finish the one before.",
+  "Die nächsten Einheiten öffnen sich, wenn du die vorherige abschließt."
+ ],
+ "اختاري: محادثة مكتوبة أو مكالمة صوتية.": [
+  "Choose: written chat or voice call.",
+  "Wähle: Chat oder Sprachanruf."
+ ],
+ "مستواكِ والموقف الذي تريدين التدرّب عليه، ثم «ابدئي محادثة».": [
+  "Your level and the situation you want to practise, then «Start a conversation».",
+  "Dein Niveau und die Situation, die du üben willst, dann «Gespräch starten»."
+ ],
+ "اكتبي هنا بالألمانية أو استخدمي الميكروفون. المدرّب يصحّح كل جملة.": [
+  "Write here in German or use the microphone. The coach corrects every sentence.",
+  "Schreib hier auf Deutsch oder nutze das Mikrofon. Der Coach korrigiert jeden Satz."
+ ],
+ "الصقي هنا رابط فيديو أو مقالة، أو نصاً بالألمانية.": [
+  "Paste a video or article link here, or a German text.",
+  "Füge hier einen Video- oder Artikellink oder einen deutschen Text ein."
+ ],
+ "«حوّليه إلى درس»: درس كامل بمستواكِ مع أسئلة وكلمات.": [
+  "«Turn it into a lesson»: a full lesson at your level with questions and words.",
+  "«Daraus eine Lektion machen»: eine ganze Lektion auf deinem Niveau mit Fragen und Wörtern."
+ ],
+ "«اقرئيه كما هو»: النص نفسه، واضغطي أي كلمة لترين معناها.": [
+  "«Read it as it is»: the text itself; tap any word to see its meaning.",
+  "«So lesen»: der Text selbst; tippe auf ein Wort, um seine Bedeutung zu sehen."
+ ],
+ "مكتبة المجتمع: دروس يمكن فتحها فوراً دون انتظار.": [
+  "Community library: lessons you can open right away, without waiting.",
+  "Community-Bibliothek: Lektionen, die sofort ohne Warten öffnen."
+ ],
+ "أخطائي وكلماتي: كل ما جمعتِه أثناء التدريب.": [
+  "My mistakes and my words: everything you collected while practising.",
+  "Meine Fehler und meine Wörter: alles, was du beim Üben gesammelt hast."
+ ],
+ "اعرضي الأخطاء التي تتدرّبين عليها، أو التي أتقنتِها.": [
+  "Show the mistakes you are practising, or the ones you have mastered.",
+  "Zeig die Fehler, die du übst, oder die, die du beherrschst."
+ ],
+ "مستواكِ، نقاط ضعفكِ، إنجازاتكِ، وتقرير الشهر.": [
+  "Your level, your weak points, your achievements, and the monthly report.",
+  "Dein Niveau, deine Schwächen, deine Erfolge und der Monatsbericht."
+ ],
+ "احفظي نسخة من تقدّمكِ في ملف من هنا.": [
+  "Save a copy of your progress to a file from here.",
+  "Hier speicherst du eine Kopie deines Fortschritts als Datei."
+ ],
+ "المعنى بالعربية.": [
+  "The meaning in your language.",
+  "Die Bedeutung in deiner Sprache."
+ ],
+ "الشرح والمثال بالألمانية.": [
+  "The German explanation and example.",
+  "Die deutsche Erklärung und das Beispiel."
+ ],
+ "أضيفيها إلى كلماتكِ لتعود إليكِ في المراجعة.": [
+  "Add it to your words so it comes back in review.",
+  "Füge es zu deinen Wörtern hinzu, damit es in der Wiederholung zurückkommt."
+ ],
+ "اكتبي كلمة بالألمانية أو بالعربية أو بالإنجليزية.": [
+  "Type a word in German, Arabic or English.",
+  "Gib ein Wort auf Deutsch, Arabisch oder Englisch ein."
+ ],
+ "اختاري اتجاه البحث، أو اتركيه «تلقائي».": [
+  "Choose the search direction, or leave it on «Automatic».",
+  "Wähle die Suchrichtung oder lass sie auf «Automatisch»."
+ ],
+ "تخطّي الجولة": [
+  "Skip the tour",
+  "Tour überspringen"
+ ],
+ "فهمت": [
+  "Got it",
+  "Verstanden"
+ ],
+ "جولة تعريفية في هذه الشاشة": [
+  "Tour of this screen",
+  "Tour durch diesen Bildschirm"
+ ],
+ "الكلمة كما في المعجم، ولونها يدلّ على جنسها: der أو die أو das.": [
+  "The word as in the dictionary; its colour shows its gender: der, die or das.",
+  "Das Wort wie im Wörterbuch; die Farbe zeigt das Genus: der, die oder das."
  ]
 }

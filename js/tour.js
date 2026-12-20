@@ -1,0 +1,122 @@
+/* tour.js — a short guided tour the first time she uses a screen (Ammar, 2026-12-20):
+   at most 4 highlights per screen, one line each, shown once, «تخطّي» always visible, a «؟» button replays it.
+   A tour starts only when its screen is really in use (the dictionary: after the first word is shown, not before). */
+(()=>{
+'use strict';
+const D=window.DT,{$,h,store}=D;
+const SEEN='dt_tours_v1';
+const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('[hidden]')};
+const q=s=>typeof s==='function'?s():document.querySelector(s);
+const byText=(root,sel,re)=>[...document.querySelectorAll(root+' '+sel)].find(b=>new RegExp(re).test(b.textContent));
+
+/* ctx: the screen (data-view) or an open sheet (#id). ready: the tour waits until this element is on screen */
+const TOURS={
+  today:{ready:'#t-next .nx',steps:[
+    ['#t-next .nx:nth-child(1)','خطوتكِ التالية في المسار: اضغطي هنا كل يوم وتابعي من حيث توقّفتِ.'],
+    ['#t-next .nx:nth-child(2)','تعلّمي من أي محتوى: الصقي رابط فيديو أو مقالة، ويصبح درساً بمستواكِ.'],
+    ['#t-chal','تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً.'],
+    ['.bnav','الأقسام الأربعة: اليوم، أتعلّم، أراجع، وتقدّمي.']]},
+  learnhub:{ready:'.lh-path',steps:[
+    ['.lh-path','مساركِ: الوحدة التي تعملين عليها الآن.'],
+    ['#lh-body .lh-grp:nth-of-type(1)','الدروس: القواعد، دروس من محتواكِ، وقصص تفاعلية.'],
+    ['#lh-body .lh-grp:nth-of-type(2)','الكلام: محادثة مكتوبة، مكالمة صوتية، وتدريب النطق.'],
+    ['#lh-body .lh-grp:nth-of-type(3)','المهارات والامتحان: استماع وقراءة وكتابة، وتدريب على امتحان DTZ.']]},
+  path:{ready:'#p-units .unit',steps:[
+    ['#p-head','مستواكِ الحالي في المسار.'],
+    ['#p-units .unit.cur .stepsrow','كل وحدة 6 خطوات بالترتيب: درس، محادثة، استماع، قراءة، كتابة، ثم اختبار قصير.'],
+    ['#p-units .unit.locked','الوحدات التالية تُفتح عندما تكملين التي قبلها.']]},
+  chat:{ready:'#composer',steps:[
+    ['#v-chat .chatmode','اختاري: محادثة مكتوبة أو مكالمة صوتية.'],
+    ['#v-chat .setup','مستواكِ والموقف الذي تريدين التدرّب عليه، ثم «ابدئي محادثة».'],
+    ['#composer','اكتبي هنا بالألمانية أو استخدمي الميكروفون. المدرّب يصحّح كل جملة.']]},
+  learn:{ready:'#ln-area textarea',steps:[
+    ['#ln-area textarea','الصقي هنا رابط فيديو أو مقالة، أو نصاً بالألمانية.'],
+    [()=>byText('#ln-area','.btn','حوّل'),'«حوّليه إلى درس»: درس كامل بمستواكِ مع أسئلة وكلمات.'],
+    [()=>byText('#ln-area','.btn','اقرئ|اقرأ'),'«اقرئيه كما هو»: النص نفسه، واضغطي أي كلمة لترين معناها.'],
+    ['#ln-area .community-entry','مكتبة المجتمع: دروس يمكن فتحها فوراً دون انتظار.']]},
+  book:{ready:'#v-book .subtabs',steps:[
+    ['#v-book .subtabs','أخطائي وكلماتي: كل ما جمعتِه أثناء التدريب.'],
+    ['#filters','اعرضي الأخطاء التي تتدرّبين عليها، أو التي أتقنتِها.']]},
+  progress:{ready:'#g-area',steps:[
+    ['#v-progress .subtabs','مستواكِ، نقاط ضعفكِ، إنجازاتكِ، وتقرير الشهر.'],
+    ['.backup2','احفظي نسخة من تقدّمكِ في ملف من هنا.']]},
+  '#dictpop':{ready:'#dictpop .ksenses li',steps:[
+    ['#dictpop .sheet-top h3','الكلمة كما في المعجم، ولونها يدلّ على جنسها: der أو die أو das.'],
+    ['#dictpop .ksenses li .kar','المعنى بالعربية.'],
+    [()=>document.querySelector('#dictpop .ksenses li .kex')||document.querySelector('#dictpop .ksenses li .kdef'),'الشرح والمثال بالألمانية.'],
+    ['#dictpop .inw','أضيفيها إلى كلماتكِ لتعود إليكِ في المراجعة.']]},
+  '#dictsearch':{ready:'#dictsearch input',steps:[
+    ['#dictsearch input','اكتبي كلمة بالألمانية أو بالعربية أو بالإنجليزية.'],
+    ['#dictsearch .chips','اختاري اتجاه البحث، أو اتركيه «تلقائي».']]}
+};
+
+const seen=()=>store.get(SEEN,{});
+const mark=id=>{const s=seen();s[id]=1;store.set(SEEN,s)};
+const ctxNow=()=>{const sh=[...document.querySelectorAll('.sheet:not([hidden])')].filter(s=>s.id!=='onb'&&s.id!=='tour').pop();if(sh)return sh.id?'#'+sh.id:null;return document.body.dataset.view||null};
+
+/* ---------- the overlay ---------- */
+let T=null;
+function end(done=true){
+  if(!T)return;const t=T;T=null;
+  if(done)mark(t.id);
+  t.ring.remove();t.tip.remove();window.removeEventListener('resize',t.place);window.removeEventListener('scroll',t.place,true);
+  if(t.back&&t.back.isConnected)try{t.back.focus({preventScroll:true})}catch{}
+}
+function start(id,force){
+  const tr=TOURS[id];if(!tr||T)return false;
+  const steps=tr.steps.map(([s,text])=>({el:q(s),text})).filter(x=>vis(x.el));
+  if(!steps.length)return false;
+  const ring=h('div',{class:'tour-ring','aria-hidden':'true'});
+  const txt=h('p',{class:'tour-t',id:'tour-t'}),cnt=h('span',{class:'tour-n'});
+  const next=h('button',{class:'btn',type:'button'}),skip=h('button',{class:'btn ghost',type:'button',text:'تخطّي الجولة'});
+  const tip=h('div',{class:'tour-tip',role:'dialog','aria-modal':'false','aria-labelledby':'tour-t'},cnt,txt,h('div',{class:'acts'},next,skip));
+  document.body.append(ring,tip);
+  T={id,steps,i:0,ring,tip,back:document.activeElement,place:null};
+  const place=()=>{if(!T)return;const el=T.steps[T.i].el;if(!el.isConnected){end(false);return}
+    const r=el.getBoundingClientRect(),pad=6;
+    Object.assign(ring.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+    const tw=Math.min(340,innerWidth-24),th=tip.offsetHeight||120;
+    let top=r.bottom+pad+10;if(top+th>innerHeight-8)top=Math.max(8,r.top-pad-10-th);
+    if(top+th>innerHeight-8)top=Math.max(8,innerHeight-th-8); // tall element: the note sits at the bottom of the screen
+    const left=Math.min(Math.max(12,r.left+r.width/2-tw/2),innerWidth-tw-12);
+    Object.assign(tip.style,{top:top+'px',left:left+'px',width:tw+'px'})};
+  T.place=place;
+  const show=()=>{const s=T.steps[T.i];
+    txt.textContent=s.text;cnt.textContent=(T.i+1)+' / '+T.steps.length;
+    next.textContent=T.i===T.steps.length-1?'فهمت':'التالي';
+    D.applyGender&&D.applyGender();
+    const r=s.el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-140)s.el.scrollIntoView({block:'center',behavior:'auto'});
+    requestAnimationFrame(()=>{place();next.focus({preventScroll:true})})};
+  next.onclick=()=>{if(T.i<T.steps.length-1){T.i++;show()}else end(true)};
+  skip.onclick=()=>end(true);
+  window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
+  show();return true;
+}
+/* Escape ends the tour before anything else (the sheet behind it stays open) */
+document.addEventListener('keydown',e=>{if(T&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end(true)}},true);
+D.tour=start;D.tourEnd=end;
+
+/* ---------- when to start: the first time a screen is in use ---------- */
+let tm=0;
+function check(){
+  clearTimeout(tm);tm=setTimeout(()=>{
+    syncQ();
+    if(T||!$('#onb').hidden)return;
+    const id=ctxNow();if(!id||!TOURS[id]||seen()[id])return;
+    if(!vis(q(TOURS[id].ready)))return;
+    start(id);
+  },700);
+}
+new MutationObserver(check).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-view']});
+
+/* ---------- «؟»: replay the tour of this screen (in the header, and in the dictionary sheets) ---------- */
+const qBtn=id=>h('button',{class:'tourq',type:'button','aria-label':'جولة تعريفية في هذه الشاشة',title:'جولة تعريفية في هذه الشاشة',text:'؟',
+  onclick:()=>{const c=id||ctxNow();if(T)end(false);if(c&&TOURS[c])start(c,true)}});
+const hq=qBtn(null);hq.classList.add('gear');
+{const hb=$('.band .hbtns');if(hb)hb.prepend(hq)}
+function syncQ(){
+  const c=ctxNow();hq.hidden=!(c&&TOURS[c]&&!c.startsWith('#'));
+  for(const id of['dictpop','dictsearch']){const top=document.querySelector('#'+id+' .sheet-top');if(top&&!top.querySelector('.tourq')){const b=qBtn('#'+id);top.querySelector('button')?top.querySelector('button').before(b):top.append(b)}}
+}
+syncQ();
+})();

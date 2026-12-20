@@ -131,7 +131,7 @@ for(const s of document.querySelectorAll('.sheet'))track(s);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('sheet')){track(n);if(!n.hidden){const a=document.activeElement;if(a&&!n.contains(a))opener.set(n,a)}}}).observe(document.body,{childList:true});
 document.addEventListener('keydown',e=>{
   const s=openSheet();if(!s)return;
-  if(e.key==='Escape'){e.preventDefault();const x=s.querySelector('.sheet-top button')||[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='إغلاق');if(x)x.click();else s.hidden=true;return}
+  if(e.key==='Escape'){e.preventDefault();const x=s.querySelector('.sheet-top button:not(.tourq)')||[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='إغلاق');if(x)x.click();else s.hidden=true;return}
   if(e.key==='Tab'){const f=[...s.querySelectorAll(FOC)].filter(el=>el.offsetParent!==null);if(!f.length)return;
     const first=f[0],last=f[f.length-1],a=document.activeElement;
     if(!s.contains(a)){e.preventDefault();first.focus();return}

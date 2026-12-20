@@ -801,3 +801,14 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 .linkbtn{min-height:44px;padding:0 6px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .backup2{margin-top:18px}
 @media (prefers-reduced-motion:reduce){.needkey.nk-pulse{animation:none}}
+/* tour.js: first-use tour */
+.tour-ring{position:fixed;z-index:60;border:3px solid var(--gold);border-radius:12px;box-shadow:0 0 0 9999px #0009;pointer-events:none;transition:top .2s,left .2s,width .2s,height .2s}
+.tour-tip{position:fixed;z-index:61;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px #0004}
+.tour-tip .tour-n{font-size:13px;color:var(--mut);font-weight:600}
+.tour-tip .tour-t{margin:2px 0 10px;font-size:16px;line-height:1.55}
+.tour-tip .acts{margin:0}
+.tourq{font-weight:700;font-size:18px}
+.sheet-top .tourq{min-width:44px;min-height:44px;margin-inline-start:auto;margin-inline-end:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){.tour-ring{transition:none}}
+@media (max-width:420px){.band .gear{height:40px}.band .gear:not(.dictbtn){width:40px}.band .hbtns{gap:6px}.band h1{font-size:23px;white-space:nowrap}}
+@media (max-width:380px){.band h1{font-size:20px}}
