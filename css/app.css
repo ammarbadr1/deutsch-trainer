@@ -823,3 +823,12 @@ body[data-focus] .band,body[data-focus] .bnav,body[data-focus] .tabs,body[data-f
 .focus-head .fh-bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .focus-head .fh-bar i.on{background:var(--ink)}.focus-head .fh-bar i.cur{background:var(--gold)}
 .onb-err{margin:10px 0 0;color:var(--red);font-weight:600}
+.lh-card .lh-key{font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:0 8px;justify-self:start;background:var(--bg)}
+.lh-grid.lh-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lh-grid.lh-four .lh-card{min-height:0;place-content:center;text-align:center;padding:14px 6px}
+@media (max-width:480px){.lh-grid.lh-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lh-more{margin:4px 0 0}
+
+body:not(.dev) .devonly{display:none!important}
+#v-book > .subtabs{display:none}
+.plinks{gap:14px}

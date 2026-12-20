@@ -12,7 +12,7 @@ const AUTH='dt_fb_auth_v1',SEEN='dt_shared_seen_v1';
 const cfg=()=>{const p=S.prefs.fb;if(p&&p.apiKey&&p.projectId)return p;return BUILTIN};
 const enabled=()=>!!cfg()&&S.prefs.shareOff!==true;
 const base=()=>`https://firestore.googleapis.com/v1/projects/${cfg().projectId}/databases/(default)/documents`;
-const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'جسر اللغات',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء',video:'كتاب يوتيوب'};
+const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'تعبير',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء',video:'كتاب يوتيوب'};
 /* ---------- local library on the device (IndexedDB): everything generated is kept, also without Firebase ---------- */
 let ldb=null;
 const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open('dt-lib',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));

@@ -89,10 +89,12 @@ function pathShow(){
   const curP=buildPath(false),curLv=curP.level,ci=LV.indexOf(curLv);
   if(viewLv&&LV.indexOf(viewLv)>=ci)viewLv=null;
   const review=!!viewLv,p=review?getPath(viewLv):curP;const lv=p.level;const doneN=p.units.filter(u=>u.complete).length;
+  const started=p.units.some(u=>Object.keys(u.done||{}).length); // after the first step the placement test is a plain link
   const tabs=ci>0?h('div',{class:'acts lvtabs',role:'group','aria-label':'المستويات',style:'margin-top:10px'},LV.slice(0,ci+1).map(l=>h('button',{type:'button',class:'mini de','aria-pressed':String(l===lv),text:l,onclick:()=>{viewLv=l===curLv?null:l;area.replaceChildren();pathShow()}}))):null;
   head.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:review?`مراجعة المستوى ${lv}`:`مستواكِ الحالي: ${LEVELS[lv][0]}`}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''})))),
-    review?null:h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
+    review?null:started?null:h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
     tabs,
+    review?null:h('div',{class:'acts plinks',style:'margin-top:8px'},started?h('button',{class:'linkbtn',type:'button',text:'أعيدي اختبار المستوى',onclick:startPlacement}):null,h('button',{class:'linkbtn',type:'button',text:'فهرس القواعد ←',onclick:()=>D.show('grammar')})),
     review?h('p',{class:'why',style:'margin-top:10px',text:`مراجعة ${lv}: كل الوحدات مفتوحة، ويمكنكِ إعادة أي خطوة. التقدّم هنا لا يغيّر مستواكِ.`}):h('p',{class:'why',style:'margin-top:10px',text:`الوحدات المكتملة: ${doneN} من ${D.n(p.units.length,'wahda')}. كل وحدة: درس قواعد مبسّط، ثم تطبيقه في محادثة واستماع وقراءة وكتابة على موضوع من أهدافكِ، ثم اختبار قصير.`}));
   const cu=review?null:curUnit(p);list.replaceChildren();
   if(lv==='A1'&&D.alphabetOpen){const ok=D.abcDone();
@@ -411,8 +413,9 @@ async function startPlacement(){
     const tn={grammar:'القواعد',vocab:'المفردات',reading:'القراءة'};
     box.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:'نتيجة اختبار المستوى'}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''}))))),
       h('div',{class:'crit'},Object.entries(st.types).map(([k,v])=>h('div',{class:'crow'},h('b',{text:tn[k]||k}),h('div',{class:'bar'},h('i',{style:`width:${v.ok/v.n*100}%`})),h('span',{text:`${v.ok}/${v.n}`})))),
-      h('p',{class:'why',text:'هذا تقدير تقريبي من أسئلة مكتوبة. لتقدير التحدّث أيضاً جرّبي «تحديد المستوى بالمحادثة» في تبويب الامتحان. سيتكيّف التطبيق مع تقدّمكِ تلقائياً.'}),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي مساري',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+      h('p',{class:'why',text:'هذا تقدير تقريبي من أسئلة مكتوبة، وسيتكيّف التطبيق مع تقدّمكِ تلقائياً. إن أردتِ تقدير التحدّث أيضاً فأكّدي مستواكِ بحوار قصير (اختياري، حوالي 4 دقائق).'}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي مساري',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}),
+        h('button',{class:'btn ghost',type:'button',text:'أكّدي مستواكِ بحوار قصير',onclick:()=>{if(!S.key){D.needKey();return}D.startExam('place')}})));
     delete area.dataset.busy;D.emit();
   }
 }
@@ -490,7 +493,7 @@ D.renderChallenges=(el,which)=>{
 
 /* =================== progress tab =================== */
 let gtab='comp';
-D.progressShow=sub=>{if(sub)gtab=sub;for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===gtab);({comp:()=>D.compShow&&D.compShow($('#g-area')),weak:weakView,chal:chalView,friends:friendsView,report:reportView})[gtab]()};
+D.progressShow=sub=>{if(sub)gtab=sub;for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===gtab);({comp:()=>D.compShow&&D.compShow($('#g-area')),weak:()=>{gtab='comp';D.show('book','mistakes');requestAnimationFrame(()=>{const w=$('#b-weak');if(w&&w.firstChild)w.scrollIntoView({block:'start'})})},chal:chalView,friends:friendsView,report:reportView})[gtab]()};
 for(const b of document.querySelectorAll('[data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
 
 /* her most frequent open mistake types: [[cat,{n,w,ex}],…] (w counts repeats) */
@@ -499,19 +502,18 @@ function weakCats(){
   const by={};for(const m of open){const c=by[m.cat]||(by[m.cat]={n:0,w:0,ex:[]});c.n++;c.w+=m.count||1;if(c.ex.length<3)c.ex.push(m)}
   return Object.entries(by).sort((x,y)=>y[1].w-x[1].w).slice(0,3);
 }
-D.weakCats=weakCats;
+D.weakCats=weakCats;D.weakView=el=>weakView(el);
 function focusLesson(area,cat,v,back=null){
   lessonView(area,{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),extra:`Nutze diese echten Fehler der Lernerin als Ausgangspunkt: ${v.ex.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')}.`,onDone:()=>{},back});
 }
 D.focusLesson=focusLesson;
-function weakView(){
-  const a=$('#g-area');a.replaceChildren(h('p',{class:'why',text:'يحلّل التطبيق أخطاءكِ ونتائجكِ ويقترح تمارين مركّزة على ما يحتاج إلى تقوية.'}));
+function weakView(a=$('#g-area')){a.replaceChildren(h('p',{class:'why',text:'يحلّل التطبيق أخطاءكِ ونتائجكِ ويقترح تمارين مركّزة على ما يحتاج إلى تقوية.'}));
   const cats=weakCats();
   const list=h('div',{class:'weak'});
   for(const[cat,v]of cats){
     list.append(h('div',{class:'wk'},h('h3',{text:CATS[cat]||cat}),h('p',{class:'why',text:`${v.n} ${v.n===1?'خطأ':'أخطاء'} قيد التدريب${v.w>v.n?`، تكرّر بعضها (${v.w} مرة إجمالاً)`:''}`}),
       ...v.ex.map(m=>h('div',{class:'pair',style:'font-size:16px'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right))),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز على هذا',onclick:()=>focusLesson($('#g-area'),cat,v)}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز على هذا',onclick:()=>focusLesson(a,cat,v)}),
         h('button',{class:'btn ghost',type:'button',text:'اختبريني في هذه الأخطاء',onclick:()=>D.show('book','mistakes')}))));
   }
   const sk=['listen','read','write','speak'].map(k=>[k,D.skillAvg(k)]).filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]);

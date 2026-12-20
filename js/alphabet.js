@@ -148,7 +148,7 @@ D.alphabetOpen=(area,{back}={})=>{
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت وحده مرتين، ثم في الكلمة.'}),
     h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn])=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(c,ex)},de('b',c),arUI()?h('span',{text:ar}):null,
       h('span',{class:'abc-ex1'},markCombo(c,ex),' ',h('small',{text:arUI()?exAr:exEn}))))),
-    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في مختبر النطق',onclick:()=>D.show('pron')})),
+    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>D.show('pron')})),
     h('h3',{text:'تمارين'}),
     h('div',{class:'acts'},exBtn(1,'اسمعي واختاري الحرف'),exBtn(2,'إملاء الحروف'),exBtn(3,'التهجئة')),
     exBox));

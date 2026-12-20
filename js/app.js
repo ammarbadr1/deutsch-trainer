@@ -34,9 +34,10 @@ function show(v,sub,opt={}){
     if(opt.user||hubOf(curView)===hubOf(v))back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
     if(ACT[curView])ACT[curView].y=window.scrollY;
   }
-  const keep=opt.restore||(opt.user&&ACT[v]&&!sub);
+  const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
   curView=v;document.body.dataset.view=v;
-  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===v||b.dataset.also===v);
+  if(v==='book')bookSub=sub||bookSub||'mistakes';
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',(b.dataset.v===v&&(!b.dataset.sub||b.dataset.sub===bookSub))||(b.dataset.also||'').split(' ').includes(v));
   revealTab();
   {const hub=hubOf(v);document.body.dataset.hub=hub||'none';
    for(const b of document.querySelectorAll('.bnav [data-hubgo]')){const on=b.dataset.hubgo===hub;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -48,7 +49,7 @@ function show(v,sub,opt={}){
   if(v==='today')renderToday();
   if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');
-  if(v==='book')bookTab(sub||'mistakes');
+  if(v==='book')bookTab(bookSub);
   if(v==='settings')renderSettings();
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
@@ -63,23 +64,36 @@ function show(v,sub,opt={}){
   window.scrollTo({top:0});
 }
 D.show=show;
-for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v,undefined,{user:true}));
+let bookSub='mistakes'; // «أراجع»: «كلماتي» and «أخطائي» are two tabs of the same screen
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>show(b.dataset.v,b.dataset.sub,{user:true}));
 /* main sections: a tap opens the section's last screen; a second tap returns to its first screen */
 for(const b of document.querySelectorAll('.bnav [data-hubgo]'))b.addEventListener('click',()=>{const hb=b.dataset.hubgo,H=HUBS[hb],last=store.get('dt_hublast_v1',{})[hb];
   show(H.includes(curView)?H[0]:(last&&H.includes(last)?last:H[0]),undefined,{user:true})});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const[v,sub]=g.dataset.go.split('-');show(v,sub)});
 
 /* =================== «أتعلّم»: overview =================== */
+/* grouped by what she wants to do (UX audit 2026-12-20): continue · speak · practise a skill · read and explore.
+   «القواعد» is the index of all lessons, reached from the path and from the link at the end. */
 const LH=[
-  ['الدروس',[['grammar','القواعد','كل موضوعات القواعد من A1 إلى C2، مع درس لكل موضوع'],['learn','من محتواك','درس من فيديو أو نص أو رابط من اختياركِ'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ']]],
-  ['الكلام',[['chat','محادثة','حديث مكتوب مع المدرّب، يصحّح كل جملة'],['live','مكالمة','حديث صوتي مع المدرّب'],['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']]],
-  ['المهارات والامتحان',[['skills','استماع وقراءة وكتابة','تمارين المهارات بمستواكِ'],['bridge','جسر اللغات','التفكير بالألمانية بدل الترجمة الحرفية'],['exam','امتحان DTZ','محاكاة الامتحان الشفهي']]]];
+  ['تكلّمي',[['chat','تكلّمي مع المدرّب','محادثة مكتوبة، مكالمة صوتية، أو تدريب على امتحان DTZ',1]]],
+  ['تدرّبي على مهارة',[['skills-listen','استماع',''],['skills-read','قراءة',''],['skills-write','كتابة',''],['pron','النطق','']]],
+  ['اقرئي واستكشفي',[['learn','من محتواكِ','درس من فيديو أو نص أو رابط من اختياركِ'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ',1],['bridge','تعابير لا تُترجم حرفياً','كيف يقول الألمان ما تقولينه بالعربية']]]];
+/* «مقترح لكِ»: two shortcuts that follow her goals */
+const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],citizen:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],cert:['skills-read','قراءة بمستوى الشهادة','نصوص وأسئلة مثل الامتحان'],
+  work:['chat','مقابلة عمل','حوار مع المدرّب عن العمل',1],prof:['chat','لغة مهنتكِ','حوار مع المدرّب عن تخصّصكِ',1],study:['skills-write','كتابة','رسائل ونصوص قصيرة'],
+  kids:['skills-read','رسائل المدرسة','اقرئي رسالة أو إعلاناً من الحياة اليومية'],office:['skills-read','رسائل رسمية','اقرئي رسالة من دائرة رسمية'],health:['chat','عند الطبيب','حوار عن المواعيد والأعراض',1],
+  daily:['skills-listen','استماع يومي','حوار قصير من الحياة اليومية'],social:['live','مكالمة صوتية','تكلّمي بلا خوف مع المدرّب',1],speak:['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']};
+const lhGo=v=>{const[a,b]=v.split('-');show(a,b)};
 function learnHub(){
   const n=D.pathNext&&D.pathNext();
-  const card=(v,t,d)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>show(v)},h('b',{text:t}),h('span',{text:d}));
+  const card=(v,t,d,k)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null);
+  const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
   $('#lh-body').replaceChildren(
     h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
-    ...LH.map(([g,xs])=>h('div',{class:'lh-grp'},h('h3',{text:g}),h('div',{class:'lh-grid'},xs.map(x=>card(...x))))));
+    sg.length?h('div',{class:'lh-grp lh-sugg'},h('h3',{text:'مقترح لكِ'}),h('div',{class:'lh-grid'},sg.map(x=>card(...x)))):null,
+    ...LH.map(([g,xs],i)=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(xs.length===4?' lh-four':'')},xs.map(x=>card(...x))))),
+    h('p',{class:'lh-more'},h('button',{type:'button',class:'linkbtn','data-lh':'grammar',text:'فهرس القواعد A1–C2 ←',onclick:()=>show('grammar')})));
+  D.applyGender&&D.applyGender();
 }
 
 /* =================== today =================== */
@@ -482,7 +496,7 @@ if(chatMic.supported){
 }else $('#hint').textContent='هذا المتصفح لا يدعم الميكروفون داخل الصفحة: استخدمي ميكروفون لوحة المفاتيح بعد اختيار اللغة الألمانية فيها، أو افتحي الصفحة في Chrome.';
 
 /* =================== exam tab =================== */
-$('#parts').replaceChildren(...EXAM.map(x=>h('div',{class:'part'},h('div',{class:'num',text:x.n||'?'}),h('div',{},h('h3',{text:x.ar}),h('p',{text:x.d+` (حوالي ${x.mins} دقائق)`})),h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>startExam(x.id)}))));
+$('#parts').replaceChildren(...EXAM.filter(x=>x.id!=='place').map(x=>h('div',{class:'part'},h('div',{class:'num',text:x.n||'?'}),h('div',{},h('h3',{text:x.ar}),h('p',{text:x.d+` (حوالي ${x.mins} دقائق)`})),h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>startExam(x.id)}))));
 
 /* =================== pronunciation =================== */
 let pronTarget='';
@@ -611,13 +625,17 @@ function renderQ(){
 /* =================== notebook =================== */
 let bfilter='open';
 function bookTab(b){
+  bookSub=b;for(const x of document.querySelectorAll('.tabs button[data-sub]'))x.setAttribute('aria-selected',curView==='book'&&x.dataset.sub===b);
   for(const x of document.querySelectorAll('[data-b]'))x.setAttribute('aria-pressed',x.dataset.b===b);
   $('#b-mistakes').hidden=b!=='mistakes';$('#b-words').hidden=b!=='words';
-  if(b==='mistakes'){renderBook();if(!Q.q)quizIntro()}else renderWords();
+  if(b==='mistakes'){renderBook();if(!Q.q)quizIntro();weakTop()}else renderWords();
 }
 for(const x of document.querySelectorAll('[data-b]'))x.addEventListener('click',()=>bookTab(x.dataset.b));
 for(const b of document.querySelectorAll('#filters button'))b.addEventListener('click',()=>{bfilter=b.dataset.f;for(const x of document.querySelectorAll('#filters button'))x.setAttribute('aria-pressed',x===b);renderBook()});
-function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=all.length+S.words.size;{const n=dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
+/* «أخطائي»: the most repeated kinds of mistakes first (was «نقاط ضعفي» in «تقدّمي») */
+function weakTop(){const box=$('#b-weak');if(!box)return;box.replaceChildren();if(!(D.weakCats&&D.weakView)||!D.weakCats().length)return;
+  box.append(h('h2',{class:'h2',style:'margin-top:0',text:'الأكثر تكراراً'}));const a=h('div');box.append(a);D.weakView(a)}
+function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=open;{const w=$('#n-words');if(w)w.textContent=S.words.size}{const n=dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);

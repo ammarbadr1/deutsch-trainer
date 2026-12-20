@@ -40,14 +40,13 @@
   <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">من محتواك</button>
   <button role="tab" data-v="stories" data-hub="learn" aria-selected="false">قصص</button>
   <button role="tab" data-v="grammar" data-hub="learn" aria-selected="false">القواعد</button>
-  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">جسر اللغات</button>
-  <button role="tab" data-v="chat" data-also="live" data-hub="learn" aria-selected="false">محادثة</button>
+  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">تعابير</button>
+  <button role="tab" data-v="chat" data-also="live exam" data-hub="learn" aria-selected="false">تكلّم</button>
   <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
   <button role="tab" data-v="pron" data-hub="learn" aria-selected="false">النطق</button>
-    <button role="tab" data-v="exam" data-hub="learn" aria-selected="false">امتحان DTZ</button>
   <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
-  <button role="tab" data-v="book" data-hub="review" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
-  <button role="tab" data-v="graph" data-hub="review" aria-selected="false">شبكة الكلمات</button>
+  <button role="tab" data-v="book" data-sub="words" data-also="graph" data-hub="review" aria-selected="false">كلماتي<span class="n" id="n-words">0</span></button>
+  <button role="tab" data-v="book" data-sub="mistakes" data-hub="review" aria-selected="false">أخطائي<span class="n" id="n-book">0</span></button>
   <button role="tab" data-v="progress" data-hub="progress" aria-selected="false">تقدّمي</button>
 </nav>
 
@@ -132,9 +131,10 @@
 
 <!-- ================= CHAT ================= -->
 <section id="v-chat" hidden>
-  <div class="subtabs chatmode">
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
     <button class="mini" type="button" data-go="chat" aria-pressed="true">محادثة مكتوبة</button>
     <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
   </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="level" class="lvl"></select></label>
@@ -181,9 +181,10 @@
 
 <!-- ================= LIVE ================= -->
 <section id="v-live" hidden>
-  <div class="subtabs chatmode">
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
     <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
     <button class="mini" type="button" data-go="live" aria-pressed="true">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
   </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="l-level" class="lvl"></select></label>
@@ -252,6 +253,11 @@
 
 <!-- ================= EXAM ================= -->
 <section id="v-exam" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="true">امتحان DTZ</button>
+  </div>
   <h2 class="h2" style="margin-top:0">محاكاة امتحان DTZ الشفهي (A2–B1)</h2>
   <p class="why">الامتحان الحقيقي ثلاثة أجزاء مع ممتحِنَين وشريك. هنا يلعب المدرّب دور الممتحِن والشريك. لا تصحيح أثناء الامتحان، والتقييم في النهاية.</p>
   <div class="parts" id="parts"></div>
@@ -270,6 +276,7 @@
     <button class="mini" data-b="words" aria-pressed="false">كلماتي</button>
   </div>
   <div id="b-mistakes">
+    <div id="b-weak"></div>
     <div id="r-quiz"></div>
     <div class="stats">
       <div class="stat hot"><b id="s-open">0</b><span>قيد التدريب</span></div>
@@ -290,6 +297,7 @@
       <input id="aw-ar" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية">
       <button class="btn" type="submit">أضيفي</button>
     </form>
+    <div class="acts" style="margin:8px 0"><button class="btn ghost" type="button" data-go="graph">شبكة كلماتي</button></div>
     <div id="words"></div>
   </div>
 </section>
@@ -352,15 +360,15 @@
   <div class="card">
     <h2 class="h2" style="margin-top:0">معجمي <span class="status" id="dictStatus"></span></h2>
     <p class="why">اضغطي على أي كلمة ألمانية في التطبيق لترين معانيها. المصدر الأساسي معجم DE‑DE‑AR (ألماني–ألماني–عربي: الشرح الألماني، الترجمة العربية المشكولة، الجنس، الجمع، النطق، أمثلة، ويتعرّف على الصيغ مثل ging ← gehen). للكلمات غير الموجودة يُستخدم Gemini.</p>
-    <p class="hint">لاستخدام نسخة أخرى من بيانات المعجم: ضعي رابط مجلد data/web/ (ينتهي بـ /). يمكن أيضاً وضع رابط ملف JSON/CSV أو رابط بحث فيه {w}.</p>
-    <form class="keyrow" id="dictForm">
+    <p class="hint devonly">لاستخدام نسخة أخرى من بيانات المعجم: ضعي رابط مجلد data/web/ (ينتهي بـ /). يمكن أيضاً وضع رابط ملف JSON/CSV أو رابط بحث فيه {w}.</p>
+    <form class="keyrow devonly" id="dictForm">
       <input id="dictUrl" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/woerterbuch.json  أو  https://…?q={w}" aria-label="رابط المعجم">
       <button class="btn" type="submit">حفظ</button>
     </form>
     <div id="trFix" class="trfix"></div>
   </div>
   <div class="card" id="sharedCard"></div>
-  <div class="card" id="audioCard"></div>
+  <div class="card devonly" id="audioCard"></div>
   </details>
 </section>
 
@@ -379,7 +387,7 @@
     <p class="heard de" id="pron-heard"></p>
     <p class="score-s" id="pron-score"></p>
     <p class="hint">تقييم سريع يعتمد على التعرّف على الكلام في المتصفح. لتحليل الأصوات والمقاطع والتنغيم:</p>
-    <button class="btn ghost" id="pron-lab" type="button">افتحي مختبر النطق</button>
+    <button class="btn ghost" id="pron-lab" type="button">افتحي صفحة النطق</button>
   </div>
 </div>
 

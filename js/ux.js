@@ -176,3 +176,7 @@ document.addEventListener('keydown',e=>{
     if(e.shiftKey&&a===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}}
 });
 })();
+
+/* developer tools (voice studio, dictionary source) only with ?dev in the address; ?dev=0 turns it off */
+(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){if(q.get('dev')==='0')localStorage.removeItem('dt_dev_v1');else localStorage.setItem('dt_dev_v1','1')}
+  document.body.classList.toggle('dev',localStorage.getItem('dt_dev_v1')==='1')})();
