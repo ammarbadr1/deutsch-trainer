@@ -1655,10 +1655,6 @@
   "✓ You completed «Getting started: pronouns»",
   "✓ «Der Anfang: Pronomen» geschafft"
  ],
- "اضغطي على البطاقة: تسمعين الصوت وحده مرتين (حيث يمكن نطقه وحده)، ثم في الكلمة.": [
-  "Tap a card: you hear the sound on its own twice (where it can be said alone), then in the word.",
-  "Tippe auf eine Karte: Du hörst den Laut zweimal allein (wo das geht), dann im Wort."
- ],
  "كل الأقسام": [
   "All sections",
   "Alle Bereiche"
@@ -1954,5 +1950,9 @@
  "إغلاق الدرس": [
   "Close the lesson",
   "Lektion schließen"
+ ],
+ "اضغطي على البطاقة: تسمعين الصوت وحده مرتين، ثم في الكلمة.": [
+  "Tap a card: you hear the sound on its own twice, then in the word.",
+  "Tippe auf eine Karte: Du hörst den Laut zweimal allein, dann im Wort."
  ]
 }

@@ -145,7 +145,7 @@ D.alphabetOpen=(area,{back}={})=>{
     h('div',{class:'abc-grid'},ABC.map(card)),
     h('p',{class:'abc-cap'},h('span',{text:'في الألمانية تبدأ كل الأسماء بحرف كبير: '}),de('b','das Haus, die Frau, der Tisch')),
     h('h3',{text:'حروف تُقرأ معاً'}),
-    h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت وحده مرتين (حيث يمكن نطقه وحده)، ثم في الكلمة.'}),
+    h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت وحده مرتين، ثم في الكلمة.'}),
     h('div',{class:'abc-combos'},COMBOS.map(([c,ar,ex,exAr,exEn])=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(c,ex)},de('b',c),arUI()?h('span',{text:ar}):null,
       h('span',{class:'abc-ex1'},markCombo(c,ex),' ',h('small',{text:arUI()?exAr:exEn}))))),
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في مختبر النطق',onclick:()=>D.show('pron')})),
