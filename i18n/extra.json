@@ -1570,5 +1570,49 @@
  "هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza أو بـ AQ. كما يظهر في Google AI Studio.": [
   "This is not a Gemini key: a key starts with AIza or AQ., as shown in Google AI Studio.",
   "Das ist kein Gemini-Schlüssel: Ein Schlüssel beginnt mit AIza oder AQ., wie in Google AI Studio angezeigt."
+ ],
+ "اضغطي على الإجابة الصحيحة للمتابعة": [
+  "Tap the right answer to continue",
+  "Tippe auf die richtige Antwort, um weiterzumachen"
+ ],
+ "اكتبي الإجابة الصحيحة للمتابعة": [
+  "Type the right answer to continue",
+  "Schreib die richtige Antwort, um weiterzumachen"
+ ],
+ "ليست هي بعد. انظري إلى الإجابة الصحيحة واكتبيها كما هي.": [
+  "Not yet. Look at the right answer and type it exactly.",
+  "Noch nicht. Schau dir die richtige Antwort an und schreib sie genau so."
+ ],
+ "تأكيد": [
+  "Confirm",
+  "Bestätigen"
+ ],
+ "متابعة": [
+  "Continue",
+  "Weiter"
+ ],
+ "ابدئي الآن": [
+  "Start now",
+  "Jetzt starten"
+ ],
+ "التالي:": [
+  "Next:",
+  "Als Nächstes:"
+ ],
+ "(يبدأ خلال {0})": [
+  "(starts in {0})",
+  "(startet in {0})"
+ ],
+ "الوحدة {0} · ✓ {1}": [
+  "Unit {0} · ✓ {1}",
+  "Einheit {0} · ✓ {1}"
+ ],
+ "المرحلة {0} · سؤال {1} من {2}": [
+  "Stage {0} · question {1} of {2}",
+  "Stufe {0} · Frage {1} von {2}"
+ ],
+ "الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية": [
+  "Auto-advance: a right answer takes you to the next question, and after each step of the path the next one starts",
+  "Automatisch weiter: Eine richtige Antwort führt zur nächsten Frage, und nach jedem Schritt des Lernpfads startet der nächste"
  ]
 }

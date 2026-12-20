@@ -61,6 +61,10 @@ function completeStep(unitId,step,score){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
   if(first){D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
+  /* unit session: a step started from the path leads straight to the unit's next step */
+  if(CTX.flow===unitId&&CTX.step===step){const nx=p.order.find(s=>!u.done[s]&&canRun(p,u,s));
+    if(nx)setTimeout(()=>D.flowBar({title:`الوحدة ${u.i+1} · ✓ ${STEP_AR[step]}`,steps:p.order.map(s=>({done:!!u.done[s],cur:s===nx})),nextT:STEP_AR[nx],
+      go:()=>launch(unitId,nx),secs:step==='write'?0:step==='chat'?8:5}),step==='lesson'?0:600)}
 }
 D.completeStep=completeStep;D.loadPath=loadPath;
 
@@ -96,13 +100,16 @@ function pathShow(){
 D.pathShow=pathShow;D.on(()=>{if(!$('#v-path').hidden&&!$('#p-area').dataset.busy)renderUnitsOnly()});
 function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();delete a.dataset.keep}
 
+/* without a Gemini key only the steps with shipped content can start (the same rule as in launch) */
+function canRun(p,u,step){if(S.key)return true;const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);if(!C)return false;
+  return step==='lesson'||step==='test'||(step==='listen'&&!!C.listen&&!!D.skillsOpenShared)||(step==='write'&&!!C.write)||(step==='read'&&!!(D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]))}
 function launch(unitId,step){
   const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
   /* the unit's own reading text (js/bank-*.js) and the course writing task: no request to write them */
   const ur=step==='read'&&C&&D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]||null,cw=step==='write'&&C&&C.write||null;
   if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!S.key){toast(D.failMsg({code:'no_key'}));return}
-  CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;
+  CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;CTX.flow=u.id;D.flowBarClose&&D.flowBarClose();
   if(ur){D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
   if(cw){D.show('skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
   if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
@@ -291,7 +298,9 @@ Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
           putPath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
-          area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
+          area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
+            /* straight into the next unit's first step; at the end of the level, back to the path */
+            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}})));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
       },{level:p.level,hints:false}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
@@ -347,10 +356,19 @@ async function startPlacement(){
     grade=null;let items;try{items=await stageItems(st.L,st.used)}catch(e){stopTimer();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
     if(tEnd&&!tInt)return; // time ran out while the questions were loading
     const sel=items.map(()=>null);
-    box.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
-    items.forEach((x,i)=>{const q=h('div',{class:'q'},h('p',{class:'qt',text:`${i+1}.`}),x.q_ar?h('p',{class:'why',text:x.q_ar}):null,x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'));
-      const ob=h('div',{class:'opts2'});x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de',text:o,onclick:()=>{sel[i]=j;[...ob.children].forEach((c,k)=>c.classList.toggle('sel',k===j))}})));
-      q.append(ob,h('button',{class:'mini',type:'button',text:'لا أعرف',style:'margin-top:6px',onclick:()=>{sel[i]=-1;[...ob.children].forEach(c=>c.classList.remove('sel'));toast('لا بأس')}}));box.append(q)});
+    /* one question on the screen: a tap answers it and the next one comes (no «التالي»); no right/wrong shown during the test */
+    let qi=0;
+    const show=()=>{
+      if(qi>=items.length){grade&&grade(false);return}
+      const x=items[qi],i=qi;
+      const ob=h('div',{class:'opts2'});
+      const pickAns=j=>{if(sel[i]!=null||qi!==i)return;sel[i]=j;if(j>=0)ob.children[j].classList.add('sel');for(const c of ob.children)c.disabled=true;
+        setTimeout(()=>{if(!box.isConnected||qi!==i)return;qi++;show()},D.autoOn()?350:0)};
+      x.options.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt de',text:o,onclick:()=>pickAns(j)})));
+      box.replaceChildren(h('div',{class:'steps'},items.map((_,k)=>h('i',{class:k<qi?'ok':k===qi?'cur':''}))),h('p',{class:'why',text:`المرحلة ${st.n} · سؤال ${qi+1} من ${items.length}`}),
+        h('div',{class:'q'},x.q_ar?h('p',{class:'why',text:x.q_ar}):null,x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'),ob,
+          h('button',{class:'mini',type:'button',text:'لا أعرف',style:'margin-top:10px',onclick:()=>pickAns(-1)})));
+    };
     grade=timeUp=>{
       if(timeUp)sel.forEach((x,i)=>{if(x==null)sel[i]=-1});
       else if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أو اختاري «لا أعرف»');return}
@@ -363,7 +381,7 @@ async function startPlacement(){
       if(!lowerPassed&&i>0&&st.n<6){st.L=LV[i-1];return stage()}
       return done();
     };
-    box.append(h('button',{class:'btn',type:'button',text:'التالي',onclick:()=>grade&&grade(false)}));
+    show();
     box.scrollIntoView({block:'start'});
   }
   function done(){

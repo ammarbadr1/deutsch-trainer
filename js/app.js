@@ -29,6 +29,7 @@ const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
   if(curView&&curView!==v){
+    if(opt.user&&D.flowBarClose)D.flowBarClose(); // she went elsewhere: no step starts behind her back
     if(opt.user||hubOf(curView)===hubOf(v))back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
     if(ACT[curView])ACT[curView].y=window.scrollY;
   }
@@ -170,6 +171,7 @@ function renderOnb(){
     const m=x.gender!=='f';
     /* two questions only: the address form and one name (in either script); the other spelling is asked later, when it is needed */
     const nameIn=h('input',{type:'text',id:'o-name1',value:(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'',placeholder:m?'سامر / Samer':'سلمى / Salma',dir:'auto','data-noi18n':'',autocomplete:'given-name',
+      onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();$('#onb-next').click()}},
       oninput:e=>{const v=e.target.value.trim(),o=onb.orig||(onb.orig={name:x.name,nameLat:x.nameLat});if(D.isArabicName(v)){x.name=v;x.nameLat=o.nameLat&&o.nameLat!==o.name?o.nameLat:''}else{x.nameLat=v;x.name=D.isArabicName(o.name)?o.name:''}}});
     body.append(h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:4px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(x.gender===v),onclick:()=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}},h('b',{text:t}),h('span',{text:d,'data-nog':''})))),
@@ -555,8 +557,13 @@ function renderQ(){
     q.res.push(!!v.correct);form.hidden=true;
     const bb=v.correct&&v.better_de?D.betterBox([{original:ans,suggestion:v.better_de,why_ar:v.better_why_ar}]):null;
     out.replaceChildren(h('div',{class:'verdict '+(v.correct?'ok':'no')},h('h4',{text:v.correct?'صحيح!':'ليس تماماً'}),h('p',{class:'why',text:v.feedback_ar||'',style:'margin:0 0 6px;color:inherit'}),de('div',v.model_answer||it.answer_de,'gap'),bb,
-      h('div',{class:'acts'},D.sayBtn(v.model_answer||it.answer_de),h('button',{class:'btn',type:'button',text:q.i+1<q.items.length?'التالي':'النتيجة',onclick:()=>{q.i++;renderQ()}}))));
+      h('div',{class:'acts'},D.sayBtn(v.model_answer||it.answer_de))));
     steps.children[q.i].className=v.correct?'ok':'no';
+    /* right: on by itself (a better wording to read keeps a button); wrong: she types the right answer, then on */
+    const lbl=q.i+1<q.items.length?'التالي':'النتيجة',model=v.model_answer||it.answer_de;
+    const on=(d=900)=>D.autoNext(out,()=>{q.i++;renderQ()},{delay:d,label:lbl});
+    if(v.correct){if(bb)out.append(h('button',{class:'btn autonext',type:'button',text:lbl,onclick:()=>{q.i++;renderQ()}}));else on(1200)}
+    else D.fixTyped(out.lastElementChild,a=>D.sameAnswer(a,model)||D.sameAnswer(a,it.answer_de),()=>on(700));
   });
   box.append(h('div',{class:'quiz'},steps,h('p',{class:'why',text:`تمرين ${q.i+1} من ${q.items.length}`}),h('p',{class:'task',text:it.task_ar}),it.prompt_de?de('p',it.prompt_de,'gap'):null,form,out));inp.focus();
 }
@@ -991,6 +998,8 @@ $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value})
 /* «سرعة التحدث»: one speed for coach, texts, stories and listening; the listening bar changes the same value */
 D.syncRate=()=>{const r=String(D.speakRate()),s=$('#rate');if(s)s.value=[...s.options].some(o=>o.value===r)?r:'1'};D.syncRate();
 $('#rate').addEventListener('change',()=>D.savePrefs({rate:+$('#rate').value}));
+/* «الانتقال التلقائي» (js/flow.js): on unless she turned it off */
+$('#autoNext').checked=S.prefs.autoNext!==false;$('#autoNext').addEventListener('change',e=>{D.savePrefs({autoNext:e.target.checked});if(!e.target.checked&&D.flowBarClose)D.flowBarClose()});
 $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}

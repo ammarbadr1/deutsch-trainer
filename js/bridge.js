@@ -45,9 +45,12 @@ function mcRun(box,items,{onDone,mode}){
     const ex=h('div');
     const card=h('div',{class:'q'},h('p',{class:'why',style:'margin:0',text:`${i+1} / ${items.length}`}),q.instr||null,q.qLang==='de'?de('p',q.q,'qt'):h('p',{class:'qt',text:q.q}),
       h('div',{class:'opts2'},opts.map(o=>{const b=h('button',{type:'button',class:'opt'+(o.lang==='de'?' de':''),lang:o.lang==='de'?'de':null,dir:o.lang==='de'?'ltr':null,text:o.t,onclick:()=>{if(done)return;done=true;const right=o.k===q.ans;if(right)ok++;
-        b.classList.add(right?'right':'wrong');if(!right)[...b.parentNode.children].forEach((c,j)=>{if(opts[j].k===q.ans)c.classList.add('right')});
+        b.classList.add(right?'right':'wrong');const rb=[...b.parentNode.children].find((c,j)=>opts[j].k===q.ans);
         mode&&D.thinkLog(right,false,mode);
-        ex.append(q.why?h('p',{class:'ex',text:(right?'✓ ':'✗ ')+q.why}):null,q.say?h('div',{class:'acts'},D.sayBtn(q.say)):null,h('button',{class:'btn',type:'button',text:i+1<items.length?'التالي':'النتيجة',onclick:()=>{i++;step()}}));
+        ex.append(q.why?h('p',{class:'ex',text:(right?'✓ ':'✗ ')+q.why}):null,q.say?h('div',{class:'acts'},D.sayBtn(q.say)):null);
+        /* right: on by itself (longer when there is an explanation to read); wrong: she taps the right one, then on */
+        const on=d=>D.autoNext(card,()=>{i++;step()},{delay:d,label:i+1<items.length?'التالي':'النتيجة'});
+        if(right)on(q.why?2200:900);else D.fixChoice(b.parentNode,rb,()=>on(q.why?1800:700));
       }});return b})),ex);
     box.replaceChildren(card);
   };
@@ -244,7 +247,9 @@ async function defineMode(){
     const check=()=>{if(done)return;const a=bare(inp.value),w=bare(x.word);if(!a)return;const right=a===w||(w.length>5&&lev(a,w)<=1);
       if(!right&&hints<3){fb.replaceChildren(h('p',{class:'ex',text:'ليست هي. جرّبي مرة أخرى أو اطلبي تلميحاً.'}));return}
       done=true;if(right)ok++;D.thinkLog(right,help,'define');D.memUsage&&right&&D.memUsage(x.word,[]);
-      fb.replaceChildren(h('div',{class:'fix'+(right?' good':'')},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.word),D.sayBtn(x.word),h('span',{class:'why',style:'margin:0',text:x.ar||''})),h('button',{class:'btn',type:'button',text:i+1<items.length?'التالي':'النتيجة',onclick:()=>{i++;step()}})))};
+      fb.replaceChildren(h('div',{class:'fix'+(right?' good':'')},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.word),D.sayBtn(x.word),h('span',{class:'why',style:'margin:0',text:x.ar||''}))));
+      const on=d=>D.autoNext(fb,()=>{i++;step()},{delay:d,label:i+1<items.length?'التالي':'النتيجة'});
+      if(right)on(1200);else{inp.disabled=true;D.fixTyped(fb.lastElementChild,v=>bare(v)===bare(x.word),()=>on(700))}};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
     const hint=h('button',{class:'mini',type:'button',text:'تلميح',onclick:()=>{hints++;
       if(hints===1&&x.gap_de)hintBox.append(de('p',x.gap_de,'why'));

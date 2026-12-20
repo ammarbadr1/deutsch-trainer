@@ -89,8 +89,10 @@ function quiz(box,n,items,render){
     if(i>=items.length){const sc=Math.round(ok/items.length*100);saveEx(n,sc);
       box.replaceChildren(h('p',{class:'abc-res',text:`${ok} من ${items.length} صحيحة`}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:()=>quiz(box,n,shuffle(items),render)})));return}
     const q=h('div',{class:'abc-q'});box.replaceChildren(h('p',{class:'why',text:`${i+1} / ${items.length}`}),q);
-    render(q,items[i],right=>{if(right)ok++;q.append(h('p',{class:right?'ok':'bad',text:right?'صحيح':'ليس تماماً'}),
-      h('button',{class:'btn abc-next',type:'button',text:i+1<items.length?'التالي':'النتيجة',onclick:()=>{i++;step()}}))});
+    /* right: on by itself; wrong: fix(then) has her give the right answer first, then on */
+    render(q,items[i],(right,fix)=>{if(right)ok++;q.append(h('p',{class:right?'ok':'bad',text:right?'صحيح':'ليس تماماً'}));
+      const on=()=>D.autoNext(q,()=>{i++;step()},{delay:right?900:700,label:i+1<items.length?'التالي':'النتيجة'});
+      if(right||!fix)on();else fix(on)});
   };
   step();
 }
@@ -99,19 +101,19 @@ function ex1(box){ // hear a letter name → choose the letter
   quiz(box,1,items,(q,it,done)=>{let answered=false;
     q.append(h('p',{text:'اسمعي اسم الحرف واختاريه:'}),h('button',{class:'mini abc-play',type:'button',text:'استمعي للحرف',onclick:()=>sayL(it.x)}),
       h('div',{class:'abc-opts'},it.opts.map(l=>h('button',{class:'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===it.x.l;ev.currentTarget.classList.add(r?'right':'wrong');
-        if(!r)[...q.querySelectorAll('.opt')].find(o=>o.textContent===it.x.l).classList.add('right');done(r)}}))));
+        const rb=[...q.querySelectorAll('.opt')].find(o=>o.textContent===it.x.l);if(!r)rb.classList.add('right');done(r,then=>D.fixChoice(rb.parentNode,rb,then))}}))));
     sayL(it.x);
   });
 }
 function typed(q,prompt,get,check,show,done){
   const inp=h('input',{type:'text',dir:'ltr',lang:'de',autocomplete:'off',autocapitalize:'characters',spellcheck:'false'});
-  const b=h('button',{class:'btn abc-check',type:'button',text:'تحقّقي',onclick:()=>{if(b.disabled)return;const v=inp.value.trim();if(!v)return;b.disabled=true;inp.disabled=true;const r=check(v);if(!r)q.append(h('p',{class:'why'},h('span',{text:'الصحيح: '}),de('b',show())));done(r)}});
+  const b=h('button',{class:'btn abc-check',type:'button',text:'تحقّقي',onclick:()=>{if(b.disabled)return;const v=inp.value.trim();if(!v)return;b.disabled=true;inp.disabled=true;const r=check(v);if(!r)q.append(h('p',{class:'why'},h('span',{text:'الصحيح: '}),de('b',show())));done(r,then=>D.fixTyped(q.lastElementChild,check,then))}});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')b.click()});
   q.append(h('p',{text:prompt}),playBtn(get),inp,b);setTimeout(()=>inp.focus(),30);saySpelled(get());
 }
 function ex2(box){ // letter dictation: abbreviations she will meet
   quiz(box,2,shuffle(ABBR).slice(0,5),(q,a,done)=>typed(q,'اسمعي الحروف واكتبيها:',()=>a[0],v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],
-    ()=>a[0]+' — '+(arUI()?a[1]:a[2]),r=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r)}));
+    ()=>a[0]+' — '+(arUI()?a[1]:a[2]),(r,fix)=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r,fix&&(then=>D.fixTyped(q.lastElementChild,v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],then)))}));
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
   const nm=D.nameLat&&D.nameLat();

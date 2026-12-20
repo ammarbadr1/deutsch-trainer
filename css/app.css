@@ -734,3 +734,26 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 @keyframes pillIn{from{opacity:0;pointer-events:none}99%{pointer-events:none}to{opacity:1}}
 /* German on the left, Arabic on the right: an inline German line above a block (its translation) gets its own left-aligned line */
 :is(b,span,strong).de:has(+ :is(div,p,.gt-ar)){display:block}
+/* flow.js: going on without «التالي» */
+.opt.right{border-color:var(--ok)!important;background:var(--okbg)!important}
+.opt.wrong{border-color:var(--red)!important;background:var(--nobg)!important}
+.opt.fixme{animation:pulse-ok 1.4s ease-in-out infinite}
+@keyframes pulse-ok{50%{box-shadow:0 0 0 6px light-dark(#1f7a4d33,#6fd59a33)}}
+.fixhint{margin:8px 0 4px;font-weight:700;color:var(--ink)}
+.fixrow.good input{border-color:var(--ok);background:var(--okbg)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn.autonext{display:block;width:100%;margin-top:10px}
+.flowbar{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));margin-inline:auto;max-width:520px;padding:12px 14px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px #0003;z-index:31;overflow:hidden}
+.flowbar .fb-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.flowbar .fb-x{min-height:32px;padding:0 10px}
+.flowbar .fb-dots{display:flex;gap:6px;margin:8px 0}
+.flowbar .fb-dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.flowbar .fb-dots i.ok{background:var(--ok)}.flowbar .fb-dots i.cur{background:var(--gold)}
+.flowbar .fb-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.flowbar .fb-left{color:var(--mut);font-size:14px}
+.flowbar .fb-ring{position:absolute;inset-inline-start:0;bottom:0;height:3px;width:100%;background:var(--gold);transform-origin:right;animation:fb-shrink linear forwards}
+[dir=ltr] .flowbar .fb-ring{transform-origin:left}
+@keyframes fb-shrink{to{transform:scaleX(0)}}
+@media (max-width:899px){.flowbar{bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.opt.fixme,.shake,.flowbar .fb-ring{animation:none}}

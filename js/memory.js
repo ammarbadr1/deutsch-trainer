@@ -134,9 +134,9 @@ function useAfterMiss(x,next){
     go.disabled=true;go.textContent='…';ta.disabled=true;
     let r=null,why='';
     if(S.key){try{r=await checkUse(x.de,txt)}catch(e){why=D.failMsg(e)}}else why='أضيفي مفتاح Gemini في الإعدادات ليتحقّق المدرّب من القواعد والمعنى أيضاً.';
-    if(!r){res.replaceChildren(h('div',{class:'verdict ok'},h('h4',{text:'استخدمتِ الكلمة ✓'}),h('p',{class:'why',style:'margin:0',text:'لم أتحقّق من القواعد والمعنى هذه المرة. '+why})));go.remove();acts.replaceChildren(h('button',{class:'btn',type:'button',text:'التالي',onclick:finish}));return}
+    if(!r){res.replaceChildren(h('div',{class:'verdict ok'},h('h4',{text:'استخدمتِ الكلمة ✓'}),h('p',{class:'why',style:'margin:0',text:'لم أتحقّق من القواعد والمعنى هذه المرة. '+why})));go.remove();acts.replaceChildren();D.autoNext(res,finish,{delay:2500});return}
     res.replaceChildren(h('div',{class:'verdict '+(r.ok?'ok':'no')},h('h4',{text:r.ok?'أحسنتِ! استخدمتِها بشكل صحيح':'ليس بعد'}),r.extra));
-    if(r.ok){go.remove();acts.replaceChildren(h('button',{class:'btn',type:'button',text:'التالي',onclick:finish}))}
+    if(r.ok){go.remove();acts.replaceChildren();D.autoNext(res,finish,{delay:2500})}
     else{ta.disabled=false;go.disabled=false;go.textContent='حاولي مرة أخرى'}}});
   acts.append(go,h('button',{class:'btn ghost',type:'button',text:'تخطّي',onclick:next}));
   const gc=D.gcls?D.gcls(x.de).trim():'';
@@ -158,21 +158,29 @@ function renderQ(){
   const card=h('div',{class:'fc'},h('div',{class:'kind',text:kind+' · '+(M(x).reps?'احتمال التذكّر الآن '+Math.round(R(M(x))*100)+'%':'جديدة')}));
   const fb=h('div');
   const done=(ok,g,extra,opt={})=>{
-    if(decided)return;decided={ok,g};const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
-    function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget))}
+    if(decided)return;decided={ok,g};let fire=null;
+    /* «كانت سهلة / صعبة» is the last word on this card: it goes on at once */
+    const adjRow=h('div',{class:'acts',style:'justify-content:center'},ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت سهلة',onclick:e=>{adj=1;mark(e)}}):null,ok&&!opt.noAdj?h('button',{class:'mini',type:'button',text:'كانت صعبة',onclick:e=>{adj=-1;mark(e)}}):null);
+    function mark(e){for(const b of adjRow.children)b.setAttribute('aria-pressed',String(b===e.currentTarget));if(fire&&D.autoOn())setTimeout(fire,250)}
     fb.replaceChildren(h('div',{class:'verdict '+(ok?'ok':'no')},h('h4',{text:ok?'صحيح!':'ليس بعد'}),extra||null,de('div',label(it),'back'),h('div',{class:'acts',style:'justify-content:center'},D.sayBtn(label(it)),it.k==='w'&&D.graphOpen?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(x.de)}):null,it.k==='w'&&D.wordHasSource&&D.wordHasSource(x)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(x)}):null,
         /* delete the word and go on without grading it */
         it.k==='w'&&D.deleteWord?h('button',{class:'mini del',type:'button',text:'حذف من كلماتي',onclick:()=>D.deleteWord(x.id,()=>{if(sess===s&&!S.words.has(x.id)){s.q.splice(s.i,1);renderQ()}})}):null)),adjRow,
-      h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'التالي',onclick:()=>{const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);
+      adjRow);
+    let went=false;
+    const advance=()=>{if(went||sess!==s)return;went=true;const gg=Math.max(1,Math.min(4,g+(ok?adj:0)));const n=grade(M(x),gg);
         if(it.k==='w')n.miss=ok?0:(M(x).miss||0)+1;
         save(it,n);s.log.push({w:label(it),ok,next:dueAt(n)});if(ok)s.ok++;s.i++;
-        if(it.k==='w'&&n.miss>=2)useAfterMiss(x,renderQ);else renderQ()}}));
+        if(it.k==='w'&&n.miss>=2)useAfterMiss(x,renderQ);else renderQ()};
+    /* right: on by itself; wrong: she gives the right answer first (opt.fix), then on; a self-rated miss just goes on */
+    const on=d=>{fire=D.autoNext(fb,advance,{delay:d})};
+    if(ok)on(opt.long?2600:opt.noAdj?1000:1800);else if(opt.fix)opt.fix(()=>on(800));
+    else if(opt.long)fb.append(h('button',{class:'btn autonext',type:'button',text:'متابعة',onclick:advance}));else on(1800);
   };
   const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};
   if(it.mode==='mc'){
     card.append(de('div',x.de,'front'),h('p',{class:'why',text:'ما معناها؟'}));
     const pool=D.shuffle([...S.words.values()].filter(w=>w.id!==x.id&&w.ar).map(w=>w.ar)).slice(0,3);
-    const opts=D.shuffle([x.ar,...pool]);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o,onclick:e=>{for(const b of ob.children){b.disabled=true;if(b.textContent===x.ar)b.classList.add('right')}const ok=o===x.ar;if(!ok)e.currentTarget.classList.add('wrong');done(ok,ok?timedGrade():1)}})));
+    const opts=D.shuffle([x.ar,...pool]);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o,onclick:e=>{for(const b of ob.children){b.disabled=true;if(b.textContent===x.ar)b.classList.add('right')}const ok=o===x.ar;if(!ok)e.currentTarget.classList.add('wrong');const rb=[...ob.children].find(b=>b.textContent===x.ar);done(ok,ok?timedGrade():1,null,{fix:then=>D.fixChoice(ob,rb,then)})}})));
     card.append(h('div',{class:'q',style:'border:0;padding:0;text-align:start'},ob));
   }
   if(it.mode==='flash'){
@@ -199,7 +207,7 @@ function renderQ(){
     const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});
     const check=()=>{const a=norm(inp.value),t=norm(label(it)),t2=t.replace(/^(der|die|das) /,'');const ok=a===t||(it.k==='w'&&a===t2&&!/^(der|die|das) /.test(t))||(it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t2);inp.disabled=true;
       const art=it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t&&/^(der|die|das) /.test(t);
-      done(ok,ok?timedGrade():(art?2:1),art&&!ok?h('p',{class:'why',text:'الكلمة صحيحة لكن الأداة (der/die/das) خاطئة.'}):null)};
+      done(ok,ok?timedGrade():(art?2:1),art&&!ok?h('p',{class:'why',text:'الكلمة صحيحة لكن الأداة (der/die/das) خاطئة.'}):null,{fix:then=>D.fixTyped(fb.lastElementChild,v=>norm(v)===norm(label(it)),then)})};
     const form=h('form',{class:'answer',onsubmit:e=>{e.preventDefault();if(inp.value.trim())check()}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'}));
     card.append(form);setTimeout(()=>inp.focus(),50);
   }
@@ -207,7 +215,7 @@ function renderQ(){
     const full=String(it.cloze.sentence_de).replace(/_{2,}/,it.cloze.answer);const czAr=h('p',{class:'why',text:D.trFix?D.trFix(full,it.cloze.ar||''):(it.cloze.ar||'')});
     card.append(de('div',it.cloze.sentence_de,'gap'),czAr,it.cloze.ar&&D.transBtn?D.transBtn(()=>({de:full,ar:czAr.textContent}),nu=>{czAr.textContent=nu}):null,h('p',{class:'why',text:'الكلمة المطلوبة: '+(x.ar||'')}));
     const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الكلمة الناقصة'});
-    card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}))}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
+    card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}),{fix:then=>D.fixTyped(fb.lastElementChild,v=>norm(v)===norm(it.cloze.answer)||norm(v)===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,'')),then)})}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
     setTimeout(()=>inp.focus(),50);
   }
   if(it.mode==='use'){
@@ -216,7 +224,7 @@ function renderQ(){
     const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false',autocomplete:'off','aria-label':'جملتكِ'});
     const btn=h('button',{class:'btn',type:'button',text:'قيّمي جملتي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<3){toast('اكتبي جملة كاملة');return}btn.disabled=true;btn.textContent='…';
       try{const{ok,g,extra}=await checkUse(target,txt);
-        ta.disabled=true;btn.remove();done(ok,g,extra);
+        ta.disabled=true;btn.remove();done(ok,g,extra,{long:true});
       }catch(e){btn.disabled=false;btn.textContent='قيّمي جملتي';toast(D.failMsg(e))}}});
     card.append(ta,btn);
   }

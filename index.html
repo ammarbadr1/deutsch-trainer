@@ -333,6 +333,7 @@
       <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
       <label class="f">هدف اليوم (عدد الجمل)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
     </div>
+    <label class="acts" style="align-items:center;margin:12px 0 0"><input type="checkbox" id="autoNext" checked> <span>الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية</span></label>
   </div>
   <details class="adv">
     <summary>إعدادات متقدّمة <span class="hint">النماذج، مصدر المعجم، مكتبة المجتمع</span></summary>
@@ -393,6 +394,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="js/core.js"></script>
+<script src="js/flow.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/gender.js"></script>
 <script src="js/shared.js"></script>

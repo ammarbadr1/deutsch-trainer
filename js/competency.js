@@ -164,7 +164,7 @@ Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","o
       if(prev&&cur){st.ok+=ok-cur.ok;st.tot+=n-cur.n;cur={ok,n};return}
       cur={ok,n};st.secs+=(Date.now()-t0)/1000;st.ok+=ok;st.tot+=n;const i=LV.indexOf(st.L);
       if(dim==='listen')box2.append(h('details',{},h('summary',{text:'النص المسموع'}),h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?l.speaker+': ':'',l.de)))));
-      const next=h('button',{class:'btn',type:'button',text:'التالي'});box2.append(next);
+      const next=h('button',{class:'btn',type:'button',text:'متابعة'});box2.append(next);
       next.addEventListener('click',()=>{const {ok,n}=cur;
         if(n>=2&&ok===n){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<4){st.L=LV[i+1];return stage()}return done()}
         if(ok>=Math.ceil(n/2)&&ok>0){st.res[st.L]='part';return done()}
