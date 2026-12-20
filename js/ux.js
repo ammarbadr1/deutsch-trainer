@@ -119,6 +119,28 @@ for(const id of['level','l-level','s-level'])levelLine($('#'+id));
 D.on(()=>{for(const f of lvLines)f()});
 D.levelLinesSync=()=>{for(const f of lvLines)f()};
 
+
+/* ---------- a lesson is a screen of its own: header with ✕, the lesson title and how far she is (sections seen / all) ---------- */
+D.focusOn=(area,{kicker='',title='',close=null}={})=>{
+  const old=area.querySelector(':scope > .focus-head');if(old)old.remove();
+  const secs=()=>[...area.querySelectorAll('details.lsec')];
+  const bar=h('div',{class:'fh-bar','aria-hidden':'true'}),cnt=h('small',{class:'fh-n'});
+  const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
+  const x=h('button',{class:'fh-x',type:'button','aria-label':'إغلاق الدرس',title:'إغلاق الدرس',text:'✕',onclick:()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})}});
+  const head=h('div',{class:'focus-head'},x,t,cnt,bar);
+  area.prepend(head);
+  const upd=()=>{const s=secs();let cur=-1;s.forEach((d,i)=>{if(d.open){d.dataset.seen='1';cur=i}});
+    const seenN=s.filter(d=>d.dataset.seen).length;cnt.textContent=seenN+' / '+s.length;
+    bar.replaceChildren(...s.map((d,i)=>h('i',{class:i===cur?'cur':d.dataset.seen?'on':''})))};
+  area.addEventListener('toggle',upd,true);upd();
+  const set=()=>{if(head.isConnected&&!head.closest('[hidden]'))document.body.dataset.focus='lesson';else delete document.body.dataset.focus};
+  const mo=new MutationObserver(()=>{if(!head.isConnected)off()});mo.observe(area,{childList:true});
+  const mv=new MutationObserver(()=>requestAnimationFrame(set));mv.observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  function off(){delete document.body.dataset.focus;mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
+  set();D.applyGender&&D.applyGender();
+  requestAnimationFrame(()=>{window.scrollTo({top:0});t.focus({preventScroll:true})});
+};
+
 /* ---------- sheets and the keyboard: Escape closes, Tab stays inside, focus goes back to where she was ---------- */
 const openSheet=()=>[...document.querySelectorAll('.sheet:not([hidden])')].filter(s=>s.id!=='onb').pop();
 const opener=new WeakMap();

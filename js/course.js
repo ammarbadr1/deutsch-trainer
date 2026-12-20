@@ -61,7 +61,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'محادثة مكتوبة',onclick:()=>talk(L,key,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية',onclick:()=>talk(L,key,'live')})))):h('span'),
     sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
-  area.scrollIntoView({block:'start'});
+  if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null});else area.scrollIntoView({block:'start'});
 }
 function talk(L,id,mode){
   D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),`${L.talk.role_de} Wortschatz und Redemittel aus der Lektion: ${(L.chunks||[]).map(x=>x.de).join(' | ')}. Grammatik der Lektion: ${L.grammar}. ${L.talk.focus_de||''}`];

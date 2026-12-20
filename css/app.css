@@ -812,3 +812,13 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 @media (prefers-reduced-motion:reduce){.tour-ring{transition:none}}
 @media (max-width:420px){.band .gear{height:40px}.band .gear:not(.dictbtn){width:40px}.band .hbtns{gap:6px}.band h1{font-size:23px;white-space:nowrap}}
 @media (max-width:380px){.band h1{font-size:20px}}
+/* a lesson as a screen of its own (ux.js D.focusOn) */
+body[data-focus] .band,body[data-focus] .bnav,body[data-focus] .tabs,body[data-focus] #p-head,body[data-focus] #p-units,body[data-focus] #gr-head,body[data-focus] #gr-list,body[data-focus] #backpill{display:none!important}
+.focus-head{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 0 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.focus-head .fh-x{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px;font-weight:700}
+.focus-head .fh-t{display:flex;flex-direction:column;line-height:1.35;outline-offset:4px}
+.focus-head .fh-t small{color:var(--mut);font-size:13px}.focus-head .fh-t b{font-size:17px}
+.focus-head .fh-n{font-weight:700;color:var(--mut);direction:ltr}
+.focus-head .fh-bar{grid-column:1/-1;display:flex;gap:3px}
+.focus-head .fh-bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.focus-head .fh-bar i.on{background:var(--ink)}.focus-head .fh-bar i.cur{background:var(--gold)}
