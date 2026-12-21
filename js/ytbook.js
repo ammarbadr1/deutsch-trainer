@@ -175,7 +175,12 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
       h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
       D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',S:raw?raw.S:S,untimed:!!(raw&&raw.untimed),inLib:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
-      toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn));
+      toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn,drumSel()));
+  /* «كمية النص» here too (Ammar, 2026-12-21), the same setting as in Settings; the drum re-centres at once */
+  function drumSel(){if(!D.drumSet)return null;const N=['أقل','عادية','أكثر','أكثر بكثير'];
+    const sel=h('select',{onchange:()=>{D.drumSet(sel.value);requestAnimationFrame(()=>spin(view<0?0:view,false))}},D.DRK.map((k,i)=>h('option',{value:String(k),text:N[i]})));sel.value=String(D.drumK());
+    queueMicrotask(()=>more.addEventListener('toggle',()=>{if(more.open)sel.value=String(D.drumK())}));
+    return h('label',{class:'ytb-drk'},h('span',{text:'كمية النص'}),sel)}
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),

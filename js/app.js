@@ -1080,7 +1080,9 @@ $('#autoNext').checked=S.prefs.autoNext!==false;$('#autoNext').addEventListener(
 /* «كمية النص على الأسطوانة» (كتاب يوتيوب): scales the drum's height and how many sentences it shows; 1.2 = default */
 const DRK=[1,1.2,1.45,1.75];D.drumK=()=>DRK.includes(+S.prefs.drumSize)?+S.prefs.drumSize:1.2;
 const drkApply=()=>document.documentElement.style.setProperty('--drk',D.drumK());drkApply();
-$('#drumSize').value=String(D.drumK());$('#drumSize').addEventListener('change',e=>{D.savePrefs({drumSize:+e.target.value});drkApply()});
+/* D.drumSet: also used by the «⋯» menu of the YouTube book, so both selects stay in step */
+D.drumSet=k=>{D.savePrefs({drumSize:+k});drkApply();$('#drumSize').value=String(D.drumK())};D.DRK=DRK;
+$('#drumSize').value=String(D.drumK());$('#drumSize').addEventListener('change',e=>D.drumSet(e.target.value));
 $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
