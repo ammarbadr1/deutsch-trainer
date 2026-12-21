@@ -62,19 +62,7 @@
 
 <!-- ================= TODAY ================= -->
 <section id="v-today">
-  <p class="hello" id="t-hello"></p>
   <div class="next2" id="t-next"></div>
-  <div class="hero">
-    <div class="streak">
-      <b id="t-streak">0</b>
-      <span id="t-streak-l">يوم تدريب متتالٍ</span>
-    </div>
-    <div class="goal">
-      <p class="goal-t" id="t-goal-t">هدف اليوم: 10 جمل</p>
-      <div class="bar"><i id="t-goal-bar" style="width:0"></i></div>
-      <p class="goal-s" id="t-goal-s">0 من 10</p>
-    </div>
-  </div>
   <p class="tip" id="t-tip"></p>
   <h2 class="h2" id="t-chal-h">تحديات اليوم</h2>
   <div class="chal" id="t-chal"></div>
@@ -82,9 +70,9 @@
     <button class="tile" data-go="review-cards"><b id="t-due">0</b><span>بطاقات للمراجعة اليوم</span></button>
     <button class="tile" data-go="book-mistakes"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
     <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
-    <div class="tile" id="t-mins-t"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
   </div>
   <details class="plan" id="t-plan" hidden></details>
+  <p class="hello" id="t-hello"></p>
 </section>
 
 <!-- ================= PATH ================= -->
@@ -351,7 +339,7 @@
     <div class="grid2">
       <label class="f">الصوت الألماني للقراءة<select id="voice"><option value="">تلقائي</option></select></label>
       <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
-      <label class="f">هدف اليوم (عدد الجمل)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+      <label class="f">هدف اليوم (دقائق)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
       <label class="f">كمية النص على أسطوانة «كتاب يوتيوب»<select id="drumSize"><option value="1">أقل</option><option value="1.2">عادية</option><option value="1.45">أكثر</option><option value="1.75">أكثر بكثير</option></select></label>
     </div>
     <label class="acts" style="align-items:center;margin:12px 0 0"><input type="checkbox" id="autoNext" checked> <span>الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية</span></label>

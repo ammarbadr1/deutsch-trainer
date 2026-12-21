@@ -84,8 +84,8 @@ function planCard(){
     h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'خصّصي الآن',onclick:()=>{card.remove();D.openOnboarding('plan')}}),
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_plan_snooze',Date.now()+7*DAY);card.remove()}})));
-  const hero=$('#v-today .hero');if(!hero)return false;
-  hero.insertAdjacentElement('afterend',card);D.applyGender&&D.applyGender();return true;
+  if(!D.todaySlot||!$('#t-next'))return false;
+  D.todaySlot(card);D.applyGender&&D.applyGender();return true;
 }
 D.todayCard=()=>{for(const id of['backupCard','planCard']){const o=$('#'+id);if(o)o.remove()}
   if(backupDue())return D.backupCard();
@@ -101,8 +101,8 @@ D.backupCard=()=>{
     h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'تنزيل نسخة',onclick:()=>doExport(()=>card.remove())}),
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_backup_snooze',Date.now()+7*DAY);card.remove()}})));
-  const hero=$('#v-today .hero');if(!hero)return false;
-  hero.insertAdjacentElement('afterend',card);D.applyGender&&D.applyGender();return true;
+  if(!D.todaySlot||!$('#t-next'))return false;
+  D.todaySlot(card);D.applyGender&&D.applyGender();return true;
 };
 /* «اليوم» was drawn before this file loaded */
 if(!$('#v-today').hidden)D.todayCard();

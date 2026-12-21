@@ -123,13 +123,22 @@ const deleteWord=(id,after)=>{
 const openMistakes=()=>[...S.mistakes.values()].filter(m=>!m.mastered).sort((a,b)=>(b.count-a.count)||(a.streak-b.streak)||(b.last-a.last));
 
 /* ---------- activity, xp, badges ---------- */
-let lastTick=0;
 function act(field,n=1){
   const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0,listen:0,read:0,write:0,exam:0,live:0});
   d[field]=(d[field]||0)+n;
-  const now=Date.now();if(field!=='mins'&&now-lastTick<180000)d.mins+=(now-lastTick)/60000;lastTick=now;
   store.set('dt_days_v1',S.days);emit();
 }
+/* minutes of practice (the daily goal, Ammar 2026-12-21): every 15 s the app is in sight on a learning screen and she
+   touched it in the last 90 s, or a video or read-aloud is playing. Calls add their own length (live.js), and
+   «اليوم», «تقدّمي» and the settings do not count. Saved quietly: «اليوم» reads it when it is drawn. */
+{let lastIn=Date.now();const mark=()=>{lastIn=Date.now()};
+  for(const e of['pointerdown','keydown','wheel','touchstart','scroll'])addEventListener(e,mark,{passive:true,capture:true});
+  const SKIP=new Set(['v-today','v-progress','v-settings','v-live']);
+  setInterval(()=>{if(document.visibilityState!=='visible'||!S.profile)return;
+    const sec=document.querySelector('main section[id^="v-"]:not([hidden])');if(!sec||SKIP.has(sec.id))return;
+    const busy=window.DT&&window.DT.mediaBusy||(window.speechSynthesis&&speechSynthesis.speaking);
+    if(!busy&&Date.now()-lastIn>90000)return;
+    const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});d.mins=(d.mins||0)+.25;store.set('dt_days_v1',S.days)},15000)}
 const addMinutes=m=>{const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});d.mins=(d.mins||0)+m;store.set('dt_days_v1',S.days);emit()};
 const activeDay=d=>d&&((d.sent||0)+(d.cards||0)+(d.pron||0)+(d.listen||0)+(d.read||0)+(d.write||0)+(d.exam||0)+(d.live||0))>0;
 function streak(){let n=0,i=activeDay(S.days[today()])?0:1;while(activeDay(S.days[addDays(-i)])){n++;i++}return n}

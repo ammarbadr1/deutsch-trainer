@@ -2662,5 +2662,61 @@
  "كمية النص": [
   "Amount of text",
   "Textmenge"
+ ],
+ "هدف اليوم: {0} من {1}": [
+  "Today's goal: {0} of {1}",
+  "Tagesziel: {0} von {1}"
+ ],
+ "حقّقتِ هدف اليوم: {0}": [
+  "Today's goal reached: {0}",
+  "Tagesziel erreicht: {0}"
+ ],
+ "أكملتِ قبلها: {0}.": [
+  "Done before it: {0}.",
+  "Davor erledigt: {0}."
+ ],
+ "مساري · الوحدة {0} · الخطوة {1} من {2}": [
+  "My path · Unit {0} · Step {1} of {2}",
+  "Mein Pfad · Einheit {0} · Schritt {1} von {2}"
+ ],
+ "وصلتِ إلى {0}": [
+  "You got to {0}",
+  "Du warst bei {0}"
+ ],
+ "تابعي المشاهدة": [
+  "Keep watching",
+  "Weiterschauen"
+ ],
+ "تابعي": [
+  "Continue",
+  "Weiter"
+ ],
+ "أول يوم تدريب": [
+  "First day of practice",
+  "Erster Übungstag"
+ ],
+ "يومان متتاليان": [
+  "2 days in a row",
+  "2 Tage am Stück"
+ ],
+ "{0} أيام متتالية": [
+  "{0} days in a row",
+  "{0} Tage am Stück"
+ ],
+ "{0} يوماً متتالياً": [
+  "{0} days in a row",
+  "{0} Tage am Stück"
+ ],
+ "هدف اليوم (دقائق)": [
+  "Daily goal (minutes)",
+  "Tagesziel (Minuten)"
+ ],
+ "تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً. زر «ابدئي» يفتح التحدّي مباشرة.": [
+  "Today's challenges: small tasks that earn points. “Start” opens the challenge right away.",
+  "Heutige Challenges: kleine Aufgaben, die Punkte bringen. „Los“ öffnet die Challenge direkt."
+ ],
+ "كل يوم: {0} تدريب + مراجعة البطاقات المستحقّة.": [
+  "Every day: {0} of practice + reviewing the due cards.",
+  "Jeden Tag: {0} Übung + die fälligen Karten wiederholen."
  ]
 }

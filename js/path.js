@@ -69,7 +69,10 @@ D.pathNext=()=>{
   if(S.profile&&(D.P().level||'A2')==='A1'){const p0=loadPath(),fresh=!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length));
     if(fresh&&D.abcDone&&!D.abcDone())return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}};
     if(fresh&&!startDone())return{label:'البداية: الضمائر',go:()=>{D.show('path');openStart()}}}
-  const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);return s?{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,go:()=>{D.show('path');launch(u.id,s)}}:null};
+  const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);if(!s)return null;
+  /* where she is in the unit, and the step she finished last (the one before this) */
+  const k=p.order.indexOf(s),prev=p.order.slice(0,k).reverse().find(x=>u.done[x]);
+  return{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,title:`${STEP_AR[s]}: ${u.grammar[1]}`,where:`الوحدة ${u.i+1} · الخطوة ${k+1} من ${p.order.length}`,prev:prev?STEP_AR[prev]:'',go:()=>{D.show('path');launch(u.id,s)}}};
 
 function completeStep(unitId,step,score){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
@@ -476,26 +479,29 @@ const weekStart=(d=new Date())=>{const x=new Date(d);const k=(x.getDay()+6)%7;x.
 const daysOfWeek=()=>{const s=weekStart();return[...Array(7)].map((_,i)=>addDays(i,new Date(s+'T12:00')))};
 function seeded(n,seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1103515245+12345)>>>0;return x%n}}
 function weakSkill(){let best='listen',v=999;for(const k of['listen','read','write']){const a=D.skillAvg(k);const x=a==null?-1:a;if(x<v){v=x;best=k}}return best}
+/* each challenge opens its activity (Ammar, 2026-12-21: «زر عند كل تحدٍّ ينقلنا مباشرة إليه») */
+const goPath=()=>{const n=D.pathNext&&D.pathNext();n?n.go():D.show('path')};
+const goChat=()=>D.show('chat');
 function dailyChallenges(){
-  const t=today(),d=S.days[t]||{},goal=+D.P().goal||10,ws=weakSkill();
+  const t=today(),d=S.days[t]||{},ws=weakSkill();
   const sc=S.scores.filter(s=>s.date===t);
   const pool=[
-    {id:'cards',t:'راجعي 10 بطاقات',need:10,val:d.cards||0,xp:15},
-    {id:'skill',t:`تمرين ${SKILLS[ws]} بنتيجة 70% أو أكثر`,need:1,val:sc.filter(s=>s.skill===ws&&s.score>=70).length,xp:25},
-    {id:'pron',t:'تدرّبي على نطق 3 جمل',need:3,val:d.pron||0,xp:15},
-    {id:'good',t:'قولي 5 جمل صحيحة تماماً',need:5,val:d.good||0,xp:20},
-    {id:'path',t:'أكملي خطوة في مساركِ',need:1,val:d.path||0,xp:20},
-    {id:'live',t:'أجري مكالمة صوتية',need:1,val:d.live||0,xp:20}
+    {id:'cards',t:'راجعي 10 بطاقات',need:10,val:d.cards||0,xp:15,go:()=>D.show('review','cards')},
+    {id:'skill',t:`تمرين ${SKILLS[ws]} بنتيجة 70% أو أكثر`,need:1,val:sc.filter(s=>s.skill===ws&&s.score>=70).length,xp:25,go:()=>{D.show('skills');D.skillsShow&&D.skillsShow(ws)}},
+    {id:'pron',t:'تدرّبي على نطق 3 جمل',need:3,val:d.pron||0,xp:15,go:()=>D.show('pron')},
+    {id:'good',t:'قولي 5 جمل صحيحة تماماً',need:5,val:d.good||0,xp:20,go:goChat},
+    {id:'path',t:'أكملي خطوة في مساركِ',need:1,val:d.path||0,xp:20,go:goPath},
+    {id:'live',t:'أجري مكالمة صوتية',need:1,val:d.live||0,xp:20,go:()=>D.show('live')}
   ];
   const r=seeded(pool.length,t+(D.P().name||''));const pick=new Set();while(pick.size<2)pick.add(r());
-  return[{id:'sent',t:`تكلّمي ${D.n(goal,'jumla')}`,need:goal,val:d.sent||0,xp:20},...[...pick].map(i=>pool[i])].map(c=>({...c,key:'d:'+t+':'+c.id}));
+  return[{id:'sent',t:`تكلّمي ${D.n(10,'jumla')}`,need:10,val:d.sent||0,xp:20,go:goChat},...[...pick].map(i=>pool[i])].map(c=>({...c,key:'d:'+t+':'+c.id}));
 }
 function weeklyChallenges(){
   const ds=daysOfWeek(),wk=ds[0];const act=ds.filter(k=>{const d=S.days[k];return d&&((d.sent||0)+(d.cards||0)+(d.listen||0)+(d.read||0)+(d.write||0)+(d.path||0)+(d.live||0))>0}).length;
   const sc=S.scores.filter(s=>ds.includes(s.date));const skills=['listen','read','write'].filter(k=>sc.some(s=>s.skill===k)).length+(ds.some(k=>(S.days[k]||{}).sent>0)?1:0);
   const mastered=[...S.mistakes.values()].filter(m=>m.masteredAt&&ds.includes(today(new Date(m.masteredAt)))).length;
   const units=store.get('dt_units_log_v1',[]).filter(x=>ds.includes(x)).length;
-  return[{id:'days',t:'تدرّبي 5 أيام هذا الأسبوع',need:5,val:act,xp:100},{id:'skills',t:'تمرّني على المهارات الأربع',need:4,val:skills,xp:100},{id:'master',t:'أتقني 5 أخطاء',need:5,val:mastered,xp:100},{id:'unit',t:'أكملي وحدة من مساركِ',need:1,val:units,xp:100}].map(c=>({...c,key:'w:'+wk+':'+c.id}));
+  return[{id:'days',t:'تدرّبي 5 أيام هذا الأسبوع',need:5,val:act,xp:100},{id:'skills',t:'تمرّني على المهارات الأربع',need:4,val:skills,xp:100,go:()=>D.show('skills')},{id:'master',t:'أتقني 5 أخطاء',need:5,val:mastered,xp:100,go:()=>D.show('book','mistakes')},{id:'unit',t:'أكملي وحدة من مساركِ',need:1,val:units,xp:100,go:goPath}].map(c=>({...c,key:'w:'+wk+':'+c.id}));
 }
 function claim(list){
   const cl=store.get('dt_claimed_v1',{});let changed=false;
@@ -504,7 +510,7 @@ function claim(list){
 }
 D.renderChallenges=(el,which)=>{
   const list=which==='week'?weeklyChallenges():dailyChallenges();claim(list);
-  el.replaceChildren(...list.map(c=>{const done=c.val>=c.need;return h('div',{class:'ch'+(done?' done':'')},h('div',{class:'ic',text:done?'✓':''}),h('div',{},h('b',{text:c.t}),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,c.val/c.need*100)}%`}))),h('span',{class:'xpv',text:done?'تمّ':`${Math.min(c.val,c.need)}/${c.need} · +${c.xp}`}))}));
+  el.replaceChildren(...list.map(c=>{const done=c.val>=c.need;return h('div',{class:'ch'+(done?' done':'')},h('div',{class:'ic',text:done?'✓':''}),h('div',{},h('b',{text:c.t}),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,c.val/c.need*100)}%`}))),h('span',{class:'xpv',text:done?'تمّ':`${Math.min(c.val,c.need)}/${c.need} · +${c.xp}`}),!done&&c.go?h('button',{class:'mini ch-go',type:'button',text:'ابدئي',onclick:c.go}):null)}));
 };
 
 /* =================== progress tab =================== */
