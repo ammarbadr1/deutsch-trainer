@@ -1055,5 +1055,98 @@
   },
   "seconds": 55.4,
   "made": "2026-12-20T20:46:12.130Z"
+ },
+ "b2-1": {
+  "file": "audio/b2/b2-1-listen.mp3",
+  "text": "c408c185",
+  "key": "40204a890f9d981b334ff74503879945d9e753db",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Petrović": "Erinome",
+   "Herr Schulte": "Achird"
+  },
+  "seconds": 36.1,
+  "made": "2026-12-21T20:45:22.645Z"
+ },
+ "b2-2": {
+  "file": "audio/b2/b2-2-listen.mp3",
+  "text": "c6c33bd5",
+  "key": "ea07202c9e83168ba7e02c7aee49bd2bb615e341",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Radio": "Sadaltager"
+  },
+  "seconds": 35.9,
+  "made": "2026-12-21T20:45:55.338Z"
+ },
+ "b2-8": {
+  "file": "audio/b2/b2-8-listen.mp3",
+  "text": "719d1917",
+  "key": "34e72dab4939004c7be5f6ae296850f57c597d64",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Hausverwaltung": "Orus"
+  },
+  "seconds": 38.7,
+  "made": "2026-12-21T20:46:24.876Z"
+ },
+ "cp-b1-2": {
+  "file": "audio/b1/cp-b1-2-listen.mp3",
+  "text": "25daac42",
+  "key": "122d23e10a3c15ee9d3a74bd054e0f624493842e",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Nicole": "Gacrux",
+   "Daniel": "Alnilam"
+  },
+  "seconds": 42.1,
+  "made": "2026-12-21T20:44:14.225Z"
+ },
+ "cp-b1-3": {
+  "file": "audio/b1/cp-b1-3-listen.mp3",
+  "text": "d33e3e2b",
+  "key": "70453ef8a3d194957afa7311d74fedda57e14d28",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Herr Krüger": "Enceladus",
+   "Frau Petrović": "Erinome"
+  },
+  "seconds": 40.7,
+  "made": "2026-12-21T20:44:46.355Z"
+ },
+ "sb-b2-l1": {
+  "file": "audio/b2/sb-b2-l1-listen.mp3",
+  "text": "b0e227de",
+  "key": "d5348b1002a1c29afa835dc2f0840f4aca6e89bf",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Hartmann": "Despina",
+   "Herr Demir": "Enceladus"
+  },
+  "seconds": 52,
+  "made": "2026-12-21T20:47:12.573Z"
+ },
+ "sb-b2-l5": {
+  "file": "audio/b2/sb-b2-l5-listen.mp3",
+  "text": "7196e6d4",
+  "key": "4b30f4745825a8b7b8b2d2776925f0570d412285",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Herr Berger": "Sadaltager"
+  },
+  "seconds": 56.6,
+  "made": "2026-12-21T20:59:14.501Z"
+ },
+ "sb-b2-l7": {
+  "file": "audio/b2/sb-b2-l7-listen.mp3",
+  "text": "353bc244",
+  "key": "e56c16928a3b549ef7bfe46c7bda90b34e203f02",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Podcast": "Umbriel"
+  },
+  "seconds": 63.5,
+  "made": "2026-12-21T21:03:36.732Z"
  }
 }
