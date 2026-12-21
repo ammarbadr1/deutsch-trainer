@@ -282,5 +282,20 @@ async function open(){
   const st0=await draw();if(Object.entries(st0).some(([id,v])=>id.startsWith('abc-')&&v!=='site')){lvSel.value='abc';await draw()}
 }
 D.audioStudioMount=mount;D.audioStudioItems=items;
+/* one commit of text files to the site (used by «كتاب يوتيوب» to add a video to the ready library).
+   files: [{path, content (string) | update(old string|null) → string}] */
+D.ghToken=()=>store.get(GH_KEY,{}).token||'';
+D.ghCommit=async(files,message,token)=>{
+  const g=store.get(GH_KEY,{});token=token||g.token;if(!token)throw new Error('أضيفي رمز GitHub أولاً.');
+  const repo=g.repo||repoGuess();if(token!==g.token)store.set(GH_KEY,{...g,token,repo});
+  const ref=await gh(token,'GET',`repos/${repo}/git/ref/heads/main`);if(!ref)throw new Error('لم أجد الفرع main في '+repo);
+  const head=ref.object.sha,base=(await gh(token,'GET',`repos/${repo}/git/commits/${head}`)).tree.sha,tree=[];
+  for(const f of files){let c=f.content;
+    if(f.update){const cur=await gh(token,'GET',`repos/${repo}/contents/${f.path}?ref=main`);c=f.update(cur?new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\s/g,'')),x=>x.charCodeAt(0))):null)}
+    const b=await gh(token,'POST',`repos/${repo}/git/blobs`,{content:utf8b64(c),encoding:'base64'});tree.push({path:f.path,mode:'100644',type:'blob',sha:b.sha})}
+  const t=await gh(token,'POST',`repos/${repo}/git/trees`,{base_tree:base,tree});
+  const cm=await gh(token,'POST',`repos/${repo}/git/commits`,{message,tree:t.sha,parents:[head]});
+  await gh(token,'PATCH',`repos/${repo}/git/refs/heads/main`,{sha:cm.sha});return cm.sha;
+};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();

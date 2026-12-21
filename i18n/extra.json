@@ -2290,5 +2290,61 @@
  "النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.": [
   "The text has no timings: it is spread over the video, so the highlight may run slightly ahead of or behind the speech.",
   "Der Text hat keine Zeitangaben: Er ist über das Video verteilt, die Markierung kann etwas vor- oder nachlaufen."
+ ],
+ "أضيفي إلى المكتبة": [
+  "Add to library",
+  "Zur Bibliothek hinzufügen"
+ ],
+ "عنوان الفيديو": [
+  "Video title",
+  "Videotitel"
+ ],
+ "عن ماذا يتكلّم الفيديو؟ (اختياري)": [
+  "What is the video about? (optional)",
+  "Worum geht es im Video? (optional)"
+ ],
+ "وصف قصير": [
+  "Short description",
+  "Kurzbeschreibung"
+ ],
+ "اكتبي عنوان الفيديو": [
+  "Write the video title",
+  "Videotitel eingeben"
+ ],
+ "أضيفي رمز GitHub": [
+  "Add the GitHub token",
+  "GitHub-Token eingeben"
+ ],
+ "انتظري حتى يعمل الفيديو ليُحسب توقيت النص": [
+  "Wait until the video plays so the text gets its timings",
+  "Warte, bis das Video läuft, damit der Text Zeitangaben bekommt"
+ ],
+ "أرفع…": [
+  "Uploading…",
+  "Lade hoch…"
+ ],
+ "أُضيف الفيديو إلى المكتبة ✓ يظهر للجميع خلال دقيقة أو دقيقتين": [
+  "Video added to the library ✓ visible to everyone within a minute or two",
+  "Video zur Bibliothek hinzugefügt ✓ in ein, zwei Minuten für alle sichtbar"
+ ],
+ "ارفعي إلى المكتبة": [
+  "Upload to library",
+  "In die Bibliothek hochladen"
+ ],
+ "أضيفي الفيديو إلى «فيديوهات جاهزة»": [
+  "Add the video to «Ready videos»",
+  "Video zu «Fertige Videos» hinzufügen"
+ ],
+ "العنوان": [
+  "Title",
+  "Titel"
+ ],
+ "رمز GitHub (مثل استوديو الأصوات)": [
+  "GitHub token (as in the voice studio)",
+  "GitHub-Token (wie im Stimmenstudio)"
+ ],
+ "أضيفي رمز GitHub أولاً.": [
+  "Add the GitHub token first.",
+  "Füge zuerst den GitHub-Token hinzu."
  ]
 }

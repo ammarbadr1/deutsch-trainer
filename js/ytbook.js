@@ -71,20 +71,46 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const modeBar=h('div',{class:'speed ytb-mode',role:'group','aria-label':'وضع الضغط على النص'});
   const addBox=h('div',{class:'task-card ytb-add',hidden:true});
   const change=h('button',{class:'mini',type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
+  /* the app's owner adds a video to «فيديوهات جاهزة» (needs the GitHub token of «استوديو الأصوات»; shown with it or in ?dev) */
+  const canLib=()=>!!(D.ghCommit&&(D.ghToken()||document.body.classList.contains('dev')));
+  const libBox=h('div',{class:'task-card ytb-lib',hidden:true});
+  const libBtn=h('button',{class:'mini',type:'button',text:'أضيفي إلى المكتبة',hidden:true,onclick:()=>{libBox.hidden?libForm():libBox.hidden=true}});
+  function libForm(){
+    const ti=h('input',{type:'text',dir:'auto',value:meta.title&&meta.title!=='YouTube'?meta.title:'','aria-label':'عنوان الفيديو'});
+    const lv=h('select',{'aria-label':'المستوى'},D.LV.map(l=>h('option',{value:l,text:l})));lv.value=D.P().level||'A2';
+    const ab=h('input',{type:'text',dir:'rtl',placeholder:'عن ماذا يتكلّم الفيديو؟ (اختياري)','aria-label':'وصف قصير'});
+    const tok=D.ghToken()?null:h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'github_pat_…','aria-label':'رمز GitHub'});
+    const st=h('p',{class:'hint',role:'status'});
+    const go=h('button',{class:'btn',type:'button',text:'ارفعي إلى المكتبة',onclick:async()=>{
+      const t=ti.value.trim();if(!t){toast('اكتبي عنوان الفيديو');ti.focus();return}if(tok&&!tok.value.trim()){toast('أضيفي رمز GitHub');tok.focus();return}
+      const list=raw&&raw.untimed&&!dur?null:S;if(!list||!list.length||list[0].t==null){toast('انتظري حتى يعمل الفيديو ليُحسب توقيت النص');return}
+      go.disabled=true;st.textContent='أرفع…';
+      const mins=Math.max(1,Math.round((dur||list[list.length-1].t+5)/60));
+      const entry={id:vid,title:t,level:lv.value,min:mins,about_ar:ab.value.trim()};
+      try{await D.ghCommit([{path:`yt/${vid}.json`,content:JSON.stringify({id:vid,title:t,level:lv.value,sentences:list.map(x=>({t:Math.round(x.t*10)/10,de:x.de}))},null,1)+'\n'},
+          {path:'yt/index.json',update:old=>{let a=[];try{a=JSON.parse(old||'[]')}catch{}a=a.filter(x=>x.id!==vid);a.push(entry);return JSON.stringify(a,null,1)+'\n'}}],
+          `Add YouTube book video: ${t} (${lv.value})\n\nAdded in the app (كتاب يوتيوب).`,tok&&tok.value.trim());
+        meta.title=t;title.textContent=t;setTitle&&setTitle(t);libBox.hidden=true;toast('أُضيف الفيديو إلى المكتبة ✓ يظهر للجميع خلال دقيقة أو دقيقتين')}
+      catch(e){st.textContent=e.message||String(e);go.disabled=false}}});
+    libBox.replaceChildren(h('h3',{text:'أضيفي الفيديو إلى «فيديوهات جاهزة»',style:'margin:0 0 6px'}),
+      h('label',{class:'f'},'العنوان',ti),h('label',{class:'f'},'المستوى',lv),h('label',{class:'f'},'وصف قصير',ab),tok?h('label',{class:'f'},'رمز GitHub (مثل استوديو الأصوات)',tok):null,
+      h('div',{class:'acts'},go,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{libBox.hidden=true}})),st);
+    libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
   const drawMode=()=>{modeBar.replaceChildren(...[['play','تشغيل'],['tr','ترجمة']].map(([m,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(mode===m),text:t,onclick:()=>{mode=m;store.set('dt_ytmode',m);drawMode()}})));
     txt.classList.toggle('de',mode==='tr');txt.classList.toggle('ytb-play',mode==='play');
     hint.textContent=mode==='play'?'اضغطي على أي جملة ليعود الفيديو إليها.':'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'};
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
-        toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change),
-      holder,addBox,modeBar,hint,txt,status));
+        toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn),
+      libBox,holder,addBox,modeBar,hint,txt,status));
   drawMode();
 
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
   function show(list,{untimed=false}={}){
     raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
-    txt.replaceChildren(...S.map(row));addBox.hidden=true;change.hidden=false;modeBar.hidden=hint.hidden=false;
+    txt.replaceChildren(...S.map(row));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
