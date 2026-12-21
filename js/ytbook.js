@@ -181,6 +181,18 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const tick=()=>{
     if(!txt.isConnected){try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
     requestAnimationFrame(tick);
+
+  /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
+     (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
+  let autoPaused=false;
+  const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
+  const mo=new MutationObserver(()=>{
+    if(!txt.isConnected){mo.disconnect();return}
+    if(!player||!player.getPlayerState)return;
+    if(sheetOpen()){if(!autoPaused&&player.getPlayerState()===1){autoPaused=true;player.pauseVideo()}}
+    else if(autoPaused){autoPaused=false;player.playVideo()}
+  });
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
     if(!player||!player.getCurrentTime||!S.length||S[0].t==null)return;
     const t=+player.getCurrentTime()||0,playing=player.getPlayerState&&player.getPlayerState()===1;
     let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
@@ -192,6 +204,18 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(jump||Math.abs(p-view)>.004)spin(p,jump);
   };
   requestAnimationFrame(tick);
+
+  /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
+     (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
+  let autoPaused=false;
+  const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
+  const mo=new MutationObserver(()=>{
+    if(!txt.isConnected){mo.disconnect();return}
+    if(!player||!player.getPlayerState)return;
+    if(sheetOpen()){if(!autoPaused&&player.getPlayerState()===1){autoPaused=true;player.pauseVideo()}}
+    else if(autoPaused){autoPaused=false;player.playVideo()}
+  });
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
   /* YouTube-like controls under the video: back 10 s, play/pause, forward 10 s */
   const IC={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',
