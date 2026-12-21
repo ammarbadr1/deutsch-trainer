@@ -225,14 +225,16 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const skip=d=>{if(!player||!player.seekTo)return;const t=Math.max(0,(+player.getCurrentTime()||0)+d);browseT=0;player.seekTo(t,true)};
   const pp=h('button',{class:'rb rb-main',type:'button','aria-label':'تشغيل',title:'تشغيل',onclick:()=>{if(!player||!player.getPlayerState)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo()}},ic('play'));
   const ppUI=st=>{const on=st===1||st===3;pp.replaceChildren(ic(on?'pause':'play'));const t=on?'إيقاف مؤقت':'تشغيل';pp.setAttribute('aria-label',t);pp.title=t};
+  const YSP=[.5,.75,1,1.25,1.5];let ysp=YSP.includes(+D.S.prefs.ytSpeed)?+D.S.prefs.ytSpeed:1;
+  const spd=h('select',{class:'rb-speed','aria-label':'سرعة الفيديو',title:'سرعة الفيديو',onchange:()=>{ysp=+spd.value;D.savePrefs&&D.savePrefs({ytSpeed:ysp});try{player&&player.setPlaybackRate&&player.setPlaybackRate(ysp)}catch{}}},YSP.map(v=>h('option',{value:String(v),text:v+'×'})));spd.value=String(ysp);
   ctl.replaceChildren(h('button',{class:'rb',type:'button','aria-label':'رجوع 10 ثوانٍ',title:'رجوع 10 ثوانٍ',onclick:()=>skip(-10)},ic('back')),pp,
-    h('button',{class:'rb',type:'button','aria-label':'تقديم 10 ثوانٍ',title:'تقديم 10 ثوانٍ',onclick:()=>skip(10)},ic('fwd')));
+    h('button',{class:'rb',type:'button','aria-label':'تقديم 10 ثوانٍ',title:'تقديم 10 ثوانٍ',onclick:()=>skip(10)},ic('fwd')),spd);
 
   loadAPI().then(YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},
-      events:{onReady:()=>{ctl.hidden=false;try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>ppUI(e.data),
+      events:{onReady:()=>{ctl.hidden=false;try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>ppUI(e.data),
         onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };
