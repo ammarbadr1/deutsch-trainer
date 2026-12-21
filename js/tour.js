@@ -42,7 +42,7 @@ const TOURS={
     ['#v-progress .subtabs','مستواكِ، نقاط ضعفكِ، إنجازاتكِ، وتقرير الشهر.'],
     ['.backup2','احفظي نسخة من تقدّمكِ في ملف من هنا.']]},
   '#dictpop':{ready:'#dictpop .ksenses li',steps:[
-    ['#dictpop .sheet-top h3','الكلمة كما في المعجم، ولونها يدلّ على جنسها: der أو die أو das.'],
+    ['#dictpop .sheet-top h3','الكلمة كما في المعجم، ولونها يدلّ على جنسها: der أو die أو das. وبزر ✎ تعدّلين الكلمة وتبحثين من جديد.'],
     ['#dictpop .ksenses li .kar','المعنى بالعربية.'],
     [()=>document.querySelector('#dictpop .ksenses li .kex')||document.querySelector('#dictpop .ksenses li .kdef'),'الشرح والمثال بالألمانية.'],
     ['#dictpop .inw','أضيفيها إلى كلماتكِ لتعود إليكِ في المراجعة.']]},

@@ -947,6 +947,17 @@ async function dictOpen(w,context='',at=null){
   const pop=$('#dictpop')||document.body.appendChild(h('div',{id:'dictpop',class:'sheet',role:'dialog','aria-modal':'true',onclick:ev=>{if(ev.target.id==='dictpop'){pop.hidden=true;sepClear()}}}));
   const close=()=>{pop.hidden=true;sepClear()};
   const inner=h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},de('h3',w),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),h('p',{class:'why',text:'أبحث…'}));
+  /* «✎»: change the looked-up word (a wrong tap, a different form, a typo) and search again in the same sheet */
+  const editable=()=>{const top=inner.querySelector('.sheet-top');if(!top||top.querySelector('.dedit'))return;
+    const b=h('button',{class:'mini dedit',type:'button',text:'✎',title:'تعديل الكلمة','aria-label':'تعديل الكلمة',onclick:()=>{
+      const inp=h('input',{type:'text',dir:'ltr',lang:'de',value:w,autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'الكلمة'});
+      const back=()=>{f.remove();top.hidden=false};
+      const f=h('form',{class:'keyrow dedrow',onsubmit:ev=>{ev.preventDefault();const q=inp.value.trim();if(!q){inp.focus();return}if(q===w){back();return}dictOpen(q,context,null)}},
+        inp,h('div',{class:'acts',style:'margin:0'},h('button',{class:'btn',type:'submit',text:'ابحثي'}),h('button',{class:'mini',type:'button',text:'إلغاء',onclick:back})));
+      inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();back()}});
+      top.hidden=true;top.after(f);inp.focus();inp.select()}});
+    top.lastElementChild.before(b)};
+  editable();
   pop.replaceChildren(inner);pop.hidden=false;
   /* where she met the word (only right after a tap on German text): kept for the dictionary flashcards */
   let from=null;try{if(lastTap.el&&lastTap.el.isConnected&&lastTap.view===curView&&Date.now()-lastTap.t<5000)from=D.wordSource(w)}catch(e){console.warn(e)}
@@ -955,7 +966,7 @@ async function dictOpen(w,context='',at=null){
     if(from){const c=store.get('dt_lookups_v1',{}),k=norm(res.sep?res.word:w);if(c[k]){c[k].from=from;store.set('dt_lookups_v1',c)}}
     if(res.kind==='ko'){const v=koView(res,context,close);
       if(res.sep){v.firstChild.after(h('p',{class:'sepnote'},h('span',{text:'فعل منفصل:'}),' ',h('span',{class:'de',dir:'ltr',lang:'de',text:res.sep.finite+' … '+res.sep.particle})));if(at)sepPaint(at.el,res.sep)}
-      inner.replaceChildren(v);return}
+      inner.replaceChildren(v);editable();return}
     const r=res.r;
     inner.replaceChildren(h('div',{class:'sheet-top'},de('h3',r.lemma||w,D.gcls(r.lemma||w).trim()),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
@@ -965,6 +976,7 @@ async function dictOpen(w,context='',at=null){
         h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),D.wordHasSource(r.lemma||w)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(r.lemma||w)}}):null,
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
       h('p',{class:'hint',text:'المصدر: '+r.src+(DICT.ko===null?' (معجم DE-DE-AR غير متاح حالياً)':' (الكلمة غير موجودة في المعجم)')}));
+    editable();
   }catch(err){inner.lastChild.textContent=D.failMsg(err)}
 }
 D.dictOpen=dictOpen;
