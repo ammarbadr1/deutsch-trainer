@@ -248,24 +248,6 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const tick=()=>{
     if(!txt.isConnected){try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
     requestAnimationFrame(tick);
-
-  /* remember the place: every few seconds while playing, and on pause */
-  const savePos=()=>{try{if(!player||!player.getCurrentTime)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
-    if(d&&t>d-15)delete all[vid];else if(t>5)all[vid]=Math.round(t);const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];store.set(POS_KEY,all)}catch{}};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&txt.isConnected)savePos()});
-  const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
-
-  /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
-     (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
-  let autoPaused=false;
-  const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
-  const mo=new MutationObserver(()=>{
-    if(!txt.isConnected){mo.disconnect();return}
-    if(!player||!player.getPlayerState)return;
-    if(sheetOpen()){if(!autoPaused&&player.getPlayerState()===1){autoPaused=true;player.pauseVideo()}}
-    else if(autoPaused){autoPaused=false;player.playVideo()}
-  });
-  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
     if(!player||!player.getCurrentTime||!S.length||S[0].t==null)return;
     const t=+player.getCurrentTime()||0,playing=player.getPlayerState&&player.getPlayerState()===1;
     let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
@@ -286,13 +268,24 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
 
   /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
      (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
-  let autoPaused=false;
+  let autoPaused=false,tapT=null;
+  /* when the dictionary closes, play on 5 s before the tapped word, so she hears it again in its sentence (Ammar, 2026-12-21).
+     The word's time is estimated like the word highlight: its place in the sentence's text between this sentence and the next. */
+  txt.addEventListener('click',e=>{tapT=null;if(e.target.closest('.ytb-dot'))return;const el=e.target.closest('.yts');if(!el)return;
+    const i=+el.dataset.i,x=S[i];if(!x||x.t==null)return;
+    const sp=el.querySelector('.ytt'),s=sp&&sp.textContent||'';let c=0;
+    try{const cp=document.caretPositionFromPoint?document.caretPositionFromPoint(e.clientX,e.clientY):null,cr=!cp&&document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;
+      const node=cp?cp.offsetNode:cr&&cr.startContainer,off=cp?cp.offset:cr&&cr.startOffset;if(node&&sp&&sp.contains(node))c=off||0}catch{}
+    const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);
+    tapT=x.t+(s.length?Math.min(1,c/s.length):0)*(end-x.t)},true);
   const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
   const mo=new MutationObserver(()=>{
     if(!txt.isConnected){mo.disconnect();return}
     if(!player||!player.getPlayerState)return;
     if(sheetOpen()){if(!autoPaused&&player.getPlayerState()===1){autoPaused=true;player.pauseVideo()}}
-    else if(autoPaused){autoPaused=false;player.playVideo()}
+    else if(autoPaused){autoPaused=false;
+      if(tapT!=null&&player.seekTo){player.seekTo(Math.max(0,tapT-5),true);lastT=-1}
+      tapT=null;player.playVideo()}
   });
   mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
