@@ -20,6 +20,7 @@ const LANG=Object.assign(window.LANG,{
   dictCdn:'https://cdn.jsdelivr.net/gh/ammarbadr1/DE-DE-AR-woerterbuch@main/data/web/', /* dictionary data when ./dict/ is missing */
   /* corrects the language's name in the interface; null = the source text already fits. (text, uiLang) => text */
   uiText:null,
+  i18n:{}, /* translations of this pack's own Arabic texts, {Arabic:[English,German]}; the German app has them in i18n/extra.json */
   /* the learner's own language, as the prompts name it */
   nativeNames:{ar:'Arabisch',en:'Englisch',de:'Deutsch',other:'eine andere Sprache'},
   fromNative:{Arabisch:'aus dem Arabischen',Englisch:'aus dem Englischen',other:'aus der Muttersprache'},
@@ -54,6 +55,9 @@ LANG.SAY={A:'Ah',B:'Beh',C:'Zeh',D:'Deh',E:'Eh',F:'Eff',G:'Geh',H:'Hah',I:'Ih',J
 LANG.CONFUSE=[['B','P'],['E','I','Ä'],['V','F','W'],['G','J','K','Q'],['O','U','Ö','Ü'],['C','Z','S','ß'],['M','N'],['D','T'],['A','R','H'],['L','X','Y']];
 LANG.ABBR=[['ICE','قطار سريع','high-speed train'],['DB','السكك الحديدية الألمانية','German railways'],['LKW','شاحنة','lorry'],['PKW','سيارة','car'],['WLAN','واي فاي','Wi-Fi'],['VW','فولكسفاغن','Volkswagen'],['EU','الاتحاد الأوروبي','EU'],['BMW','بي إم دبليو','BMW'],['USA','الولايات المتحدة','USA'],['ZDF','قناة تلفزيون ألمانية','German TV channel'],['ARD','قناة تلفزيون ألمانية','German TV channel'],['AOK','تأمين صحي','health insurance'],['DHL','شركة شحن','parcel service'],['VHS','مركز تعليم الكبار','adult education centre'],['KFZ','مركبة','motor vehicle'],['SMS','رسالة نصية','text message'],['PC','حاسوب','PC'],['CD','قرص مدمج','CD'],['AGB','الشروط والأحكام','terms and conditions'],['BRD','جمهورية ألمانيا الاتحادية','Federal Republic of Germany']];
 LANG.SURNAMES=['Müller','Weiß','Schulz','Krüger','Fischer','Becker','Wagner','Hoffmann','Schäfer','Köhler','Jäger','Vogel','Meyer','Koch','Groß','Schwarz','Hartmann','Böhm','Quandt','Pfeiffer'];
+/* texts of the alphabet page: at the top, and before the capital-letter example (LANG.P.articleExample) */
+LANG.ABC_INTRO='اضغطي على أي حرف لتسمعي اسمه. الأبجدية 26 حرفاً، ومعها Ä وÖ وÜ وß.';
+LANG.ABC_CAPS='في الألمانية تبدأ كل الأسماء بحرف كبير: ';
 LANG.ABC_ROWS=[
 ['A','A','A','آ','Apfel','تفاحة','apple',''],
 ['B','Be','Be','بيه','Brot','خبز','bread',''],

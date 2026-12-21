@@ -33,7 +33,7 @@ const AR=/[؀-ۿ]/;const I=lang==='en'?0:1;
 let EX=new Map(),TPL=[],PFX=[];const cache=new Map();
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function load(data){
-  EX=new Map(Object.entries(data.exact).map(([k,v])=>[k,v[I]]));
+  EX=new Map(Object.entries({...data.exact,...LANG.i18n}).map(([k,v])=>[k,v[I]]));
   TPL=data.tpl.map(([k,en,de])=>{const parts=k.split(/\{(\d)\}/);let re='^';const order=[];for(let i=0;i<parts.length;i++){if(i%2){re+='([\\s\\S]*?)';order.push(+parts[i])}else re+=esc(parts[i]).replace(/ /g,'\\s+')}return{re:new RegExp(re+'$'),order,out:I?de:en}});
   PFX=[...EX.keys()].filter(k=>k.length>=3&&(/[:：·،(«]$|\s$/.test(k)||k.length>=6)).sort((a,b)=>b.length-a.length);
 }
@@ -58,8 +58,10 @@ const SKIP='.de,body [lang=de],[data-tl],script,style,textarea,code,[data-noi18n
 const ATTRS=['placeholder','aria-label','title'];
 const skip=n=>{const p=n.parentElement;return!p||p.closest(SKIP)};
 function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;if(!AR.test(v))return;const r=D.t(v);if(r!==v)n.nodeValue=r}
+/* a sentence with Latin words in it was cut into runs (bidiText in core.js): translate it as a whole */
+function convRuns(el){const a=el._ar;if(!a)return;if(a.nodes.some(n=>n.parentNode!==el)||el.closest(SKIP))return;const r=D.t(a.s);if(r===a.s)return;el._ar=null;a.nodes[0].before(r);a.nodes.forEach(n=>n.remove())}
 function convAttrs(el){if(el.nodeType!==1||el.closest('.de,body [lang=de],[data-tl],[data-noi18n]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(v&&AR.test(v)){const r=D.t(v);if(r!==v)el.setAttribute(a,r)}}}
-function walk(root){if(root.nodeType===3){convNode(root);return}if(root.nodeType!==1)return;convAttrs(root);const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=tw.nextNode()))n.nodeType===3?convNode(n):convAttrs(n)}
+function walk(root){if(root.nodeType===3){convNode(root);return}if(root.nodeType!==1)return;convRuns(root);convAttrs(root);const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=tw.nextNode()))if(n.nodeType===3)convNode(n);else{convRuns(n);convAttrs(n)}}
 const oc=window.confirm.bind(window),op=window.prompt.bind(window),oa=window.alert.bind(window);
 window.confirm=m=>oc(D.t(String(m)));window.prompt=(m,d)=>op(D.t(String(m)),d);window.alert=m=>oa(D.t(String(m)));
 

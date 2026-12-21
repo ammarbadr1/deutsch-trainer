@@ -32,3 +32,5 @@ node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m
 ```
 
 `build-app.mjs` puts any second app together the same way (engine from here, pack from its repository). The German app needs no build.
+
+The English app is in `ammarbadr1/english-trainer` (private). Its GitHub workflow builds it from `main` of this repository every 3 hours, after the same two checks: `node tools/check-engine.mjs ../english-trainer` and `node tools/check-course.mjs ../english-trainer`. A new `LANG.*` key used by the engine must be added there too, or its site stays on the last good version.

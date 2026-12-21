@@ -247,7 +247,7 @@ function renderOnb(){
   if(onb.step===-1){
     const LT={ar:['العربية','واجهة التطبيق بالعربية'],en:['English','App in English'],de:['Deutsch','App auf Deutsch']};
     body.append(h('h2',{text:'اختر لغة التطبيق',style:'margin-top:4px','data-noi18n':'',lang:'ar',dir:'rtl'}),
-      h('p',{class:'why',dir:'ltr',lang:'en','data-noi18n':'',style:'margin:0;text-align:left',text:'Choose the app language · Wähle die Sprache der App'}),
+      h('p',{class:'why',dir:'ltr',lang:'en','data-noi18n':'',style:'margin:0;text-align:left',text:Object.entries({en:'Choose the app language',de:'Wähle die Sprache der App'}).filter(([k])=>LANG.uiLangs.includes(k)).map(x=>x[1]).join(' · ')}),
       h('div',{class:'goals',role:'group','aria-label':'لغة التطبيق','data-noi18n':''},Object.keys(D.LANGS).map(k=>h('button',{type:'button',class:'gopt','data-noi18n':'',lang:k,dir:k==='ar'?'rtl':'ltr','aria-pressed':String(D.lang()===k),
         onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',k==='en'?'en':'ar');onb.pos++;renderOnb()}},
         h('b',{text:(LT[k]||[D.LANGS[k]])[0],'data-noi18n':''}),h('span',{text:(LT[k]||['',''])[1],'data-noi18n':''})))));

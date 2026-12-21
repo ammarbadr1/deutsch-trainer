@@ -35,6 +35,7 @@ Object.assign(window.LANG,{
   WORLDS:[{id:'london',t:'أسبوعي الأول في لندن',de:'New in London',d:'شقة جديدة وجيران غرباء.',c:['#1f5fa8','#fff'],p:'The main character has just moved to London.'}],
   STYLE:LV.map(l=>l+': plain sentences for this level.'),
   LISTEN_SHAPE:{dialog:'a natural dialogue',announce:'an announcement',story:'a short story'},READ_SHAPE:{email:'an email',ads:'three short ads',info:'an information text',story:'a short story'},WRITE_SHAPE:{email:'a formal email',sms:'a short message',describe:'a short text',opinion:'an opinion text'},
+  i18n:{},ABC_INTRO:'',ABC_CAPS:'',
   ABC_STYLE:{letters:'',sounds:'',words:'',phrases:''},
   re:{article:/^(a|an|the)$/,articleSp:/^(a|an|the) /,clause:/[.!?;:,"()\n]|\s(?:and|or|but|because)\s/gi,articleI:/^(an?|the)\s+/i,articleReflI:/^(an?|the|to)\s+/i,articleReflZu:/^(an?|the|to) /,articleOneI:/^(an?|the)\s/i,articleSpI:/^(an?|the) /i,determiners:/\b(the|an?)\b/g,vowelGroups:/[aeiouy]+/g}
 });

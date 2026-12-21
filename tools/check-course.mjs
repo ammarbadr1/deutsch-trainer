@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Validates course content (pack/course-*.js) against docs/course-guide.md.
-   Usage: node tools/check-course.mjs            (all levels)
-          node tools/check-course.mjs a2         (one level)
+   Usage: node tools/check-course.mjs                         (all levels)
+          node tools/check-course.mjs a2                      (one level)
+          node tools/check-course.mjs [a2] ../english-trainer (another language's pack repository)
    Exit code 1 when an error is found. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,12 +10,14 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const only=(process.argv[2]||'').toLowerCase();
-const files=fs.readdirSync(path.join(root,'pack')).filter(f=>/^course-[a-c][12]\.js$/.test(f)&&(!only||f===`course-${only}.js`));
+const args=process.argv.slice(2),only=(args.find(a=>/^[a-c][12]$/i.test(a))||'').toLowerCase();
+/* the pack to check; js/, index.html and sw.js always come from this repository (the engine) */
+const packArg=args.find(a=>!/^[a-c][12]$/i.test(a)),packRoot=packArg?path.resolve(packArg):root,own=packRoot===root;
+const files=fs.readdirSync(path.join(packRoot,'pack')).filter(f=>/^course-[a-c][12]\.js$/.test(f)&&(!only||f===`course-${only}.js`));
 if(!files.length){console.error('No course files found.');process.exit(1)}
 
 /* GRAMMAR from pack/lang.js */
-const pathSrc=fs.readFileSync(path.join(root,'pack/lang.js'),'utf8');
+const pathSrc=fs.readFileSync(path.join(packRoot,'pack/lang.js'),'utf8');
 const GRAMMAR=vm.runInNewContext('('+pathSrc.match(/LANG\.GRAMMAR=(\{[\s\S]*?\n\});/)[1]+')');
 
 /* gender.js masc(), to find Arabic it cannot convert */
@@ -35,7 +38,7 @@ for(const f of files){
   const level=f.match(/course-(\w\d)/)[1].toUpperCase();
   if(!index.includes(`pack/${f}`))err(f,'not loaded in index.html');
   if(!sw.includes(`pack/${f}`))err(f,'missing from the SHELL list in sw.js');
-  const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'pack',f),'utf8'),{window:win});
+  const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(packRoot,'pack',f),'utf8'),{window:win});
   const C=(win.DT.COURSE||{})[level];
   if(!Array.isArray(C)){err(f,`does not define D.COURSE.${level}`);continue}
   const G=GRAMMAR[level]||[];
@@ -52,7 +55,7 @@ for(const f of files){
     if(!(L.goals_ar||[]).length)err(w,'no goals');
     if((L.text||[]).length<4)err(w,'text needs at least 4 lines');
     if(!(L.questions||[]).length)err(w,'no comprehension questions');
-    for(const q of L.questions||[]){if(!q.q_de)err(w,'a question has no q_de (questions must be German)');if(q.type==='mc'&&!(q.options_de&&q.options_de[q.answer]))err(w,`question "${q.q_de}" has no valid answer`)}
+    for(const q of L.questions||[]){if(!q.q_de)err(w,'a question has no q_de (questions must be in the taught language)');if(q.type==='mc'&&!(q.options_de&&q.options_de[q.answer]))err(w,`question "${q.q_de}" has no valid answer`)}
     if((L.chunks||[]).length<6)warn(w,'fewer than 6 chunks');
     const g=L.grammar_box||{};if(!g.head||!(g.rows||[]).length)err(w,'grammar table missing');
     for(const r of g.rows||[])if(g.head&&r.length!==g.head.length)err(w,`grammar row has ${r.length} cells, header has ${g.head.length}`);
@@ -84,7 +87,7 @@ for(const f of files){
   console.log(`${f}: ${C.length} lessons${S0.length?` + ${S0.length} start lesson(s)`:''} checked`);
 }
 /* placement bank (pack/placement-bank.js): used by the placement and level-up tests instead of Gemini */
-const bankFile=path.join(root,'pack/placement-bank.js');
+const bankFile=path.join(packRoot,'pack/placement-bank.js');
 if(!only&&fs.existsSync(bankFile)){
   const f='placement-bank.js';
   if(!index.includes(`pack/${f}`))err(f,'not loaded in index.html');
@@ -92,6 +95,7 @@ if(!only&&fs.existsSync(bankFile)){
   const win={DT:{}};vm.runInNewContext(fs.readFileSync(bankFile,'utf8'),{window:win});
   const B=win.DT.PLACEMENT||{},ids=new Set();
   for(const lv of Object.keys(GRAMMAR)){
+    if(!own&&!B[lv])continue; // a new language may start with some levels; Gemini writes the others' questions
     const xs=B[lv]||[];const n=t=>xs.filter(x=>x.type===t).length;
     if(n('grammar')<6||n('vocab')<6||n('reading')<3)err(`${f} ${lv}`,`needs at least 6 grammar, 6 vocab, 3 reading (has ${n('grammar')}/${n('vocab')}/${n('reading')})`);
     for(const x of xs){
@@ -121,16 +125,16 @@ const checkQs=(w,qs,{min=4,ar=false}={})=>{
     else if(q.type==='tf'){if(typeof q.answer!=='boolean')err(w,`tf "${q.q_de}" needs answer true/false`)}
     else err(w,`question "${q.q_de}" has unknown type ${q.type}`);
   }};
-const TOPIC_IDS=(()=>{const c=fs.readFileSync(path.join(root,'pack/lang.js'),'utf8');const m=c.match(/LANG\.TOPICS=\{([\s\S]*?)\n\};/);return m?new Set([...m[1].matchAll(/^\s*([a-z_]+):\[/gm)].map(x=>x[1])):null})();
-const bankFiles=fs.readdirSync(path.join(root,'pack')).filter(f=>/^bank-[a-c][12]\.js$/.test(f)&&(!only||f===`bank-${only}.js`));
+const TOPIC_IDS=(()=>{const c=fs.readFileSync(path.join(packRoot,'pack/lang.js'),'utf8');const m=c.match(/LANG\.TOPICS=\{([\s\S]*?)\n\};/);return m?new Set([...m[1].matchAll(/^\s*([a-z_]+):\[/gm)].map(x=>x[1])):null})();
+const bankFiles=fs.readdirSync(path.join(packRoot,'pack')).filter(f=>/^bank-[a-c][12]\.js$/.test(f)&&(!only||f===`bank-${only}.js`));
 const allIds=new Set();
 for(const f of bankFiles){
   const level=f.match(/bank-(\w\d)/)[1].toUpperCase();
   if(!index.includes(`pack/${f}`))err(f,'not loaded in index.html');
   if(!sw.includes(`pack/${f}`))err(f,'missing from the SHELL list in sw.js');
-  const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'pack',f),'utf8'),{window:win});
+  const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(packRoot,'pack',f),'utf8'),{window:win});
   const B=((win.DT.BANK||{})[level])||null;if(!B){err(f,`does not define D.BANK.${level}`);continue}
-  const course=(()=>{const cf=path.join(root,'pack',`course-${level.toLowerCase()}.js`);if(!fs.existsSync(cf))return[];const w2={DT:{}};vm.runInNewContext(fs.readFileSync(cf,'utf8'),{window:w2});return(w2.DT.COURSE||{})[level]||[]})();
+  const course=(()=>{const cf=path.join(packRoot,'pack',`course-${level.toLowerCase()}.js`);if(!fs.existsSync(cf))return[];const w2={DT:{}};vm.runInNewContext(fs.readFileSync(cf,'utf8'),{window:w2});return(w2.DT.COURSE||{})[level]||[]})();
   const id=(w,x)=>{if(!x.id||allIds.has(x.id))err(w,`missing or duplicate id ${x.id}`);allIds.add(x.id)};
   const topic=(w,x)=>{if(TOPIC_IDS&&!TOPIC_IDS.has(x.topic))err(w,`unknown topic "${x.topic}"`)};
   const read=(w,x)=>{if(!x.title_de||!x.text_de)err(w,'reading needs title_de and text_de');if(!x.translation_ar)warn(w,'no translation_ar');if((x.glossary||[]).length<4)warn(w,'glossary has fewer than 4 words');checkQs(w,x.questions,{min:5})};
