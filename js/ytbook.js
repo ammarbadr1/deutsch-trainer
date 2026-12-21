@@ -109,6 +109,9 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   let player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:0',text:meta.title||'YouTube'});
+  /* the video's own title becomes the book's title while it has none (Ammar, 2026-12-21); a title she set stays */
+  const useTitle=t=>{t=String(t||'').trim();if(!t||(meta.title&&meta.title!=='YouTube'))return;meta.title=t;title.textContent=t;setTitle&&setTitle(t)};
+  const playerTitle=()=>{try{useTitle(player&&player.getVideoData&&player.getVideoData().title)}catch{}};
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const ctl=h('div',{class:'readbar ytb-ctl',role:'group',hidden:true});
   const txt=h('div',{class:'ytb-text text de',lang:'de',dir:'ltr'});
@@ -213,7 +216,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     status.replaceChildren(h('div',{class:'typing',text:'أجلب ترجمة الفيديو الألمانية…'}));
     let r=null;try{r=nativeHttp()?await viaPhone(vid):await viaService(vid)}catch(e){status.textContent=e.message||'';console.warn('auto transcript',e);return false}
     if(!r||r.none||!r.S){status.textContent=r&&r.none?'هذا الفيديو بلا ترجمة ألمانية. أضيفي النص بنفسكِ أو جرّبي فيديو آخر.':'تعذّر جلب الترجمة تلقائياً. أضيفيها بنفسكِ:';return false}
-    if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}
+    useTitle(r.title);
     show(r.S);saveTx&&saveTx({S:r.S});if(r.auto)status.textContent='هذه ترجمة يوتيوب الآلية: قد تخلو من علامات الترقيم وفيها أخطاء أحياناً.';return true;
   }
   (async()=>{
@@ -221,9 +224,9 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     let x=null;try{x=loadTx&&await loadTx()}catch{}
     if(x&&x.S&&x.S.length){show(x.S,{untimed:!!x.untimed});return}
     const r=await ready(vid);
-    if(r&&r.sentences&&r.sentences.length){if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}show(r.sentences);saveTx&&saveTx({S:r.sentences});return}
+    if(r&&r.sentences&&r.sentences.length){useTitle(r.title);show(r.sentences);saveTx&&saveTx({S:r.sentences});return}
     const o=await older(vid);
-    if(o){if(o.title&&(!meta.title||meta.title==='YouTube')){meta.title=o.title;title.textContent=o.title;setTitle&&setTitle(o.title)}show(o.S);saveTx&&saveTx({S:o.S});return}
+    if(o){useTitle(o.title);show(o.S);saveTx&&saveTx({S:o.S});return}
     if(await auto())return;
     status.textContent='';showAdd(false);
   })();
@@ -313,7 +316,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
-      events:{onReady:()=>{ctl.hidden=false;try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{ppUI(e.data);if(e.data===2||e.data===0)savePos()},
+      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
         onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };
