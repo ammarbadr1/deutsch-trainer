@@ -26,7 +26,9 @@ service cloud.firestore {
         && (!('text' in request.resource.data) || request.resource.data.text.size() <= 2000)
         && (!('targetHtml' in request.resource.data) || request.resource.data.targetHtml.size() <= 1600)
         && request.resource.data.created == request.time;
-      allow read, update, delete: if false;
+      // read: only the developer's reader account (Claude collects and fixes the reports; Ammar approved 2026-12-21)
+      allow get, list: if request.auth != null && request.auth.uid == 'H32BYwESd8X2Ta3M1IPYVmGpfWA3';
+      allow update, delete: if false;
     }
     match /reports/{id} {
       allow create: if request.auth != null
