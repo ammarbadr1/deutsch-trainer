@@ -926,3 +926,28 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #sharesheet .sh-prev{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 8px}
 #sharesheet .sh-prev[hidden]{display:none}
 #sharesheet .sh-opt{display:flex;align-items:center;gap:8px;min-height:44px}
+/* «كتاب يوتيوب» with the phone held sideways (report mxxeum19): the video on one side, the turning text beside it,
+   and the header, tabs, tab bar and «ارجع» pill out of the way until the phone is upright again */
+@media (orientation:landscape) and (max-height:500px){
+  body[data-view=learn]:has(#ln-area .ytbook) :is(header.band,nav.tabs,nav.bnav,#backpill){display:none!important}
+  body[data-view=learn]:has(#ln-area .ytbook){padding-bottom:0}
+  body[data-view=learn]:has(#ln-area .ytbook) main{padding-block:0;max-width:none}
+  #ln-area:has(.ytbook)>button.mini{display:none}
+  body[data-view=learn]:has(#ln-area .ytbook) #fbbtn{top:auto;bottom:8px}
+  .ytbook{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;column-gap:14px;
+    height:100svh;padding-block:6px env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  .ytbook>*{grid-column:2;min-height:0}
+  .ytbook>.ytb-head{grid-row:1}
+  .ytbook>.ytb-lib{grid-row:2}
+  .ytbook>.ytb-add{grid-row:3}
+  .ytbook>.hint{grid-row:4}
+  .ytbook>.ytb-top{grid-column:1;grid-row:1 / -1;position:static;align-self:center;padding:0}
+  .ytbook>.ytb-drum{grid-row:5;height:auto}
+  .ytbook>.ytb-st{grid-row:6;margin:4px 0 0;font-size:13px}
+  .ytbook .ytb-player{margin:0 auto 6px;max-height:calc(100svh - 70px);width:auto;max-width:100%}
+  .ytbook .ytb-head{margin:0}
+  .ytbook .ytb-head h3{font-size:16px}
+  .ytbook .ytb-text .yts{font-size:17px}
+  .ytbook .hint:empty,.ytbook .ytb-st:empty{display:none}
+}
+}

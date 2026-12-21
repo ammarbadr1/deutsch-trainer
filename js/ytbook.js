@@ -19,6 +19,10 @@ const loadAPI=()=>apiP||(apiP=new Promise(res=>{
 /* ---------- transcript text → [{t,de}] ---------- */
 const sec=x=>{const p=x.replace(',','.').split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)};
 const NOISE=/^\[[^\]]*\]$|^\((Musik|Music|Applaus|Lachen)[^)]*\)$/i;
+/* sound descriptions that auto-captions put inside sentences ([musik], [gelächter], (Applaus), ♪): not spoken text (report mxxf7yht) */
+const unnoise=t=>String(t||'').replace(/\[[^\]]{0,40}\]/g,' ').replace(/\((?:Musik|Music|Applaus|Applause|Lachen|Gelächter|Laughter|Räuspern)[^)]{0,30}\)/gi,' ').replace(/♪+/g,' ')
+  .replace(/\s+/g,' ').replace(/\s+([,.!?;:…])/g,'$1').trim();
+D.ytClean=unnoise;
 function parseTx(raw){
   const lines=String(raw||'').replace(/\r/g,'').replace(/^\uFEFF/,'').split('\n').map(x=>x.trim());
   const cues=[];let cur=null;
@@ -28,7 +32,7 @@ function parseTx(raw){
     if(/^\d+$/.test(l)&&/-->/.test(lines[i+1]||''))continue; // SRT number
     const ts=l.match(/^((?:\d+:)?\d{1,2}:\d{2})(?:\s+(.+))?$/);if(ts){cur={t:sec(ts[1]),de:''};cues.push(cur);l=ts[2]||'';if(!l)continue}
     if(/^\d+\s+(Sekunden?|Minuten?|Stunden?|seconds?|minutes?|hours?)\b/i.test(l)||/^\d+\s*(ثانية|ثوانٍ|دقيقة|دقائق|ساعة)/.test(l))continue; // YouTube's spoken-time lines
-    l=unent(l.replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim();if(!l||NOISE.test(l))continue;
+    l=unnoise(unent(l.replace(/<[^>]+>/g,'')));if(!l||NOISE.test(l))continue;
     if(!cur){cur={t:null,de:''};cues.push(cur)}cur.de=cur.de?cur.de+' '+l:l;
   }
   /* auto-captions repeat the previous line at the start of the next cue */
@@ -86,7 +90,7 @@ async function viaService(vid){
     for(let n=0;n<40;n++){await new Promise(x=>setTimeout(x,1500));r=await fetch(`${api}/${id}`,hd);if(!r.ok)return null;const x=await r.json();
       if(x.status==='failed')return null;if(x.status==='completed'||Array.isArray(x.content)){j=x;break}}}
   if(!j||!Array.isArray(j.content)||(j.lang&&!/^de/.test(j.lang)))return null;
-  const S=group(j.content.map(c=>({t:(+c.offset||0)/1000,de:unent(String(c.text||'')).replace(/\s+/g,' ').trim()})).filter(c=>c.de&&!NOISE.test(c.de)));
+  const S=group(j.content.map(c=>({t:(+c.offset||0)/1000,de:unnoise(unent(String(c.text||'')))})).filter(c=>c.de&&!NOISE.test(c.de)));
   return S.length>1?{S,title:''}:null;
 }
 
@@ -177,6 +181,8 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i)},h('button',{class:'ytb-dot',type:'button','aria-label':'اذهبي إلى هذه الجملة'}),h('span',{class:'ytt',text:x.de}));
   function show(list,{untimed=false}={}){
+    /* also cleans texts saved before the filter existed */
+    list=list.map(x=>({...x,de:unnoise(x.de)})).filter(x=>x.de);
     raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
