@@ -29,7 +29,7 @@ function paint(el,s,w){
 const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?m[0].length:1};
 
 /* el: the element holding the German text; key: keeps the place for this text between visits */
-const ICO={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>'};
+const ICO={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>',again:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5.5H9z" fill="currentColor"/>'};
 const icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${ICO[k]}</svg>`;return t.content.firstChild};
 const SPEEDS=[.5,.75,1,1.25],RK='readSpeed';
 D.readAloud=(el,{key=''}={})=>{
@@ -38,15 +38,16 @@ D.readAloud=(el,{key=''}={})=>{
   /* YouTube-style player (Ammar, 2026-12-21): icon buttons and a speed menu; while reading it floats above the tab bar
      when its place scrolls out of sight, so pause and stop are always at hand */
   const play=h('button',{class:'rb rb-main',type:'button'}),stop=h('button',{class:'rb',type:'button','aria-label':'إيقاف',title:'إيقاف'},icon('stop')),
+    again=h('button',{class:'rb',type:'button','aria-label':'من البداية',title:'من البداية'},icon('again')),
     sp=h('select',{class:'rb-speed','aria-label':'سرعة القراءة',title:'سرعة القراءة'},SPEEDS.map(v=>h('option',{value:String(v),text:v+'×'})));
   sp.value=String(speed);
-  const bar=h('div',{class:'readbar',role:'group'},play,stop,sp),slot=h('div',{class:'readslot'},bar);
+  const bar=h('div',{class:'readbar',role:'group'},again,play,stop,sp),slot=h('div',{class:'readslot'},bar);
   let seen=true;
   const dock=()=>{const fl=!seen&&state!=='idle'&&el.isConnected;bar.classList.toggle('floating',fl);slot.style.minHeight=fl?bar.offsetHeight+'px':''};
   if('IntersectionObserver'in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;dock()}).observe(slot);
   const save=()=>{if(!key)return;const p=store.get(PK,{});if(idx>0)p[key]=idx;else delete p[key];store.set(PK,p)};
   const ui=()=>{const k=state==='playing'?'pause':'play',t=state==='playing'?'إيقاف مؤقت':state==='paused'||idx>0?'تابعي القراءة':'استمعي للنص';
-    play.replaceChildren(icon(k));play.setAttribute('aria-label',t);play.title=t;stop.disabled=state==='idle'&&idx===0;dock()};
+    play.replaceChildren(icon(k));play.setAttribute('aria-label',t);play.title=t;stop.disabled=again.disabled=state==='idle'&&idx===0;dock()};
   async function loop(){
     const my=++run,text=el.textContent,ss=sentences(text);
     while(state==='playing'&&my===run&&idx<ss.length){
@@ -63,6 +64,7 @@ D.readAloud=(el,{key=''}={})=>{
   function halt(){state='idle';run++;D.stopSpeak();idx=0;save();paint(el,null);ui();if(active===ctl)active=null}
   play.onclick=()=>state==='playing'?pause():start();
   stop.onclick=halt;
+  again.onclick=()=>{run++;D.stopSpeak();start(0)};
   sp.onchange=()=>{speed=+sp.value;D.savePrefs&&D.savePrefs({[RK]:speed});if(state==='playing'){run++;D.stopSpeak();loop()}}; // the new speed applies from the current sentence
   const ctl={el,start,pause,halt,startAt:off=>{const ss=sentences(el.textContent);const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
   players.set(el,ctl);ui();
