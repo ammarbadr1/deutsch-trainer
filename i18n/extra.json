@@ -2350,5 +2350,13 @@
  "النص كاملاً": [
   "Full text",
   "Ganzer Text"
+ ],
+ "رجوع 10 ثوانٍ": [
+  "Back 10 seconds",
+  "10 Sekunden zurück"
+ ],
+ "تقديم 10 ثوانٍ": [
+  "Forward 10 seconds",
+  "10 Sekunden vor"
  ]
 }

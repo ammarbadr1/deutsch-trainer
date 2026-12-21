@@ -65,21 +65,26 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
+  const ctl=h('div',{class:'readbar ytb-ctl',role:'group',hidden:true});
   const txt=h('div',{class:'ytb-text text',lang:'de',dir:'ltr'});
   /* the drum (Ammar, 2026-12-21): the whole text is loaded, but only the sentence being said sits in the middle,
      what was said curves away above it and what comes next below; swipe or scroll it to look back, tap to jump */
   const drum=h('div',{class:'ytb-drum'},txt);
   const fullBtn=h('button',{class:'mini',type:'button','aria-pressed':'false',text:'النص كاملاً',onclick:()=>{const on=!drum.classList.contains('full');drum.classList.toggle('full',on);fullBtn.setAttribute('aria-pressed',String(on));if(!on)spin(curI<0?0:curI,false)}});
-  let view=-1,browseT=0;
-  function spin(i,anim=true){
-    if(!S.length||drum.classList.contains('full'))return;i=Math.max(0,Math.min(S.length-1,i));const old=view<0?i:view;view=i;
-    for(let j=Math.max(0,Math.min(old,i)-6);j<=Math.min(S.length-1,Math.max(old,i)+6);j++){const el=txt.children[j];if(!el)continue;const d=j-i,a=Math.abs(d);
-      el.classList.toggle('mid',d===0);el.style.cssText=a>4?'':`visibility:visible;transform:rotateX(${-d*17}deg) scale(${d?1-a*.07:1.06});opacity:${Math.max(.12,1-a*.25)}`}
-    const el=txt.children[i];txt.style.transition=anim?'':'none';
-    txt.style.transform=`translateY(${Math.round(drum.clientHeight/2-(el.offsetTop+el.offsetHeight/2))}px)`;
-    if(!anim)requestAnimationFrame(()=>{txt.style.transition=''});
+  let view=-1,browseT=0,lit=new Set();
+  /* p: a sentence index, fractional while the video plays (3.4 = 40% of the way from sentence 3 to 4), so the drum
+     turns continuously with the video; anim: glide there (a jump, a tap, a swipe) instead of following frame by frame */
+  function spin(p,anim=true){
+    if(!S.length||drum.classList.contains('full'))return;p=Math.max(0,Math.min(S.length-1,p));view=p;
+    const i=Math.floor(p),f=p-i,now=new Set();drum.classList.toggle('live',!anim);
+    for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+6);j++){const d=j-p,a=Math.abs(d);if(a>4.6)continue;const el=txt.children[j];if(!el)continue;now.add(j);
+      el.classList.toggle('mid',a<.5);el.style.cssText=`visibility:visible;transform:rotateX(${(-d*17).toFixed(2)}deg) scale(${(1.06-Math.min(a,1)*.06-Math.max(0,a-1)*.07).toFixed(3)});opacity:${Math.max(.12,1-a*.25).toFixed(3)}`}
+    for(const j of lit)if(!now.has(j)){const el=txt.children[j];if(el){el.style.cssText='';el.classList.remove('mid')}}lit=now;
+    const c=j=>{const e=txt.children[j];return e.offsetTop+e.offsetHeight/2};
+    const y=c(i)+(f&&i+1<S.length?(c(i+1)-c(i))*f:0);
+    txt.style.transform=`translateY(${Math.round(drum.clientHeight/2-y)}px)`;
   }
-  const browse=k=>{browseT=Date.now()+5000;spin(view+k)};
+  const browse=k=>{browseT=Date.now()+5000;spin(Math.round(view)+k)};
   drum.addEventListener('wheel',e=>{if(drum.classList.contains('full'))return;e.preventDefault();browse(e.deltaY>0?1:-1)},{passive:false});
   let ty=null;
   drum.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
@@ -123,13 +128,13 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
         toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn),
-      libBox,holder,addBox,h('div',{class:'ytb-bar'},modeBar,fullBtn),hint,drum,status));
+      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,h('div',{class:'ytb-bar'},modeBar,fullBtn),hint,drum,status));
   drawMode();
 
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
   function show(list,{untimed=false}={}){
     raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
-    view=-1;txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
+    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
@@ -166,25 +171,45 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   });
   /* follow the video: current sentence and rough word; the page scrolls so the sentence stays in sight */
   const paint=i=>{if(i===curI)return;const o=txt.children[curI];if(o)o.classList.remove('cur');curI=i;const el=txt.children[i];if(!el)return;el.classList.add('cur');
-    if(Date.now()>browseT)spin(i);
-    if(drum.classList.contains('full')){const r=el.getBoundingClientRect(),top=Math.max(70,holder.getBoundingClientRect().bottom);if(r.top<top||r.bottom>innerHeight-90)scrollBy({top:r.top-(top+(innerHeight-top)/3),behavior:'smooth'})}};
+    if(drum.classList.contains('full')){const r=el.getBoundingClientRect(),top=Math.max(70,ctl.parentNode.getBoundingClientRect().bottom);if(r.top<top||r.bottom>innerHeight-90)scrollBy({top:r.top-(top+(innerHeight-top)/3),behavior:'smooth'})}};
   const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i],x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
     const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
     const s=el.firstChild&&el.firstChild.nodeValue||'';let c=Math.floor(f*s.length);while(c>0&&/\S/.test(s[c-1]))c--;const m=s.slice(c).match(/^\S+/);if(!m)return;
     const r=document.createRange();r.setStart(el.firstChild,c);r.setEnd(el.firstChild,c+m[0].length);CSS.highlights.set('dt-word',new Highlight(r))}catch{}};
-  const timer=setInterval(()=>{
-    if(!txt.isConnected){clearInterval(timer);try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
+  /* every frame: where the video is → the drum's position, the current sentence and the word */
+  let lastT=-1;
+  const tick=()=>{
+    if(!txt.isConnected){try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
+    requestAnimationFrame(tick);
     if(!player||!player.getCurrentTime||!S.length||S[0].t==null)return;
-    const t=+player.getCurrentTime()||0;let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
-    if(i>=0){paint(i);if(player.getPlayerState&&player.getPlayerState()===1)word(i,t)}
-  },300);
+    const t=+player.getCurrentTime()||0,playing=player.getPlayerState&&player.getPlayerState()===1;
+    let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
+    if(i>=0){paint(i);if(playing)word(i,t)}
+    if(Date.now()<browseT||drum.classList.contains('full'))return;
+    const jump=Math.abs(t-lastT)>1.5;lastT=t;
+    let p=0;if(i>=0){const x=S[i],end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);p=i+Math.min(1,Math.max(0,(t-x.t)/Math.max(.3,end-x.t)))}
+    p=Math.max(0,p-.5); // the sentence being said crosses the middle line halfway through
+    if(jump||Math.abs(p-view)>.004)spin(p,jump);
+  };
+  requestAnimationFrame(tick);
+
+  /* YouTube-like controls under the video: back 10 s, play/pause, forward 10 s */
+  const IC={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',
+    back:'<path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/><text x="12" y="16.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif">10</text>',
+    fwd:'<path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" fill="currentColor"/><text x="12" y="16.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif">10</text>'};
+  const ic=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">${IC[k]}</svg>`;return t.content.firstChild};
+  const skip=d=>{if(!player||!player.seekTo)return;const t=Math.max(0,(+player.getCurrentTime()||0)+d);browseT=0;player.seekTo(t,true)};
+  const pp=h('button',{class:'rb rb-main',type:'button','aria-label':'تشغيل',title:'تشغيل',onclick:()=>{if(!player||!player.getPlayerState)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo()}},ic('play'));
+  const ppUI=st=>{const on=st===1||st===3;pp.replaceChildren(ic(on?'pause':'play'));const t=on?'إيقاف مؤقت':'تشغيل';pp.setAttribute('aria-label',t);pp.title=t};
+  ctl.replaceChildren(h('button',{class:'rb',type:'button','aria-label':'رجوع 10 ثوانٍ',title:'رجوع 10 ثوانٍ',onclick:()=>skip(-10)},ic('back')),pp,
+    h('button',{class:'rb',type:'button','aria-label':'تقديم 10 ثوانٍ',title:'تقديم 10 ثوانٍ',onclick:()=>skip(10)},ic('fwd')));
 
   loadAPI().then(YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},
-      events:{onReady:()=>{try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},
-        onError:()=>{holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
+      events:{onReady:()=>{ctl.hidden=false;try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>ppUI(e.data),
+        onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };
 })();
