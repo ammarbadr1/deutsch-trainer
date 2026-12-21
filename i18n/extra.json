@@ -2414,5 +2414,13 @@
  "نكمل من {0}": [
   "Continuing from {0}",
   "Weiter ab {0}"
+ ],
+ "اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.": [
+  "Tap any word to see its meaning, and the dot beside a sentence to take the video there.",
+  "Tippe auf ein Wort für seine Bedeutung und auf den Punkt neben einem Satz, um im Video dorthin zu springen."
+ ],
+ "اذهبي إلى هذه الجملة": [
+  "Go to this sentence",
+  "Zu diesem Satz springen"
  ]
 }

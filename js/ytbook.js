@@ -102,16 +102,15 @@ async function older(vid){
 /* area: where to render; meta: {id,title,url,yt}; back(): leave; setTitle(t); toLesson(text) */
 D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const vid=meta.yt,url='https://www.youtube.com/watch?v='+vid;
-  let mode=store.get('dt_ytmode','play'),player=null,dur=0,S=[],raw=null,curI=-1;
+  let player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const ctl=h('div',{class:'readbar ytb-ctl',role:'group',hidden:true});
-  const txt=h('div',{class:'ytb-text text',lang:'de',dir:'ltr'});
+  const txt=h('div',{class:'ytb-text text de',lang:'de',dir:'ltr'});
   /* the drum (Ammar, 2026-12-21): the whole text is loaded, but only the sentence being said sits in the middle,
      what was said curves away above it and what comes next below; swipe or scroll it to look back, tap to jump */
   const drum=h('div',{class:'ytb-drum'},txt);
-  const fullBtn=h('button',{class:'mini',type:'button','aria-pressed':'false',text:'النص كاملاً',onclick:()=>{const on=!drum.classList.contains('full');drum.classList.toggle('full',on);fullBtn.setAttribute('aria-pressed',String(on));if(!on)spin(curI<0?0:curI,false)}});
   let view=-1,browseT=0,lit=new Set();
   /* p: a sentence index, fractional while the video plays (3.4 = 40% of the way from sentence 3 to 4), so the drum
      turns continuously with the video; anim: glide there (a jump, a tap, a swipe) instead of following frame by frame */
@@ -119,7 +118,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(!S.length||drum.classList.contains('full'))return;p=Math.max(0,Math.min(S.length-1,p));view=p;
     const i=Math.floor(p),f=p-i,now=new Set();drum.classList.toggle('live',!anim);
     for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+6);j++){const d=j-p,a=Math.abs(d);if(a>4.6)continue;const el=txt.children[j];if(!el)continue;now.add(j);
-      el.classList.toggle('mid',a<.5);el.style.cssText=`visibility:visible;transform:rotateX(${(-d*17).toFixed(2)}deg) scale(${(1.06-Math.min(a,1)*.06-Math.max(0,a-1)*.07).toFixed(3)});opacity:${Math.max(.12,1-a*.25).toFixed(3)}`}
+      el.classList.toggle('mid',a<.5);el.style.cssText=`visibility:visible;transform:rotateX(${(-d*17).toFixed(2)}deg);opacity:${Math.max(.12,1-a*.25).toFixed(3)}`}
     for(const j of lit)if(!now.has(j)){const el=txt.children[j];if(el){el.style.cssText='';el.classList.remove('mid')}}lit=now;
     const c=j=>{const e=txt.children[j];return e.offsetTop+e.offsetHeight/2};
     const y=c(i)+(f&&i+1<S.length?(c(i+1)-c(i))*f:0);
@@ -133,7 +132,6 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   drum.addEventListener('touchend',()=>{ty=null},{passive:true});
   const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
-  const modeBar=h('div',{class:'speed ytb-mode',role:'group','aria-label':'وضع الضغط على النص'});
   const addBox=h('div',{class:'task-card ytb-add',hidden:true});
   const change=h('button',{class:'mini',type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
   /* the app's owner adds a video to «فيديوهات جاهزة» (needs the GitHub token of «استوديو الأصوات»; shown with it or in ?dev) */
@@ -162,20 +160,18 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
       h('div',{class:'acts'},go,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{libBox.hidden=true}})),st);
     libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
-  const drawMode=()=>{modeBar.replaceChildren(...[['play','تشغيل'],['tr','ترجمة']].map(([m,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(mode===m),text:t,onclick:()=>{mode=m;store.set('dt_ytmode',m);drawMode()}})));
-    txt.classList.toggle('de',mode==='tr');txt.classList.toggle('ytb-play',mode==='play');
-    hint.textContent=mode==='play'?'اضغطي على أي جملة ليعود الفيديو إليها.':'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'};
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
         toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn),
-      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,h('div',{class:'ytb-bar'},modeBar,fullBtn),hint,drum,status));
-  drawMode();
+      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,hint,drum,status));
+  hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
-  const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
+  /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
+  const row=(x,i)=>h('div',{class:'yts','data-i':String(i)},h('button',{class:'ytb-dot',type:'button','aria-label':'اذهبي إلى هذه الجملة'}),h('span',{class:'ytt',text:x.de}));
   function show(list,{untimed=false}={}){
     raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
-    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
+    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
@@ -195,7 +191,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
           return h('div',{class:'acts'},k,h('button',{class:'btn',type:'button',text:'احفظي واجلبي',onclick:async()=>{const v=k.value.trim();if(!v){k.focus();return}store.set(SVC_KEY,v);if(await auto())toast('جُلبت الترجمة ✓')}}))})()),
       ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اعرضي النص',onclick:use}),h('button',{class:'btn ghost',type:'button',text:'اختاري ملف ترجمة',onclick:()=>file.click()}),
         again?h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{addBox.hidden=true}}):null),file);
-    addBox.hidden=false;if(!S.length){modeBar.hidden=hint.hidden=true}
+    addBox.hidden=false;if(!S.length){hint.hidden=true}
     if(again)addBox.scrollIntoView({block:'start',behavior:'smooth'});
   }
   /* the video's own German subtitles: from the phone (app) or the transcript service (website, with her key) */
@@ -219,7 +215,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     status.textContent='';showAdd(false);
   })();
   txt.addEventListener('click',e=>{
-    if(mode!=='play')return;const el=e.target.closest('.yts');if(!el)return;
+    if(!e.target.closest('.ytb-dot'))return;const el=e.target.closest('.yts');if(!el)return;
     const x=S[+el.dataset.i];if(!x||x.t==null)return;
     browseT=0;spin(+el.dataset.i);
     if(player&&player.seekTo){player.seekTo(x.t,true);player.playVideo&&player.playVideo()}else window.open(url+'&t='+Math.floor(x.t)+'s','_blank','noopener');
@@ -227,7 +223,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   /* follow the video: current sentence and rough word; the page scrolls so the sentence stays in sight */
   const paint=i=>{if(i===curI)return;const o=txt.children[curI];if(o)o.classList.remove('cur');curI=i;const el=txt.children[i];if(!el)return;el.classList.add('cur');
     if(drum.classList.contains('full')){const r=el.getBoundingClientRect(),top=Math.max(70,ctl.parentNode.getBoundingClientRect().bottom);if(r.top<top||r.bottom>innerHeight-90)scrollBy({top:r.top-(top+(innerHeight-top)/3),behavior:'smooth'})}};
-  const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i],x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
+  const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i]&&txt.children[i].querySelector('.ytt'),x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
     const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
     const s=el.firstChild&&el.firstChild.nodeValue||'';let c=Math.floor(f*s.length);while(c>0&&/\S/.test(s[c-1]))c--;const m=s.slice(c).match(/^\S+/);if(!m)return;
     const r=document.createRange();r.setStart(el.firstChild,c);r.setEnd(el.firstChild,c+m[0].length);CSS.highlights.set('dt-word',new Highlight(r))}catch{}};
@@ -258,7 +254,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     const t=+player.getCurrentTime()||0,playing=player.getPlayerState&&player.getPlayerState()===1;
     let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
     if(i>=0){paint(i);if(playing)word(i,t)}
-    if(Date.now()<browseT||drum.classList.contains('full'))return;
+    if(Date.now()<browseT)return;
     const jump=Math.abs(t-lastT)>1.5;lastT=t;
     let p=0;if(i>=0){const x=S[i],end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);p=i+Math.min(1,Math.max(0,(t-x.t)/Math.max(.3,end-x.t)))}
     p=Math.max(0,p-.5); // the sentence being said crosses the middle line halfway through

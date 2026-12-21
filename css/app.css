@@ -651,10 +651,17 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-text.ytb-play .yts{cursor:pointer}
 .ytb-text.ytb-play .yts:hover{background:light-dark(#f3f4f6,#1f2937)}
 .ytb-text .yts.cur{background:light-dark(#fef3c7,#3a3410)}
-.ytb-drum{position:relative;height:min(36vh,320px);overflow:hidden;perspective:640px;border-radius:14px;background:var(--card);touch-action:pan-x;
+.ytb-drum{position:relative;height:min(36vh,320px);overflow:hidden;perspective:640px;perspective-origin:24px 50%;border-radius:14px;background:var(--card);touch-action:pan-x;
   -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
-.ytb-drum .ytb-text{transition:transform .45s cubic-bezier(.2,.7,.2,1);padding:0 14px;will-change:transform}
-.ytb-drum .yts{visibility:hidden;text-align:center;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;margin:2px 0}
+.ytb-drum .ytb-text{transition:transform .45s cubic-bezier(.2,.7,.2,1);padding:0 14px 0 6px;will-change:transform}
+.ytb-drum::before{content:'';position:absolute;left:23px;top:0;bottom:0;width:2px;background:var(--line);z-index:1;pointer-events:none}
+.ytb-dot{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:32px;height:40px;padding:0;border:0;background:none;z-index:2;cursor:pointer}
+.ytb-dot::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bg);border:2px solid var(--mut)}
+.ytb-drum .yts.cur{background:none}
+.ytb-drum .yts.cur .ytt{background:light-dark(#fef3c7,#3a3410);border-radius:8px;padding:2px 6px;margin-inline-start:-6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.yts.cur .ytb-dot::after{width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--gold);border-color:var(--gink)}
+.ytb-dot:active::after{background:var(--gold)}
+.ytb-drum .yts{visibility:hidden;text-align:start;position:relative;padding-inline-start:34px;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;margin:2px 0}
 .ytb-drum .yts.cur{font-weight:600}
 .ytb-drum.full{height:auto;overflow:visible;perspective:none;-webkit-mask-image:none;mask-image:none;touch-action:auto;background:none}
 .ytb-drum.full .ytb-text{transform:none!important}
