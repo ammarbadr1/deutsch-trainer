@@ -300,8 +300,8 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   loadAPI().then(YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
-    /* resume where she stopped, 20 s earlier to find the thread again (Ammar, 2026-12-21) */
-    const was=+(store.get(POS_KEY,{})[vid]||0),from=was>30?Math.floor(was-20):0;
+    /* resume where she stopped, 10 s earlier to find the thread again (Ammar, 2026-12-21) */
+    const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
       events:{onReady:()=>{ctl.hidden=false;try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{ppUI(e.data);if(e.data===2||e.data===0)savePos()},
