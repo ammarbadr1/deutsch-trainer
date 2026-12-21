@@ -2198,5 +2198,97 @@
  "من البداية": [
   "From the beginning",
   "Von vorn"
+ ],
+ "فيديو ألماني ونصّه يتبع الكلام": [
+  "A German video with a transcript that follows along",
+  "Deutsches Video mit mitlaufendem Text"
+ ],
+ "شاهدي فيديو ألمانياً ونصّه تحته: الجملة التي تُقال تُميَّز وتتبعها الصفحة، واضغطي على أي كلمة لترين معناها. بلا مفتاح Gemini.": [
+  "Watch a German video with its transcript below: the sentence being spoken is highlighted and the page follows it; tap any word to see its meaning. No Gemini key needed.",
+  "Sieh dir ein deutsches Video mit Text darunter an: Der gesprochene Satz wird markiert und die Seite folgt ihm; tippe auf ein Wort für seine Bedeutung. Kein Gemini-Schlüssel nötig."
+ ],
+ "رابط فيديو يوتيوب": [
+  "YouTube video link",
+  "YouTube-Videolink"
+ ],
+ "افتحي الفيديو": [
+  "Open the video",
+  "Video öffnen"
+ ],
+ "الصقي رابط فيديو من يوتيوب": [
+  "Paste a YouTube video link",
+  "Füge einen YouTube-Link ein"
+ ],
+ "فيديوهاتي": [
+  "My videos",
+  "Meine Videos"
+ ],
+ "فيديوهات جاهزة": [
+  "Ready videos",
+  "Fertige Videos"
+ ],
+ "غيّري النص": [
+  "Change the text",
+  "Text ändern"
+ ],
+ "أضيفي النص أولاً": [
+  "Add the text first",
+  "Füge zuerst den Text hinzu"
+ ],
+ "نص الفيديو": [
+  "Video transcript",
+  "Videotext"
+ ],
+ "لم أجد نصاً ألمانياً كافياً": [
+  "Not enough German text found",
+  "Nicht genug deutscher Text gefunden"
+ ],
+ "أُضيف النص مع التوقيتات ✓": [
+  "Text added with timings ✓",
+  "Text mit Zeitangaben hinzugefügt ✓"
+ ],
+ "أُضيف النص ✓": [
+  "Text added ✓",
+  "Text hinzugefügt ✓"
+ ],
+ "غيّري نص الفيديو": [
+  "Change the video text",
+  "Videotext ändern"
+ ],
+ "أضيفي نص الفيديو": [
+  "Add the video text",
+  "Videotext hinzufügen"
+ ],
+ "يوتيوب لا يسمح للتطبيق بقراءة الترجمة بنفسه، فأضيفيها أنتِ مرة واحدة وتُحفظ لهذا الفيديو:": [
+  "YouTube does not let the app read its captions, so add them once yourself; they are saved for this video:",
+  "YouTube lässt die App die Untertitel nicht selbst lesen. Füge sie einmal selbst hinzu, sie werden für dieses Video gespeichert:"
+ ],
+ "في صفحة الفيديو على يوتيوب: «…المزيد» تحت الفيديو ← «عرض النص» (Transkript)، واختاري الألمانية، ثم انسخي النص كله مع التوقيتات والصقيه هنا.": [
+  "On the video's YouTube page: «…more» under the video → «Show transcript», choose German, then copy the whole text with the timestamps and paste it here.",
+  "Auf der YouTube-Seite des Videos: «…mehr» unter dem Video → «Transkript anzeigen», Deutsch wählen, dann den ganzen Text mit Zeitangaben kopieren und hier einfügen."
+ ],
+ "أو حمّلي ملف الترجمة الألمانية (SRT أو VTT) من موقع مثل ": [
+  "Or download the German subtitle file (SRT or VTT) from a site such as ",
+  "Oder lade die deutsche Untertiteldatei (SRT oder VTT) von einer Seite wie "
+ ],
+ " واختاريه هنا.": [
+  " and pick it here.",
+  " herunter und wähle sie hier aus."
+ ],
+ "اعرضي النص": [
+  "Show the text",
+  "Text anzeigen"
+ ],
+ "اختاري ملف ترجمة": [
+  "Choose a subtitle file",
+  "Untertiteldatei wählen"
+ ],
+ "أبحث عن نص الفيديو…": [
+  "Looking for the video's text…",
+  "Suche den Videotext…"
+ ],
+ "النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.": [
+  "The text has no timings: it is spread over the video, so the highlight may run slightly ahead of or behind the speech.",
+  "Der Text hat keine Zeitangaben: Er ist über das Video verteilt, die Markierung kann etwas vor- oder nachlaufen."
  ]
 }

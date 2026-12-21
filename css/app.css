@@ -637,6 +637,10 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-player{position:relative;aspect-ratio:16/9;width:100%;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
 .ytb-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytb-player .why{color:#eee;padding:16px;margin:0}
+.ytbook .ytb-player{position:sticky;top:0;z-index:6}
+.ytb-how{margin:0 0 8px;padding-inline-start:20px}
+.ytb-how li{margin:2px 0}
+.ytb-add textarea{width:100%;box-sizing:border-box}
 .ytb-mode{margin:4px 0}
 .ytb-text .yts{padding:4px 6px;border-radius:8px;line-height:1.7;font-size:19px}
 .ytb-text.ytb-play .yts{cursor:pointer}

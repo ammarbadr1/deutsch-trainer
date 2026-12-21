@@ -98,7 +98,7 @@ Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared,deep:true});
 /* ---------------- UI ---------------- */
 const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'كتاب PDF',epub:'كتاب إلكتروني',audio:'بودكاست / صوت',text:'نص'};
 let view='home',cur=null,curRead=null,curText='';
-D.learnShow=()=>{view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
+D.learnShow=()=>{view==='yt'?ytHome():view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
 D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:view==='reader'&&curRead?{title:'قراءة: '+curRead.title,ref:{t:'read',id:curRead.id}}:null);
 D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
@@ -207,8 +207,8 @@ const URL_RE=/https?:\/\/[^\s"'<>]+/i;
 async function readerStart(input,title=''){
   const s=String(input||'').trim();const m=s.match(URL_RE);
   if(m&&s.split(/\s+/).length<=12){ // a link, alone or inside a short shared note
+    const url=m[0].replace(/[),.;]+$/,'');const yv=url.match(YT);if(yv&&D.ytBook)return ytStart(yv[5],title); // «كتاب يوتيوب», no Gemini
     if(!S.key){D.needKey();return}
-    const url=m[0].replace(/[),.;]+$/,'');const yv=url.match(YT);if(yv&&D.ytBook)return ytStart(yv[5],title); // «كتاب يوتيوب»
     busy('أقرأ الصفحة…');
     try{const x=await fromUrl(url,'');if(failedExtract(x))return readerBlocked(url);
       await readerSave({title:x.title||title||url,url,text:x.text,more:!!x.more})}catch(e){fail(e)}
@@ -224,13 +224,34 @@ function readerBlocked(url){
       h('div',{class:'acts'},h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:'افتحي الصفحة'}),h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:home}))));
 }
 /* a YouTube video in the reader: player + transcript (ytbook.js); the same video reopens its saved entry */
-async function ytStart(vid,title=''){
-  const old=reads().find(x=>x.yt===vid);if(old){renderReader(old,'');return}
+async function ytStart(vid,title='',fromHome=false){
+  const old=reads().find(x=>x.yt===vid);if(old){old.ytHome=fromHome;renderReader(old,'');return}
   const id='r'+Date.now().toString(36);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words:0,created:Date.now()};
   await idb.put('read_'+id,{text:''});const all=reads();for(const x of all.slice(0,Math.max(0,all.length+1-30)))idb.del('read_'+x.id);
   saveReads([...all,meta]);D.act('read');renderReader(meta,'');
 }
 D.ytOpen=vid=>{D.show('learn');ytStart(vid)};
+/* «كتاب يوتيوب» home (from «أتعلّم»): a link, the app's ready videos, her videos */
+function ytHome(){
+  view='yt';const a=area();const inp=h('input',{type:'url',dir:'ltr',placeholder:'https://www.youtube.com/watch?v=…','aria-label':'رابط فيديو يوتيوب'});
+  const go=()=>{const m=inp.value.trim().match(YT);if(!m){toast('الصقي رابط فيديو من يوتيوب');inp.focus();return}ytStart(m[5],'',true)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  const mine=reads().filter(r=>r.yt).reverse(),lib=h('div',{});
+  a.replaceChildren(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),
+    h('div',{class:'task-card'},h('h3',{text:'كتاب يوتيوب'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'شاهدي فيديو ألمانياً ونصّه تحته: الجملة التي تُقال تُميَّز وتتبعها الصفحة، واضغطي على أي كلمة لترين معناها. بلا مفتاح Gemini.'}),
+      inp,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي الفيديو',onclick:go}))),
+    lib,
+    mine.length?h('div',{},h('h2',{class:'h2',text:'فيديوهاتي'}),h('div',{class:'weak reads'},mine.map(r=>h('div',{class:'wk'},de('b',r.title),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{r.ytHome=true;renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);ytHome()}})))))):null);
+  fetch('yt/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{if(!list.length||view!=='yt')return;
+    const lv=D.P().level;list=list.slice().sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
+    lib.replaceChildren(h('h2',{class:'h2',text:'فيديوهات جاهزة'}),h('div',{class:'weak reads'},list.map(v=>h('div',{class:'wk'},de('b',v.title),
+      h('p',{class:'why',style:'margin:4px 0',text:[v.level,v.min?v.min+' د':'' ,v.about_ar||''].filter(Boolean).join(' · ')}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>ytStart(v.id,v.title,true)}))))));D.applyGender&&D.applyGender()});
+  a.scrollIntoView({block:'start'});
+}
+D.ytHome=()=>{D.show('learn');ytHome()};
 async function readerSave(r){
   const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
   await idb.put('read_'+id,{text:r.text});const old=reads();for(const x of old.slice(0,Math.max(0,old.length+1-30)))idb.del('read_'+x.id);
@@ -244,7 +265,8 @@ async function readerMore(meta,text){
 }
 function renderReader(meta,text){
   if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
-    D.ytBook(a,meta,{back:home,setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
+    D.ytBook(a,meta,{back:meta.ytHome?ytHome:home,loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
+      saveTx:tx=>{idb.put('read_'+meta.id,{text:'',yt:tx});saveReads(reads().map(r=>r.id===meta.id?{...r,words:tx.S.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
     D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');

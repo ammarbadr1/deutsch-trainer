@@ -1,12 +1,13 @@
 /* ytbook.js — «كتاب يوتيوب»: a YouTube video with its German transcript underneath, sentence by sentence.
-   The sentence being spoken is highlighted (and, roughly, the word). Two modes: «تشغيل» (tap a sentence → the video
-   jumps there) and «ترجمة» (tap a word → the dictionary). The transcript comes from Gemini in 5-minute parts (the
-   video clipped to the part), fetched while she watches; every part is kept on the device and in «مكتبة المجتمع»,
-   so the same video never costs a request twice. */
+   The sentence being spoken is highlighted (and, roughly, the word), and the page follows it. Two modes: «تشغيل»
+   (tap a sentence → the video jumps there) and «ترجمة» (tap a word → the dictionary).
+   No Gemini (Ammar, 2026-12-21): the transcript comes from, in order, a ready video of the app's library
+   (yt/<id>.json, made once), a transcript saved on this device, an older transcript already in the cache, or the
+   learner: she pastes YouTube's «Transcript» (with times) or uploads a subtitle file (SRT/VTT). Text without times
+   is spread over the video's length. YouTube does not let a web page read its captions, so it cannot be fetched. */
 (()=>{
 'use strict';
 const D=window.DT,{h,store,toast}=D;
-const CH=300; // seconds per part
 let apiP=null;
 const loadAPI=()=>apiP||(apiP=new Promise(res=>{
   if(window.YT&&window.YT.Player)return res(window.YT);
@@ -14,27 +15,53 @@ const loadAPI=()=>apiP||(apiP=new Promise(res=>{
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>res(null);document.head.append(s);
   setTimeout(()=>res(window.YT&&window.YT.Player?window.YT:null),15000);
 }));
-const mmss=t=>{t=Math.max(0,Math.round(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 
-async function part(vid,k){
-  const a=k*CH,b=a+CH,url='https://www.youtube.com/watch?v='+vid;
-  const prompt=`Transkribiere den gesprochenen Text dieses YouTube-Videos wörtlich, NUR den Abschnitt von ${mmss(a)} bis ${mmss(b)}. Teile ihn in vollständige Sätze (ein Satz pro Eintrag; ein Satz, der über ${mmss(b)} hinausgeht, wird zu Ende geschrieben, ein Satz, der vor ${mmss(a)} begonnen hat, wird weggelassen). "t" ist die Startzeit des Satzes in Sekunden ab dem BEGINN DES GANZEN VIDEOS. Nichts zusammenfassen, nichts weglassen, keine Geräusche wie [Musik]. "end": true, wenn das Video in diesem Abschnitt endet. Gib NUR JSON: {"title":"Titel des Videos","sentences":[{"t":0,"de":""}],"end":false}`;
-  const gen=async()=>{
-    let r;const vp={fileData:{fileUri:url,mimeType:'video/*'}};
-    try{r=await D.ask(prompt,{parts:[{...vp,videoMetadata:{startOffset:a+'s',endOffset:b+'s'}}],temp:.1,neutral:true})}
-    catch(e){if(e&&e.code==='bad_key'&&!/api key/i.test(e.message||''))r=await D.ask(prompt,{parts:[vp],temp:.1,neutral:true});else throw e} // no clipping on this model: whole video, the prompt names the part
-    let ss=(r&&Array.isArray(r.sentences)?r.sentences:[]).filter(x=>x&&x.de&&isFinite(+x.t)).map(x=>({t:+x.t,de:String(x.de).trim()}));
-    if(a>0&&ss.length&&Math.max(...ss.map(x=>x.t))<=CH+30&&ss[0].t<a-30)ss=ss.map(x=>({...x,t:x.t+a})); // times given from the part's start
-    ss.sort((x,y)=>x.t-y.t);
-    return{title:String(r&&r.title||''),sentences:ss,end:!!(r&&r.end)};
-  };
-  return D.shared?D.shared.cached('video',`${vid}|${k}`,'-',gen,{title:''}):gen();
+/* ---------- transcript text → [{t,de}] ---------- */
+const sec=x=>{const p=x.replace(',','.').split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)};
+const NOISE=/^\[[^\]]*\]$|^\((Musik|Music|Applaus|Lachen)[^)]*\)$/i;
+function parseTx(raw){
+  const lines=String(raw||'').replace(/\r/g,'').replace(/^\uFEFF/,'').split('\n').map(x=>x.trim());
+  const cues=[];let cur=null;
+  for(let i=0;i<lines.length;i++){
+    let l=lines[i];if(!l||/^(WEBVTT|NOTE|STYLE|REGION|Kind:|Language:)/.test(l))continue;
+    const arrow=l.match(/^((?:\d+:)?\d{1,2}:\d{2}(?:[.,]\d+)?)\s*-->/);if(arrow){cur={t:sec(arrow[1]),de:''};cues.push(cur);continue}
+    if(/^\d+$/.test(l)&&/-->/.test(lines[i+1]||''))continue; // SRT number
+    const ts=l.match(/^((?:\d+:)?\d{1,2}:\d{2})(?:\s+(.+))?$/);if(ts){cur={t:sec(ts[1]),de:''};cues.push(cur);l=ts[2]||'';if(!l)continue}
+    if(/^\d+\s+(Sekunden?|Minuten?|Stunden?|seconds?|minutes?|hours?)\b/i.test(l)||/^\d+\s*(ثانية|ثوانٍ|دقيقة|دقائق|ساعة)/.test(l))continue; // YouTube's spoken-time lines
+    l=l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!l||NOISE.test(l))continue;
+    if(!cur){cur={t:null,de:''};cues.push(cur)}cur.de=cur.de?cur.de+' '+l:l;
+  }
+  /* auto-captions repeat the previous line at the start of the next cue */
+  const out=[];for(const c of cues){if(!c.de)continue;const p=out[out.length-1];
+    if(p&&c.t!=null&&c.de===p.de)continue;if(p&&c.de.startsWith(p.de+' '))c.de=c.de.slice(p.de.length+1);out.push(c)}
+  const timed=out.some(c=>c.t!=null);
+  if(!timed){const txt=out.map(c=>c.de).join(' ');return{timed:false,S:(txt.match(/[^.!?…]+[.!?…]+["“”»«]*|[^.!?…]+$/g)||[]).map(x=>({t:null,de:x.trim()})).filter(x=>x.de)}}
+  /* cues → sentences when the text has punctuation; otherwise short cues are joined to about a line */
+  const punct=out.filter(c=>/[.!?…]["“”»]?$/.test(c.de)).length>=out.length*.2;
+  const S=[];let acc=null;
+  for(const c of out){if(c.t==null&&acc){acc.de+=' '+c.de;continue}
+    if(!acc)acc={t:c.t||0,de:c.de};else acc.de+=' '+c.de;
+    if(punct?/[.!?…]["“”»]?$/.test(acc.de)||acc.de.length>260:acc.de.length>=70){S.push(acc);acc=null}}
+  if(acc)S.push(acc);
+  return{timed:true,S:S.sort((a,b)=>a.t-b.t)};
+}
+D.ytParse=parseTx;
+/* text without times: spread over the video by length */
+const spread=(S,dur)=>{const tot=S.reduce((a,x)=>a+x.de.length,0)||1;let c=0;return S.map(x=>{const t=dur*c/tot;c+=x.de.length;return{t,de:x.de}})};
+
+/* the app's ready videos (made once, shipped) and transcripts made earlier (kept in the cache) */
+const ready=vid=>fetch('yt/'+vid+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+async function older(vid){
+  if(!D.shared)return null;const S=[];let title='';
+  for(let k=0;k<40;k++){let r=null;try{r=await D.shared.cached('video',`${vid}|${k}`,'-',async()=>{throw{code:'nogen'}},{title:''})}catch{}
+    if(!r)break;title=title||r.title||'';S.push(...(r.sentences||[]));if(r.end)break}
+  return S.length?{title,S:S.sort((a,b)=>a.t-b.t)}:null;
 }
 
 /* area: where to render; meta: {id,title,url,yt}; back(): leave; setTitle(t); toLesson(text) */
-D.ytBook=(area,meta,{back,setTitle,toLesson}={})=>{
+D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const vid=meta.yt,url='https://www.youtube.com/watch?v='+vid;
-  let mode=store.get('dt_ytmode','play'),player=null,dur=0,S=[],k=0,done=false,loading=false,curI=-1;
+  let mode=store.get('dt_ytmode','play'),player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
@@ -42,55 +69,74 @@ D.ytBook=(area,meta,{back,setTitle,toLesson}={})=>{
   const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
   const modeBar=h('div',{class:'speed ytb-mode',role:'group','aria-label':'وضع الضغط على النص'});
-  const more=h('button',{class:'btn ghost',type:'button',text:'الجزء التالي',hidden:true,onclick:()=>next()});
+  const addBox=h('div',{class:'task-card ytb-add',hidden:true});
+  const change=h('button',{class:'mini',type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
   const drawMode=()=>{modeBar.replaceChildren(...[['play','تشغيل'],['tr','ترجمة']].map(([m,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(mode===m),text:t,onclick:()=>{mode=m;store.set('dt_ytmode',m);drawMode()}})));
     txt.classList.toggle('de',mode==='tr');txt.classList.toggle('ytb-play',mode==='play');
     hint.textContent=mode==='play'?'اضغطي على أي جملة ليعود الفيديو إليها.':'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'};
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
-        toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('انتظري حتى يظهر النص');return}toLesson(S.map(x=>x.de).join(' '))}}):null),
-      holder,modeBar,hint,txt,status,h('div',{class:'acts'},more)));
+        toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change),
+      holder,addBox,modeBar,hint,txt,status));
   drawMode();
 
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
-  async function next(){
-    if(loading||done)return;loading=true;more.hidden=true;status.replaceChildren(h('div',{class:'typing','data-expect':'45',text:k?'أستخرج الجزء التالي…':'أستخرج النص من الفيديو…'}));
-    try{const r=await part(vid,k);
-      if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}
-      const last=S.length?S[S.length-1]:null;
-      const add=r.sentences.filter(x=>!last||x.t>last.t+.3||x.de!==last.de&&x.t>=last.t);
-      const at=S.length;S.push(...add);txt.append(...add.map((x,j)=>row(x,at+j)));
-      k++;done=r.end||(dur&&k*CH>=dur)||!r.sentences.length;status.textContent='';more.hidden=done;
-    }catch(e){status.textContent=D.failMsg(e);more.hidden=false}
-    loading=false;
+  function show(list,{untimed=false}={}){
+    raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
+    txt.replaceChildren(...S.map(row));addBox.hidden=true;change.hidden=false;modeBar.hidden=hint.hidden=false;
+    status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
   }
+  /* «add the text»: paste YouTube's transcript or pick a subtitle file */
+  function showAdd(again){
+    const ta=h('textarea',{rows:'6',dir:'ltr',lang:'de',placeholder:'0:01\nHallo und herzlich willkommen …','aria-label':'نص الفيديو'});
+    const file=h('input',{type:'file',accept:'.srt,.vtt,.txt,.sbv,text/vtt,text/plain',hidden:true,onchange:async()=>{const f=file.files[0];if(f){ta.value=await f.text();use()}}});
+    const use=()=>{const r=parseTx(ta.value);if(r.S.length<2){toast('لم أجد نصاً ألمانياً كافياً');ta.focus();return}
+      show(r.S,{untimed:!r.timed});saveTx&&saveTx({S:r.S,untimed:!r.timed});toast(r.timed?'أُضيف النص مع التوقيتات ✓':'أُضيف النص ✓')};
+    addBox.replaceChildren(h('h3',{text:again?'غيّري نص الفيديو':'أضيفي نص الفيديو',style:'margin:0 0 4px'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'يوتيوب لا يسمح للتطبيق بقراءة الترجمة بنفسه، فأضيفيها أنتِ مرة واحدة وتُحفظ لهذا الفيديو:'}),
+      h('ol',{class:'why ytb-how'},
+        h('li',{text:'في صفحة الفيديو على يوتيوب: «…المزيد» تحت الفيديو ← «عرض النص» (Transkript)، واختاري الألمانية، ثم انسخي النص كله مع التوقيتات والصقيه هنا.'}),
+        h('li',{},'أو حمّلي ملف الترجمة الألمانية (SRT أو VTT) من موقع مثل ',h('a',{href:'https://downsub.com/?url='+encodeURIComponent(url),target:'_blank',rel:'noopener',text:'downsub.com'}),' واختاريه هنا.')),
+      ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اعرضي النص',onclick:use}),h('button',{class:'btn ghost',type:'button',text:'اختاري ملف ترجمة',onclick:()=>file.click()}),
+        again?h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{addBox.hidden=true}}):null),file);
+    addBox.hidden=false;if(!S.length){modeBar.hidden=hint.hidden=true}
+    if(again)addBox.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  (async()=>{
+    status.replaceChildren(h('div',{class:'typing',text:'أبحث عن نص الفيديو…'}));
+    let x=null;try{x=loadTx&&await loadTx()}catch{}
+    if(x&&x.S&&x.S.length){show(x.S,{untimed:!!x.untimed});return}
+    const r=await ready(vid);
+    if(r&&r.sentences&&r.sentences.length){if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}show(r.sentences);saveTx&&saveTx({S:r.sentences});return}
+    const o=await older(vid);
+    if(o){if(o.title&&(!meta.title||meta.title==='YouTube')){meta.title=o.title;title.textContent=o.title;setTitle&&setTitle(o.title)}show(o.S);saveTx&&saveTx({S:o.S});return}
+    status.textContent='';showAdd(false);
+  })();
   txt.addEventListener('click',e=>{
     if(mode!=='play')return;const el=e.target.closest('.yts');if(!el)return;
-    const x=S[+el.dataset.i];if(!x)return;
+    const x=S[+el.dataset.i];if(!x||x.t==null)return;
     if(player&&player.seekTo){player.seekTo(x.t,true);player.playVideo&&player.playVideo()}else window.open(url+'&t='+Math.floor(x.t)+'s','_blank','noopener');
   });
-  /* follow the video: current sentence, rough word, next part ahead of time */
+  /* follow the video: current sentence and rough word; the page scrolls so the sentence stays in sight */
   const paint=i=>{if(i===curI)return;const o=txt.children[curI];if(o)o.classList.remove('cur');curI=i;const el=txt.children[i];if(!el)return;el.classList.add('cur');
-    const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)el.scrollIntoView({block:'center',behavior:'smooth'})};
+    const top=holder.getBoundingClientRect().bottom,r=el.getBoundingClientRect();if(r.top<Math.max(70,top)||r.bottom>innerHeight-90)scrollBy({top:r.top-(Math.max(70,top)+(innerHeight-Math.max(70,top))/3),behavior:'smooth'})};
   const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i],x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
     const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
     const s=el.firstChild&&el.firstChild.nodeValue||'';let c=Math.floor(f*s.length);while(c>0&&/\S/.test(s[c-1]))c--;const m=s.slice(c).match(/^\S+/);if(!m)return;
     const r=document.createRange();r.setStart(el.firstChild,c);r.setEnd(el.firstChild,c+m[0].length);CSS.highlights.set('dt-word',new Highlight(r))}catch{}};
   const timer=setInterval(()=>{
     if(!txt.isConnected){clearInterval(timer);try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
-    if(!player||!player.getCurrentTime||!S.length)return;
+    if(!player||!player.getCurrentTime||!S.length||S[0].t==null)return;
     const t=+player.getCurrentTime()||0;let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
     if(i>=0){paint(i);if(player.getPlayerState&&player.getPlayerState()===1)word(i,t)}
-    if(!done&&!loading&&S.length&&t>S[S.length-1].t-60)next();
   },300);
 
-  next();
   loadAPI().then(YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},
-      events:{onReady:()=>{try{dur=player.getDuration()||0}catch{}},
+      events:{onReady:()=>{try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},
         onError:()=>{holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };
