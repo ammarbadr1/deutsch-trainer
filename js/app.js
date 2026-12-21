@@ -113,7 +113,7 @@ function nameAsk(kind,after){
     done(lat?{nameLat:v}:{name:v,nameLat:D.nameLat()})};
   const card=h('div',{class:'card namefix'},
     h('p',{style:'margin:0 0 4px;font-weight:700',text:!inp?'كيف نخاطبك؟':lat?'اكتبي اسمكِ بالأحرف اللاتينية':'اكتبي اسمكِ بالعربية'}),
-    h('p',{class:'why',style:'margin:0 0 8px',text:!inp?'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.':lat?'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.':'ليظهر بالعربية في التقرير الذي تشاركينه أو تطبعينه.'}),
+    h('p',{class:'why',style:'margin:0 0 8px',text:!inp?'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.':lat?'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.':'حتى يظهر صحيحاً في واجهة التطبيق.'}),
     inp||genderPick('',v=>done({gender:v})),
     h('div',{class:'acts'},inp?h('button',{class:'btn',type:'button',text:'حفظ',onclick:save}):null,
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:skip})));
@@ -122,17 +122,15 @@ function nameAsk(kind,after){
 const skipped=()=>{const v=store.get('dt_namefix_skip',null);return v===true?{lat:true,ar:true}:v||{}};
 /* the two forms of address; only Arabic texts depend on them */
 const genderPick=(cur,pick)=>h('div',{class:'goals'},[['f','بصيغة المؤنث','أنا امرأة: «ابدئي، أحسنتِ»'],['m','بصيغة المذكر','أنا رجل: «ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>pick(v)},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
-/* «اليوم»: an old profile without a Latin name, or an interface switched to Arabic before the form of address was chosen */
+/* «اليوم»: an old profile without a Latin name, or an interface switched to Arabic, which needs the form of address and the Arabic name */
 function nameFixCard(){
   const old=$('#nameFix');if(old)old.remove();
   if(!S.profile)return;
-  const kind=!D.nameLat()?'lat':D.needsGender()&&!S.profile.gender?'gender':'';
+  const kind=!D.nameLat()?'lat':D.needsGender()&&!S.profile.gender&&!skipped().gender?'gender':D.lang()==='ar'&&!D.nameAr()?'ar':'';
   if(!kind||skipped()[kind])return;
   const card=nameAsk(kind,()=>{D.applyGender&&D.applyGender();renderToday()});card.id='nameFix';
   D.todaySlot(card); // after the next step and «تابِعي»: it can wait
 }
-/* the Arabic name is asked for only where Arabic text carries it to other people: the monthly report (js/path.js) */
-D.nameArCard=after=>S.profile&&D.lang()==='ar'&&!D.nameAr()&&!skipped().ar?nameAsk('ar',after):null;
 /* the daily goal is in minutes of any activity (Ammar, 2026-12-21); the old goal counted chat sentences only */
 const goalMin=()=>+D.P().goalMin||10;D.goalMin=goalMin;
 /* context cards (backup, plan, name) go right after the next step and «تابِعي» */
@@ -254,16 +252,18 @@ function renderOnb(){
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
     /* the form of address comes first, and only where Arabic is used (D.needsGender).
-       One name, in Latin letters; the Arabic spelling is asked for where it is needed (D.nameArCard) and can be edited here later */
+       The name in Latin letters for everyone; the Arabic interface needs its Arabic spelling too */
     const m=x.gender!=='f',ar=D.lang()==='ar',enter=e=>{if(e.key==='Enter'){e.preventDefault();$('#onb-next').click()}};
     const nameIn=(id,key,dir,ph,ac)=>h('input',{type:'text',id,value:x[key]||'',placeholder:ph,dir,lang:dir==='rtl'?'ar':'en','data-noi18n':'',autocomplete:ac,onkeydown:enter,oninput:e=>{x[key]=e.target.value.trim()}});
     const lab=(id,t,big)=>h('label',{class:'namef',for:id,style:'margin-top:18px'},h('span',{text:t,style:big?'font-size:20px;font-weight:700':''}));
     if(D.needsGender())body.append(h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:4px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       genderPick(x.gender,v=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}));
     else body.append(h('h2',{text:'أهلاً بك!',style:'margin-top:4px'}));
-    body.append(lab('o-name1','ما اسمك بالأحرف اللاتينية؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),nameIn('o-name1','nameLat','ltr',m?'Samer':'Salma','given-name'));
-    if(ar&&onb.mode==='edit')body.append(lab('o-name2','الاسم بالعربية (اختياري)'),nameIn('o-name2','name','rtl',m?'سامر':'سلمى','off'));
-    setTimeout(()=>{const f=$('#o-name1');f&&(x.gender||!D.needsGender())&&f.focus()},50);
+    const latIn=nameIn('o-name1','nameLat','ltr',m?'Samer':'Salma','given-name');
+    if(ar)body.append(lab('o-name2','ما اسمك؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),nameIn('o-name2','name','rtl',m?'سامر':'سلمى','off'),
+      lab('o-name1','اسمك بالأحرف اللاتينية'),h('p',{class:'why',text:'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.'}),latIn);
+    else body.append(lab('o-name1','ما اسمك بالأحرف اللاتينية؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),latIn);
+    setTimeout(()=>{const f=$('#o-name2')||$('#o-name1');f&&(x.gender||!D.needsGender())&&f.focus()},50);
   }
   if(onb.step===1){
     body.append(h('h2',{text:`${onbName(x)?onbName(x)+'، ':''}ما هدفكِ من تعلّم الألمانية؟`}),h('p',{class:'why',text:'اختاري كل ما يناسبكِ. سيتكيّف التطبيق مع أهدافكِ.'}));
@@ -308,9 +308,9 @@ $('#onb-next').addEventListener('click',async()=>{
   if(onb.step===0&&!x.gender&&D.needsGender()){onbErr('اختاري صيغة المخاطبة أولاً');return}
   if(onb.step===0){
     const bad=(id,t)=>{onbErr(t);const f=$(id);f&&f.focus()};
-    if(!x.nameLat){bad('#o-name1','اكتبي اسمكِ أولاً');return}
-    if(!D.isLatinName(x.nameLat)){bad('#o-name1',NAME_MSG.lat);return}
-    if($('#o-name2')&&x.name&&!D.isArabicName(x.name)){bad('#o-name2',NAME_MSG.ar);return}
+    if($('#o-name2')&&!x.name){bad('#o-name2','اكتبي اسمكِ أولاً');return}
+    if($('#o-name2')&&!D.isArabicName(x.name)){bad('#o-name2',NAME_MSG.ar);return}
+    if(!D.isLatinName(x.nameLat)){bad('#o-name1',x.nameLat||$('#o-name2')?NAME_MSG.lat:'اكتبي اسمكِ أولاً');return}
   }
   onbErr('');
   if(onb.pos<onb.seq.length-1){onb.pos++;renderOnb();return}

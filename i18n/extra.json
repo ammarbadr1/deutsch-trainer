@@ -2757,7 +2757,6 @@
   "نص الدرس، الجزء {0}": ["Lesson text, part {0}", "Lektionstext, Teil {0}"],
  "أهلاً بك!": ["Welcome!", "Willkommen!"],
  "ما اسمك بالأحرف اللاتينية؟": ["What's your name?", "Wie heißt du?"],
- "الاسم بالعربية (اختياري)": ["Name in Arabic (optional)", "Name auf Arabisch (optional)"],
  "كيف نخاطبك؟": ["How should we address you?", "Wie sollen wir dich ansprechen?"],
- "ليظهر بالعربية في التقرير الذي تشاركينه أو تطبعينه.": ["It appears in Arabic in the report you share or print.", "Er erscheint auf Arabisch im Bericht, den du teilst oder druckst."]
+ "اسمك بالأحرف اللاتينية": ["Your name in Latin letters", "Dein Name in lateinischen Buchstaben"]
 }
