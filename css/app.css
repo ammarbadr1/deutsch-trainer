@@ -642,10 +642,20 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-how li{margin:2px 0}
 .ytb-add textarea{width:100%;box-sizing:border-box}
 .ytb-mode{margin:4px 0}
+.ytb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.ytbook .hint{margin:2px 0 6px}
 .ytb-text .yts{padding:4px 6px;border-radius:8px;line-height:1.7;font-size:19px}
 .ytb-text.ytb-play .yts{cursor:pointer}
 .ytb-text.ytb-play .yts:hover{background:light-dark(#f3f4f6,#1f2937)}
 .ytb-text .yts.cur{background:light-dark(#fef3c7,#3a3410)}
+.ytb-drum{position:relative;height:min(36vh,320px);overflow:hidden;perspective:640px;border-radius:14px;background:var(--card);touch-action:pan-x;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.ytb-drum .ytb-text{transition:transform .45s cubic-bezier(.2,.7,.2,1);padding:0 14px;will-change:transform}
+.ytb-drum .yts{visibility:hidden;text-align:center;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;margin:2px 0}
+.ytb-drum .yts.mid{font-weight:600}
+.ytb-drum.full{height:auto;overflow:visible;perspective:none;-webkit-mask-image:none;mask-image:none;touch-action:auto;background:none}
+.ytb-drum.full .ytb-text{transform:none!important}
+.ytb-drum.full .yts{visibility:visible!important;transform:none!important;opacity:1!important;text-align:start}
 
 /* progress in waiting states */
 .typing .prog{display:block;height:6px;margin:8px 0 4px;border-radius:3px;background:light-dark(#e5e7eb,#374151);overflow:hidden;max-width:420px}

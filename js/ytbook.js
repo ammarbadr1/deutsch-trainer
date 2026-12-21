@@ -66,6 +66,25 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const txt=h('div',{class:'ytb-text text',lang:'de',dir:'ltr'});
+  /* the drum (Ammar, 2026-12-21): the whole text is loaded, but only the sentence being said sits in the middle,
+     what was said curves away above it and what comes next below; swipe or scroll it to look back, tap to jump */
+  const drum=h('div',{class:'ytb-drum'},txt);
+  const fullBtn=h('button',{class:'mini',type:'button','aria-pressed':'false',text:'النص كاملاً',onclick:()=>{const on=!drum.classList.contains('full');drum.classList.toggle('full',on);fullBtn.setAttribute('aria-pressed',String(on));if(!on)spin(curI<0?0:curI,false)}});
+  let view=-1,browseT=0;
+  function spin(i,anim=true){
+    if(!S.length||drum.classList.contains('full'))return;i=Math.max(0,Math.min(S.length-1,i));const old=view<0?i:view;view=i;
+    for(let j=Math.max(0,Math.min(old,i)-6);j<=Math.min(S.length-1,Math.max(old,i)+6);j++){const el=txt.children[j];if(!el)continue;const d=j-i,a=Math.abs(d);
+      el.classList.toggle('mid',d===0);el.style.cssText=a>4?'':`visibility:visible;transform:rotateX(${-d*17}deg) scale(${d?1-a*.07:1.06});opacity:${Math.max(.12,1-a*.25)}`}
+    const el=txt.children[i];txt.style.transition=anim?'':'none';
+    txt.style.transform=`translateY(${Math.round(drum.clientHeight/2-(el.offsetTop+el.offsetHeight/2))}px)`;
+    if(!anim)requestAnimationFrame(()=>{txt.style.transition=''});
+  }
+  const browse=k=>{browseT=Date.now()+5000;spin(view+k)};
+  drum.addEventListener('wheel',e=>{if(drum.classList.contains('full'))return;e.preventDefault();browse(e.deltaY>0?1:-1)},{passive:false});
+  let ty=null;
+  drum.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+  drum.addEventListener('touchmove',e=>{if(ty==null||drum.classList.contains('full'))return;const dy=e.touches[0].clientY-ty;if(Math.abs(dy)>36){e.preventDefault();browse(dy<0?1:-1);ty=e.touches[0].clientY}},{passive:false});
+  drum.addEventListener('touchend',()=>{ty=null},{passive:true});
   const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
   const modeBar=h('div',{class:'speed ytb-mode',role:'group','aria-label':'وضع الضغط على النص'});
@@ -104,13 +123,13 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     h('div',{class:'reader ytbook'},title,
       h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
         toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn),
-      libBox,holder,addBox,modeBar,hint,txt,status));
+      libBox,holder,addBox,h('div',{class:'ytb-bar'},modeBar,fullBtn),hint,drum,status));
   drawMode();
 
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i),text:x.de});
   function show(list,{untimed=false}={}){
     raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
-    txt.replaceChildren(...S.map(row));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
+    view=-1;txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();modeBar.hidden=hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
@@ -142,11 +161,13 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   txt.addEventListener('click',e=>{
     if(mode!=='play')return;const el=e.target.closest('.yts');if(!el)return;
     const x=S[+el.dataset.i];if(!x||x.t==null)return;
+    browseT=0;spin(+el.dataset.i);
     if(player&&player.seekTo){player.seekTo(x.t,true);player.playVideo&&player.playVideo()}else window.open(url+'&t='+Math.floor(x.t)+'s','_blank','noopener');
   });
   /* follow the video: current sentence and rough word; the page scrolls so the sentence stays in sight */
   const paint=i=>{if(i===curI)return;const o=txt.children[curI];if(o)o.classList.remove('cur');curI=i;const el=txt.children[i];if(!el)return;el.classList.add('cur');
-    const top=holder.getBoundingClientRect().bottom,r=el.getBoundingClientRect();if(r.top<Math.max(70,top)||r.bottom>innerHeight-90)scrollBy({top:r.top-(Math.max(70,top)+(innerHeight-Math.max(70,top))/3),behavior:'smooth'})};
+    if(Date.now()>browseT)spin(i);
+    if(drum.classList.contains('full')){const r=el.getBoundingClientRect(),top=Math.max(70,holder.getBoundingClientRect().bottom);if(r.top<top||r.bottom>innerHeight-90)scrollBy({top:r.top-(top+(innerHeight-top)/3),behavior:'smooth'})}};
   const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i],x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
     const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
     const s=el.firstChild&&el.firstChild.nodeValue||'';let c=Math.floor(f*s.length);while(c>0&&/\S/.test(s[c-1]))c--;const m=s.slice(c).match(/^\S+/);if(!m)return;
