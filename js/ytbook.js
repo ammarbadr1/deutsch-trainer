@@ -198,7 +198,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
   function showAdd(again){
-    const ta=h('textarea',{rows:'6',dir:'ltr',lang:'de',placeholder:'0:01\nHallo und herzlich willkommen …','aria-label':'نص الفيديو'});
+    const ta=h('textarea',{rows:'6',dir:'ltr',lang:'de',placeholder:LANG.P.transcriptExample,'aria-label':'نص الفيديو'});
     const file=h('input',{type:'file',accept:'.srt,.vtt,.txt,.sbv,text/vtt,text/plain',hidden:true,onchange:async()=>{const f=file.files[0];if(f){ta.value=await f.text();use()}}});
     const use=()=>{const r=parseTx(ta.value);if(r.S.length<2){toast('لم أجد نصاً ألمانياً كافياً');ta.focus();return}
       show(r.S,{untimed:!r.timed});saveTx&&saveTx({S:r.S,untimed:!r.timed});toast(r.timed?'أُضيف النص مع التوقيتات ✓':'أُضيف النص ✓')};

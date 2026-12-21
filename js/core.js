@@ -10,7 +10,10 @@ const bidiText=(e,v)=>{const s=v==null?'':String(v);if(!BIDI_TAGS.test(e.tagName
   e.textContent='';let i=0;for(const m of s.matchAll(LAT_RE)){let r=m[0];if(r.startsWith('(')&&!r.includes(')')){r=r.slice(1);if(!r.trim())continue}else if(r.endsWith(')')&&!r.includes('(')&&r.length>1)r=r.slice(0,-1);const at=s.indexOf(r,m.index);if(at>i)e.append(s.slice(i,at));let t=r.replace(/\s*،\s*/g,', ');const at2=at+r.length;if(t.length>26&&/^[.،؛:]/.test(s.slice(at2))){t+=s[at2]==='،'?',':s[at2];r+=s[at2]}e.append(Object.assign(document.createElement('bdi'),{dir:'ltr',className:t.length>26?'lt long':'lt',textContent:t}));i=at+r.length}if(i<s.length)e.append(s.slice(i))};
 const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);let tx;for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')tx=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}if(tx!==undefined)bidiText(e,tx);for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
 const de=(tag,text,cls='')=>h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr',text});
-const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* every saved key is written «dt_…» in the code; an app with its own store name (LANG.app.store) keeps its data apart,
+   because two apps under the same address share localStorage and IndexedDB */
+const SK=k=>LANG.app.store==='dt'?k:k.replace(/^dt(?![a-z])/,LANG.app.store);
+const store={get:(k,d)=>{try{const v=localStorage.getItem(SK(k));return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(SK(k),JSON.stringify(v))}catch{}}};
 const today=(d=new Date())=>d.toLocaleDateString('sv');
 const addDays=(n,from=new Date())=>{const d=new Date(from);d.setDate(d.getDate()+n);return today(d)};
 const norm=s=>String(s||'').toLowerCase().replace(/[.,!?;:"'„“»«()\-–]/g,' ').replace(/\s+/g,' ').trim();
@@ -23,49 +26,14 @@ const n=(x,k)=>{if(window.DT&&window.DT.n&&window.DT.n!==n)return window.DT.n(x,
 const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)};
 
 /* ---------- content ---------- */
-const LEVELS={A1:['A1 — مبتدئة','sehr einfache, kurze Sätze, nur Präsens, häufige Alltagswörter'],A2:['A2 — أساسي','einfache Sätze, Präsens und Perfekt, Alltagswortschatz'],B1:['B1 — متوسط','normale Alltagssprache, auch Nebensätze mit weil/dass/wenn'],B2:['B2 — فوق المتوسط','natürliche Sprache mit Nebensätzen und Redewendungen'],C1:['C1 — متقدّم','komplexe, präzise Sprache, Nominalstil, idiomatische Wendungen, anspruchsvolle Themen'],C2:['C2 — متمكّن','muttersprachnahe, nuancierte Sprache mit feinen Stil- und Registerunterschieden']};
+const LEVELS=LANG.LEVELS;
 const LV=['A1','A2','B1','B2','C1','C2'];
-const TOPICS={
- alltag:['الحياة اليومية والعائلة','Alltag und Familie'],
- einkaufen:['التسوّق','Einkaufen im Supermarkt oder auf dem Markt (du spielst den Verkäufer)'],
- nachbarn:['مع الجيران','Small Talk mit der Nachbarin (du spielst die Nachbarin)'],
- freizeit:['الهوايات ووقت الفراغ','Gespräch über Hobbys, Wochenende und Freizeit'],
- verkehr:['المواصلات والسفر','Mit Bus und Bahn unterwegs, Fahrkarten, Verspätungen (du spielst die Mitarbeiterin am Schalter)'],
- arzt:['عند الطبيب','Beim Arzt: Beschwerden beschreiben (du spielst die Ärztin)'],
- apotheke:['في الصيدلية','In der Apotheke (du spielst die Apothekerin)'],
- termin:['حجز موعد بالهاتف','Termin am Telefon vereinbaren, verschieben oder absagen (du spielst die Praxis)'],
- amt:['في الدائرة الحكومية','Auf dem Amt, z. B. Bürgeramt oder Ausländerbehörde (du spielst die Sachbearbeiterin)'],
- brief:['فهم رسالة رسمية','Einen offiziellen Brief verstehen: beschreibe kurz einen typischen Brief (z. B. vom Jobcenter oder Vermieter) und frage sie, was sie jetzt tun muss'],
- wohnung:['السكن والمؤجّر','Wohnung suchen oder ein Problem mit dem Vermieter klären (du spielst den Vermieter)'],
- kita:['الروضة والمدرسة','Gespräch mit der Erzieherin des Kindes in der Kita (du spielst die Erzieherin)'],
- elternabend:['حديث مع معلّمة الطفل','Elterngespräch in der Schule über die Entwicklung des Kindes (du spielst die Lehrerin)'],
- bewerbung:['مقابلة عمل','Vorstellungsgespräch (du spielst die Personalerin)'],
- arbeit:['في العمل مع الزملاء','Gespräche am Arbeitsplatz mit Kolleginnen und der Chefin'],
- beruf:['حديث مهني في تخصّصي','Fachgespräch im Beruf der Lernerin ({prof}): typische Situationen und Fachwortschatz'],
- anerkennung:['الاعتراف بالشهادات','Beratungsgespräch zur Anerkennung ausländischer Berufsabschlüsse (du spielst die Beraterin)'],
- praesentation:['عرض موضوع (B1)','Sie präsentiert ein Alltagsthema (z. B. Handy im Alltag, Sport, Ernährung) wie in einer B1-Prüfung; du hörst zu und stellst danach Fragen'],
- meinung:['التعبير عن الرأي والنقاش','Diskussion: Meinungen zu einem Alltagsthema austauschen, begründen, zustimmen und widersprechen'],
- uni:['الدراسة والتدريب المهني','Gespräch in der Studienberatung oder über eine Ausbildung (du spielst die Beraterin)'],
- frei:['حديث حرّ','Freies Gespräch über ihre Interessen']
-};
-const GOALS=[
- {id:'dtz',t:'اجتياز امتحان DTZ',d:'امتحان دورة الاندماج (A2–B1)',topics:['amt','arzt','wohnung','kita'],rel:['citizen','office'],de:'den Deutsch-Test für Zuwanderer (DTZ, A2–B1) bestehen'},
- {id:'cert',t:'شهادة B1 أو B2',d:'Goethe أو telc',topics:['praesentation','meinung','alltag'],rel:['work','study'],de:'ein B1/B2-Zertifikat (Goethe oder telc) bestehen'},
- {id:'citizen',t:'الإقامة الدائمة أو الجنسية',d:'غالباً تحتاج إثبات مستوى لغة: تحقّقي من المطلوب لدى الجهة المختصة',topics:['amt','brief','meinung'],rel:['dtz','cert'],de:'das nötige Sprachniveau für Aufenthalt oder Einbürgerung erreichen'},
- {id:'work',t:'إيجاد عمل',d:'مقابلات العمل والتواصل مع الزملاء',topics:['bewerbung','arbeit','termin'],rel:['prof','cert'],de:'eine Arbeit finden und im Beruf kommunizieren'},
- {id:'prof',t:'العمل في تخصّصي',d:'لغة مهنتكِ والاعتراف بشهادتكِ',topics:['beruf','anerkennung','bewerbung'],rel:['work','cert'],de:'im eigenen Beruf arbeiten (Fachsprache)'},
- {id:'kids',t:'التواصل مع روضة ومدرسة الأطفال',d:'المعلّمة، الاجتماعات، الرسائل',topics:['kita','elternabend','termin'],rel:['daily','office'],de:'mit Kita und Schule der Kinder sprechen'},
- {id:'health',t:'الطبيب والصيدلية',d:'وصف الأعراض وحجز المواعيد',topics:['arzt','apotheke','termin'],rel:['daily','office'],de:'beim Arzt und in der Apotheke zurechtkommen'},
- {id:'office',t:'الدوائر والرسائل الرسمية',d:'Bürgeramt وJobcenter والمؤجّر',topics:['amt','brief','wohnung'],rel:['dtz','health'],de:'Behördengänge und offizielle Briefe verstehen'},
- {id:'daily',t:'الحياة اليومية',d:'التسوّق والجيران والمواصلات',topics:['einkaufen','nachbarn','verkehr'],rel:['social','health'],de:'den Alltag sicher auf Deutsch bewältigen'},
- {id:'social',t:'صداقات وثقة في الكلام',d:'الحديث مع الناس بلا خوف',topics:['freizeit','nachbarn','meinung'],rel:['daily','speak'],de:'Freundschaften schließen und selbstbewusst sprechen'},
- {id:'study',t:'الدراسة أو التدريب المهني',d:'الجامعة أو Ausbildung',topics:['uni','praesentation','meinung'],rel:['cert','work'],de:'studieren oder eine Ausbildung machen'},
- {id:'speak',t:'النطق والطلاقة',d:'نطق أوضح وكلام أكثر انسياباً',topics:['frei','freizeit'],rel:['social','daily'],de:'Aussprache und Sprechfluss verbessern'}
-];
-const CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkusativ / Dativ',verb:'الأفعال والأزمنة',wortstellung:'ترتيب الكلمات',praeposition:'حروف الجر',wortschatz:'المفردات',rechtschreibung:'الإملاء',woertlich:'ترجمة حرفية من العربية',andere:'أخطاء أخرى'};
+const TOPICS=LANG.TOPICS;
+const GOALS=LANG.GOALS;
+const CATS=LANG.CATS;
 const SKILLS={speak:'التحدّث',listen:'الاستماع',read:'القراءة',write:'الكتابة'};
 const CTX={unit:null,step:null,grammar:''};
-const focusText=()=>CTX.grammar?` Grammatischer Schwerpunkt dieser Lerneinheit: ${CTX.grammar}. Baue Fragen und Texte so, dass sie diese Struktur oft hört und selbst benutzen muss.`:'';
+const focusText=()=>CTX.grammar?LANG.P.focus({CTX}):'';
 
 /* ---------- state ---------- */
 const S={key:store.get('dt_key',''),model:store.get('dt_model_v2',''),liveModel:store.get('dt_livemodel_v1',''),
@@ -91,7 +59,7 @@ function addMistake(c){
 const updateMistake=m=>{const o=S.mistakes.get(m.id);if(m.mastered&&!(o&&o.mastered))m={...m,masteredAt:Date.now()};S.mistakes.set(m.id,m);persistM()};
 const removeMistake=id=>{S.mistakes.delete(id);persistM()};
 /* noun gender from the dictionary's genus, else from the article the word was saved with: 'm'|'f'|'n'|null */
-const genderOf=(t,genus)=>({der:'m',die:'f',das:'n'})[String(genus||(String(t||'').match(/^(der|die|das)\s/i)||[])[1]||'').toLowerCase()]||null;
+const genderOf=(t,genus)=>LANG.genders[String(genus||(String(t||'').match(LANG.re.articleOneI)||[])[1]||'').toLowerCase()]||null;
 const gcls=(t,genus)=>{const g=genderOf(t,genus);return g?' g-'+g:''};
 function addWord(w,kind='w'){
   if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
@@ -203,12 +171,12 @@ const nameLat=()=>{const p=P();return p.nameLat||(p.name&&!hasArabicScript(p.nam
 const nameUI=()=>{const ar=!window.DT||!window.DT.lang||window.DT.lang()==='ar';return(ar?nameAr()||nameLat():nameLat()||nameAr())||P().name||''};
 const profGoals=()=>P().goals.map(id=>GOALS.find(g=>g.id===id)).filter(Boolean);
 function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.topics)if(!t.includes(x))t.push(x);return t}
-const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||'ihr Beruf');
-const personaGeneric=()=>'Die Lernerin hat '+(window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch')+' als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).';
+const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||LANG.P.herJob);
+const personaGeneric=()=>LANG.P.personaShared(window.DT&&window.DT.nativeName?window.DT.nativeName():LANG.nativeNames.ar);
 const personaFor=shared=>shared?personaGeneric():persona();
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return `${p.gender==='f'?'Die Lernerin':'Der Lerner (männlich)'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Besonders üben möchte ${p.gender==='f'?'sie':'er'}: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='f'?'sie':'ihn'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='f'?'eine Frau (أنتِ, weibliche Verbformen und Anrede)':'einen Mann (أنتَ, männliche Verbformen und Anrede)'} in einfachem Hocharabisch.`;
+  return LANG.P.persona({p,nameLat,g});
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -219,22 +187,7 @@ function fillTopics(sel,{exam=false}={}){
 }
 
 /* ---------- DTZ exam parts ---------- */
-const EXAM=[
- {id:'dtz1',n:1,ar:'DTZ — الجزء 1: التعريف بالنفس',d:'تتحدّثين عن نفسكِ (الاسم، البلد، السكن، العائلة، العمل، اللغات)، ثم يسألكِ الممتحِن أسئلة إضافية.',mins:3,
-  make:()=>({task_ar:'عرّفي بنفسكِ: الاسم، من أين أنتِ، أين تسكنين، عائلتكِ، عملكِ أو دراستكِ، اللغات التي تتكلّمينها.',points:['Name','Herkunft','Wohnort','Familie','Arbeit / Beruf','Sprachen'],
-   de:'DTZ Sprechen Teil 1. Teil 1A „Über sich sprechen“: bitte sie, sich vorzustellen (Name, Herkunft, Wohnort, Familie, Arbeit/Beruf, Sprachen). Unterbrich nicht. Teil 1B „Auf Nachfragen reagieren“: stelle danach 2–3 Nachfragen zu dem, was sie gesagt hat.'})},
- {id:'dtz2',n:2,ar:'DTZ — الجزء 2: الحديث عن تجربة',d:'تصفين صورة ثم تتحدّثين عن تجربتكِ مع الموضوع، ثم أسئلة إضافية.',mins:4,
-  make:()=>{const x=pick([['عائلة تشتري الخضار والفواكه من سوق أسبوعي','Eine Familie kauft auf dem Wochenmarkt Obst und Gemüse ein','Einkaufen'],['امرأة تجلس في غرفة انتظار عند الطبيب','Eine Frau sitzt im Wartezimmer einer Arztpraxis','Arztbesuch'],['أطفال يلعبون في ملعب والأهل يجلسون على مقعد','Kinder spielen auf einem Spielplatz, die Eltern sitzen auf einer Bank','Freizeit mit Kindern'],['زملاء عمل يتناولون الغداء معاً في المطعم','Kolleginnen und Kollegen machen zusammen Mittagspause in der Kantine','Arbeit'],['امرأة تذهب إلى العمل بالدراجة','Eine Frau fährt mit dem Fahrrad zur Arbeit','Verkehrsmittel'],['أشخاص ينتظرون الحافلة تحت المطر','Leute warten bei Regen an einer Bushaltestelle','öffentliche Verkehrsmittel'],['عائلة تحتفل بعيد ميلاد في البيت','Eine Familie feiert zu Hause einen Geburtstag','Feste feiern']]);
-   return{task_ar:'صورتكِ تُظهر: '+x[0]+'. صفي ما ترينه بالألمانية، ثم تحدّثي عن تجربتكِ مع هذا الموضوع.',points:['Was sehen Sie?','Wie ist das bei Ihnen?','Was machen Sie gern / nicht gern?'],
-   de:`DTZ Sprechen Teil 2. Teil 2A „Über Erfahrungen sprechen“ mit Bildimpuls. Ihr Foto zeigt: ${x[1]}. Thema: ${x[2]}. Bitte sie zuerst zu sagen, was sie auf dem Foto sieht, und dann über eigene Erfahrungen mit dem Thema zu sprechen. Teil 2B: stelle danach 2–3 Nachfragen.`}}},
- {id:'dtz3',n:3,ar:'DTZ — الجزء 3: التخطيط معاً',d:'تخطّطين مع شريك لشيء مشترك وتتّفقان على التفاصيل.',mins:5,
-  make:()=>{const x=pick([['حفلة وداع لزميلة في دورة اللغة','ein Abschiedsfest für eine Kursteilnehmerin'],['رحلة مع دورة اللغة','einen Ausflug mit dem Deutschkurs'],['زيارة زميلة مريضة في المستشفى','einen Besuch bei einer kranken Kollegin im Krankenhaus'],['مساعدة صديقة في الانتقال إلى بيت جديد','einer Freundin beim Umzug helfen'],['حفلة صيفية في روضة الأطفال','ein Sommerfest im Kindergarten']]);
-   return{task_ar:'خطّطي مع شريككِ: '+x[0]+'. اقترحي، وتجاوبي مع اقتراحاته، واتّفقا على كل نقطة.',points:['Wann? Wo?','Essen / Getränke?','Was brauchen wir noch?','Wer bezahlt?','Wer macht was?'],
-   de:`DTZ Sprechen Teil 3 „Gemeinsam etwas planen“. Du bist ihre Gesprächspartnerin (eine andere Kursteilnehmerin). Aufgabe: ihr plant zusammen ${x[1]}. Leitpunkte: Wann/Wo? Essen/Getränke? Was braucht ihr noch? Wer bezahlt? Wer macht was? Mach eigene Vorschläge, reagiere auf ihre Vorschläge, lehne auch mal freundlich ab und einigt euch.`}}},
- {id:'place',n:0,ar:'تحديد المستوى بالمحادثة',d:'حوار قصير بأسئلة متدرّجة الصعوبة يكمّل اختبار تحديد المستوى.',mins:4,
-  make:()=>({task_ar:'أجيبي عن أسئلة المدرّب بقدر ما تستطيعين. الأسئلة تصبح أصعب تدريجياً.',points:[],
-   de:'Einstufungsgespräch: Stelle nacheinander 6 Fragen mit steigender Schwierigkeit (A1 → B2), jeweils eine Frage pro Antwort. Passe dich nicht nach unten an.'})}
-];
+const EXAM=LANG.EXAM;
 
 /* ---------- Gemini ---------- */
 const API='https://generativelanguage.googleapis.com/v1beta/';
@@ -250,10 +203,10 @@ async function ask(prompt,o={}){
 }
 async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
-  if(!neutral&&(S.profile&&S.profile.gender)!=='f')prompt=prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).';
+  if(!neutral&&(S.profile&&S.profile.gender)!=='f')prompt=LANG.P.maleLearner(prompt);
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
-  if(UL==='en')prompt+='\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.';
-  else if(UL==='de')prompt+=`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`;
+  if(UL==='en')prompt+=LANG.P.uiEnglish;
+  else if(UL==='de')prompt+=LANG.P.uiTarget({S});
   const model0=mOverride||S.model||'gemini-flash-lite-latest';
   /* transient failures (server busy 5xx, empty or cut-off answer, invalid JSON): retry with a pause,
      the last try on another free model; quota and key errors are reported at once */
@@ -288,20 +241,11 @@ async function askOnce(prompt,{json,temp,extra,tools,model,deep}){
   try{return parseJSON(text)}catch{throw{code:'bad_json',message:cand.finishReason||''}}
 }
 /* translations of example/exercise sentences: faithful, natural, real words only */
-const TRANS_RULE=`
-Übersetzungen (alle Felder "ar" und "translation_ar"): Übersetze den Sinn genau in klares Hocharabisch (Fusha) – gleiche Zeitform, gleiche Person, gleiche Verneinung, nichts hinzufügen, nichts weglassen. Nur echte, richtig geschriebene arabische Wörter. Natürliche arabische Satzstellung statt Wort für Wort; Personalpronomen (أنا، نحن …) nur, wenn sie betont sind. Lies jede Übersetzung noch einmal und prüfe, ob sie genau zum deutschen Satz passt.`;
+const TRANS_RULE=LANG.TRANS_RULE;
 /* generated texts (stories, reading, listening, lessons): plan first, everyday words, target words only where they fit */
-const textRules=(lvl,{plan=true}={})=>`
-Qualität des Textes (sehr wichtig):${plan?`
-- Plane zuerst im Feld "plan" (1–3 Sätze, wird nicht gezeigt): Wer? Was will die Person? Welches Problem? Wie wird es logisch gelöst? Der Text folgt genau diesem Plan.
-- Logisch und glaubwürdig wie im echten Alltag in Deutschland: Jeder Satz folgt aus dem vorigen, Personen handeln nachvollziehbar, keine plötzlichen Zufälle, keine Widersprüche, nichts Absurdes.`:''}
-- Wortschatz: ${/^(B2|C1|C2)/.test(lvl)?`gebräuchliche Wörter, wie sie in Zeitungen, Ämtern und im Alltag auf Niveau ${lvl} wirklich vorkommen. Keine seltenen, literarischen, veralteten, regionalen oder unnötig gehobenen Wörter, keine selbst erfundenen Komposita.`:`nur häufige, alltägliche Wörter, die Lernende bis Niveau ${lvl} kennen oder im Alltag wirklich brauchen. Höchstens 3 Wörter über dem Niveau, und nur, wenn das Thema sie braucht. Keine seltenen, literarischen, veralteten, regionalen oder gehobenen Wörter, keine selbst erfundenen Komposita, keine Redewendungen über dem Niveau.`}
-- Natürliches Deutsch, wie Muttersprachler es wirklich sagen.${TRANS_RULE}`;
-const targetRule=w=>w&&w.length?`
-Wörter, die sie gerade wiederholt: ${w.join(', ')}. Verwende ein Wort NUR, wenn es ganz natürlich zum Thema und zum Niveau passt. Lass unpassende Wörter weg – biege niemals den Text oder die Handlung zurecht, um ein Wort unterzubringen. Lieber kein Wort als ein erzwungenes. Trage die wirklich verwendeten in "used_words" ein.`:'';
-const redoNote=prev=>prev?`
-WICHTIG: Der vorige Text war für die Lernende unlogisch oder unnatürlich (seltsame Handlung oder seltene Wörter). Schreibe einen NEUEN Text zum selben Thema, der logischer, glaubwürdiger und einfacher ist. Der vorige Text war:
-"""${String(prev).slice(0,1500)}"""`:'';
+const textRules=(lvl,{plan=true}={})=>LANG.P.textRules({plan,lvl});
+const targetRule=w=>w&&w.length?LANG.P.targetWords({w}):'';
+const redoNote=prev=>prev?LANG.P.redoNote({prev}):'';
 function failMsg(e){
   const c=e&&e.code;
   if(c==='no_key'){if(window.DT&&window.DT.needKey)setTimeout(()=>window.DT.needKey(),0);return'هذه الميزة تحتاج مفتاح Gemini المجاني.'}
@@ -332,14 +276,14 @@ async function loadModels(){
 
 /* ---------- speech out ---------- */
 const speakRate=()=>{const r=+S.prefs.rate;return r>0?r:1}; // «سرعة التحدث» in settings, for every default reading
-const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch{return[]}};
+const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>LANG.voiceRe.test(v.lang))}catch{return[]}};
 /* true when the device lists voices but none is German: it then reads German with another voice (often Arabic) */
-const noGermanVoice=()=>new Promise(res=>{try{if(!('speechSynthesis'in window))return res(false);const chk=()=>{const all=speechSynthesis.getVoices();return all.length?!all.some(v=>/^de/i.test(v.lang)):null};
+const noGermanVoice=()=>new Promise(res=>{try{if(!('speechSynthesis'in window))return res(false);const chk=()=>{const all=speechSynthesis.getVoices();return all.length?!all.some(v=>LANG.voiceRe.test(v.lang)):null};
   const r=chk();if(r!==null)return res(r);const t=setTimeout(()=>res(chk()===true),2000);speechSynthesis.addEventListener('voiceschanged',()=>{clearTimeout(t);res(chk()===true)},{once:true})}catch{res(false)}});
-const NO_DE_VOICE='جهازكِ لا يملك صوتاً ألمانياً، لذلك يقرأ الألمانية بصوت لغة أخرى. ثبّتي الألمانية من إعدادات الجهاز: الإعدادات ← النظام ← اللغة ← تحويل النص إلى كلام ← محرّك Google ← تثبيت بيانات الصوت ← Deutsch، ثم أعيدي فتح التطبيق.';
+const NO_DE_VOICE=LANG.NO_DE_VOICE;
 /* dialogue voices: each speaker keeps one sound; a male/female German voice when the device has one, otherwise the
    same voice at a lower (man) or higher (woman) pitch, a little apart for two speakers of the same gender */
-const MALE_V=/markus|yannick|stefan|hans|conrad|\bmale|mann|männ|daniel|florian|killian|ralf|jonas|bernd|christoph|kasper/i,FEMALE_V=/anna|petra|helena|marlene|katja|vicki|hedda|female|frau|amala|louisa|seraphina|katharina|elke|ingrid|gisela|sabine|google deutsch$/i;
+const MALE_V=LANG.MALE_V,FEMALE_V=LANG.FEMALE_V;
 const voiceCast=()=>{const m=new Map();return(name,g)=>{
   const k=String(name||'-');if(k==='-'||k==='')return{voice:'',pitch:1};if(m.has(k))return m.get(k);
   const used=[...m.values()];if(g!=='m'&&g!=='f')g=used.filter(u=>u.g==='f').length>used.filter(u=>u.g==='m').length?'m':'f';
@@ -407,7 +351,7 @@ function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
     const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
     const word=onWord||paint;
     const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate||speakRate();u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(paint){hlOwn=my;paint(null)}
       if(word){
@@ -449,7 +393,7 @@ function makeListener({onText,onInterim,onState,onDenied}){
   const join=results=>{let acc='';for(let i=0;i<results.length;i++){const r=results[i];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;if(!acc)acc=t;else if(lc(t).startsWith(lc(acc)))acc=t;else if(!lc(acc).endsWith(lc(t)))acc+=' '+t}return acc};
   const set=v=>{listening=v;onState&&onState(v)};
   function startRec(b){
-    base=b;rec=new SR();rec.lang='de-DE';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    base=b;rec=new SR();rec.lang=LANG.bcp;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
     rec.onstart=()=>set(true);
     rec.onresult=e=>{const fin=join(e.results);let interim='';for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal)interim+=e.results[i][0].transcript;base&&fin;onText((base+' '+fin).trim(),!!fin);onInterim&&onInterim(interim)};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wanted=false;onDenied&&onDenied()}};
@@ -489,23 +433,24 @@ function fixCard(r,{pron=true}={}){
   }
   return{card,cs};
 }
-const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|woertlich|andere","bridge_ar":"nur bei woertlich (wörtlich aus der Muttersprache gedacht: deren Satzstruktur, Lehnübersetzung, Redewendung): warum man das auf Deutsch anders denkt, 1 Satz Arabisch; sonst leer"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch"}]`;
-const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
+const CORR_SCHEMA=LANG.CORR_SCHEMA;
+const BETTER_RULE=LANG.BETTER_RULE;
 
 /* ---------- backup ---------- */
 const BACKUP_SKIP=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_)/;
 function exportAll(){
   /* «extra»: every other saved state (path, units, lessons from content, stories, dictionary cards …), so a new device gets the whole progress back.
      Secrets and device-only values stay out: the Gemini key, the GitHub token, the library login, chosen models, the last screen. */
-  const extra={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^dt_/.test(k)&&!BACKUP_SKIP.test(k))extra[k]=localStorage.getItem(k)}
-  const data={v:4,profile:S.profile,prefs:S.prefs,mistakes:[...S.mistakes.values()],words:[...S.words.values()],days:S.days,scores:S.scores,xp:S.xp,extra};
+  const extra={};for(let i=0;i<localStorage.length;i++){const own=SK('dt_'),k0=localStorage.key(i);if(!k0.startsWith(own))continue;const k='dt_'+k0.slice(own.length);if(!BACKUP_SKIP.test(k))extra[k]=localStorage.getItem(k0)}
+  const data={v:4,app:LANG.code,profile:S.profile,prefs:S.prefs,mistakes:[...S.mistakes.values()],words:[...S.words.values()],days:S.days,scores:S.scores,xp:S.xp,extra};
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
-  const a=h('a',{href:URL.createObjectURL(blob),download:'deutsch-trainer-'+today()+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const a=h('a',{href:URL.createObjectURL(blob),download:LANG.app.id+'-'+today()+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   store.set('dt_backup_last',Date.now());
 }
 function importAll(obj){
   let n=0;
   const arr=Array.isArray(obj)?{mistakes:obj}:obj;
+  if((arr.app||'de')!==LANG.code)throw new Error('backup of another app: '+(arr.app||'de')); // files written before «app» existed are German
   for(const m of arr.mistakes||[])if(m&&m.id&&m.wrong&&m.right){const o=S.mistakes.get(m.id);if(!o||(m.last||0)>(o.last||0)){S.mistakes.set(m.id,{box:0,due:today(),...m});n++}}
   for(const w of arr.words||[])if(w&&w.id&&!S.words.has(w.id)){S.words.set(w.id,w);n++}
   if(arr.days)for(const[k,d]of Object.entries(arr.days)){const o=S.days[k]||{};const x={...o};for(const[f,v]of Object.entries(d))x[f]=Math.max(o[f]||0,v||0);S.days[k]=x}
@@ -513,13 +458,13 @@ function importAll(obj){
   if(arr.xp>S.xp)S.xp=arr.xp;
   if(arr.profile&&!S.profile)S.profile=arr.profile;
   /* other saved state: only filled in where this device has nothing yet, so an import never overwrites newer progress here */
-  let restored=0;if(arr.extra&&typeof arr.extra==='object')for(const[k,v]of Object.entries(arr.extra))if(/^dt_/.test(k)&&!BACKUP_SKIP.test(k)&&typeof v==='string'&&localStorage.getItem(k)==null){try{localStorage.setItem(k,v);restored++}catch{}}
+  let restored=0;if(arr.extra&&typeof arr.extra==='object')for(const[k,v]of Object.entries(arr.extra))if(/^dt_/.test(k)&&!BACKUP_SKIP.test(k)&&typeof v==='string'&&localStorage.getItem(SK(k))==null){try{localStorage.setItem(SK(k),v);restored++}catch{}}
   importAll.restored=restored;
   store.set('dt_mistakes_v1',[...S.mistakes.values()]);store.set('dt_words_v1',[...S.words.values()]);store.set('dt_days_v1',S.days);store.set('dt_scores_v1',S.scores);store.set('dt_xp_v1',S.xp);store.set('dt_profile_v1',S.profile);
   emit();return n;
 }
 
-window.DT={spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
+window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};

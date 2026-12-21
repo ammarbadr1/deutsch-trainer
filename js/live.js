@@ -12,10 +12,8 @@ $('#l-level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,l
 
 function sysPrompt(){
   const lvl=$('#l-level').value;
-  if(L.exam)return `Du bist Prüfer in einer mündlichen Deutschprüfung (DTZ). ${D.persona()} ${L.exam.de}
-Sprich langsam und deutlich, nur Deutsch, 1–3 Sätze pro Beitrag. Korrigiere während der Prüfung nicht. Wenn der Teil vollständig ist, sag freundlich, dass dieser Teil beendet ist.`;
-  return `Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer am Telefon. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#l-topic').value)}.${D.focusText()}
-Regeln: Sprich langsam und deutlich, nur Deutsch, kurze Sätze passend zum Niveau, höchstens 2–3 Sätze, und ende meistens mit einer Frage. Wenn sie einen Fehler macht, unterbrich nicht und erkläre nichts, sondern wiederhole die richtige Form natürlich in deiner Antwort (Recast). Wenn sie nicht weiterweiß oder Arabisch spricht, hilf mit einem einfachen deutschen Satz, den sie nachsprechen kann. Beginne mit einer kurzen Begrüßung mit Namen.${D.memTargetText?D.memTargetText(3):''}`;
+  if(L.exam)return LANG.P.callExam({D,L});
+  return LANG.P.call({D,lvl,$});
 }
 
 /* ---------- audio helpers ---------- */
@@ -78,7 +76,7 @@ async function start(opts={}){
       L.src=L.ctxIn.createMediaStreamSource(L.stream);L.node=new AudioWorkletNode(L.ctxIn,'pcm-cap');L.node.port.onmessage=ev=>onPCM(ev.data);L.src.connect(L.node);
       L.t0=Date.now();L.timer=setInterval(tick,1000);tick();
       try{L.wake=await navigator.wakeLock.request('screen')}catch{}
-      send({clientContent:{turns:[{role:'user',parts:[{text:L.exam?'Bitte beginnen Sie jetzt die Prüfung.':'Bitte beginne jetzt das Gespräch.'}]}],turnComplete:true}});
+      send({clientContent:{turns:[{role:'user',parts:[{text:L.exam?LANG.P.callExamStart:LANG.P.callStart}]}],turnComplete:true}});
       return;
     }
     const sc=msg.serverContent;
@@ -110,10 +108,10 @@ async function stop(remote){
   const mine=L.turns.filter(t=>t.role==='me').map(t=>t.text.trim()).filter(Boolean);
   if(dur>0){D.addMinutes(dur);D.act('live');D.act('sent',mine.length);D.gainXP(Math.round(dur*3))}
   if(!mine.length){state('انتهت المكالمة. لم يُسجَّل كلام منكِ هذه المرة.');return}
-  const hist=L.turns.map(t=>(t.role==='me'?'Lernerin: ':'Trainer: ')+t.text.trim()).join('\n');
+  const hist=L.turns.map(t=>(t.role==='me'?LANG.P.roleLearner:LANG.P.roleTrainer)+t.text.trim()).join('\n');
   /* keep the conversation so the analysis can be repeated if Gemini fails (also after a reload) */
   const call={hist,mine,exam:L.exam,level:$('#l-level').value,t:Date.now()};
-  try{localStorage.setItem('dt_lastcall_v1',JSON.stringify(call))}catch{}
+  try{localStorage.setItem(D.SK('dt_lastcall_v1'),JSON.stringify(call))}catch{}
   await analyse(call);
 }
 async function analyse(call){
@@ -122,18 +120,14 @@ async function analyse(call){
   try{
     if(exam){const r=await D.ask(D.examEvalPrompt(exam,hist));wait.remove();D.renderEval(r,exam,log)}
     else{
-      const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Niveau ${call.level||$('#l-level').value}. Hier ist ein Telefongespräch zum Üben. Die Beiträge der Lernerin stammen aus automatischer Spracherkennung: ignoriere Zeichensetzung und Groß-/Kleinschreibung, und beachte, dass die Erkennung kleine Fehler manchmal glättet.
-Gespräch:
-${hist}
-Gib NUR JSON zurück: {"summary_ar":"2 kurze ermutigende Sätze auf Arabisch","score":0-100,${D.CORR_SCHEMA},"focus_ar":["bis zu 3 Punkte"],"practice":[{"de":"","ar":""}],"new_words":[{"de":"","ar":""}]}
-corrections: bis zu 6 wichtigste Fehler aus ihren Beiträgen. better: bis zu 3 bessere Formulierungen für richtige, aber einfache Sätze. practice: genau 3 Übungssätze.`);
+      const r=await D.ask(LANG.P.callAnalysis({D,call,$,hist}));
       wait.remove();
       const{card,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''});log.append(card);
       for(const c of cs)D.addMistake(c);for(const w of r.new_words||[])D.addWord(w);if(D.memUsage)D.memUsage(mine.join(' '),cs);
       D.renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{live:true});
     }
     state('انتهت المكالمة. التصحيح في الأسفل.');
-    try{localStorage.removeItem('dt_lastcall_v1')}catch{}
+    try{localStorage.removeItem(D.SK('dt_lastcall_v1'))}catch{}
   }catch(e){
     wait.remove();console.error('call analysis failed',e);
     state('انتهت المكالمة. لم يكتمل التحليل.');
@@ -144,7 +138,7 @@ corrections: bis zu 6 wichtigste Fehler aus ihren Beiträgen. better: bis zu 3 b
   }
 }
 /* a call whose analysis failed earlier (for example before a reload) can still be analysed */
-{let p=null;try{p=JSON.parse(localStorage.getItem('dt_lastcall_v1')||'null')}catch{}
+{let p=null;try{p=JSON.parse(localStorage.getItem(D.SK('dt_lastcall_v1'))||'null')}catch{}
  if(p&&p.hist&&Date.now()-(p.t||0)<7*864e5&&!log.children.length){
    const again=h('button',{class:'btn',type:'button',text:'حلّلي المكالمة السابقة'});
    const box=h('div',{class:'note'},h('h3',{text:'مكالمة سابقة لم تُحلَّل'}),h('p',{text:'تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.',style:'margin:0 0 8px'}),again);

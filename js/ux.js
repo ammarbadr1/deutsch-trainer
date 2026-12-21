@@ -211,8 +211,8 @@ document.addEventListener('keydown',e=>{
 })();
 
 /* developer tools (voice studio, dictionary source) only with ?dev in the address; ?dev=0 turns it off */
-(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){if(q.get('dev')==='0')localStorage.removeItem('dt_dev_v1');else localStorage.setItem('dt_dev_v1','1')}
-  document.body.classList.toggle('dev',localStorage.getItem('dt_dev_v1')==='1')})();
+(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){if(q.get('dev')==='0')localStorage.removeItem(window.DT.SK('dt_dev_v1'));else localStorage.setItem(window.DT.SK('dt_dev_v1'),'1')}
+  document.body.classList.toggle('dev',localStorage.getItem(window.DT.SK('dt_dev_v1'))==='1')})();
 
 /* answer sounds (Ammar, 2026-12-21): a short rising chime when an answer is right, a low soft tone and a short buzz when it is wrong.
    The app's own tones, made with WebAudio (no files). Heard from any exercise: an option or a row that turns right/wrong,

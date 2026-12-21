@@ -108,7 +108,7 @@ function questions(qs,onDone,opts={}){
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
-  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:'Richtig oder falsch? '+(q.q_de||q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
+  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:LANG.P.trueOrFalse+(q.q_de||q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
     :{instr:q.q_de||q.q_ar||q.q||'',options:q.options_de||q.options_ar||q.options||[],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level},v=>{
     if(v.verdict==='learner_wrong')return;
     const prev=res;
@@ -159,14 +159,11 @@ function speedBar(get,set){const bar=h('div',{class:'speed',role:'group'});
   const draw=()=>bar.replaceChildren(...SPEEDS.map(([t,v])=>h('button',{class:'mini',type:'button','aria-pressed':String(SPEEDS.reduce((a,b)=>Math.abs(b[1]-get())<Math.abs(a[1]-get())?b:a)[1]===v),text:t,onclick:()=>{set(v);draw()}})));draw();return bar}
 async function genListen(lvl,topic,kind,preset){
   if(kind==='diktat'){
-    const r=preset||await obtain('diktat',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter).${D.textRules(lvl)}${D.redoNote(redoPrev)}
-Gib NUR JSON: {"plan":"","title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`,{...TEXT_OPT,neutral:sh}));
+    const r=preset||await obtain('diktat',lvl,kind,sh=>D.ask(LANG.P.dictation({D,sh,lvl,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
     return renderDiktat(r,lvl);
   }
-  const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen mit Namen (z. B. Frau Schmidt, Herr Yilmaz, Lena), möglichst eine Frau und ein Mann, 8–12 kurze Beiträge; für jede Person gender m oder f',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
-  const r=preset||await obtain('listen',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.targetRule(D.memTargets?D.memTargets(3,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
-Danach 4 Verständnisfragen auf Deutsch wie in der Prüfung (DTZ/Goethe): 2 Multiple Choice mit 3 Optionen auf Deutsch, 2 Aussagen richtig/falsch, zu konkreten Details. Fragen und Optionen in einfacher Sprache, nicht schwerer als der Hörtext. Jede Frage hat zusätzlich q_ar: die arabische Übersetzung der Frage bzw. Aussage (nur als Hilfe). explain_ar auf Arabisch.
-Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder - (Erzähler/Ansage)","gender":"m|f","de":""}],"translation_ar":"ganze Übersetzung","questions":[{"type":"mc","q_de":"Frage auf Deutsch","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}],"used_words":[]}`,{...TEXT_OPT,neutral:sh}));
+  const shape=LANG.LISTEN_SHAPE[kind];
+  const r=preset||await obtain('listen',lvl,kind,sh=>D.ask(LANG.P.listen({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
   const clipUrl=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines):null;
   const playAll=rate=>clipUrl?D.playClip(clipUrl,{rate}).then(ok=>ok||readLines(r.lines,rate)):readLines(r.lines,rate);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
@@ -209,10 +206,8 @@ function renderDiktat(r,lvl){
 
 /* ---------- reading ---------- */
 async function genRead(lvl,topic,kind,preset){
-  const shape={email:'eine E-Mail oder einen Brief (z. B. von Vermieter, Kita, Arbeitgeber, Behörde oder Freundin), 80–150 Wörter',ads:'3–4 kurze Anzeigen oder Aushänge (z. B. Kurse, Wohnungen, Jobs, Angebote) mit konkreten Details',info:'einen kurzen Informationstext oder Broschürenausschnitt, 100–160 Wörter',story:'eine kurze Geschichte, 100–150 Wörter'}[kind];
-  const r=preset||await obtain('read',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland.${D.targetRule(D.memTargets?D.memTargets(4,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
-Dann 5 Fragen auf Deutsch wie in der Prüfung (DTZ/Goethe): 3 Multiple Choice mit 3 Optionen auf Deutsch, 2 Aussagen richtig/falsch, zu konkreten Details. Fragen und Optionen in einfacher Sprache, nicht schwerer als der Text, keine Wörter über dem Niveau. Jede Frage hat zusätzlich q_ar: die arabische Übersetzung der Frage bzw. Aussage (nur als Hilfe). explain_ar auf Arabisch. Und ein Glossar mit 6 schwierigen Wörtern.
-Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"used_words":[],"questions":[{"type":"mc","q_de":"Frage auf Deutsch","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}]}`,{...TEXT_OPT,neutral:sh}));
+  const shape=LANG.READ_SHAPE[kind];
+  const r=preset||await obtain('read',lvl,kind,sh=>D.ask(LANG.P.read({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
@@ -230,9 +225,9 @@ Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation
 
 /* ---------- writing ---------- */
 async function genWrite(lvl,topic,kind){
-  const shape={email:'eine halbformelle oder formelle Mitteilung wie im DTZ Schreiben (z. B. an Vermieter, Lehrerin, Arztpraxis, Kollegin) mit 4 Leitpunkten',sms:'eine kurze private Nachricht (SMS/WhatsApp) an eine Freundin oder Nachbarin mit 3 Leitpunkten',describe:'einen kurzen Text über einen Tag oder eine Erfahrung mit 3–4 Leitfragen',opinion:'einen Meinungstext zu einer Frage mit 3 Leitpunkten (Meinung, Gründe, Beispiel)'}[kind];
+  const shape=LANG.WRITE_SHAPE[kind];
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
-  const r=fromBank('write',lvl,kind)||await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe auf Niveau ${lvl}: ${shape}. Thema: ${topic}. Gib NUR JSON: {"situation_ar":"Situation auf Arabisch (2 Sätze)","situation_de":"Aufgabe auf Deutsch","points_de":["Leitpunkt 1","..."],"useful":[{"de":"nützliche Redewendung","ar":""}]}`);
+  const r=fromBank('write',lvl,kind)||await D.ask(LANG.P.writeTask({D,lvl,shape,topic}));
   renderWrite(r,lvl);
 }
 function renderWrite(r,lvl){
@@ -249,8 +244,7 @@ function renderWrite(r,lvl){
     const txt=ta.value.trim();if(txt.split(/\s+/).length<Math.min(10,len[0])){toast('اكتبي أكثر قليلاً أولاً');return}
     btn.disabled=true;btn.textContent='يصحّح…';
     try{
-      const c=await D.ask(`Du bist Prüferin für Schreiben (Niveau ${lvl}). ${D.persona()} Aufgabe: ${r.situation_de} Leitpunkte: ${(r.points_de||[]).join('; ')}. Text der Lernerin:\n"""${txt}"""\nBewerte fair und ermutigend. Gib NUR JSON: {"score":0-100,"criteria":[{"name_ar":"تنفيذ المهمة","score":0-5,"comment_ar":""},{"name_ar":"التنظيم والترابط","score":0-5,"comment_ar":""},{"name_ar":"المفردات","score":0-5,"comment_ar":""},{"name_ar":"القواعد","score":0-5,"comment_ar":""}],"praise_ar":"","tips_ar":["bis zu 3"],"corrected_text":"ihr Text vollständig korrigiert, so nah wie möglich am Original","model_answer":"Musterlösung auf Niveau ${lvl}",${D.CORR_SCHEMA}}
-corrections: bis zu 8 wichtigste Fehler. better: bis zu 3 bessere Formulierungen für richtige, aber einfache Sätze.`);
+      const c=await D.ask(LANG.P.writeCheck({lvl,D,r,txt}));
       btn.hidden=true;ta.disabled=true;
       const crit=h('div',{class:'crit'},(c.criteria||[]).map(x=>h('div',{class:'crow'},h('b',{text:x.name_ar}),h('div',{class:'bar'},h('i',{style:`width:${(x.score||0)/5*100}%`})),h('span',{text:`${x.score}/5`}),x.comment_ar?h('p',{text:x.comment_ar}):null)));
       const{card,cs}=D.fixCard({corrections:c.corrections,better:c.better,praise_ar:c.praise_ar});

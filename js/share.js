@@ -9,7 +9,7 @@
 (()=>{
 'use strict';
 const D=window.DT,{$,h,store,toast,S}=D;
-const SITE='https://ammarbadr1.github.io/deutsch-trainer/';
+const SITE=LANG.app.site;
 const LINKS='dt_links_v1',PENDING='dt_share_pending_v1';
 /* the website's address; the Android app (https://localhost) sends the website's */
 const site=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname)?location.origin+location.pathname:SITE;
@@ -28,13 +28,13 @@ async function publish(kind,level,title,payload){
   const a=await D.shared.token(),c=fb(),id=rid();
   const fields={kind:{stringValue:kind},level:{stringValue:D.LV.includes(level)?level:'-'},title:{stringValue:String(title||'').slice(0,200)},data:{stringValue:data},uid:{stringValue:a.uid},v:{integerValue:'1'}};
   const r=await fetch(`${base()}:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/links/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}links/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok)throw{code:'src',message:r.status===403?'المشاركة لم تُفعَّل بعد في قاعدة البيانات':'تعذّر رفع المحتوى ('+r.status+')'};
   known[hk]={id,t:Date.now()};const ks=Object.keys(known);if(ks.length>300)ks.sort((x,y)=>known[x].t-known[y].t).slice(0,ks.length-300).forEach(k=>delete known[k]);
   store.set(LINKS,known);return id;
 }
 async function fetchDoc(col,id){
-  const r=await fetch(`${base()}/${col}/${encodeURIComponent(id)}?key=${fb().apiKey}`);
+  const r=await fetch(`${base()}/${LANG.app.col}${col}/${encodeURIComponent(id)}?key=${fb().apiKey}`);
   if(r.status===404||r.status===403)return null;if(!r.ok)throw new Error('get '+r.status);
   const f=(await r.json()).fields||{},o={id};for(const k in f){const v=f[k];o[k]='stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:null}
   try{o.data=JSON.parse(o.data)}catch{o.data=null}return o.hidden||!o.data?null:o;
@@ -85,8 +85,8 @@ async function card(p){
   const thumb=p.thumb?await loadImg(p.thumb):null;
   x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);
   x.fillStyle='#ffcc00';x.fillRect(0,0,W,96);
-  x.fillStyle='#1d1d1f';x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.font=`700 38px ${AR}`;x.fillText('مدرّبتك للألمانية',W-56,50);
-  x.direction='ltr';x.textAlign='left';x.font=`600 30px ${LA}`;x.fillText('Deutsch lernen',56,50);
+  x.fillStyle='#1d1d1f';x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.font=`700 38px ${AR}`;x.fillText(LANG.app.title,W-56,50);
+  x.direction='ltr';x.textAlign='left';x.font=`600 30px ${LA}`;x.fillText(LANG.app.tagline,56,50);
   let right=W-56,left=56,y=150;
   if(thumb){const tw=480,th=360;x.drawImage(thumb,0,45,480,270,56,140,tw,th*0.75);left=56+tw+40;
     x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(56+tw/2,140+th*0.375,42,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(56+tw/2-14,140+th*0.375-22);x.lineTo(56+tw/2+24,140+th*0.375);x.lineTo(56+tw/2-14,140+th*0.375+22);x.fill()}

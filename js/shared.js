@@ -15,7 +15,7 @@ const base=()=>`https://firestore.googleapis.com/v1/projects/${cfg().projectId}/
 const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'تعبير',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء',video:'كتاب يوتيوب'};
 /* ---------- local library on the device (IndexedDB): everything generated is kept, also without Firebase ---------- */
 let ldb=null;
-const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open('dt-lib',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));
+const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open(D.SK('dt-lib'),1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));
 const ltx=async(mode,fn)=>{const db=await lopen();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('docs',mode),st=t.objectStore('docs');const r=fn(st);t.oncomplete=()=>res(r&&'result'in r?r.result:null);t.onerror=()=>res(null)}catch{res(null)}})};
 const lget=id=>ltx('readonly',st=>st.get(id));
 async function lput(doc){await ltx('readwrite',st=>st.put({...doc,t:doc.t||Date.now()}));
@@ -65,7 +65,7 @@ function decode(doc){const f=doc.fields||{};const o={id:doc.name.split('/').pop(
 
 async function get(kind,key,level){
   const id=await docId(kind,key,level);
-  const r=await fetch(`${base()}/lessons/${id}?key=${cfg().apiKey}`);
+  const r=await fetch(`${base()}/${LANG.app.col}lessons/${id}?key=${cfg().apiKey}`);
   if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);
   const d=decode(await r.json());return d.hidden||!d.data?null:d;
 }
@@ -75,7 +75,7 @@ async function put(kind,key,level,data,{title='',src=''}={}){
   if(src)fields.src={stringValue:String(src).slice(0,500)};
   if(fields.data.stringValue.length>300000)return null;
   const r=await fetch(`${base()}:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/lessons/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}lessons/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok&&r.status!==409){const t=await r.text().catch(()=>'');if(!/ALREADY_EXISTS/.test(t))throw new Error('put '+r.status)}
   bump('created');return id;
 }
@@ -83,14 +83,14 @@ async function list(kind,{level,src,limit=50}={}){
   const f=[{fieldFilter:{field:{fieldPath:'kind'},op:'EQUAL',value:{stringValue:kind}}}];
   if(level)f.push({fieldFilter:{field:{fieldPath:'level'},op:'EQUAL',value:{stringValue:level}}});
   if(src)f.push({fieldFilter:{field:{fieldPath:'src'},op:'EQUAL',value:{stringValue:src}}}); // equality filters only: no composite index needed
-  const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
+  const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LANG.app.col+'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
   if(!r.ok)throw await fbErr('list',r);
   return(await r.json()).filter(x=>x.document).map(x=>decode(x.document)).filter(x=>!x.hidden&&x.data).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
 }
 async function report(id,reason){
   const a=await token();const c=cfg();
   const r=await fetch(`${base()}:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/reports/${id.slice(0,60)}_${a.uid.slice(0,20)}`,fields:{lesson:{stringValue:id},uid:{stringValue:a.uid},reason:{stringValue:String(reason).slice(0,300)}}},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}reports/${id.slice(0,60)}_${a.uid.slice(0,20)}`,fields:{lesson:{stringValue:id},uid:{stringValue:a.uid},reason:{stringValue:String(reason).slice(0,300)}}},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok)throw new Error('report '+r.status);
 }
 const stats=()=>store.get('dt_shared_stats_v1',{reused:0,created:0});
@@ -163,7 +163,7 @@ function settingsCard(){
   const ta=h('textarea',{rows:'4',dir:'ltr',spellcheck:'false','aria-label':'إعدادات Firebase',placeholder:'const firebaseConfig = { apiKey: "…", projectId: "…", … }'});
   const st=h('p',{class:'why fbst',text:c?`متصلة بالمشروع ${c.projectId}${S.prefs.shareOff?' (موقوفة)':''}`:'غير مفعّلة'});
   const save=h('button',{class:'btn',type:'button',text:'حفظ',onclick:()=>{const t=ta.value;const k=(t.match(/apiKey["']?\s*:\s*["']([^"']+)/)||[])[1],p=(t.match(/projectId["']?\s*:\s*["']([^"']+)/)||[])[1];
-    if(!k||!p){toast('لم أجد apiKey و projectId في النص');return}D.savePrefs({fb:{apiKey:k,projectId:p}});store.del?store.del(AUTH):localStorage.removeItem(AUTH);settingsCard();toast('تم الحفظ')}});
+    if(!k||!p){toast('لم أجد apiKey و projectId في النص');return}D.savePrefs({fb:{apiKey:k,projectId:p}});store.del?store.del(AUTH):localStorage.removeItem(D.SK(AUTH));settingsCard();toast('تم الحفظ')}});
   const test=h('button',{class:'btn ghost',type:'button',text:'اختبري الاتصال',onclick:async()=>{if(!cfg()){toast('أدخلي الإعدادات أولاً');return}st.textContent='أختبر…';
     try{await token();await list('lesson',{limit:1});st.textContent=`متصلة ✓ (${cfg().projectId})`}catch(e){
       const step=e.stage==='auth'?'تسجيل الدخول':e.stage==='list'?'قراءة المكتبة':'الاتصال';

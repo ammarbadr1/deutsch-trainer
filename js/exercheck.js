@@ -36,35 +36,17 @@ function fixOk(f){
   return sane(y)==='ok'?y:null;
 }
 
-const TRCHK=(trans,also)=>`
-Prüfe ${also?'außerdem ':''}die Übersetzungen der folgenden deutschen Sätze (Liste "Übersetzungen"). Falsch ist eine Übersetzung, wenn sie ein Wort enthält, das es in der Sprache nicht gibt (Tippfehler, verstümmelte Wörter), wenn Sinn, Zeitform, Person oder Verneinung nicht stimmen oder wenn etwas fehlt oder hinzugefügt ist. Eine etwas wörtliche, aber richtige Übersetzung (z. B. ein zusätzliches Pronomen) ist KEIN Fehler. Bei Fehler: "ok": false, in "ar" die richtige, natürliche Übersetzung in derselben Sprache wie vorher (bei Arabisch: Hocharabisch), in "problem_ar" kurz, was falsch war.
-Übersetzungen:
-${JSON.stringify(trans.map((t,i)=>({i,de:t.de,ar:t.ar})))}`;
-const TRSCHEMA='"trans":[{"i":0,"ok":true,"ar":"nur bei Fehler: richtige Übersetzung","problem_ar":""}]';
+const TRCHK=(trans,also)=>LANG.P.checkTranslations({also,trans});
+const TRSCHEMA=LANG.TRSCHEMA;
 async function review(items,{level,neutral,trans=[]}={}){
   if(!items.length){
-    const r=await D.ask(`Du bist eine sehr genaue Prüferin für Deutsch und für Übersetzungen (deutsche Muttersprachlerin, erfahrene DaF-Lehrerin, sehr gutes Arabisch).${TRCHK(trans,false)}
-Gib NUR JSON: {${TRSCHEMA}}`,{temp:.1,neutral,deep:true});
+    const r=await D.ask(LANG.P.reviewTranslations({TRCHK,trans}),{temp:.1,neutral,deep:true});
     return{items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
   }
   const hs=x=>({...(x.cue_de?{cue_de:x.cue_de}:{}),...(x.hint_ar?{hint_ar:x.hint_ar}:{}),...(x.sentence_ar?{sentence_ar:x.sentence_ar}:{})});
   const list=items.map((x,i)=>isMc(x)?{i,type:'mc',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',options:x.options,answer:+x.answer,...hs(x)}:{i,type:'gap',q_ar:x.q_ar||'',prompt_de:x.prompt_de||'',answer_de:x.answer_de||'',...hs(x)});
-  const hintNote=list.some(x=>x.hint_ar||x.sentence_ar)?`
-- hint_ar / sentence_ar (falls vorhanden): hint_ar ist ein Denkanstoß, der die Lösung NICHT verrät und zur Aufgabe passt; sentence_ar ist die richtige Übersetzung des vollständigen Satzes mit der Lösung. Ist nur eines davon falsch oder verrät der Hinweis die Lösung: status "fixed" mit korrigierten Feldern.`:'';
-  const r=await D.ask(`Du bist eine sehr genaue Prüferin für Deutschübungen (deutsche Muttersprachlerin, erfahrene DaF-Lehrerin). Eine KI hat die folgenden Übungen${level?` für Niveau ${level}`:''} erstellt; sie enthalten manchmal Fehler. Prüfe jede Aufgabe einzeln und streng:
-- gap: Setze answer_de (jede Alternative, getrennt mit /) anstelle von ___ in prompt_de ein und lies den ganzen Satz.
-  (1) Ist der Satz vollständig und grammatisch korrekt (Wortstellung, Verbposition, Kasus, Endungen, Rechtschreibung)?
-  (2) Erfüllt er genau die Anweisung in q_ar (Zeitform, Modalverb, Passiv, Kasus …)? Fehlt außerhalb der Lücke ein Wort, das die Anweisung verlangt (z. B. das konjugierte Modalverb an Position 2), ist die Aufgabe fehlerhaft.
-  (3) Ist die Lösung eindeutig? Gibt es weitere richtige Lösungen, ergänze sie in answer_de, getrennt mit /.
-- mc: Setze jede Option ein. Genau eine Option darf richtig sein, und answer muss ihr Index sein (ab 0).
-status "ok": alles stimmt. status "fixed": etwas ist falsch, unvollständig oder mehrdeutig – gib in fix die vollständige korrigierte Aufgabe (gleiche Felder, möglichst gleicher Typ; bei gap ersetzt ___ genau das fehlende Stück, alle anderen nötigen Wörter stehen im Satz; explain_ar passend zur korrigierten Lösung, kurz). status "drop": nur wenn die Aufgabe nicht sinnvoll zu retten ist.
-${hintNote}
-- q_ar, explain_ar, hint_ar: fehlerfreies, klares Arabisch (keine Tipp- oder Rechtschreibfehler, keine erfundenen Wörter); sonst status "fixed" mit korrigiertem Text. Der Satz muss inhaltlich natürlich und sinnvoll sein.
-- gap, bei dem cue_de die Lösung selbst ist (z. B. Lösung "Formular", cue_de "das Formular"): die Übung prüft nichts. status "fixed": cue_de leeren und q_ar so formulieren, dass es die Bedeutung auf Arabisch nennt, oder besser eine Lücke wählen, bei der eine Form gebildet werden muss (Plural, Kasus, Konjugation).
-- gap ohne cue_de: Ist die Lösung nicht allein aus Anweisung und Satz eindeutig (z. B. „Ich ___ das Formular.“ – viele Verben passen), ist die Aufgabe nicht eindeutig: status "fixed" und cue_de mit der Grundform ergänzen (z. B. "ausfüllen"). cue_de darf nur die Grundform sein, nicht die Lösung selbst.
-Aufgaben:
-${JSON.stringify(list)}${trans.length?TRCHK(trans,true):''}
-Gib NUR JSON: {${trans.length?TRSCHEMA+',':''}"items":[{"i":0,"status":"ok|fixed|drop","problem_ar":"nur bei fixed/drop: was falsch war, ein kurzer Satz auf Arabisch","fix":{"type":"gap|mc","q_ar":"","prompt_de":"","answer_de":"","options":[],"answer":0,"explain_ar":"","cue_de":"","hint_ar":"","sentence_ar":""}}]}`,{temp:.1,neutral,deep:true});
+  const hintNote=list.some(x=>x.hint_ar||x.sentence_ar)?LANG.P.reviewHints:'';
+  const r=await D.ask(LANG.P.reviewExercises({level,hintNote,list,trans,TRCHK}),{temp:.1,neutral,deep:true});
   return{items:Array.isArray(r&&r.items)?r.items:[],trans:Array.isArray(r&&r.trans)?r.trans:[]};
 }
 
@@ -104,11 +86,7 @@ const TK='dt_trfix_v1';const trKey=(de,ar)=>fnv(String(de).replace(/\[\[|\]\]/g,
 D.trFix=(de,ar)=>{if(!ar)return ar;const m=store.get(TK,{});return m[trKey(de,ar)]||ar};
 D.trSet=(de,ar,nu)=>{const m=store.get(TK,{});m[trKey(de,ar)]=nu;const ks=Object.keys(m);for(const k of ks.slice(0,Math.max(0,ks.length-600)))delete m[k];store.set(TK,m)};
 D.retranslate=async(de,ar)=>{
-  const r=await D.ask(`Prüfe diese Übersetzung eines deutschen Satzes sehr genau (du bist deutsche Muttersprachlerin und sprichst sehr gut Arabisch).
-Deutsch: "${de}"
-Übersetzung: "${ar}"
-Die Lernende meint, die Übersetzung sei falsch. Falsch ist sie, wenn ein Wort kein echtes Wort ist, wenn Sinn, Zeitform, Person oder Verneinung nicht stimmen oder etwas fehlt oder hinzugefügt ist. Ist sie falsch oder sehr unnatürlich: "ok": false und in "ar" eine richtige, natürliche Übersetzung in derselben Sprache (bei Arabisch: Hocharabisch). Ist sie richtig: "ok": true und in "problem_ar" kurz, warum sie stimmt.
-Gib NUR JSON: {"ok":true,"ar":"","problem_ar":""}`,{temp:.1,deep:true});
+  const r=await D.ask(LANG.P.retranslate({de,ar}),{temp:.1,deep:true});
   const nu=String(r&&r.ar||'').trim();
   return r&&r.ok===false&&nu&&nu!==ar&&isAr(nu)===isAr(ar)?{ok:false,ar:nu,why:String(r.problem_ar||'')}:{ok:true,why:String(r&&r.problem_ar||'')};
 };
@@ -125,13 +103,8 @@ D.transBtn=(get,apply)=>{
 
 /* q: {instr, prompt, options?, answer(index)?, answer_de?, given, text?, level?} */
 D.challengeAnswer=async q=>{
-  const mc=Array.isArray(q.options);const opt=i=>mc&&q.options[i]!=null?`${i}) ${q.options[i]}`:'keine';
-  return D.ask(`Eine Deutschlernerin${q.level?` (Niveau ${q.level})`:''} widerspricht der automatischen Bewertung einer Aufgabe. Die Aufgabe wurde von einer KI erstellt und kann selbst fehlerhaft sein. Prüfe unabhängig und sorgfältig, ohne der Aufgabe blind zu vertrauen.
-${q.text?`Text, auf den sich die Aufgabe bezieht:\n"""${String(q.text).slice(0,5000)}"""\n`:''}Anweisung: ${q.instr||'-'}
-${q.prompt?`Aufgabe: ${q.prompt}\n`:''}${mc?`Optionen: ${q.options.map((o,i)=>`${i}) ${o}`).join(' | ')}\nAls richtig markiert: ${opt(q.answer)}\nIhre Wahl: ${opt(q.given)}`:`Erwartete Lösung: ${q.answer_de}\nIhre Antwort: ${q.given||'(leer)'}`}
-Prüfe: 1) Ist die Aufgabe selbst korrekt (ergibt die erwartete Lösung einen vollständigen, richtigen Satz bzw. eine richtige Antwort, die die Anweisung erfüllt, und ist sie eindeutig)? 2) Ist ihre Antwort im Sinne der Anweisung richtig? Groß-/Kleinschreibung am Satzanfang und Zeichensetzung zählen nicht.
-verdict: "learner_right" = ihre Antwort ist richtig (auch wenn die Aufgabe etwas anderes erwartete); "exercise_wrong" = die Aufgabe ist fehlerhaft oder mehrdeutig und ihre Antwort ist auch nicht eindeutig richtig; "learner_wrong" = die Aufgabe stimmt und ihre Antwort ist falsch.
-Gib NUR JSON: {"verdict":"learner_right|exercise_wrong|learner_wrong","explain_ar":"2–3 kurze, einfache Sätze auf Arabisch: was richtig ist und warum","correct_de":"die richtige Lösung als vollständiger Satz bzw. die richtige Antwort","note_ar":"falls ihre Antwort in einem anderen Zusammenhang richtig wäre (z. B. im Nebensatz) oder nur ein kleiner Fehler vorliegt (z. B. Großschreibung): ein kurzer Satz; sonst leer"}`,{temp:.1,deep:true});
+  const mc=Array.isArray(q.options);const opt=i=>mc&&q.options[i]!=null?`${i}) ${q.options[i]}`:LANG.P.none;
+  return D.ask(LANG.P.dispute({q,mc,opt}),{temp:.1,deep:true});
 };
 
 const TITLE={learner_right:'معكِ حق! إجابتكِ صحيحة وتُحسب لكِ.',exercise_wrong:'التمرين نفسه كان خاطئاً، ولن يُحسب عليكِ.',learner_wrong:'التصحيح الأصلي صحيح.'};

@@ -9,20 +9,11 @@ const all=()=>store.get(KEY,[]);
 const upd=s=>{s.upd=Date.now();const a=all().filter(x=>x.id!==s.id);a.unshift(s);store.set(KEY,a.slice(0,8))};
 const del=id=>store.set(KEY,all().filter(x=>x.id!==id));
 
-const WORLDS=[
- {id:'berlin',t:'أسبوعي الأول في برلين',de:'Neu in Berlin',d:'وصلتِ للتو إلى برلين: شقة جديدة، وجيران غرباء، ومفتاح ضائع.',c:['#ffcc00','#151515'],p:'Die Hauptfigur ist gerade nach Berlin gezogen. Erste Woche: Schlüssel verloren, neue Nachbarn im Haus, Termin beim Bürgeramt, erste Freundschaften. Alltagsabenteuer mit Humor und Wärme.'},
- {id:'krimi',t:'لغز في المقهى',de:'Krimi im Café',d:'يختفي خاتم ثمين من مقهى صغير في ميونخ، وأنتِ الشاهدة الوحيدة.',c:['#2b2d42','#f2c14e'],p:'In einem kleinen Café in München verschwindet ein wertvoller Ring. Die Hauptfigur war dort und hilft Kommissarin Brandt, den Fall zu lösen. Zeugen sagen Widersprüchliches – wer genau zuhört, findet die Wahrheit. Spannend, aber nicht brutal.'},
- {id:'job',t:'الوظيفة المنتظرة',de:'Der Traumjob',d:'إعلان وظيفة، ثم مقابلة، ثم أول يوم عمل. قراراتكِ تصنع مسيرتكِ.',c:['#1f7a4d','#ffffff'],p:'Die Hauptfigur findet eine Stellenanzeige, die zu ihrem Beruf und ihren Zielen passt, bewirbt sich, hat ein Vorstellungsgespräch und erlebt die ersten Arbeitstage mit Kolleginnen und Kollegen, einer strengen Chefin und einem hilfsbereiten Kollegen.'},
- {id:'reise',t:'رحلة إلى بحر الشمال',de:'Reise an die Nordsee',d:'قطار يتأخّر، وفندق محجوز بالخطأ، ورفيق سفر غريب الأطوار.',c:['#1d5fa8','#e8f1fb'],p:'Eine Bahnreise an die Nordsee: Zugausfall, Umsteigen, ein Missverständnis bei der Hotelbuchung, eine Wattwanderung mit Gezeiten, ein schrulliger, liebenswerter Reisebegleiter namens Herr Petersen.'},
- {id:'maerchen',t:'حكاية من الغابة السوداء',de:'Märchen im Schwarzwald',d:'غابة سحرية، وحيوانات تتكلّم، وساعة وقواق مسحورة.',c:['#3d5a3a','#f4e9d8'],p:'Ein Märchen im Schwarzwald: sprechende Tiere (ein kluger Fuchs, eine ängstliche Eule), eine alte Uhrmacherin und eine verzauberte Kuckucksuhr, die die Zeit im Dorf angehalten hat. Märchenhafter Ton, aber klare Sprache.'},
- {id:'wg',t:'شقّة مشتركة',de:'Das WG-Leben',d:'خمسة أشخاص ومطبخ واحد وجدول تنظيف لا يحترمه أحد.',c:['#c8102e','#fff4f0'],p:'Die Hauptfigur zieht in eine WG in Leipzig mit sehr unterschiedlichen Mitbewohnern (ein chaotischer Musiker, eine ordentliche Medizinstudentin, ein stiller Informatiker). Putzplan-Streit, WG-Party, Missverständnisse und Freundschaft. Komödie.'},
- {id:'zeit',t:'برلين 1989',de:'Berlin 1989',d:'تستيقظين في برلين الشرقية ليلة سقوط الجدار.',c:['#5b5b5b','#f0f0f0'],p:'Zeitreise: Die Hauptfigur wacht am 9. November 1989 in Ost-Berlin auf, erlebt die Nacht des Mauerfalls, trifft Menschen aus Ost und West und sucht einen Weg zurück in ihre Zeit. Historisch korrekt, respektvoll.'},
- {id:'goal',t:'قصة من حياتي',de:'Meine Geschichte',d:'قصة مبنية على أهدافكِ ومهنتكِ ومواقف حياتكِ اليومية في ألمانيا.',c:['#5b6bd6','#ffffff'],p:''}
-];
-const STYLE=['A1: nur Präsens, sehr kurze Hauptsätze (höchstens 8 Wörter), Grundwortschatz, sehr klare Dialoge.','A2: Präsens und Perfekt, kurze Sätze, einfache Nebensätze mit weil/dass/wenn, Alltagswortschatz.','B1: Erzählung auch im Präteritum, Nebensätze, natürliche Alltagsdialoge mit einzelnen Redewendungen.','B2: komplexere Sätze, Konjunktiv II, Passiv, idiomatische Wendungen, Umgangssprache in Dialogen.','C1: nuancierter, literarischer Stil, indirekte Rede, Andeutungen, die man erschließen muss.','C2: anspruchsvoller literarischer Stil, Ironie, regionale Färbung, feine Andeutungen.'];
+const WORLDS=LANG.WORLDS;
+const STYLE=LANG.STYLE;
 const lvOf=th=>{const i=Math.max(0,Math.min(5,Math.floor(th)));const f=Math.max(0,Math.min(.999,th-i));return{i,lv:LV[i],sub:f<1/3?1:f<2/3?2:3}};
 const fmt=th=>{const x=lvOf(th);return`${x.lv}.${x.sub}`};
-const lvText=th=>{const x=lvOf(th);return`${x.lv} (${['unteres','mittleres','oberes'][x.sub-1]} Drittel)`};
+const lvText=th=>{const x=lvOf(th);return`${x.lv} (${[LANG.P.third1,LANG.P.third2,LANG.P.third3][x.sub-1]} Drittel)`};
 function startTheta(){if(D.compSummary){const c=D.compSummary();const r=c.find(x=>x.id==='read'),l=c.find(x=>x.id==='listen');if(r&&l)return Math.max(0,(r.theta+l.theta)/2-.15)}return Math.max(0,LV.indexOf(D.P().level||'A2'))+.3}
 const isMale=()=>D.isMale?D.isMale():D.P().gender==='m';
 
@@ -63,7 +54,7 @@ function setup(w){
   const go=h('button',{class:'btn',type:'button',text:'ابدئي القصة',onclick:async()=>{
     if(!S.key){D.needKey();return}
     if(prem&&prem.value.trim().length<10){toast('اكتبي فكرة القصة');prem.focus();return}
-    const p=D.P();const premise=w?(w.id==='goal'?`Eine Geschichte aus dem Leben der Hauptfigur in Deutschland, passend zu ihren Zielen und ihrem Beruf. ${D.persona()}`:w.p):prem.value.trim();
+    const p=D.P();const premise=w?(w.id==='goal'?LANG.P.storyFromLife({D}):w.p):prem.value.trim();
     const th=lvSel.value==='auto'?th0:LV.indexOf(lvSel.value)+.3;
     const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:'Meine Welt',premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
     upd(s);cast=D.voiceCast();await nextScene(s);
@@ -74,7 +65,7 @@ function setup(w){
 }
 
 /* =================== engine =================== */
-function arc(n,t){if(n===1)return'Einführung: Ort, Hauptfigur, eine erste Figur und ein kleines Problem';if(n===t)return'ENDE';if(n===t-1)return'Höhepunkt';if(n<=Math.ceil(t*.45))return'Entwicklung: neue Figur oder Komplikation';return'Zuspitzung'}
+function arc(n,t){if(n===1)return LANG.P.arcIntro;if(n===t)return LANG.P.arcEnd;if(n===t-1)return LANG.P.arcClimax;if(n<=Math.ceil(t*.45))return LANG.P.arcDevelop;return LANG.P.arcRise}
 const typeOf=(n,t)=>n===t?'end':n%3===0?'free':'choice';
 async function nextScene(s,opt={}){
   const redo=opt.redo;
@@ -82,34 +73,18 @@ async function nextScene(s,opt={}){
   const n=s.scenes.length+1;const type=typeOf(n,s.total);const last=s.scenes[s.scenes.length-1];const L=lvOf(s.th);
   showLoading(s,n);
   let dec='';
-  if(last&&last.type==='choice'&&last.picked!=null){const c=last.decision.choices[last.picked];dec=c.understood!==false?`Ihre Entscheidung in der letzten Szene: "${c.de}". Führe die Geschichte konsequent in diese Richtung.`:`Ihre Entscheidung in der letzten Szene: "${c.de}". Sie beruht auf einem Missverständnis (${c.miss_ar}). Lass die Geschichte natürlich reagieren: Eine Figur bemerkt das Missverständnis und erklärt es noch einmal einfacher; es gibt eine kleine, nicht dramatische Konsequenz.`}
+  if(last&&last.type==='choice'&&last.picked!=null){const c=last.decision.choices[last.picked];dec=c.understood!==false?LANG.P.storyDecision({c}):LANG.P.storyDecisionTrap({c})}
   const freeEval=last&&last.type==='free'&&last.free&&!last.eval; // already graded (scene rewritten): never grade twice
   if(last&&last.type==='free'&&last.free&&last.eval){const ok=last.eval.understandable!==false&&last.eval.fits_situation!==false;
-    dec=`Die Hauptfigur hat in der letzten Szene selbst gesagt: """${last.free}""". ${ok?'Das war verständlich und passend: Es hat Erfolg.':'Das war unklar oder unpassend: Die Figuren reagieren verwirrt oder fragen nach.'}`}
-  if(freeEval)dec=`Die Hauptfigur hat in der letzten Szene selbst gesagt: """${last.free}""" (Ziel: ${last.decision.goal_ar||last.decision.prompt_de}). Bewerte das zuerst im Feld "eval". Dann reagieren die Figuren genau auf das, was sie wirklich gesagt hat: Wenn es unverständlich oder unpassend war, reagieren sie verwirrt oder fragen nach; wenn es gut war, hat es Erfolg. ${D.BETTER_RULE}`;
-  const lastText=last?`Letzte Szene: ${last.narration_de} ${(last.dialogue||[]).map(l=>l.speaker+': '+l.de).join(' ')}`:'';
-  const decSchema=type==='choice'?'{"type":"choice","prompt_de":"kurze Frage, z. B. Was machst du?","choices":[{"de":"","understood":true,"miss_ar":""}]}':type==='free'?'{"type":"free","prompt_de":"","goal_ar":"","example_de":""}':'null';
-  const rule=type==='choice'?`- decision.type "choice": genau 3 kurze Optionen auf Deutsch (Niveau ${L.lv}). Zwei sind sinnvoll und führen in verschiedene Richtungen ("understood": true). Eine wirkt nur dann sinnvoll, wenn man ein bestimmtes Detail im Dialog falsch verstanden hat ("understood": false, "miss_ar": welches Detail missverstanden wurde, auf Arabisch, 1 Satz).`
-    :type==='free'?`- decision.type "free": Die Hauptfigur muss selbst etwas sagen (antworten, fragen, erklären, verhandeln oder sich entschuldigen). prompt_de: die Situation als kurze Frage; goal_ar: was sie sagen soll (Arabisch); example_de: eine mögliche Antwort auf Niveau ${L.lv}.`
-    :`- Dies ist das ENDE: Schließe die Geschichte befriedigend ab, passend zu ihren Entscheidungen. decision: null, "ending": true, "epilogue_ar": 2–3 Sätze auf Arabisch, wie ihre Entscheidungen die Geschichte geprägt haben.`;
+    dec=LANG.P.storyFree({last,ok})}
+  if(freeEval)dec=LANG.P.storyFreeRate({last,D});
+  const lastText=last?LANG.P.storyLast({last}):'';
+  const decSchema=type==='choice'?LANG.P.storyChoiceSchema:type==='free'?'{"type":"free","prompt_de":"","goal_ar":"","example_de":""}':'null';
+  const rule=type==='choice'?LANG.P.storyChoiceRule({L})
+    :type==='free'?LANG.P.storyFreeRule({L})
+    :LANG.P.storyEndRule;
   try{
-    const r=await D.ask(`${D.persona()}
-Du schreibst eine interaktive Geschichte zum Deutschlernen. Die Hauptfigur ist die lernende Person selbst (${isMale()?'männlich':'weiblich'}, Name: ${D.nameLat()||s.name||'—'}) und wird in der Erzählung mit "du" angesprochen.
-Welt: ${s.premise}
-Sprachniveau jetzt: ${lvText(s.th)}. ${STYLE[L.i]} Steigere die Sprache innerhalb des Niveaus langsam.
-Szene ${n} von ${s.total} – ${arc(n,s.total)}.
-${s.summary?'Bisher: '+s.summary:''}
-${s.facts.length?'Feste Fakten: '+s.facts.join('; '):''}
-${lastText}
-${dec}${D.targetRule(D.memTargetWords?D.memTargetWords(2):[])}${D.textRules(L.lv)}${redo?D.redoNote([redo.narration_de,...(redo.dialogue||[]).map(l=>l.speaker+': '+l.de)].join('\n')):''}
-Regeln:
-- narration_de: 2–4 Sätze Erzählung in der du-Form. dialogue: 2–5 Zeilen von Figuren, die natürlich Deutsch sprechen und die Hauptfigur direkt ansprechen. Namen bleiben konsistent.
-- Wichtige Informationen für die Entscheidung (Zeiten, Orte, Zahlen, Bitten, Warnungen) stehen im Dialog, so dass man ihn verstehen muss.
-${rule}
-- new_words: 2–4 wichtige Wörter der Szene mit arabischer Bedeutung (Nomen mit Artikel).
-- translation_ar: Übersetzung von Erzählung und Dialog ins Arabische (für die Hilfe).
-- summary_de: aktualisierte Zusammenfassung der ganzen Geschichte (höchstens 80 Wörter). facts: wichtige feste Fakten, höchstens 8.
-Gib NUR JSON: {"plan":"",${n===1?'"story_title_de":"kurzer, neugierig machender Titel der ganzen Geschichte",':''}${freeEval?`"eval":{${D.CORR_SCHEMA},"corrected":"","understandable":true,"fits_situation":true,"praise_ar":"","score":0},`:''}"title_de":"","narration_de":"","dialogue":[{"speaker":"","gender":"m|f","role_ar":"","de":""}],"decision":${decSchema},"new_words":[{"de":"","ar":""}],"translation_ar":"","summary_de":"","facts":[""],"ending":false,"epilogue_ar":"","used_words":[]}`,{temp:.6,deep:true});
+    const r=await D.ask(LANG.P.story({D,isMale,s,lvText,L,n,arc,lastText,dec,redo,rule,freeEval,decSchema}),{temp:.6,deep:true});
     if(!r.narration_de&&!(r.dialogue||[]).length)throw new Error('empty');
     if(freeEval&&r.eval){const ev=r.eval;last.eval=ev;const cs=(ev.corrections||[]).filter(c=>c&&c.wrong&&c.right);cs.forEach(c=>D.addMistake(c));const sc=Math.max(0,Math.min(100,+ev.score||0));
       const good=ev.understandable!==false&&ev.fits_situation!==false;s.stats.freeOK+=good?1:0;

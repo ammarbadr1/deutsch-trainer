@@ -261,7 +261,7 @@ function renderOnb(){
   }
   if(onb.step===2){
     body.append(h('h2',{text:'ما الذي تحتاجين إليه أكثر؟'}),h('p',{class:'why',text:'اختاري ما يهمّكِ، وسنعطيه وزناً أكبر في مساركِ.'}));
-    const NEEDS=[['Sprechen','التحدّث بثقة'],['Hören','فهم ما أسمعه'],['Lesen','قراءة الرسائل والنصوص'],['Schreiben','كتابة الرسائل'],['Grammatik','القواعد'],['Wortschatz','المفردات'],['Aussprache','النطق']];
+    const NEEDS=LANG.NEEDS;
     x.needs=x.needs||[];const grid=h('div',{class:'goals'});
     for(const[v,t]of NEEDS)grid.append(h('button',{type:'button',class:'gopt','aria-pressed':String(x.needs.includes(v)),onclick:()=>{x.needs=x.needs.includes(v)?x.needs.filter(i=>i!==v):[...x.needs,v];renderOnb()}},h('b',{text:t}),h('span',{class:'de',text:v})));
     body.append(grid);
@@ -321,30 +321,13 @@ $('#level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,ski
 function coachPrompt(userText){
   const lvl=$('#level').value;
   const open=D.openMistakes().slice(0,6).map(m=>`- "${m.wrong}" → richtig: "${m.right}"`).join('\n');
-  const hist=C.turns.slice(-10).map(t=>(t.role==='coach'?'Trainer: ':'Lernerin: ')+t.de).join('\n');
-  return `Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#topic').value)}.${D.focusText()}
-Regeln:
-- reply_de: Deutsch, passend zum Niveau, höchstens 2–3 kurze Sätze, natürlich und freundlich. Ende fast immer mit genau einer Frage. Im Rollenspiel bleibst du in deiner Rolle.
-- ${userText==null?'Beginne jetzt das Gespräch: kurze Begrüßung (mit ihrem Namen) und eine erste einfache Frage. corrections und better bleiben leer.':`Korrigiere ihre letzte Nachricht: höchstens 2 Fehler, nur die wichtigsten. ${C.voice?'Der Text kam per Spracherkennung: ignoriere Rechtschreibung, Groß-/Kleinschreibung und Zeichensetzung.':'Ignoriere Zeichensetzung und kleine Tippfehler.'} Benutzt sie ein arabisches oder englisches Wort, gib das deutsche Wort als Korrektur (Kategorie wortschatz). Keine Korrektur, wenn der Satz richtig ist.`}
-- ${D.BETTER_RULE}
-- new_words: 0–2 nützliche Wörter aus reply_de, die für ihr Niveau neu sein könnten (Nomen mit Artikel), mit arabischer Bedeutung.
-- explain_ar, why_ar, praise_ar: einfaches Arabisch, je ein kurzer Satz.
-- ideas: 2 kurze, einfache mögliche Antworten der Lernerin auf deine Frage in reply_de (ihr Niveau, in ihrer Rolle), mit arabischer Bedeutung. Sie werden nur gezeigt, wenn sie um Hilfe bittet.
-${open?`- Etwa in jeder dritten Antwort, wenn es natürlich passt, stelle eine Frage, deren Antwort eine dieser früheren Fehlerstellen braucht:\n${open}`:''}${D.memTargetText?D.memTargetText(3):''}
-Bisheriges Gespräch:
-${hist||'(noch nichts)'}
-${userText==null?'':`Letzte Nachricht der Lernerin: """${userText}"""`}
-Gib NUR JSON zurück: {${D.CORR_SCHEMA},"corrected":"ihr ganzer Satz korrigiert, leer wenn keine Fehler","praise_ar":"","reply_de":"","reply_ar":"arabische Übersetzung","new_words":[{"de":"der Termin","ar":"موعد"}],"ideas":[{"de":"","ar":""}]}`;
+  const hist=C.turns.slice(-10).map(t=>(t.role==='coach'?LANG.P.roleTrainer:LANG.P.roleLearner)+t.de).join('\n');
+  return LANG.P.coach({D,lvl,$,userText,C,open,hist});
 }
 function examPrompt(userText){
   const x=C.exam,lvl=$('#level').value;
-  const hist=C.turns.slice(-16).map(t=>(t.role==='coach'?'Prüfer: ':'Teilnehmerin: ')+t.de).join('\n');
-  return `Du bist Prüfer in einer mündlichen Deutschprüfung. ${D.persona()} ${x.de}
-Regeln: Sprich natürlich und prüfungsgerecht, 1–3 Sätze pro Beitrag, auf Niveau A2–B1. Korrigiere NICHT während der Prüfung. Setze "done": true, wenn dieser Prüfungsteil vollständig ist (meist nach 5–8 Beiträgen der Teilnehmerin), und verabschiede dich dann kurz.
-Bisher:
-${hist||'(Beginn)'}
-${userText==null?'Beginne jetzt mit der Begrüßung und der ersten Aufgabe.':`Letzter Beitrag der Teilnehmerin: """${userText}"""`}
-Gib NUR JSON zurück: {"reply_de":"","reply_ar":"arabische Übersetzung","done":false}`;
+  const hist=C.turns.slice(-16).map(t=>(t.role==='coach'?LANG.P.roleExaminer:LANG.P.roleCandidate)+t.de).join('\n');
+  return LANG.P.exam({D,x,hist,userText});
 }
 function coachMsg(r,el=log){
   const ar=h('div',{class:'ar',text:r.reply_ar||''});ar.hidden=!$('#showar').checked;
@@ -441,7 +424,7 @@ function renderSummary(r,el){
 D.renderSummary=renderSummary;
 async function evaluateExam(){
   stopTimer();setBusy(true);const t=typing();const x=C.exam;
-  const hist=C.turns.map(t=>(t.role==='coach'?'Prüfer: ':'Teilnehmerin: ')+t.de).join('\n');
+  const hist=C.turns.map(t=>(t.role==='coach'?LANG.P.roleExaminer:LANG.P.roleCandidate)+t.de).join('\n');
   try{
     const r=await D.ask(examEvalPrompt(x,hist));t.remove();
     renderEval(r,x,log);
@@ -449,12 +432,7 @@ async function evaluateExam(){
   C.active=false;C.exam=null;$('#end').textContent='إنهاء وملخّص';setBusy(false);
 }
 function examEvalPrompt(x,hist){
-  return `Du bist erfahrene Prüferin für den Deutsch-Test für Zuwanderer (DTZ). ${D.persona()} Bewerte die Leistung der Teilnehmerin in diesem Teil: ${x.de}
-Verlauf:
-${hist}
-Bewerte ehrlich, aber ermutigend. ${x.id==='place'?'Dies war ein Einstufungsgespräch: schätze ihr Niveau (A1, A2, B1 oder B2).':''}
-Gib NUR JSON zurück: {"level":"unter A2|A2|B1|B2","score":0-100,"criteria":[{"name_ar":"تنفيذ المهمة","score":0-5,"comment_ar":""},{"name_ar":"التواصل","score":0-5,"comment_ar":""},{"name_ar":"المفردات","score":0-5,"comment_ar":""},{"name_ar":"القواعد","score":0-5,"comment_ar":""}],"strengths_ar":"ein Satz","improve_ar":["bis zu 3 konkrete Tipps auf Arabisch"],${D.CORR_SCHEMA}}
-corrections: bis zu 6 wichtige Fehler aus ihren Beiträgen. better: bis zu 3 bessere Formulierungen für Sätze, die richtig, aber einfach waren.`;
+  return LANG.P.examEval({D,x,hist});
 }
 D.examEvalPrompt=examEvalPrompt;
 function renderEval(r,x,el){
@@ -482,7 +460,7 @@ $('#h-idea').addEventListener('click',async()=>{
   const last=[...C.turns].reverse().find(t=>t.role==='coach');
   /* the ideas came with the coach's last reply (same request); Gemini is asked again only for an older chat without them */
   const ready=last&&(last.ideas||[]).filter(i=>i&&i.de);
-  try{const r=ready&&ready.length?{ideas:ready}:await D.ask(`${D.persona()} Niveau ${$('#level').value}. Der Trainer hat gefragt: "${last?last.de:''}". Schlage 2 kurze, einfache mögliche Antworten auf Deutsch vor (auf ihrem Niveau), mit arabischer Bedeutung. Gib NUR JSON: {"ideas":[{"de":"","ar":""}]}`);
+  try{const r=ready&&ready.length?{ideas:ready}:await D.ask(LANG.P.chatIdeas({D,$,last}));
     const n=h('div',{class:'note'},h('h3',{text:'أفكار للجواب (قوليها بكلماتكِ)'}));
     for(const i of r.ideas||[])n.append(h('div',{class:'full'},de('div',i.de),h('div',{class:'why',text:i.ar,style:'margin:2px 0 0'}),h('div',{class:'acts'},D.sayBtn(i.de))));
     log.append(n);scrollEnd()}
@@ -492,7 +470,7 @@ $('#h-idea').addEventListener('click',async()=>{
 $('#h-how').addEventListener('click',()=>{$('#howbox').hidden=!$('#howbox').hidden;if(!$('#howbox').hidden)$('#how-in').focus()});
 $('#howbox').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('#how-in').value.trim();if(!q)return;
-  try{const r=await D.ask(`${D.persona()} Niveau ${$('#level').value}. Übersetze ins natürliche Deutsch auf ihrem Niveau: "${q}". Gib NUR JSON: {"de":"","note_ar":"kurzer Hinweis auf Arabisch, falls nötig","words":[{"de":"wichtiges Wort mit Artikel","ar":""}]}`);
+  try{const r=await D.ask(LANG.P.chatSay({D,$,q}));
     const n=h('div',{class:'note'},h('h3',{text:'«'+q+'» بالألمانية:'}),de('div',r.de,'gap'),r.note_ar?h('p',{class:'why',text:r.note_ar}):null,
       h('div',{class:'acts'},D.sayBtn(r.de),h('button',{class:'mini',type:'button',text:'ضعيها في خانة الكتابة',onclick:()=>{$('#input').value=($('#input').value+' '+r.de).trim();$('#input').focus()}})));
     for(const w of r.words||[])D.addWord(w);
@@ -603,10 +581,7 @@ async function startQuiz(ev){
   const btn=ev.currentTarget;btn.disabled=true;btn.textContent='يجهّز التمارين …';
   const pick=D.openMistakes().slice(0,5);
   try{
-    const r=await D.ask(`Du bist Deutschtrainer. ${D.persona()} Niveau ${D.P().level}. Erstelle für jeden dieser früheren Fehler genau eine kurze Übung, die sie zwingt, die richtige Form selbst zu bilden. Abwechselnd: (a) Lückensatz auf Deutsch mit "___" und arabischer Aufgabe, oder (b) kurzer arabischer Satz zum Übersetzen. Verrate die Lösung nicht. Neue Sätze, möglichst aus ihren Zielthemen.
-Fehler:
-${pick.map(m=>`id=${m.id}: falsch "${m.wrong}" → richtig "${m.right}" (${m.explain})`).join('\n')}
-Gib NUR JSON: {"items":[{"id":"","task_ar":"","prompt_de":"Lückensatz mit ___ oder leer","answer_de":"erwartete Antwort"}]}`);
+    const r=await D.ask(LANG.P.mistakeQuiz({D,pick}));
     const items=(r.items||[]).filter(i=>S.mistakes.has(i.id)&&i.answer_de);if(!items.length)throw{code:'empty'};
     Q.q={items,i:0,res:[]};renderQ();
   }catch(e){quizIntro(D.failMsg(e))}
@@ -623,7 +598,7 @@ function renderQ(){
   form.addEventListener('submit',async e=>{
     e.preventDefault();const ans=inp.value.trim();if(!ans||check.disabled)return;check.disabled=true;inp.disabled=true;check.textContent='…';
     const m0=S.mistakes.get(it.id);let v;
-    try{v=norm(ans)===norm(it.answer_de)?{correct:true,feedback_ar:'إجابة صحيحة تماماً.',model_answer:it.answer_de,better_de:''}:await D.ask(`Prüfe die Antwort einer Deutschlernerin. Aufgabe: ${it.task_ar} ${it.prompt_de||''}\nErwartet: "${it.answer_de}"\nIhre Antwort: "${ans}"\nZiel: richtige Form "${m0?m0.right:''}" statt "${m0?m0.wrong:''}".\nAlles grammatisch Richtige mit korrekter Zielform zählt als richtig. Ignoriere Groß-/Kleinschreibung und Zeichensetzung. Wenn richtig, aber eine natürlichere Formulierung existiert, gib sie in better_de, sonst leer.\nGib NUR JSON: {"correct":true,"feedback_ar":"ein kurzer Satz auf Arabisch","model_answer":"richtige Lösung","better_de":"","better_why_ar":""}`)}
+    try{v=norm(ans)===norm(it.answer_de)?{correct:true,feedback_ar:'إجابة صحيحة تماماً.',model_answer:it.answer_de,better_de:''}:await D.ask(LANG.P.checkQuizAnswer({it,ans,m0}))}
     catch(err){check.disabled=false;inp.disabled=false;check.textContent='تحقّقي';out.replaceChildren(h('p',{class:'why',text:D.failMsg(err)}));return}
     if(m0){const st=v.correct?(m0.streak||0)+1:0;D.updateMistake({...m0,streak:st,mastered:st>=2,last:Date.now()})}
     q.res.push(!!v.correct);form.hidden=true;
@@ -690,7 +665,7 @@ function renderWords(){
     box.append(sec)}
   const ws=[...S.words.values()].sort((a,b)=>b.created-a.created);
   const sec=h('div',{class:'cat'},h('h3',{},'كلماتي وعباراتي',h('small',{text:'('+ws.length+')'})),
-    h('p',{class:'glegend'},h('b',{class:'de g-m',text:'der'}),h('span',{text:'مذكّر'}),h('b',{class:'de g-f',text:'die'}),h('span',{text:'مؤنّث'}),h('b',{class:'de g-n',text:'das'}),h('span',{text:'محايد'})));
+    LANG.legend?h('p',{class:'glegend'},...LANG.legend.flatMap(([g,w,t])=>[h('b',{class:'de g-'+g,text:w}),h('span',{text:t})])):null);
   if(!ws.length)sec.append(h('div',{class:'empty',text:'الكلمات الجديدة من المحادثات والتمارين تُضاف هنا تلقائياً، ويمكنكِ إضافة كلمات بنفسكِ.'}));
   for(const w of ws)sec.append(h('div',{class:'wrow'},de('div',w.de,D.gcls(w.de).trim()),h('div',{text:w.ar}),h('div',{class:'meta'},h('span',{class:'badge'+((w.box||0)>=5?' m':''),text:(w.box||0)>=5?'محفوظة':`مرحلة ${w.box||0} من 6`}),D.sayBtn(w.de),w.kind!=='p'?h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen(w.de)}):null,D.wordHasSource(w)?h('button',{class:'mini',type:'button',text:'النص الأصلي',onclick:()=>D.openSource(w)}):null,h('button',{class:'mini del',type:'button',text:'حذف','aria-label':'حذف '+w.de,onclick:()=>D.deleteWord(w.id,renderWords)})),w.src&&w.src.ctx?de('div',w.src.ctx,'why wctx'):null));
   box.append(sec);
@@ -726,8 +701,8 @@ function dictKO(){
 D.dictKO=dictKO;D.dictHead=(e,p)=>headOf(e,p);D.dictOrder=(e,w)=>orderParts(e,w);
 D.dictLookup=async w=>{try{const ko=await dictKO();return ko?await ko.d.lookup(w):[]}catch{return[]}};
 const orderParts=(e,word)=>{const low=word[0]===word[0].toLowerCase();const ps=[...(e.parts||[])];ps.sort((a,b)=>low?((a.pos==='Substantiv')-(b.pos==='Substantiv')):((b.pos==='Substantiv')-(a.pos==='Substantiv')));return{...e,parts:ps}};
-const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&/verb$/i.test(part.pos||''))?e.word.toLowerCase():(part&&part.genus&&/^(der|die|das)$/.test(part.genus)?part.genus+' ':'')+e.word);
-const headOf0=(e,part)=>((part&&part.genus&&/^(der|die|das)$/.test(part.genus))?part.genus+' ':'')+e.word;
+const headOf=(e,part)=>((part&&part.pos!=='Substantiv'&&e.word[0]!==e.word[0].toLowerCase()&&/^[A-ZÄÖÜ]/.test(e.word)&&/verb$/i.test(part.pos||''))?e.word.toLowerCase():(part&&part.genus&&LANG.re.article.test(part.genus)?part.genus+' ':'')+e.word);
+const headOf0=(e,part)=>((part&&part.genus&&LANG.re.article.test(part.genus))?part.genus+' ':'')+e.word;
 async function loadDict(){
   const url=S.prefs.dictUrl;if(!url||/\{w\}/.test(url))return null;
   if(DICT.map)return DICT.map;if(DICT.loading)return DICT.loading;
@@ -736,7 +711,7 @@ async function loadDict(){
     if(/^\s*[\[{]/.test(txt)){const j=JSON.parse(txt);rows=Array.isArray(j)?j:(j.entries||j.words||Object.entries(j).map(([k,v])=>typeof v==='string'?{de:k,ar:v}:{de:k,...v}))}
     else{const lines=txt.split(/\r?\n/).filter(Boolean);const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';const head=lines[0].split(sep).map(s=>s.trim().toLowerCase());rows=lines.slice(1).map(l=>{const c=l.split(sep);const o={};head.forEach((k,i)=>o[k]=(c[i]||'').trim());return o})}
     const key=o=>o.de||o.word||o.wort||o.lemma||o.german||o.deutsch||'';
-    const m=new Map();for(const o of rows){const k=norm(key(o)).replace(/^(der|die|das) /,'');if(k&&!m.has(k))m.set(k,{de:key(o),ar:o.ar||o.arabic||o.arabisch||o.translation||o.uebersetzung||'',def:o.def||o.de_def||o.definition||o.bedeutung||o.erklaerung||'',ex:o.example||o.beispiel||''})}
+    const m=new Map();for(const o of rows){const k=norm(key(o)).replace(LANG.re.articleSp,'');if(k&&!m.has(k))m.set(k,{de:key(o),ar:o.ar||o.arabic||o.arabisch||o.translation||o.uebersetzung||'',def:o.def||o.de_def||o.definition||o.bedeutung||o.erklaerung||'',ex:o.example||o.beispiel||''})}
     DICT.map=m;return m}catch{return null}finally{DICT.loading=null}})();
   return DICT.loading;
 }
@@ -760,18 +735,18 @@ const hasArabic=e=>(e.parts||[]).some(p=>(p.senses||[]).some(s=>s.ar));
 function remember(k,de0,ar){const cache=store.get('dt_lookups_v1',{});cache[k]={...(cache[k]||{}),de:de0,ar,n:((cache[k]&&cache[k].n)||0)+1,last:Date.now()};store.set('dt_lookups_v1',cache)}
 /* separable verbs: «Ich stehe früh auf» → aufstehen, whether she taps «stehe» or «auf». The clause must end with the
    particle and particle+verb must be a dictionary verb, so «Ich warte auf dich» stays «warten». All local, no Gemini. */
-const SEP_PARTS=new Set('ab an auf aus bei dabei dagegen dazu durch ein empor entgegen fern fest fort frei her herab heran herauf heraus herbei herein herüber herum herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinweg hinzu kennen los mit nach nieder statt teil um vor voran voraus vorbei weg weiter wieder zu zurecht zurück zusammen übrig'.split(' '));
+const SEP_PARTS=LANG.SEP_PARTS;
 const isVerbPart=p=>p.pos!=='Adverb'&&/verb$/i.test(p.pos||'');
-const IRR=(()=>{const m={};for(const[l,fs]of Object.entries({"sein": "bin bist ist sind seid war warst waren wart gewesen sei", "haben": "habe hast hat habt hatte hattest hatten hattet gehabt", "werden": "werde wirst wird werdet wurde wurdest wurden wurdet geworden", "können": "kann kannst könnt konnte konntest konnten gekonnt", "müssen": "muss musst müsst musste musstest mussten", "dürfen": "darf darfst dürft durfte durften", "wollen": "will willst wollt wollte wollten", "sollen": "soll sollst sollt sollte sollten", "mögen": "mag magst mögt mochte mochten möchte möchtest möchten", "wissen": "weiß weißt wisst wusste wussten gewusst", "gehen": "ging gingen gegangen", "kommen": "kam kamen gekommen", "sehen": "sieht siehst sah sahen gesehen", "geben": "gibt gibst gab gaben gegeben", "nehmen": "nimmt nimmst nahm nahmen genommen", "essen": "isst aß aßen gegessen", "fahren": "fährt fährst fuhr fuhren gefahren", "lesen": "liest las lasen gelesen", "sprechen": "spricht sprichst sprach sprachen gesprochen", "helfen": "hilft hilfst half halfen geholfen", "schlafen": "schläft schläfst schlief schliefen", "laufen": "läuft läufst lief liefen gelaufen", "tun": "tue tust tut tat taten getan", "bringen": "brachte brachten gebracht", "denken": "dachte dachten gedacht", "finden": "fand fanden gefunden", "bleiben": "blieb blieben geblieben", "schreiben": "schrieb schrieben geschrieben", "trinken": "trank tranken getrunken", "stehen": "stand standen gestanden", "sitzen": "saß saßen gesessen", "liegen": "lag lagen gelegen"}))for(const f of fs.split(' '))m[f]=l;return m})(); // common irregular forms → infinitive, so the dictionary answers without Gemini
+const IRR=(()=>{const m={};for(const[l,fs]of Object.entries(LANG.IRREGULAR))for(const f of fs.split(' '))m[f]=l;return m})(); // common irregular forms → infinitive, so the dictionary answers without Gemini
 async function verbLemmas(t,ko){ // infinitives a form can belong to: the form index, else regular endings (warte → warten)
   const w=t.toLowerCase(),out=[];
   if(IRR[w])out.push(IRR[w]);
   for(const e of await ko.d.lookup(w))if((e.parts||[]).some(isVerbPart)){const l=String(e.word||'').toLowerCase();if(!out.includes(l))out.push(l)}
-  for(const c of[w+'n',w.replace(/(est|st|et|t|e|en|n)$/,'')+'en'])if(c.length>3&&!out.includes(c)&&(await ko.d.lookup(c)).some(e=>String(e.word||'').toLowerCase()===c&&(e.parts||[]).some(isVerbPart)))out.push(c);
+  for(const c of LANG.infinitiveGuesses(w))if(c.length>3&&!out.includes(c)&&(await ko.d.lookup(c)).some(e=>String(e.word||'').toLowerCase()===c&&(e.parts||[]).some(isVerbPart)))out.push(c);
   return out;
 }
 function clauseOf(text,pos){
-  const B=/[.!?;:,„“"»«()\n]|\s(?:und|oder|aber|denn|sondern|doch)\s/gi;let a=0,b=text.length,m;
+  const B=new RegExp(LANG.re.clause);let a=0,b=text.length,m;
   while((m=B.exec(text))){if(m.index+m[0].length<=pos)a=m.index+m[0].length;else if(m.index>=pos){b=m.index;break}}
   return[...text.slice(a,b).matchAll(/[\p{L}-]+/gu)].map(x=>({w:x[0],i:a+x.index}));
 }
@@ -815,10 +790,10 @@ async function lookup(word,context,at){
   if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
   const cache=store.get('dt_lookups_v1',{});
   if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
-  if(!r){r=await D.ask(`Erkläre das deutsche Wort "${word}" im Kontext: "${context}". Ist es im Satz Teil eines trennbaren Verbs (z. B. „stehe … auf“), dann gib als lemma das ganze Verb (aufstehen) und dessen Bedeutung. Gib NUR JSON: {"lemma":"Grundform, Nomen mit Artikel, Verben im Infinitiv","ar":"arabische Bedeutung (kurz)","def_de":"sehr einfache deutsche Erklärung","example_de":"kurzer Beispielsatz"}`,{temp:.2});r.src='Gemini'}
+  if(!r){r=await D.ask(LANG.P.dictWord({word,context}),{temp:.2});r.src='Gemini'}
   /* Gemini named the dictionary form (sind → sein): show that dictionary entry, so the word is treated like any
      dictionary word (senses, gender, «+ كلماتي» per meaning, all its forms highlighted) */
-  if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(/^(der|die|das)\s+/i,'').trim();
+  if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(LANG.re.articleI,'').trim();
     const es=(await ko.d.lookup(lem)).map(e=>orderParts(e,lem)).filter(e=>hasArabic(e)&&String(e.word||'').toLowerCase()===lem.toLowerCase());
     if(es.length){const e=es[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||r.ar||'');return{kind:'ko',entries:es,word}}}catch{}}
   remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,src:r.src};store.set('dt_lookups_v1',c2);
@@ -828,7 +803,7 @@ async function lookup(word,context,at){
    (a lowercase form like «sind» mapped to «das Sind»; or the German definition saved as the meaning) ---- */
 const AR_RE=/[\u0621-\u064A]/;
 const tokenIn=(ctx,k)=>{const m=String(ctx||'').match(new RegExp('(^|[^\\p{L}])('+String(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=[^\\p{L}]|$)','iu'));return m?m[2]:''};
-const lookupWrong=(k,x)=>{const t=tokenIn(x.from&&x.from.ctx,k);const bare=String(x.de||'').replace(/^(der|die|das)\s+/i,'');return!!t&&/^[a-zäöüß]/.test(t)&&/^[A-ZÄÖÜ]/.test(bare)};
+const lookupWrong=(k,x)=>{const t=tokenIn(x.from&&x.from.ctx,k);const bare=String(x.de||'').replace(LANG.re.articleI,'');return!!t&&/^[a-zäöüß]/.test(t)&&/^[A-ZÄÖÜ]/.test(bare)};
 function trNeeds(){
   const L=store.get('dt_lookups_v1',{});
   const lks=Object.entries(L).filter(([k,x])=>x&&(!AR_RE.test(x.ar||'')||lookupWrong(k,x)));
@@ -843,17 +818,14 @@ async function dictArabic(word,ctx){ // best dictionary entry with an Arabic mea
 }
 D.repairTranslations=async()=>{
   const{lks,ws}=trNeeds();const L=store.get('dt_lookups_v1',{});const ask=[];let fixed=0;const done=new Set();
-  for(const[k,x]of lks){const ctx=x.from&&x.from.ctx;const tok=tokenIn(ctx,k)||String(x.de||k).replace(/^(der|die|das)\s+/i,'');
+  for(const[k,x]of lks){const ctx=x.from&&x.from.ctx;const tok=tokenIn(ctx,k)||String(x.de||k).replace(LANG.re.articleI,'');
     const r=await dictArabic(tok,ctx).catch(()=>null);
     if(r){L[k]={...L[k],de:r.de,ar:r.ar,def:r.def||L[k].def};done.add(k);fixed++}else ask.push({t:'l',k,word:tok,ctx})}
   for(const w of ws){if(w.lk&&lks.some(([k])=>k===w.lk))continue;
-    const r=await dictArabic(w.de.replace(/^(der|die|das)\s+/i,''),'').catch(()=>null);
-    if(r){D.updateWord({...w,ar:r.ar,def:w.def||(AR_RE.test(w.ar||'')?'':w.ar)||r.def});fixed++}else ask.push({t:'w',w,word:w.de.replace(/^(der|die|das)\s+/i,'')})}
+    const r=await dictArabic(w.de.replace(LANG.re.articleI,''),'').catch(()=>null);
+    if(r){D.updateWord({...w,ar:r.ar,def:w.def||(AR_RE.test(w.ar||'')?'':w.ar)||r.def});fixed++}else ask.push({t:'w',w,word:w.de.replace(LANG.re.articleI,'')})}
   if(ask.length&&S.key){
-    try{const r=await D.ask(`Gib für jedes deutsche Wort die Grundform (lemma: Nomen mit Artikel, Verben im Infinitiv), die kurze Arabische Bedeutung (ar), passend zum Satz, wenn einer angegeben ist, und eine sehr einfache deutsche Erklärung (def_de).
-Wörter:
-${ask.slice(0,40).map((x,i)=>`${i}: "${x.word}"${x.ctx?` — Satz: "${x.ctx}"`:''}`).join('\n')}
-Gib NUR JSON: {"items":[{"i":0,"lemma":"","ar":"","def_de":""}]}`,{temp:0});
+    try{const r=await D.ask(LANG.P.dictRepair({ask}),{temp:0});
       for(const it of r.items||[]){const x=ask[+it.i];if(!x||!AR_RE.test(it.ar||''))continue;x.ok=1;fixed++;
         if(x.t==='l'){L[x.k]={...L[x.k],de:it.lemma||L[x.k].de,ar:it.ar,def:it.def_de||L[x.k].def,src:'Gemini'};done.add(x.k)}
         else D.updateWord({...S.words.get(x.w.id)||x.w,ar:it.ar,def:x.w.def||it.def_de||''})}
@@ -911,7 +883,7 @@ let tapT=0,lastTap={el:null,t:0,view:''};
 /* ---- where a saved word came from: snapshot of the German text + the sentence + a way back ---- */
 const SRCK='dt_srctexts_v1';
 D.srcRef={};
-const sentOf=(text,word)=>{const w=norm(String(word).replace(/^(der|die|das|sich)\s+/i,'')).split(' ')[0];const ss=text.split(/(?<=[.!?…])\s+|\n+/).map(x=>x.trim()).filter(Boolean);return(ss.find(x=>norm(x).includes(w))||'').slice(0,400)};
+const sentOf=(text,word)=>{const w=norm(String(word).replace(LANG.re.articleReflI,'')).split(' ')[0];const ss=text.split(/(?<=[.!?…])\s+|\n+/).map(x=>x.trim()).filter(Boolean);return(ss.find(x=>norm(x).includes(w))||'').slice(0,400)};
 D.wordSource=word=>{
   const v=curView;let box=null;
   const popOpen=$('#dictpop')&&!$('#dictpop').hidden;
@@ -927,7 +899,7 @@ D.wordSource=word=>{
     const used=new Set([...[...S.words.values()].map(w=>w.src&&w.src.h),...Object.values(store.get('dt_lookups_v1',{})).map(x=>x.from&&x.from.h)].filter(Boolean));used.add(hsh);for(const k of Object.keys(all))if(!used.has(k))delete all[k];store.set(SRCK,all)}
   return{h:hsh,title,ctx:sentOf(text,word),view:v,t:Date.now()};
 };
-const findSaved=word=>{const k=norm(String(word).replace(/^(der|die|das)\s+/i,''));for(const w of S.words.values())if(norm(w.de.replace(/^(der|die|das)\s+/i,''))===k)return w;return null};
+const findSaved=word=>{const k=norm(String(word).replace(LANG.re.articleI,''));for(const w of S.words.values())if(norm(w.de.replace(LANG.re.articleI,''))===k)return w;return null};
 D.wordHasSource=word=>{const w=typeof word==='string'?findSaved(word):word;return!!(w&&w.src&&store.get(SRCK,{})[w.src.h])};
 D.openSource=word=>{
   const w=typeof word==='string'?findSaved(word):word;if(!w||!w.src){toast('لم يُسجَّل مصدر لهذه الكلمة');return}
@@ -1003,10 +975,10 @@ const LATIN=/[A-Za-zÄÖÜäöüß]/,ARAB=/[\u0600-\u06FF]/;
 async function toGerman(q,box){
   if(!S.key){box.replaceChildren(D.keyCard());return}
   box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
-  try{const r=await D.ask(`Übersetze ins Deutsche: "${q}" (Sprache automatisch erkennen). Gib die häufigsten deutschen Entsprechungen, vom üblichsten zum seltensten. Gib NUR JSON: {"items":[{"de":"Nomen mit Artikel, Verben im Infinitiv, oder kurze Wendung","pos":"Nomen|Verb|Adjektiv|Adverb|Wendung|andere","when_ar":"wann man es benutzt, kurz auf Arabisch","example_de":"kurzer Beispielsatz"}]} – höchstens 4 Einträge.`,{temp:.2});
+  try{const r=await D.ask(LANG.P.dictToTarget({q}),{temp:.2});
     const items=(r.items||[]).filter(x=>x&&x.de);
     box.replaceChildren(...(items.length?items.map(x=>{return h('div',{class:'exm'},h('div',{},h('div',{class:'acts',style:'margin:0;align-items:baseline'},de('b',x.de,D.gcls(x.de).trim()),x.pos?h('span',{class:'badge',text:x.pos}):null),x.when_ar?h('div',{class:'why',style:'margin:0',text:x.when_ar}):null,x.example_de?de('div',x.example_de,'why'):null),
-      h('div',{class:'acts',style:'margin:0'},D.sayBtn(x.de),h('button',{class:'mini',type:'button',text:'المعجم',onclick:()=>{dictSearchClose();dictOpen(x.de.replace(/^(der|die|das)\s+/i,''),x.example_de||'')}}),inWords('w'+D.hid(norm(x.de)),()=>D.addWord({de:x.de,ar:q}))))}):[h('p',{class:'why',text:'لم أجد ترجمة.'})]));
+      h('div',{class:'acts',style:'margin:0'},D.sayBtn(x.de),h('button',{class:'mini',type:'button',text:'المعجم',onclick:()=>{dictSearchClose();dictOpen(x.de.replace(LANG.re.articleI,''),x.example_de||'')}}),inWords('w'+D.hid(norm(x.de)),()=>D.addWord({de:x.de,ar:q}))))}):[h('p',{class:'why',text:'لم أجد ترجمة.'})]));
   }catch(e){box.replaceChildren(h('p',{class:'why',text:D.failMsg(e)}))}
 }
 function dictSearchClose(){const p=$('#dictsearch');if(p)p.hidden=true}
@@ -1016,7 +988,7 @@ function dictSearch(pre=''){
   const inp=h('input',{type:'search',dir:'auto',autocomplete:'off',spellcheck:'false',enterkeyhint:'search','aria-label':'كلمة',placeholder:'اكتبي كلمة بالألمانية أو بالعربية أو بالإنجليزية'});
   const dirs=h('div',{class:'chips'},[['auto','تلقائي'],['from','من الألمانية'],['to','إلى الألمانية']].map(([v,t])=>h('button',{class:'chip',type:'button','aria-pressed':String(v===dir),text:t,onclick:ev=>{dir=v;[...dirs.children].forEach(c=>c.setAttribute('aria-pressed',String(c===ev.currentTarget)))}})));
   const go=()=>{const q=inp.value.trim();if(!q)return;const toDe=dir==='to'||(dir==='auto'&&(ARAB.test(q)||!LATIN.test(q)));
-    if(toDe)toGerman(q,out);else{pop.hidden=true;dictOpen(q.replace(/^(der|die|das)\s+/i,''),q)}};
+    if(toDe)toGerman(q,out);else{pop.hidden=true;dictOpen(q.replace(LANG.re.articleI,''),q)}};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   const recent=Object.entries(store.get('dt_lookups_v1',{})).sort((a,b)=>(b[1].last||0)-(a[1].last||0)).slice(0,12);
   pop.replaceChildren(h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{text:'المعجم'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>pop.hidden=true})),
@@ -1041,7 +1013,7 @@ document.addEventListener('selectionchange',()=>{clearTimeout(selTimer);selTimer
   if(!chip){chip=h('button',{id:'selchip',type:'button'});document.body.append(chip)}
   chip.replaceChildren(h('span',{'aria-hidden':'true',text:'⇄'}),h('span',{text:'ترجمي: '}),h('b',{dir:'auto',text:t.length>24?t.slice(0,24)+'…':t}));
   chip.onclick=()=>{chip.hidden=true;const ctx=el?el.textContent.slice(0,300):'';try{sel.removeAllRanges()}catch{}
-    if(LATIN.test(t)&&!ARAB.test(t)&&t.split(' ').length===1)dictOpen(t.replace(/[^A-Za-zÄÖÜäöüß-]/g,''),ctx);else dictSearch(t)};
+    if(LATIN.test(t)&&!ARAB.test(t)&&t.split(' ').length===1)dictOpen(t.replace(/[^A-Za-zÄÖÜäöüß'’-]/g,''),ctx);else dictSearch(t)};
   chip.hidden=false;
 },250)});
 
@@ -1100,8 +1072,8 @@ const drkApply=()=>document.documentElement.style.setProperty('--drk',D.drumK())
 /* D.drumSet: also used by the «⋯» menu of the YouTube book, so both selects stay in step */
 D.drumSet=k=>{D.savePrefs({drumSize:+k});drkApply();$('#drumSize').value=String(D.drumK())};D.DRK=DRK;
 $('#drumSize').value=String(D.drumK());$('#drumSize').addEventListener('change',e=>D.drumSet(e.target.value));
-$('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
-function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
+$('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak(LANG.greeting)});
+function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>LANG.voiceRe.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
 function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}
 D.setLang=setLang;

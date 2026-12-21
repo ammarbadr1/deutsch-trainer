@@ -5,27 +5,7 @@
 const D=window.DT,{$,h,de,store,norm,toast,S}=D;
 
 /* =================== sound library (Arabic-speaker focus) =================== */
-const SOUNDS=[
- {id:'p_b',t:'P و B',ipa:'p / b',tip:'العربية لا تفرّق بينهما. مع P: أغلقي الشفتين ثم أطلقي نفخة هواء قوية دون صوت من الحنجرة (ضعي ورقة أمام فمكِ: يجب أن تتحرّك). مع B: الحنجرة تهتزّ ولا نفخة.',ex:['Paar','Post','Papier','Bus','Brot'],pairs:[['Paar','Bar'],['packen','backen'],['Pein','Bein'],['Pass','Bass']],s:'Peter packt das Paket, Bernd backt Brot.'},
- {id:'ue',t:'Ü',ipa:'yː / ʏ',tip:'قولي «إي» طويلة (i) وأبقي اللسان مكانه، ثم دوّري شفتيكِ كأنكِ تقولين «أو». ليست «يو» ولا «أو».',ex:['müde','für','Tür','Bücher','Glück'],pairs:[['Kiste','Küste'],['vier','für'],['liegen','lügen'],['Mutter','Mütter']],s:'Die müden Kühe stehen früh vor der Tür.'},
- {id:'oe',t:'Ö',ipa:'øː / œ',tip:'قولي «إي» كما في e، ثم دوّري شفتيكِ دون تحريك اللسان. ليست «أو».',ex:['schön','hören','möchte','Öl','können'],pairs:[['lesen','lösen'],['kennen','können'],['schon','schön'],['Hefe','Höfe']],s:'Ich möchte zwei schöne Brötchen und etwas Öl.'},
- {id:'ich',t:'ch بعد e/i (ich-Laut)',ipa:'ç',tip:'ليست «ش» وليست «خ». ضعي اللسان كما في «ي»، ثم أخرجي هواءً بلا صوت. كأنكِ تهمسين «ي» بقوة.',ex:['ich','nicht','Milch','sprechen','Bücher'],pairs:[['Kirche','Kirsche'],['mich','misch'],['Löcher','Löscher']],s:'Ich spreche manchmal nicht mit euch, sondern mit mir.'},
- {id:'ach',t:'ch بعد a/o/u (ach-Laut)',ipa:'x',tip:'قريبة من «خ» العربية لكن أخفّ وأقلّ احتكاكاً. لا تستخدميها بعد e أو i.',ex:['Bach','Buch','noch','auch','kochen'],pairs:[['Dach','dich'],['Buch','Bücher'],['Nacht','nicht']],s:'Am Sonntag lache ich und koche Kuchen.'},
- {id:'r',t:'R الألمانية',ipa:'ʁ / ɐ',tip:'في أول الكلمة: من الحلق، قريبة جداً من «غ» خفيفة دون اهتزاز اللسان. في آخر الكلمة بعد حرف علة تتحوّل إلى «ا» قصيرة: Wasser ≈ فاسا، Lehrer ≈ ليهرا.',ex:['rot','Rad','drei','Uhr','Wasser'],pairs:[['Rand','Land'],['rot','Lot'],['Reis','leis']],s:'Rita fährt drei Runden mit dem roten Rad.'},
- {id:'len',t:'الحروف الطويلة والقصيرة',ipa:'aː / a',tip:'الطول يغيّر المعنى. قاعدة تقريبية: قبل حرف ساكن واحد (أو مع h أو حرف مضاعف مثل aa) الحرف طويل، وقبل حرفين ساكنين (tt, ss, ck…) قصير.',ex:['Staat','Stadt','Miete','Mitte','Ofen'],pairs:[['Staat','Stadt'],['Miete','Mitte'],['Ofen','offen'],['bieten','bitten'],['Saat','satt']],s:'Im Staat gibt es eine Stadt, und der Ofen ist offen.'},
- {id:'ei_e',t:'E و I',ipa:'eː / iː',tip:'العربية تخلط بينهما أحياناً. e الطويلة: الفم أقلّ انغلاقاً (مثل «إي» مع فتح خفيف). i: الشفاه ممدودة كابتسامة واللسان أعلى.',ex:['Meer','mir','leben','lieben','Weg'],pairs:[['Meer','mir'],['leben','lieben'],['Fehl','viel']],s:'Wir leben und lieben das Meer.'},
- {id:'o_u',t:'O و U',ipa:'oː / uː',tip:'o: الشفاه مدوّرة والفم أكثر انفتاحاً. u: الشفاه مدوّرة ومضمومة أكثر كأنكِ تصفّرين.',ex:['Ton','tun','Mond','Mund','Sohn'],pairs:[['Ton','tun'],['Mond','Mund'],['Sohle','Suhle']],s:'Der Mond scheint, und mein Sohn tut nichts.'},
- {id:'final',t:'تصلّب الحرف الأخير',ipa:'-b→p, -d→t, -g→k',tip:'b و d و g في آخر الكلمة أو المقطع تُنطق p و t و k: Tag = تاك، Hund = هونت، gelb = غيلب.',ex:['Tag','Hund','gelb','Kind','Weg'],pairs:[['Rad','Rat'],['Bund','bunt']],s:'Am Tag geht das Kind mit dem Hund in den Wald.'},
- {id:'cluster',t:'تجمّع الحروف الساكنة',ipa:'ʃtʁ, ʃpʁ, mpf',tip:'لا تضيفي حرف علة قبل الكلمة أو بين الحروف: Straße وليس «إستراسه»، Schmerz وليس «شِمِرتس». ابدئي مباشرة بالصوت الأول.',ex:['Straße','Sprache','Herbst','Strumpf','Schmerz'],pairs:[],s:'Die Straße zum Strand ist sehr schmal.'},
- {id:'z',t:'Z = تس',ipa:'ts',tip:'Z تُنطق دائماً «تس»: Zeit = تسايت، Zug = تسوك. ولا تُنطق «ز».',ex:['Zeit','Zug','zehn','Platz','Zimmer'],pairs:[['Zoo','so'],['zehn','sehen']],s:'Zehn Zimmer sind jetzt zu teuer.'},
- {id:'spst',t:'sp و st في أول الكلمة',ipa:'ʃp / ʃt',tip:'في أول الكلمة أو المقطع: sp = «شب»، st = «شت». Sport = شبورت، Stadt = شتات. في وسط الكلمة تبقى s عادية (Fenster).',ex:['Sport','Stadt','spielen','Stunde','verstehen'],pairs:[],s:'Am Sonntag spielen wir Sport in der Stadt.'},
- {id:'ei_ie',t:'ei و ie',ipa:'aɪ / iː',tip:'ei = «آي» (Wein = فاين)، ie = «إي» طويلة (Wien = فين). القاعدة: يُنطق الحرف الثاني.',ex:['Wein','Wien','mein','Liebe','drei'],pairs:[['Wein','Wien'],['Leid','Lied'],['reisen','Riesen']],s:'Wir fahren nach Wien und trinken dort Wein.'},
- {id:'eu',t:'eu و äu و au',ipa:'ɔʏ / aʊ',tip:'eu و äu = «أوي» (heute = هويته)، au = «آو» (Haus = هاوس).',ex:['heute','neun','Häuser','Haus','Frau'],pairs:[['Haus','Häuser'],['Baum','Bäume']],s:'Heute gehen neun Leute nach Hause.'},
- {id:'ng',t:'ng',ipa:'ŋ',tip:'ng صوت واحد يخرج من الأنف دون نطق g في النهاية: Ring وليس «رينغ». مثل نون خفيفة من مؤخرة الفم.',ex:['lang','Ring','singen','Zeitung','jung'],pairs:[],s:'Die Zeitung liegt schon lange auf dem Tisch.'},
- {id:'h',t:'H المنطوقة والصامتة',ipa:'h / ː',tip:'H في أول المقطع تُنطق «هـ» خفيفة (Haus). بعد حرف علة تكون صامتة وتطيل الحرف فقط (gehen = غيئن، Uhr = أور).',ex:['Haus','heute','gehen','Uhr','Kuh'],pairs:[],s:'Hanna geht heute mit ihrem Hund nach Hause.'},
- {id:'w_v',t:'W و V',ipa:'v / f',tip:'W تُنطق مثل V الإنجليزية (الأسنان العليا على الشفة السفلى مع صوت). V في كلمات ألمانية كثيرة تُنطق F: Vater = فاتا.',ex:['Wasser','wir','Wohnung','Vater','vier'],pairs:[['Wein','fein'],['wir','vier']],s:'Wir wohnen mit vier Freunden in einer warmen Wohnung.'},
- {id:'schwa',t:'e الخفيفة و ‑er في الآخر',ipa:'ə / ɐ',tip:'e غير المنبورة في آخر الكلمة خفيفة جداً (bitte = بِتّه، لا «بِتّي»). ‑er في الآخر ≈ «ا» قصيرة (Lehrer = ليهرا).',ex:['bitte','Tasche','Lehrer','Mutter','gehen'],pairs:[],s:'Bitte gib dem Lehrer die Tasche.'}
-];
+const SOUNDS=LANG.SOUNDS;
 const SBYID=Object.fromEntries(SOUNDS.map(x=>[x.id,x]));
 const stats=()=>store.get('dt_sounds_v1',{});
 function bump(id,ok){if(!SBYID[id])return;const s=stats();const x=s[id]||(s[id]={err:0,ok:0});ok?x.ok++:x.err++;x.last=Date.now();store.set('dt_sounds_v1',s)}
@@ -85,8 +65,8 @@ function analyze(x16){ // x16: Float32 @16k
   let peaks=0;for(let i=2;i<env.length-2;i++){const e=env[i].e;if(e>.25&&e>=env[i-1].e&&e>=env[i+1].e&&e>env[i-2].e&&e>env[i+2].e)peaks++}
   return{dur:t1-t0,speech:t1-t0-pauseT,pauses,pauseT,contour:sm,range,slope,env,peaks,voiced:fs.length};
 }
-const sylCount=t=>(String(t).toLowerCase().match(/(äu|eu|ei|ie|au|aa|ee|oo|[aeiouäöüy])+/g)||[]).length;
-const WQ=/^(wer|was|wo|wann|wie|warum|wieso|weshalb|welche[rsnm]?|woher|wohin|wem|wen|wessen|womit|wofür|worüber)\b/i;
+const sylCount=t=>(String(t).toLowerCase().match(LANG.re.vowelGroups)||[]).length;
+const WQ=LANG.WQ;
 function expectedTune(text){const t=String(text).trim();if(/\?\s*$/.test(t))return WQ.test(t)?'fall':'rise';return'fall'}
 const tuneOf=slope=>slope>2?'rise':slope<-2?'fall':'flat';
 const TUNE_AR={rise:'صاعدة ↗',fall:'هابطة ↘',flat:'مستوية →'};
@@ -124,12 +104,7 @@ async function nativeRef(text){
 /* =================== Gemini audio analysis =================== */
 async function geminiAnalyze(text,wavB64,an,lvl){
   const ids=SOUNDS.map(x=>`${x.id} (${x.t}, ${x.ipa})`).join('; ');
-  return D.ask(`Du bist eine erfahrene Phonetiktrainerin für Deutsch als Fremdsprache und spezialisiert auf Lernende mit Arabisch als Muttersprache. Höre die Aufnahme genau an. Zieltext, den die Lernerin vorlesen sollte: "${text}". Niveau: ${lvl}.
-Analysiere auf Ebene von Lauten, Silben und Wörtern: falsche Laute (z. B. p→b, ü→u/i, ö→o/e, ich-Laut→sch/ch, e↔i, o↔u, Vokallänge, Auslautverhärtung, eingeschobene Vokale bei Konsonantenclustern, r, h, z, sp/st), Wortakzent, Rhythmus und Satzmelodie. Beurteile nur, was hörbar ist; sei streng, aber fair. Wenn die Aufnahme unklar, leer oder zu leise ist, setze "audio_ok": false.
-Akustische Messwerte (lokal berechnet, als Hinweis): Dauer ${an?an.dur.toFixed(1):'?'} s, Pausen ${an?an.pauses:'?'}, Tonhöhenumfang ${an?an.range.toFixed(1):'?'} Halbtöne, Satzende ${an?tuneOf(an.slope):'?'}.
-Verwende für "sound_id" nur diese IDs: ${ids}; sonst "other".
-Gib NUR JSON: {"audio_ok":true,"heard":"was du tatsächlich gehört hast","overall":0-100,"scores":{"sounds":0-100,"stress_rhythm":0-100,"intonation":0-100,"fluency":0-100},"words":[{"word":"","ipa":"Ziel-IPA","syllables":["Sil","be"],"stress":0,"status":"ok|minor|error","issues":[{"sound_id":"","expected":"IPA","heard":"IPA","tip_ar":"kurzer Tipp auf Arabisch zur Artikulation"}]}],"rhythm_ar":"ein Satz","intonation_ar":"ein Satz","top_tips_ar":["bis zu 3 Tipps"]}
-"stress" = Index der betonten Silbe. Für jedes Wort des Zieltexts genau ein Eintrag in Reihenfolge.`,{parts:[{inlineData:{mimeType:'audio/wav',data:wavB64}}],temp:.2});
+  return D.ask(LANG.P.pronunciation({text,lvl,an,tuneOf,ids}),{parts:[{inlineData:{mimeType:'audio/wav',data:wavB64}}],temp:.2});
 }
 
 /* =================== UI =================== */
@@ -146,7 +121,7 @@ function suggestions(){
 }
 function analyzeView(){
   const a=area();a.replaceChildren();
-  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'الجملة المستهدفة',placeholder:'Schreib einen Satz, den du üben möchtest …'});ta.value=target||suggestions()[0]||'Ich möchte einen Termin beim Arzt machen.';
+  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'الجملة المستهدفة',placeholder:LANG.P.pronPlaceholder});ta.value=target||suggestions()[0]||LANG.P.pronExample;
   ta.addEventListener('input',()=>target=ta.value.trim());target=ta.value;
   const chips=h('div',{class:'words'},suggestions().map(s=>h('button',{class:'mini de',type:'button',text:s,onclick:()=>{ta.value=s;target=s}})));
   const meter=h('div',{class:'bar meter'},h('i',{style:'width:0'}));const time=h('span',{class:'calltime de',text:'0.0 s',style:'font-size:20px'});

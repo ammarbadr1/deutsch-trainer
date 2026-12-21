@@ -4,19 +4,12 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,LV,TOPICS,SKILLS,CATS,S,CTX}=D;
 
 /* =================== curriculum =================== */
-const GRAMMAR={
- A1:[['Verbkonjugation im Präsens','تصريف الأفعال في المضارع'],['Artikel der, die, das und ein, eine','أدوات التعريف والتنكير'],['Akkusativ (den, einen)','حالة المفعول به Akkusativ'],['W-Fragen und Ja/Nein-Fragen','صياغة الأسئلة'],['Modalverben (können, müssen, wollen)','الأفعال المساعدة (können, müssen…)'],['Trennbare Verben','الأفعال المنفصلة'],['Possessivartikel (mein, dein, sein, ihr)','ضمائر الملكية'],['Negation mit nicht und kein','النفي بـ nicht و kein']],
- A2:[['Perfekt mit haben und sein','الماضي التام Perfekt'],['Dativ (dem, der, einem)','حالة Dativ'],['Wechselpräpositionen (in, auf, an …)','حروف الجر المتغيّرة'],['Nebensätze mit weil und dass','الجمل التابعة مع weil و dass'],['Nebensätze mit wenn','الجمل الشرطية مع wenn'],['Komparativ und Superlativ','المقارنة والتفضيل'],['Reflexive Verben','الأفعال الانعكاسية'],['Präteritum von sein, haben und Modalverben','الماضي البسيط لـ sein و haben']],
- B1:[['Präteritum regelmäßiger und unregelmäßiger Verben','الماضي البسيط Präteritum'],['Relativsätze','جمل الصلة (الذي، التي)'],['Konjunktiv II (würde, hätte, wäre, könnte)','صيغة التمنّي والتهذيب Konjunktiv II'],['Passiv im Präsens','المبني للمجهول'],['Infinitiv mit zu','المصدر مع zu'],['Adjektivdeklination','تصريف الصفات'],['Nebensätze mit obwohl, als, damit','الجمل التابعة مع obwohl و als و damit'],['Genitiv und Präpositionen mit Genitiv','حالة Genitiv']],
- B2:[['Passiv mit Modalverben und im Perfekt','المجهول مع الأفعال المساعدة'],['Indirekte Rede mit Konjunktiv I','الكلام المنقول Konjunktiv I'],['Partizipien als Adjektive','اسم الفاعل والمفعول كصفة'],['Nominalisierung','تحويل الأفعال إلى أسماء'],['Zweiteilige Konnektoren (je … desto, sowohl … als auch)','أدوات الربط الثنائية'],['Futur I und II für Vermutungen','المستقبل للتعبير عن الاحتمال'],['Verben mit festen Präpositionen','أفعال مع حروف جر ثابتة'],['Konzessive und adversative Sätze','جمل التنازل والمقابلة']],
- C1:[['Nominalstil und Verbalstil','الأسلوب الاسمي والفعلي'],['Erweiterte Partizipialattribute','الصفات الموسّعة باسم المفعول'],['Funktionsverbgefüge','التراكيب الفعلية الثابتة'],['Modalpartikeln (ja, doch, eben, halt)','أدوات التلوين في الكلام'],['Konjunktiv II der Vergangenheit','Konjunktiv II في الماضي'],['Textkohärenz und komplexe Konnektoren','ترابط النص وأدوات الربط المعقّدة'],['Subjektive Bedeutung der Modalverben','المعنى الذاتي للأفعال المساعدة'],['Register: formell und informell','المستوى الرسمي وغير الرسمي']],
- C2:[['Stilistische Feinheiten und Register','دقائق الأسلوب'],['Idiomatische Wendungen','التعابير الاصطلاحية'],['Wortbildung und Komposita','بناء الكلمات المركّبة'],['Rhetorische Mittel in der Argumentation','الأدوات البلاغية في الحِجاج'],['Fachsprachliche Strukturen','تراكيب اللغة المتخصّصة'],['Ironie und Implikatur','السخرية والمعنى الضمني'],['Komplexe Satzgefüge','الجمل المركّبة المعقّدة'],['Textsortenmerkmale','خصائص أنواع النصوص']]
-};
+const GRAMMAR=LANG.GRAMMAR;
 D.GRAMMAR_ALL=Object.values(GRAMMAR).flat();D.GRAMMAR=GRAMMAR;
 const CEFR_AR={A1:'تفهمين وتستخدمين عبارات يومية بسيطة جداً، وتعرّفين بنفسكِ.',A2:'تتواصلين في مواقف يومية روتينية بجمل بسيطة.',B1:'تتدبّرين معظم المواقف اليومية وتتحدّثين عن تجاربكِ وآرائكِ.',B2:'تتحدّثين بطلاقة نسبية وتفهمين نصوصاً معقّدة في مواضيع مألوفة.',C1:'تعبّرين بدقّة ومرونة وتفهمين نصوصاً طويلة وصعبة.',C2:'تفهمين تقريباً كل ما تسمعينه أو تقرئينه، وتعبّرين بدقّة عن الفروق الدقيقة.'};
 const STEPS=['lesson','chat','listen','read','write','test'];
 const STEP_AR={lesson:'الدرس',chat:'محادثة',listen:'استماع',read:'قراءة',write:'كتابة',test:'اختبار الوحدة'};
-const CATDE={artikel:'Artikel (der, die, das) und Genus',kasus:'Akkusativ und Dativ',verb:'Verbkonjugation und Zeitformen',wortstellung:'Wortstellung (Verb an Position 2, Verb am Ende im Nebensatz)',praeposition:'Präpositionen und ihre Kasus',wortschatz:'passende Wörter und Wendungen',rechtschreibung:'Rechtschreibung und Großschreibung',woertlich:'Denken auf Deutsch statt wörtlich aus dem Arabischen übersetzen (typische Lehnübersetzungen und ihre natürlichen deutschen Entsprechungen)',andere:'häufige Fehler'};
+const CATDE=LANG.CATDE;
 
 /* =================== path state =================== */
 const loadPath=()=>store.get('dt_path_v1',null);
@@ -44,7 +37,7 @@ function makePath(lv){
   let tps=D.goalTopics();if(!tps.length)tps=['alltag','einkaufen','arzt','freizeit','wohnung','arbeit','verkehr','nachbarn'];
   const needs=prof.needs||[];
   const order=['lesson','chat','listen','read','write'].sort((a,b)=>pri(b)-pri(a));
-  function pri(s){if(s==='lesson')return 9;const m={chat:'Sprechen',listen:'Hören',read:'Lesen',write:'Schreiben'};return needs.includes(m[s])?2:needs.length?0:1}
+  function pri(s){if(s==='lesson')return 9;const m=LANG.needOf;return needs.includes(m[s])?2:needs.length?0:1}
   return{level:lv,built:today(),order:[...order,'test'],units:GRAMMAR[lv].map((g,i)=>({id:lv+'-'+i,i,grammar:g,topic:tps[i%tps.length],done:{},scores:{},complete:false}))};
 }
 D.buildPath=buildPath;
@@ -244,15 +237,15 @@ function exercisesBlock(items,onScore,opts={}){
   }
   return wrap;
 }
-const GAP_RULE='Bei gap: Setzt man answer_de für ___ ein, entsteht ein vollständiger, korrekter Satz, der die Anweisung erfüllt; alle anderen nötigen Wörter (z. B. das konjugierte Modalverb) stehen schon im Satz. Weitere richtige Lösungen mit / angeben. Jede gap-Übung muss eindeutig lösbar sein UND etwas abprüfen: Ist die Lösung eine veränderte Form eines Wortes (konjugiertes Verb, dekliniertes Adjektiv, Nomen im Plural oder Dativ, Pronomen im Akkusativ/Dativ), steht dessen Grundform in cue_de (z. B. "ausfüllen" → füllen … aus, "groß" → großen, "das Kind" → den Kindern). cue_de darf NIE gleich der Lösung sein: Wäre die Grundform schon die Lösung (z. B. Lösung "Formular", Grundform "das Formular"), bleibt cue_de leer – dann muss die Anweisung (q_ar) die Bedeutung des gesuchten Wortes auf Arabisch nennen, ohne das deutsche Wort zu verraten, oder du wählst besser eine Lücke, bei der eine Form gebildet werden muss. Nur wenn die Lösung allein aus Regel und Satz eindeutig folgt (z. B. Artikel oder Präposition), bleibt cue_de ebenfalls leer. „Ich ___ das Formular.“ ohne cue_de ist FALSCH, weil viele Verben passen.';
+const GAP_RULE=LANG.GAP_RULE;
 /* the cue shown next to a gap: hidden when it is the answer itself (then the gap would test nothing) */
-const normG=t=>String(t||'').toLowerCase().replace(/[()\[\].,!?;:„“"]/g,' ').replace(/\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)\b/g,' ').replace(/\s+/g,' ').trim();
+const normG=t=>String(t||'').toLowerCase().replace(/[()\[\].,!?;:„“"]/g,' ').replace(LANG.re.determiners,' ').replace(/\s+/g,' ').trim();
 D.gapCue=x=>{const c=String(x.cue_de||'').replace(/^\(|\)$/g,'').trim();if(!c)return'';const cn=normG(c);return String(x.answer_de||'').split('/').some(a=>{const an=normG(a);return an&&(an===cn||normG(a+' '+c)===cn)})?'':c};
 D.GAP_RULE=GAP_RULE;
 /* every exercise carries a think-hint that never gives the answer, and the meaning of the whole sentence */
-const HINT_RULE=`Jede Übung hat außerdem "hint_ar": einen kurzen Denkanstoß auf Arabisch (welche Regel, worauf achten, z. B. Subjekt, Zeitform, Kasus), der die Lösung NICHT verrät und das Lösungswort nicht enthält; und "sentence_ar": die Übersetzung des vollständigen Satzes mit der Lösung.`;
+const HINT_RULE=LANG.HINT_RULE;
 D.HINT_RULE=HINT_RULE;
-const LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}]}`;
+const LESSON_SCHEMA=LANG.LESSON_SCHEMA;
 /* the part of an example the rule is about (ending, article, case ending …) in ONE colour used across the app,
    so the learner sees at once «this is the rule». Gemini marks it as [[…]]; older lessons without marks:
    a conjugation table (pronoun + verb) gets the endings after the shared stem. Gender colours stay separate. */
@@ -268,7 +261,7 @@ function marker(){
     for(const m of s.matchAll(MARK)){if(m.index>i)el.append(s.slice(i,m.index));el.append(h('span',{class:'gmk',text:m[1]}));i=m.index+m[0].length}
     if(i<s.length)el.append(s.slice(i));return el};
 }
-const PRON=/^(ich|du|er|sie|es|man|wir|ihr)\s+(\p{L}+)(.*)$/iu;
+const PRON=LANG.PRON;
 function autoMark(rows){
   const ps=rows.map(r=>String(r.de||'').match(PRON));if(ps.filter(Boolean).length<3)return rows;
   const verbs=ps.filter(Boolean).map(m=>m[2].toLowerCase());let stem=verbs[0];
@@ -280,12 +273,7 @@ D.unmark=unmark;
 async function lessonView(area,{grammar,level,topic,title,extra='',onDone,variant=0,preset=null,back=null}){
   area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز الدرس…'}));area.scrollIntoView({block:'start'});
   try{
-    const gen=shared=>D.ask(`Du bist eine geduldige Deutschlehrerin für arabischsprachige Lernende. ${D.personaFor(shared)} Erstelle eine Mini-Lektion auf Niveau ${level} (${LEVELS[level][1]}) zur Grammatik: "${grammar}". Beispiele und Übungen aus diesem Kontext: ${topic}. ${extra}
-table: 0–8 Zeilen (z. B. Endungen oder Formen), sonst leer. examples: genau 4.
-ALLE PERSONEN: Wenn sich die Regel nach der Person richtet oder mit jeder Person benutzt wird (z. B. Konjugation, Perfekt, Präteritum, Modalverben, trennbare oder reflexive Verben, Possessivartikel, Personalpronomen), zeigt table die Regel mit allen Personen in dieser Reihenfolge, je eine Zeile: ich, du, er/sie/es, wir, ihr, sie/Sie – jeweils mit arabischer Übersetzung (أنا، أنتَ/أنتِ، هو/هي، نحن، أنتم، هم/حضرتك). Dann gibt es genau 6 examples, jedes mit einer anderen Person. Bei Regeln ohne Personenbezug (z. B. Artikel, Kasus, Wortstellung) wie oben. exercises: genau 6, gemischt gap und mc, steigende Schwierigkeit, eindeutige Lösungen. ${GAP_RULE} ${HINT_RULE}
-Markiere in table[].de und examples[].de jeweils den Teil, auf den es bei dieser Regel ankommt (z. B. Endung, Artikel, Kasusendung, Präposition, Verb an Position 2), mit doppelten eckigen Klammern, z. B. "du lern[[st]]", "mit [[dem]] Mann". Höchstens zwei Markierungen pro Eintrag, sonst nirgends.
-${D.TRANS_RULE||''}
-Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{ // one review for exercises AND translations, before it goes to the library
+    const gen=shared=>D.ask(LANG.P.pathLesson({D,shared,level,grammar,topic,extra}),{neutral:shared,deep:true,temp:.5}).then(async r=>{if(shared&&Array.isArray(r.exercises))try{ // one review for exercises AND translations, before it goes to the library
       const tl=[...(r.table||[]),...(r.examples||[])].filter(x=>x&&x.de&&x.ar);
       const ck=await D.checkExercises(r.exercises,{level,neutral:true,trans:tl.map(x=>({de:unmark(x.de),ar:x.ar}))});
       r.exercises=ck.items.map(D.exClean);for(const f of ck.trans||[])if(tl[f.i])tl[f.i].ar=f.ar;r.trchk=1}catch(e){console.warn(e)}return r});
@@ -327,8 +315,7 @@ async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
     const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);
-    const r=C?{exercises:courseTest(C)}:await D.ask(`Erstelle einen Einheitentest auf Niveau ${p.level} für eine arabischsprachige Lernerin. Grammatik: "${u.grammar[0]}". Wortschatz-Thema: ${D.topicText(u.topic)}. 8 Aufgaben: 5 zur Grammatik (gap oder mc), 3 zum Wortschatz des Themas (mc: deutsches Wort → richtige arabische Bedeutung, oder Lückensatz). Eindeutige Lösungen. ${GAP_RULE}
-Gib NUR JSON: {"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":""},{"type":"mc","q_ar":"","prompt_de":"","options":["","",""],"answer":0,"explain_ar":""}]}`);
+    const r=C?{exercises:courseTest(C)}:await D.ask(LANG.P.unitTest({p,u,D}));
     area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.i+1}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
@@ -368,8 +355,7 @@ function bankItems(L,used={}){
 }
 async function stageItems(L,used){
   if(hasBank(L))return bankItems(L,used);
-  const r=await D.ask(`Erstelle 5 Einstufungsfragen für Deutsch exakt auf GER-Niveau ${L} (${LEVELS[L][1]}): 2 Grammatik (Lückensatz), 2 Wortschatz/Ausdruck, 1 Leseverstehen (kurzer Text mit 2–4 Sätzen plus Frage). Je 4 Optionen, genau eine richtig, die falschen plausibel. ${['A1','A2'].includes(L)?'Fragen dürfen eine arabische Anweisung haben.':'Fragen auf Deutsch.'}
-Gib NUR JSON: {"items":[{"type":"grammar|vocab|reading","text_de":"nur bei reading, sonst leer","q":"Frage oder Satz mit ___","options":["","","",""],"answer":0}]}`,{temp:.5});
+  const r=await D.ask(LANG.P.placementItems({L}),{temp:.5});
   return(r.items||[]).filter(x=>Array.isArray(x.options)&&x.options.length>=3).map(x=>{const opts=x.options.map((o,i)=>({o,ok:i===+x.answer}));const sh=D.shuffle(opts);return{...x,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok)}});
 }
 async function startPlacement(){
@@ -462,8 +448,7 @@ D.explainMistake=async m=>{
   pop.replaceChildren(inner);pop.hidden=false;
   try{
     const stored=m.id&&S.mistakes.get(m.id);
-    const r=(stored&&stored.more)||await D.ask(`Erkläre einer arabischsprachigen Lernerin (Niveau ${D.P().level}) diesen Fehler sehr einfach: falsch "${m.wrong}" → richtig "${m.right}". ${m.explain?'Kurzhinweis: '+m.explain:''}
-Gib NUR JSON: {"rule_ar":"die Regel in 2–3 einfachen Sätzen auf Arabisch","why_ar":"warum ihre Form falsch ist, ein Satz","examples":[{"de":"","ar":""}],"memory_ar":"eine Merkhilfe","practice":[{"type":"gap","q_ar":"أكملي","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""}]} — genau 3 examples und 2 practice. ${GAP_RULE} ${HINT_RULE}${D.TRANS_RULE||''}`,{deep:true,temp:.5});
+    const r=(stored&&stored.more)||await D.ask(LANG.P.explainMistake({D,m}),{deep:true,temp:.5});
     if(stored&&!stored.more)D.updateMistake({...stored,more:r});
     inner.lastChild.remove();
     inner.append(h('p',{style:'font-weight:600',text:r.rule_ar||''}),r.why_ar?h('p',{class:'why',text:r.why_ar}):null,
@@ -526,7 +511,7 @@ function weakCats(){
 }
 D.weakCats=weakCats;D.weakView=el=>weakView(el);
 function focusLesson(area,cat,v,back=null){
-  lessonView(area,{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),extra:`Nutze diese echten Fehler der Lernerin als Ausgangspunkt: ${v.ex.map(m=>`"${m.wrong}" → "${m.right}"`).join('; ')}.`,onDone:()=>{},back});
+  lessonView(area,{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),extra:LANG.P.focusMistakes({v}),onDone:()=>{},back});
 }
 D.focusLesson=focusLesson;
 function weakView(a=$('#g-area')){a.replaceChildren(h('p',{class:'why',text:'يحلّل التطبيق أخطاءكِ ونتائجكِ ويقترح تمارين مركّزة على ما يحتاج إلى تقوية.'}));

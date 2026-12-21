@@ -8,13 +8,13 @@ static files. It opens without any Gemini request.
 
 | File | What |
 |---|---|
-| `js/path.js` → `GRAMMAR` | The units of each level, in order. A course lesson belongs to unit `i` of a level and must use the same grammar string (`GRAMMAR[level][i][0]`). |
+| `pack/lang.js` → `GRAMMAR` | The units of each level, in order. A course lesson belongs to unit `i` of a level and must use the same grammar string (`GRAMMAR[level][i][0]`). |
 | `js/course.js` | Renders a course lesson. Do not change it to add content. |
-| `js/course-<level>.js` | The content, e.g. `js/course-a2.js`. Defines `D.COURSE.<LEVEL> = [ ...one lesson per unit... ]`. |
-| `index.html`, `sw.js` | Every new `js/course-<level>.js` must be added to both (script tag after `js/course.js`, and the `SHELL` list). |
-| `js/bank-<level>.js` | Practice bank of the level: `D.BANK.<LEVEL>` (see «Practice bank» below). |
-| `js/placement-bank.js` | Placement and level-up questions: `D.PLACEMENT.<LEVEL>`. |
-| `js/bridge-bank.js` | Exercises against literal translation from Arabic: `D.BRIDGE.TRAPS`, `D.BRIDGE.CALQUES`. |
+| `pack/course-<level>.js` | The content, e.g. `pack/course-a2.js`. Defines `D.COURSE.<LEVEL> = [ ...one lesson per unit... ]`. |
+| `index.html`, `sw.js` | Every new `pack/course-<level>.js` must be added to both (script tag after `js/course.js`, and the `SHELL` list). |
+| `pack/bank-<level>.js` | Practice bank of the level: `D.BANK.<LEVEL>` (see «Practice bank» below). |
+| `pack/placement-bank.js` | Placement and level-up questions: `D.PLACEMENT.<LEVEL>`. |
+| `pack/bridge-bank.js` | Exercises against literal translation from Arabic: `D.BRIDGE.TRAPS`, `D.BRIDGE.CALQUES`. |
 | `tools/check-course.mjs` | Validator. Run it before every commit: `node tools/check-course.mjs`. |
 
 ## Pedagogy (from the approved master prompt)
@@ -76,7 +76,7 @@ A **new** situation (not the lesson text) that uses the unit's grammar. Alternat
 
 Attach them at the end of the file: `D.COURSE.<LEVEL>.forEach((x,i)=>{x.listen=LISTEN[i]})`.
 
-## Practice bank (`js/bank-<level>.js`)
+## Practice bank (`pack/bank-<level>.js`)
 
 Reviewed texts the app uses before asking Gemini. Same language rules and second review as the lessons. In every choice question the **correct option is written first** (`answer:0`); the app shuffles.
 
@@ -100,7 +100,7 @@ D.BANK.<LEVEL>={
 | comp | `{id, lines:[{speaker,gender,de}] (≤2 speakers), questions:[3×{q_ar, options_ar:[3], answer:0, explain_ar}]}` |
 | compRead | `{id, title_de, text_de, questions:[3×{q_ar, options_ar:[3], answer:0, explain_ar}]}` (main idea, detail, intent) |
 
-`topic` is one of the topic ids in `js/core.js` (`TOPICS`); spread them (the validator warns below 6 different topics per kind). The skills page uses an unseen bank item of the chosen level, type and topic; a topic the bank lacks is written by Gemini (without a key, any unseen item of the type). Listening items get studio audio like the course: `node tools/tts-listening.mjs` includes `sb-*` and `cp-*`.
+`topic` is one of the topic ids in `pack/lang.js` (`TOPICS`); spread them (the validator warns below 6 different topics per kind). The skills page uses an unseen bank item of the chosen level, type and topic; a topic the bank lacks is written by Gemini (without a key, any unseen item of the type). Listening items get studio audio like the course: `node tools/tts-listening.mjs` includes `sb-*` and `cp-*`.
 
 ## Second review (required)
 

@@ -14,7 +14,7 @@ const cut=(s,n)=>String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,n);
 const sheetNow=()=>[...document.querySelectorAll('.sheet:not([hidden])')].filter(s=>!['onb','tour','fbsheet'].includes(s.id)).pop();
 const where=()=>{const sh=sheetNow();return{view:document.body.dataset.view||'',sheet:sh&&sh.id||''}};
 let ver='';
-(async()=>{try{const ks=await caches.keys();ver=ks.find(k=>/^dt-v/.test(k))||''}catch{}})();
+(async()=>{try{const ks=await caches.keys();ver=ks.find(k=>k.startsWith(LANG.app.store+'-v'))||''}catch{}})();
 
 /* ---------- a readable CSS path to the chosen element ---------- */
 function selector(el){
@@ -47,7 +47,7 @@ async function send(rep){
   fields.clientTime={stringValue:rep.clientTime||new Date().toISOString()};
   const id=rep.qid||(Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
   const r=await fetch(`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/feedback/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}feedback/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok){const t=await r.text().catch(()=>'');if(r.status===409||/ALREADY_EXISTS/.test(t))return id;throw Object.assign(new Error('feedback '+r.status),{status:r.status,body:t})}
   store.set(SENT,(store.get(SENT,0)||0)+1);return id;
 }

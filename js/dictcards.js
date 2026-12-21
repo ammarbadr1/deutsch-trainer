@@ -6,7 +6,7 @@
 'use strict';
 const D=window.DT,{store,norm,today,S}=D;
 const K='dt_dictcards_v1',LK='dt_lookups_v1',DOSES=[5,10,15,20];
-const bare=s=>norm(String(s||'').replace(/^(der|die|das)\s+/i,''));
+const bare=s=>norm(String(s||'').replace(LANG.re.articleI,''));
 const state=()=>{const s=store.get(K,null)||{day:today(),n:0,skip:[]};if(s.day!==today()){s.day=today();s.n=0}if(!Array.isArray(s.skip))s.skip=[];return s};
 const dose=()=>DOSES.includes(+S.prefs.dose)?+S.prefs.dose:10;
 const setDose=n=>{if(DOSES.includes(+n))D.savePrefs({dose:+n})};
@@ -33,7 +33,7 @@ function promote(){
 
 /* dictionary senses of a word: [{de,ar,ex,pl}] in the dictionary's order */
 async function senses(word){
-  const w=String(word).replace(/^(der|die|das)\s+/i,'');
+  const w=String(word).replace(LANG.re.articleI,'');
   const es=await D.dictLookup(w);const e=es[0];if(!e)return[];
   const o=D.dictOrder?D.dictOrder(e,w):e;const out=[];
   for(const p of o.parts||[])for(const s of p.senses||[])if(s.ar||s.de)out.push({de:s.de||'',ar:s.ar||'',ex:s.ex||'',pl:p.plural||''});
@@ -53,12 +53,9 @@ function enrich(words){
       else upd(w0.id,{...patch,enriched:1});
     }
     if(!batch.length)return;
-    const lines=batch.map((x,i)=>`${i}: "${x.w.de}" — Satz: "${x.w.src.ctx}" — Bedeutungen: ${x.ss.length?x.ss.slice(0,8).map((s,j)=>`${j}) ${s.de} | ${s.ar}`).join('; '):'(keine im Wörterbuch)'}`).join('\n');
+    const lines=batch.map((x,i)=>`${i}: "${x.w.de}" — Satz: "${x.w.src.ctx}" — Bedeutungen: ${x.ss.length?x.ss.slice(0,8).map((s,j)=>`${j}) ${s.de} | ${s.ar}`).join('; '):LANG.P.notInDictionary}`).join('\n');
     let r;
-    try{r=await D.ask(`Für jedes Wort: Welche Bedeutung ist in diesem Satz gemeint? Wähle aus den Bedeutungen des Wörterbuchs (sense = Index ab 0; -1, wenn keine passt). Gib dazu eine sehr einfache deutsche Erklärung (def_de, passend zum Satz, ohne das Wort selbst zu benutzen) und die kurze arabische Bedeutung (ar)${nat!=='ar'?` und die kurze Bedeutung auf ${D.nativeName?D.nativeName():nat} (native)`:''}.
-Wörter:
-${lines}
-Gib NUR JSON: {"items":[{"i":0,"sense":0,"def_de":"","ar":"","native":""}]}`,{temp:0});}
+    try{r=await D.ask(LANG.P.dictMeaning({nat,D,lines}),{temp:0});}
     catch(e){failedAt=Date.now();for(const x of batch)upd(x.w.id,x.patch);return} // keep the fallback, try again later
     for(const it of(r&&r.items)||[]){
       const x=batch[+it.i];if(!x)continue;const s=x.ss[+it.sense]||{};

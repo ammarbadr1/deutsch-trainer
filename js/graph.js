@@ -6,18 +6,14 @@ const D=window.DT,{$,h,de,store,norm,toast,TOPICS,S}=D;
 const KEY='dt_graph_v1';
 const G=()=>store.get(KEY,{words:{}});
 const saveG=g=>store.set(KEY,g);
-const k=w=>norm(String(w||'').replace(/^(der|die|das)\s+/i,'')).replace(/,.*$/,'').trim();
+const k=w=>norm(String(w||'').replace(LANG.re.articleI,'')).replace(/,.*$/,'').trim();
 const POS_AR={Nomen:'اسم',Verb:'فعل',Adjektiv:'صفة',Adverb:'ظرف','Präposition':'حرف جر',Konjunktion:'أداة ربط',Pronomen:'ضمير'};
 
 async function enrich(word,force){
   const g=G();const id=k(word);if(!id)return null;if(g.words[id]&&g.words[id].enriched&&!force)return g.words[id];
   const gram=(D.GRAMMAR_ALL||[]).map(x=>x[0]).join(' | ');
-  let ground='';try{const es=D.dictLookup?await D.dictLookup(word):[];if(es.length){const lines=[];for(const e of es.slice(0,2))for(const p of e.parts||[])for(const s of(p.senses||[]).slice(0,6))lines.push(`- [${p.pos}${p.genus?', '+p.genus:''}${p.plural?', Pl. '+p.plural:''}] ${s.de||''} = ${s.ar||''}${s.ex?' (Bsp.: '+s.ex+')':''}`);ground=`\nWörterbuchangaben (verlässlich, übernimm Bedeutungen, Artikel und Plural daraus; ergänze nur Fehlendes):\n${lines.join('\n')}`}}catch{}
-  const gen=shared=>D.ask(`Erstelle einen Wissensknoten zum deutschen Wort "${word}" für eine arabischsprachige Lernerin (Niveau ${D.P().level||'A2'}). Erfasse ALLE wichtigen Bedeutungen (z. B. "Bank" = Geldinstitut UND Sitzbank), mit Alltagsbeispielen.${ground}
-Gib NUR JSON: {"lemma":"Grundform ohne Artikel","article":"der|die|das oder leer","plural":"Pluralform oder leer","pos":"Nomen|Verb|Adjektiv|Adverb|Präposition|Konjunktion|Pronomen","level":"A1|A2|B1|B2|C1|C2","senses":[{"ar":"Bedeutung auf Arabisch","context":"Bereich auf Arabisch, z. B. المال، الحديقة","de_def":"einfache deutsche Definition","example_de":"Alltagsbeispiel","example_ar":""}],"synonyms":["deutsche Wörter"],"antonyms":["deutsche Wörter"],"family":["Wörter derselben Wortfamilie / Komposita"],"collocations":["typische Wortverbindungen"],"idioms":[{"de":"","ar":""}],"grammar":[{"point_de":"","ar":"warum diese Grammatik mit dem Wort zusammenhängt","example_de":""}],"topics":["Themen-IDs"],"tip_ar":"Merkhilfe auf Arabisch"}
-Grenzen: senses max 4, synonyms max 4, antonyms max 3, family max 5, collocations max 5, idioms max 2, grammar max 2. Leere Arrays, wenn nichts passt (keine erfundenen Synonyme).
-grammar.point_de möglichst exakt aus dieser Liste: ${gram}
-topics nur aus: ${Object.keys(TOPICS).join(', ')}`,{temp:.3,neutral:shared});
+  let ground='';try{const es=D.dictLookup?await D.dictLookup(word):[];if(es.length){const lines=[];for(const e of es.slice(0,2))for(const p of e.parts||[])for(const s of(p.senses||[]).slice(0,6))lines.push(`- [${p.pos}${p.genus?', '+p.genus:''}${p.plural?', Pl. '+p.plural:''}] ${s.de||''} = ${s.ar||''}${s.ex?' (Bsp.: '+s.ex+')':''}`);ground=LANG.P.graphFacts({lines})}}catch{}
+  const gen=shared=>D.ask(LANG.P.graph({word,D,ground,gram}),{temp:.3,neutral:shared});
   const r=D.shared?await D.shared.cached('graph',norm(word),D.P().level||'A2',gen,{title:word}):await gen(false);
   const node={...r,lemma:r.lemma||word,enriched:true,created:(g.words[id]&&g.words[id].created)||Date.now(),updated:Date.now()};
   const g2=G();g2.words[k(node.lemma)]=node;if(k(node.lemma)!==id&&!g2.words[id])g2.words[id]={alias:k(node.lemma)};saveG(g2);D.gainXP(1);D.emit();

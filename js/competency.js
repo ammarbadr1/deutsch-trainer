@@ -107,7 +107,7 @@ const need=()=>{if(!S.key){D.needKey();return false}return true};
 async function speakCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار التحدّث');if(!D.rec){toast('افتحي تبويب النطق مرة واحدة أولاً');return}
   const lv=curLv('speak');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موضوعاً…'}));
-  let task;try{task=await D.ask(`${D.persona()} Erstelle eine Sprechaufgabe für einen freien Monolog (60–90 Sekunden), die Niveau ${lv} und eine Stufe darüber sichtbar macht. Thema aus ihrem Alltag oder ihren Zielen, aber nicht auswendig lernbar. Gib NUR JSON: {"task_ar":"","task_de":"","points_de":["3 Leitpunkte"]}`,{temp:.9})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let task;try{task=await D.ask(LANG.P.compSpeakTask({D,lv}),{temp:.9})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
   const time=h('span',{class:'calltime de',text:'0 s'}),status=h('p',{class:'callstate',text:'خذي 20 ثانية للتفكير، ثم اضغطي وتكلّمي دون توقّف طويل'});
   const rec=h('button',{class:'callbtn rec',type:'button','aria-label':'ابدئي التسجيل'},h('span',{class:'dot'}));
   a.replaceChildren(back(),head('اختبار التحدّث بطلاقة','تتكلّمين 60–90 ثانية بشكل عفوي. لا قراءة ولا كتابة مسبقة: نقيس الطلاقة والدقّة والمدى اللغوي والترابط.'),
@@ -117,8 +117,7 @@ async function speakCheck(){
   rec.addEventListener('click',async()=>{
     if(D.rec.state.on){clearInterval(timer);rec.classList.remove('on');const{data,rate}=D.rec.stop();const sec=data.length/rate;if(sec<25){status.textContent='التسجيل قصير جداً (أقل من 25 ثانية). حاولي مرة أخرى.';return}
       status.textContent='أحلّل كلامكِ…';const x16=D.rec.resample(data,rate,16000);const an=D.rec.analyze(x16);
-      try{const r=await D.ask(`Du bist zertifizierte Prüferin für mündliche Prüfungen nach GER (Goethe/telc). ${D.persona()} Aufgabe: ${task.task_de}. Bewerte die Aufnahme (freier Monolog) streng nach den GER-Kriterien Spektrum, Korrektheit, Flüssigkeit, Kohärenz. Akustische Messwerte: Sprechzeit ${an?an.speech.toFixed(1):'?'} s von ${sec.toFixed(1)} s, Pausen über 0,25 s: ${an?an.pauses:'?'}. Wenn die Aufnahme leer/unverständlich ist: "audio_ok": false.
-Gib NUR JSON: {"audio_ok":true,"transcript":"","level":"A1|A2|B1|B2|C1|C2","sub":1,"criteria":{"range":0,"accuracy":0,"fluency":0,"coherence":0},"wpm":0,"evidence_ar":["2–3 konkrete Beobachtungen auf Arabisch"],"next_ar":"was sie für die nächste Stufe braucht"} — sub: 1=unteres, 2=mittleres, 3=oberes Drittel der Stufe; criteria je 0–5.`,{parts:[{inlineData:{mimeType:'audio/wav',data:D.rec.b64(D.rec.wav16(x16,16000))}}],temp:.1});
+      try{const r=await D.ask(LANG.P.compSpeakRate({D,task,an,sec}),{parts:[{inlineData:{mimeType:'audio/wav',data:D.rec.b64(D.rec.wav16(x16,16000))}}],temp:.1});
         if(r.audio_ok===false){status.textContent='لم يكن التسجيل واضحاً. حاولي في مكان هادئ.';return}
         const th=thetaFrom(r.level,r.sub);const words=(r.transcript||'').split(/\s+/).filter(Boolean).length;let wpm=an&&an.speech>5?Math.round(words/(an.speech/60)):r.wpm;if(!(wpm>=30&&wpm<=260))wpm=r.wpm>=30&&r.wpm<=260?r.wpm:null;const ppm=an?Math.round(an.pauses/(sec/60)):null;
         check('speak',th,{wpm,ppm,criteria:r.criteria});status.textContent='النتيجة جاهزة';
@@ -145,9 +144,7 @@ async function staged(dim){
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
     st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
-    try{r=bank(st.L)||await D.ask(dim==='listen'?`Erstelle einen authentischen Hörtext auf GER-Niveau ${st.L}: ein natürliches Alltagsgespräch oder eine Durchsage/Mailbox-Nachricht, wie Muttersprachler wirklich sprechen (Füllwörter wie "also", "naja", Verkürzungen wie "hab", "'n", "gibt's", Selbstkorrekturen), ${['A1','A2'].includes(st.L)?'60–90':'110–160'} Wörter. Dann 3 Fragen auf Arabisch (Multiple Choice, 3 Optionen) zu Details und Absicht, passend zu ${st.L}.${D.textRules(st.L,{plan:false})}
-Gib NUR JSON: {"lines":[{"speaker":"A|B|-","de":""}],"questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""}]}`:`Erstelle einen authentisch wirkenden Lesetext auf GER-Niveau ${st.L} (z. B. Artikel, Brief, Anzeige, Forumsbeitrag; ${['A1','A2'].includes(st.L)?'80–120':'180–260'} Wörter). Dann 3 Fragen auf Arabisch (Multiple Choice, 3 Optionen) zu Details, Hauptaussage und Absicht, passend zu ${st.L}.${D.textRules(st.L,{plan:false})}
-Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","options_ar":["","",""],"answer":0,"explain_ar":""}]}`,{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+    try{r=bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
     box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     let t0=Date.now();
     if(dim==='listen'){
@@ -185,11 +182,10 @@ Gib NUR JSON: {"title_de":"","text_de":"","questions":[{"type":"mc","q_ar":"","o
 /* writing: level-targeted task, CEFR rubric */
 async function writeCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكتابة');const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));
-  let t;try{t=await D.ask(`${D.persona()} Erstelle eine Schreibaufgabe, die zwischen ${lv} und ${nx} trennt (realistische Kommunikationssituation, 3–4 Leitpunkte, darunter einer, der eine Begründung oder Meinung verlangt). Gib NUR JSON: {"situation_ar":"","situation_de":"","points_de":[""],"words":"z. B. 80–120"}`,{temp:.8})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let t;try{t=await D.ask(LANG.P.compWriteTask({D,lv,nx}),{temp:.8})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',rows:'9','aria-label':'نصّكِ'});const wc=h('div',{class:'wc'});ta.addEventListener('input',()=>wc.textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+' كلمة');
   const btn=h('button',{class:'btn',type:'button',text:'قيّمي مستواي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<25){toast('اكتبي 25 كلمة على الأقل');return}btn.disabled=true;btn.textContent='…';
-    try{const r=await D.ask(`Du bist zertifizierte Prüferin für Schreiben nach GER. Aufgabe: ${t.situation_de} Leitpunkte: ${(t.points_de||[]).join('; ')}. Text:\n"""${txt}"""\nBewerte, welches GER-Niveau dieser Text zeigt (nicht welches Niveau die Aufgabe hatte), nach Erfüllung, Kohärenz, Spektrum, Korrektheit.
-Gib NUR JSON: {"level":"A1|A2|B1|B2|C1|C2","sub":1,"criteria":{"task":0,"coherence":0,"range":0,"accuracy":0},"evidence_ar":["2–3 konkrete Beobachtungen"],"next_ar":""} — criteria 0–5, sub 1–3.`,{temp:.1});
+    try{const r=await D.ask(LANG.P.compWriteRate({t,txt}),{temp:.1});
       const th=thetaFrom(r.level,r.sub);check('write',th,{criteria:r.criteria});btn.remove();ta.disabled=true;
       resultView('write',th,h('div',{},h('div',{class:'crit'},Object.entries({task:'تنفيذ المهمة',coherence:'الترابط',range:'المدى اللغوي',accuracy:'الدقّة'}).map(([k,n])=>h('div',{class:'crow'},h('b',{text:n}),h('div',{class:'bar'},h('i',{style:`width:${((r.criteria||{})[k]||0)/5*100}%`})),h('span',{text:((r.criteria||{})[k]??'—')+'/5'})))),h('ul',{},(r.evidence_ar||[]).map(x=>h('li',{text:x}))),r.next_ar?h('p',{class:'tip',text:'للمستوى التالي: '+r.next_ar}):null));
     }catch(e){btn.disabled=false;btn.textContent='قيّمي مستواي';toast(D.failMsg(e))}}});
@@ -200,8 +196,7 @@ Gib NUR JSON: {"level":"A1|A2|B1|B2|C1|C2","sub":1,"criteria":{"task":0,"coheren
 async function adaptCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار المواقف الجديدة');const lv=curLv('adapt');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موقفاً جديداً…'}));
   const practiced=[...new Set(S.scores.map(s=>s.topic).filter(Boolean))].join(', ');
-  let sc;try{sc=await D.ask(`${D.persona()} Erfinde eine realistische Alltagssituation in Deutschland, die sie wahrscheinlich NOCH NIE geübt hat (nicht: ${practiced||'—'}), mit einer unerwarteten Komplikation, die sie lösen muss (z. B. Missverständnis, Problem, Planänderung). Niveau ${lv}. Du spielst die andere Person.
-Gib NUR JSON: {"situation_ar":"Situation und ihr Ziel auf Arabisch","role_de":"wer du bist","goal_de":"ihr Ziel","complication_de":"die Komplikation, die du im 2. oder 3. Beitrag einbringst","opening_de":"dein erster Satz"}`,{temp:1})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let sc;try{sc=await D.ask(LANG.P.compAdaptTask({D,practiced,lv}),{temp:1})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
   const turns=[{r:'o',t:sc.opening_de}];const log=h('div',{class:'log'});const inp=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'ردّكِ'});
   const send=h('button',{class:'btn',type:'button',text:'أرسلي'});
   const say=(r,t)=>{log.append(h('div',{class:'msg '+(r==='o'?'coach':'me')},de('div',t)));if(r==='o')D.speak(t,{rate:1})};
@@ -209,9 +204,8 @@ Gib NUR JSON: {"situation_ar":"Situation und ihr Ziel auf Arabisch","role_de":"w
   say('o',sc.opening_de);let n=0;
   send.addEventListener('click',async()=>{const t=inp.value.trim();if(!t)return;inp.value='';say('m',t);turns.push({r:'m',t});n++;send.disabled=true;
     try{
-      if(n<5){const r=await D.ask(`Rollenspiel. Du bist: ${sc.role_de}. Ihr Ziel: ${sc.goal_de}. Bringe spätestens jetzt diese Komplikation ein, falls noch nicht geschehen: ${sc.complication_de}. Sprich natürlich auf Niveau ${lv}, 1–2 Sätze, hilf ihr NICHT mit Wörtern, korrigiere nicht.\nVerlauf:\n${turns.map(x=>(x.r==='o'?'Du: ':'Sie: ')+x.t).join('\n')}\nGib NUR JSON: {"reply_de":""}`,{temp:.7});turns.push({r:'o',t:r.reply_de});say('o',r.reply_de);send.disabled=false;inp.focus();return}
-      const r=await D.ask(`Bewerte nach GER, wie gut die Lernerin diese unbekannte Situation mit Komplikation bewältigt hat: Aufgabenerfüllung (Ziel erreicht?), Strategien (umschreiben, nachfragen, Lösungen vorschlagen), Angemessenheit (Höflichkeit/Register), sprachliche Mittel. Situation: ${sc.goal_de}; Komplikation: ${sc.complication_de}.\nVerlauf:\n${turns.map(x=>(x.r==='o'?'Gegenüber: ':'Lernerin: ')+x.t).join('\n')}
-Gib NUR JSON: {"level":"A1|A2|B1|B2|C1|C2","sub":1,"goal_reached":true,"criteria":{"task":0,"strategies":0,"appropriateness":0,"language":0},"evidence_ar":["2–3 Beobachtungen"],"next_ar":""} — criteria 0–5.`,{temp:.1});
+      if(n<5){const r=await D.ask(LANG.P.compAdaptPlay({sc,lv,turns}),{temp:.7});turns.push({r:'o',t:r.reply_de});say('o',r.reply_de);send.disabled=false;inp.focus();return}
+      const r=await D.ask(LANG.P.compAdaptRate({sc,turns}),{temp:.1});
       const th=thetaFrom(r.level,r.sub);check('adapt',th,{criteria:r.criteria,goal:r.goal_reached});inp.disabled=true;send.remove();
       resultView('adapt',th,h('div',{},h('p',{text:r.goal_reached?'✓ حقّقتِ هدفكِ في الموقف':'✗ لم يتحقّق الهدف بالكامل'}),h('div',{class:'crit'},Object.entries({task:'إنجاز المهمة',strategies:'الاستراتيجيات',appropriateness:'الملاءمة',language:'الوسائل اللغوية'}).map(([k,t])=>h('div',{class:'crow'},h('b',{text:t}),h('div',{class:'bar'},h('i',{style:`width:${((r.criteria||{})[k]||0)/5*100}%`})),h('span',{text:((r.criteria||{})[k]??'—')+'/5'})))),h('ul',{},(r.evidence_ar||[]).map(x=>h('li',{text:x}))),r.next_ar?h('p',{class:'tip',text:'للمستوى التالي: '+r.next_ar}):null));
     }catch(e){send.disabled=false;toast(D.failMsg(e))}});

@@ -34,9 +34,9 @@ async function castVoices(lines){
   return out;
 }
 function style(level,x){
-  const base=`Standard German (Hochdeutsch) without regional accent, ${PACE[level]}. This is a listening exercise for learners of German (CEFR ${level}).`;
+  const base=LANG.P.ttsBase({PACE,level});
   /* competency clips (cp-*): real speed and casual speech at every level, fillers and contractions spoken as written */
-  if(x.comp)return `Standard German as native speakers really talk in everyday life: natural native speed, casual and relaxed, fillers, contractions and self-corrections spoken exactly as written. Do not slow down for learners.${new Set(x.lines.map(l=>l.speaker)).size>1?' Each speaker with a clearly different voice.':''}`;
+  if(x.comp)return LANG.P.ttsNatural({x});
   if(x.kind==='dialog')return `${base} Make it sound like a real everyday conversation: natural intonation, each speaker with a clearly different voice.`;
   if(x.kind==='story')return `${base} It is a short story told by a narrator: warm, lively storytelling.`;
   return `${base} It is a recorded message or announcement by "${x.lines[0].speaker}" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.`;
@@ -47,7 +47,7 @@ function request(it,old){
   const speakers=Object.keys(it.voices);
   if(newTts(it.model)&&!old&&speakers.length<=2){const two=speakers.length===2,voice=v=>({prebuiltVoiceConfig:{voiceName:v}});
     return{contents:[{parts:it.lines.map(l=>({text:l.de,speechMetadata:{...(two?{speaker:label(l.speaker)}:{}),style:it.style}}))}],
-      generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:'de-DE',...(two?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:speakers.map(s=>({speaker:label(s),voiceConfig:voice(it.voices[s])}))}}:{voiceConfig:voice(it.voices[speakers[0]])})}}}}
+      generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:LANG.bcp,...(two?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:speakers.map(s=>({speaker:label(s),voiceConfig:voice(it.voices[s])}))}}:{voiceConfig:voice(it.voices[speakers[0]])})}}}}
   if(speakers.length===1)return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${it.style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${it.lines.map(l=>l.de).join('\n')}`}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:it.voices[speakers[0]]}}}}};
   if(speakers.length>2)throw new Error(`${it.id}: ${speakers.length} speakers; Gemini multi-speaker TTS supports 2`);
@@ -58,7 +58,7 @@ function request(it,old){
 const newTts=m=>{const v=((m||'').match(/gemini-(\d+(?:\.\d+)?)/)||[])[1];return+v>=3.8};
 function abcRequest(model,style,pieces,old){
   const cfg={responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}};
-  if(newTts(model)&&!old)return{contents:[{parts:[{text:pieces.map(p=>/[.!?]$/.test(p)?p:p+'.').join(' <long pause> '),speechMetadata:{style}}]}],generationConfig:{...cfg,speechConfig:{...cfg.speechConfig,languageCode:'de-DE'}}};
+  if(newTts(model)&&!old)return{contents:[{parts:[{text:pieces.map(p=>/[.!?]$/.test(p)?p:p+'.').join(' <long pause> '),speechMetadata:{style}}]}],generationConfig:{...cfg,speechConfig:{...cfg.speechConfig,languageCode:LANG.bcp}}};
   return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${pieces.map(p=>/[.!?]$/.test(p)?p:p+'.').join('\n\n')}`}]}],generationConfig:cfg};
 }
 async function items(model,abcModel=model){
@@ -95,7 +95,7 @@ async function items(model,abcModel=model){
       if(!(x0.lines||[]).length)continue;
       const lines=x0.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
       const level=lv.toUpperCase(),voices=await castVoices(lines);
-      const it={id:x0.id,lv,level,text:textKey(x0.lines),kind:x0.kind,title_ar:x0.title_ar||'',unit:x0.comp?'Kompetenztest':'Übung',lines,voices,style:style(level,{...x0,lines}),model};
+      const it={id:x0.id,lv,level,text:textKey(x0.lines),kind:x0.kind,title_ar:x0.title_ar||'',unit:x0.comp?'Kompetenztest':LANG.P.unitExercise,lines,voices,style:style(level,{...x0,lines}),model};
       it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
       it.file=`audio/${lv}/${it.id}-listen.mp3`;
       out.push(it);
@@ -105,15 +105,11 @@ async function items(model,abcModel=model){
 
 const ABC_NAME={letters:'أسماء الحروف',sounds:'حروف تُقرأ معاً',words:'كلمات التمارين',phrases:'تعابير الدرس وأمثلته'};
 const START_STYLE='friendly everyday conversation, natural and warm, clear and a little slow for beginners';
-const ABC_STYLE={
-  letters:'Clear, calm standard German teacher. Slow and distinct: names of single letters, as when spelling a word. Same pitch, volume and falling tone for each one.',
-  sounds:'Clear, calm standard German teacher. Slow and distinct: single German speech sounds and tiny syllables, never spelled out letter by letter. Same volume for each one.',
-  words:'Clear, calm standard German teacher reading a word list to beginners: slow and distinct, same volume and falling tone for each word.',
-  phrases:'Clear, friendly standard German teacher reading single example sentences to beginners: a little slow, natural intonation, no long pause inside a sentence.'};
+const ABC_STYLE=LANG.ABC_STYLE;
 const PER_REQUEST=30; /* pieces in one recording: more would save little and make a slip more likely */
 
 /* ---------- clips on this device ---------- */
-const db=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('dt-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const db=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open(D.SK('dt-audio'),1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('clips',mode);const r=fn(t.objectStore('clips'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
   return{get:id=>tx('readonly',s=>s.get(id)),put:x=>tx('readwrite',s=>s.put(x)),all:()=>tx('readonly',s=>s.getAll()),del:id=>tx('readwrite',s=>s.delete(id))}})();
 /* the listening step plays a clip made on this device before the published one */
@@ -224,7 +220,7 @@ async function mp3(pcm,rate,even){
 }
 
 /* ---------- GitHub: one commit with the clips and the merged manifest ---------- */
-function repoGuess(){const m=location.hostname.match(/^([^.]+)\.github\.io$/);const r=location.pathname.split('/').filter(Boolean)[0];return m&&r?`${m[1]}/${r}`:'ammarbadr1/deutsch-trainer'}
+function repoGuess(){const m=location.hostname.match(/^([^.]+)\.github\.io$/);const r=location.pathname.split('/').filter(Boolean)[0];return m&&r?`${m[1]}/${r}`:LANG.app.repo}
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
 const utf8b64=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)};
 async function gh(token,method,url,body){

@@ -30,7 +30,7 @@ D.memWeak=()=>items().filter(weakOf).sort((a,b)=>risk(a)-risk(b));
 const fmtIn=ms=>{const d=ms/DAY;if(d<1/24)return'خلال دقائق';if(d<1)return`بعد ${D.n(Math.max(1,Math.round(d*24)),'saa')}`;if(d<30)return`بعد ${D.n(Math.round(d),'yawm')}`;return`بعد ${D.n(Math.round(d/30),'shahr')}`};
 D.memFmt=fmtIn;
 const label=it=>it.k==='w'?it.x.de:it.x.right;
-const stemRe=w=>{const base=String(w).replace(/^(der|die|das|sich)\s+/i,'').trim();const core=base.length>5?base.slice(0,base.length-2):base;return new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')};
+const stemRe=w=>{const base=String(w).replace(LANG.re.articleReflI,'').trim();const core=base.length>5?base.slice(0,base.length-2):base;return new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')};
 
 /* ---------------- target words for conversations ---------------- */
 let targets=null,targetUses=0;
@@ -43,7 +43,7 @@ D.memTargets=(n=3,fresh)=>{
 };
 D.memSetTargets=list=>{targets=list;targetUses=0};
 D.memTargetWords=(n=3)=>{const t=D.memTargets(n);targetUses++;return t};
-D.memTargetText=(n=3)=>{const t=D.memTargets(n);targetUses++;return t.length?`\nZielwörter aus ihrem Wortschatz, die sie gerade wiederholen soll: ${t.join(', ')}. Baue pro Antwort höchstens eines davon natürlich ein, am besten in eine Frage, deren Antwort genau dieses Wort braucht. Erkläre die Wörter nicht.`:''};
+D.memTargetText=(n=3)=>{const t=D.memTargets(n);targetUses++;return t.length?LANG.P.memoryTargets({t}):''};
 /* implicit reviews: correct use counts as a successful review, a corrected use as a lapse */
 D.memUsage=(text,corrections)=>{
   if(!text)return[];const wrongs=(corrections||[]).map(c=>String(c.wrong||'').toLowerCase());const out=[];
@@ -86,7 +86,7 @@ let sess=null;
 const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(D.dictCards&&D.dictCards.isDict(it.x)&&(!m.reps||m.s<1.5))return'flash';if(!m.reps||m.s<1.5)return'mc';if(m.s<4)return'recall';if(m.s<12||it.x.kind==='p')return'cloze';return'use'};
 /* a dictionary example in which the word stands as one token (inflected forms too): that token becomes the gap */
 async function dictCloze(w){
-  if(!D.dictLookup||!w||!w.de)return null;const base=String(w.de).replace(/^(der|die|das|sich)\s+/i,'').trim();if(!base||/\s/.test(base))return null;
+  if(!D.dictLookup||!w||!w.de)return null;const base=String(w.de).replace(LANG.re.articleReflI,'').trim();if(!base||/\s/.test(base))return null;
   const L='A-Za-zÄÖÜäöüß';
   for(const e of await D.dictLookup(base)||[]){if(String(e.word||'').toLowerCase()!==base.toLowerCase())continue;
     const forms=new Set([e.word,...(e.forms||[])].map(f=>String(f).toLowerCase()));
@@ -121,11 +121,7 @@ async function sharedCloze(need){
   if(rest.length&&sh)await Promise.all(rest.map(async x=>{try{const d=await Promise.race([D.shared.get('cloze',czKey(x),lv),new Promise(r=>setTimeout(()=>r(null),4000))]);
     if(d&&d.data&&d.data.sentence_de&&d.data.answer){x.cloze=d.data;fresh[lv+'|'+czKey(x)]=d.data}}catch{}}));
   rest=rest.filter(x=>!x.cloze);
-  if(rest.length&&S.key){try{const r=await D.ask(`Erstelle für jedes Wort einen kurzen, natürlichen Lückensatz auf Niveau ${lv} (Alltag in Deutschland). Die Lücke ___ ersetzt genau das Wort (passend gebeugt), in der angegebenen Bedeutung. ${D.personaFor?D.personaFor(true):''}
-Wörter:
-${rest.map((x,i)=>`${i}: ${label(x)} (${x.x.ar||''})`).join('\n')}
-${D.TRANS_RULE||''} Die Übersetzung gilt für den ganzen Satz mit eingesetzter Form.
-Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzte Form","ar":"Übersetzung des Satzes"}]}`,{temp:.5,deep:true});
+  if(rest.length&&S.key){try{const r=await D.ask(LANG.P.cloze({lv,D,rest,label}),{temp:.5,deep:true});
     for(const it of r.items||[]){const x=rest[+it.i];if(!x||!it.sentence_de||!it.answer||!/_{2,}/.test(it.sentence_de))continue;
       const c={sentence_de:String(it.sentence_de),answer:String(it.answer),ar:String(it.ar||'')};x.cloze=c;fresh[lv+'|'+czKey(x)]=c;
       if(sh)D.shared.put('cloze',czKey(x),lv,c,{title:label(x)}).catch(e=>console.warn('shared cloze',e))}}catch{}}
@@ -133,8 +129,7 @@ Gib NUR JSON: {"items":[{"i":0,"sentence_de":"Satz mit ___","answer":"eingesetzt
 }
 /* her own sentence with the word: used, in the right meaning, grammar (Gemini, as writing correction) */
 async function checkUse(target,txt){
-  const r=await D.ask(`Eine Deutschlernerin (Niveau ${D.P().level||'A2'}) sollte "${target}" in einem eigenen Satz korrekt und sinnvoll benutzen. Ihr Satz: "${txt}". Prüfe: Kommt das Wort (passend gebeugt) vor? Ist es in der richtigen Bedeutung benutzt? Ist der Satz grammatisch korrekt und natürlich?
-Gib NUR JSON: {"used":true,"meaning_ok":true,"grammar_ok":true,"natural":true,"corrected":"korrigierter Satz oder leer","feedback_ar":"ein kurzer Satz auf Arabisch",${D.CORR_SCHEMA}}`,{temp:.2});
+  const r=await D.ask(LANG.P.checkUse({D,target,txt}),{temp:.2});
   const ok=!!(r.used&&r.meaning_ok);const g=!ok?1:(r.grammar_ok&&r.natural)?3:2;
   const{card:fc,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''},{pron:true});for(const c of cs)D.addMistake(c);
   if(ok&&D.memUsage)D.memUsage(txt,cs); // a wrong meaning is no successful use
@@ -148,7 +143,7 @@ function useAfterMiss(x,next){
   const finish=()=>{const w=S.words.get(x.id);if(w&&w.mem)D.updateWord({...w,mem:{...w.mem,miss:0}});next()};
   const go=h('button',{class:'btn',type:'button',text:'تحقّقي من جملتي',onclick:async()=>{const txt=ta.value.trim();
     if(txt.split(/\s+/).length<3){toast('اكتبي جملة كاملة');return}
-    if(!stemRe(x.de).test(txt)){res.replaceChildren(h('div',{class:'verdict no'},h('p',{style:'margin:0',text:`لم أجد «${x.de.replace(/^(der|die|das|sich)\s+/i,'')}» في جملتكِ. استخدميها ثم حاولي مرة أخرى.`})));return}
+    if(!stemRe(x.de).test(txt)){res.replaceChildren(h('div',{class:'verdict no'},h('p',{style:'margin:0',text:`لم أجد «${x.de.replace(LANG.re.articleReflI,'')}» في جملتكِ. استخدميها ثم حاولي مرة أخرى.`})));return}
     go.disabled=true;go.textContent='…';ta.disabled=true;
     let r=null,why='';
     if(S.key){try{r=await checkUse(x.de,txt)}catch(e){why=D.failMsg(e)}}else why='أضيفي مفتاح Gemini في الإعدادات ليتحقّق المدرّب من القواعد والمعنى أيضاً.';
@@ -203,7 +198,7 @@ function renderQ(){
   }
   if(it.mode==='flash'){
     /* dictionary word: self-rating, hint ladder (her sentence → German meaning → Arabic), then confirmation */
-    const word=x.de.replace(/^(der|die|das)\s+/i,''),sent=(x.src&&x.src.ctx)||x.ex||'';
+    const word=x.de.replace(LANG.re.articleI,''),sent=(x.src&&x.src.ctx)||x.ex||'';
     const hints=[sent?{t:sent,s:1}:null,x.def?{t:x.def}:null,{t:x.nat||x.ar,ar:1}].filter(v=>v&&v.t);
     const re=new RegExp('('+word.slice(0,Math.max(4,word.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}*)','iu');
     const hintEl=v=>v.ar?h('div',{class:'fhint ar',text:v.t}):v.s?h('div',{class:'de fhint',lang:'de',dir:'ltr'},...String(v.t).split(re).map((p,i)=>i%2?h('mark',{class:'fmark',text:p}):p)):de('div',v.t,'fhint');
@@ -223,8 +218,8 @@ function renderQ(){
     if(it.mode==='recall')card.append(h('div',{class:'front',text:x.ar}),h('p',{class:'why',text:'اكتبيها بالألمانية (مع der/die/das للأسماء)، أو قوليها.'}));
     else card.append(h('div',{class:'kind',text:CATS[x.cat]||''}),de('div',x.wrong,'front'),h('p',{class:'why',text:'كيف تصبح صحيحة؟'}));
     const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الإجابة'});
-    const check=()=>{const a=norm(inp.value),t=norm(label(it)),t2=t.replace(/^(der|die|das) /,'');const ok=a===t||(it.k==='w'&&a===t2&&!/^(der|die|das) /.test(t))||(it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t2);inp.disabled=true;
-      const art=it.k==='w'&&a.replace(/^(der|die|das) /,'')===t2&&a!==t&&/^(der|die|das) /.test(t);
+    const check=()=>{const a=norm(inp.value),t=norm(label(it)),t2=t.replace(LANG.re.articleSp,'');const ok=a===t||(it.k==='w'&&a===t2&&!LANG.re.articleSp.test(t))||(it.k==='w'&&a.replace(LANG.re.articleSp,'')===t2&&a!==t2);inp.disabled=true;
+      const art=it.k==='w'&&a.replace(LANG.re.articleSp,'')===t2&&a!==t&&LANG.re.articleSp.test(t);
       done(ok,ok?timedGrade():(art?2:1),art&&!ok?h('p',{class:'why',text:'الكلمة صحيحة لكن الأداة (der/die/das) خاطئة.'}):null,{fix:then=>D.fixTyped(fb.lastElementChild,v=>norm(v)===norm(label(it)),then)})};
     const form=h('form',{class:'answer',onsubmit:e=>{e.preventDefault();if(inp.value.trim())check()}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'}));
     card.append(form);setTimeout(()=>inp.focus(),50);
@@ -233,7 +228,7 @@ function renderQ(){
     const full=String(it.cloze.sentence_de).replace(/_{2,}/,it.cloze.answer);const czAr=h('p',{class:'why',text:D.trFix?D.trFix(full,it.cloze.ar||''):(it.cloze.ar||'')});
     card.append(de('div',it.cloze.sentence_de,'gap'),czAr,it.cloze.ar&&D.transBtn?D.transBtn(()=>({de:full,ar:czAr.textContent}),nu=>{czAr.textContent=nu}):null,h('p',{class:'why',text:'الكلمة المطلوبة: '+(x.ar||'')}));
     const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',autocomplete:'off',autocorrect:'off',spellcheck:'false','aria-label':'الكلمة الناقصة'});
-    card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}),{fix:then=>D.fixTyped(fb.lastElementChild,v=>norm(v)===norm(it.cloze.answer)||norm(v)===norm(String(it.cloze.answer).replace(/^(der|die|das) /i,'')),then)})}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
+    card.append(h('form',{class:'answer',onsubmit:e=>{e.preventDefault();const a=norm(inp.value);if(!a)return;inp.disabled=true;const ok=a===norm(it.cloze.answer)||a===norm(String(it.cloze.answer).replace(LANG.re.articleSpI,''));const near=!ok&&stemRe(x.de).test(inp.value);done(ok,ok?timedGrade():near?2:1,h('p',{class:'why',text:'الجملة كاملة: '+it.cloze.sentence_de.replace('___',it.cloze.answer)}),{fix:then=>D.fixTyped(fb.lastElementChild,v=>norm(v)===norm(it.cloze.answer)||norm(v)===norm(String(it.cloze.answer).replace(LANG.re.articleSpI,'')),then)})}},inp,h('button',{class:'btn',type:'submit',text:'تحقّقي'})));
     setTimeout(()=>inp.focus(),50);
   }
   if(it.mode==='use'){

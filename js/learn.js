@@ -9,7 +9,7 @@ const D=window.DT,{$,h,de,store,norm,toast,LEVELS,S}=D;
 const LKEY='dt_lessons_v1';
 const lessons=()=>store.get(LKEY,[]);
 const saveLessons=a=>{store.set(LKEY,a.slice(-60));D.emit()};
-const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('dt',1);r.onupgradeneeded=()=>r.result.createObjectStore('sources');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open(D.SK('dt'),1);r.onupgradeneeded=()=>r.result.createObjectStore('sources');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('sources',mode);const st=t.objectStore('sources');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
   return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
 
@@ -27,20 +27,18 @@ async function interact(input,tools){ // newer Interactions API, used as a fallb
   const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:res.status===429?'rate_limited':'http',message:j.error&&j.error.message};
   const t=outText(j);if(!t)throw{code:'empty'};return JSON.parse(t.slice(t.search(/[\[{]/),Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1));
 }
-const EXTRACT=(what,seg)=>`${what}${seg?` Nutze nur diesen Abschnitt: ${seg}.`:''}
-Gib NUR JSON: {"title":"Titel","lang":"Sprachcode des Inhalts, z. B. de, en, ar","text":"der Hauptinhalt wörtlich in der Originalsprache (ohne Menüs, Werbung, Kommentare), höchstens 1500 Wörter; bei längerem Inhalt die ersten 1500 Wörter des Abschnitts","more":true}
-"more" = true, wenn es nach diesem Ausschnitt noch weiteren Inhalt gibt. "ok" = false (und text leer), wenn du den Inhalt nicht abrufen konntest – schreibe dann keine Fehlermeldung in text.`;
+const EXTRACT=(what,seg)=>LANG.P.extract({what,seg});
 /* Gemini sometimes cannot open a page (blocked for bots, paywall, script-only) and answers with a short note
    such as „Es konnte kein Zugriff … erfolgen" instead of the content: that is a failure, not the article */
-const FAIL_RE=/(kein(en)?\s+Zugriff|nicht\s+(zu)?gegriffen|nicht\s+(ab)?(ge)?rufen|konnte\s+(den\s+Inhalt\s+)?nicht|nicht\s+(verfügbar|zugänglich|möglich)|cannot\s+access|could\s+not\s+(access|retrieve|load)|unable\s+to\s+(access|retrieve)|access\s+denied)/i;
+const FAIL_RE=LANG.FAIL_RE;
 const failedExtract=x=>{if(!x||x.ok===false||!x.text)return true;const n=String(x.text).split(/\s+/).length;return n<15||(n<80&&FAIL_RE.test(x.text))};
 async function fromYouTube(url,seg){
-  const prompt=EXTRACT('Schau dir dieses YouTube-Video an und transkribiere, was gesprochen wird.',seg);
+  const prompt=EXTRACT(LANG.P.extractVideo,seg);
   try{return await D.ask(prompt,{parts:[{fileData:{fileUri:url,mimeType:'video/*'}}],temp:.1})}
   catch(e){if(e&&e.code==='rate_limited')throw e;return interact([{type:'text',text:prompt},{type:'video',uri:url}])}
 }
 async function fromUrl(url,seg){
-  const prompt=EXTRACT(`Lies den Inhalt dieser Webseite oder dieses Dokuments: ${url}`,seg);
+  const prompt=EXTRACT(LANG.P.extractUrl({url}),seg);
   try{return await D.ask(prompt,{tools:[{urlContext:{}}],temp:.1})}
   catch(e){if(e&&e.code==='rate_limited')throw e;return interact([{type:'text',text:prompt}],[{type:'url_context'}])}
 }
@@ -82,15 +80,7 @@ function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[]
 /* ---------------- lesson generation ---------------- */
 async function makeLesson(src,shared=false){
   const lvl=D.P().level||'A2';const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
-  const r=await D.ask(`Du bist eine erfahrene Deutschlehrerin. ${D.personaFor(shared)} Verwandle den folgenden Inhalt in eine Lektion für Niveau ${lvl} (${LEVELS[lvl][1]}).${src.lang&&src.lang!=='de'?` Der Inhalt ist auf "${src.lang}". Der angepasste Text muss auf Deutsch sein, inhaltlich treu.`:''}
-Quelle: ${src.type}${src.title?' – '+src.title:''}
-Inhalt:
-"""${String(src.text).slice(0,12000)}"""
-Regeln: Bleib inhaltlich treu, erfinde nichts dazu. Die Lernerin sieht NUR adapted_text_de, nicht die Quelle: Jede Verständnisfrage (questions) muss allein mit adapted_text_de beantwortbar sein, und alles, was eine Frage oder ein Beispielsatz voraussetzt, muss in adapted_text_de stehen. Was nur in der Quelle steht, kommt in keine Frage. Wähle Wortschatz, der im Inhalt wichtig UND für ihr Niveau und ihre Ziele nützlich ist. Beispielsätze möglichst aus dem Text.${D.textRules(lvl,{plan:false})}
-Gib NUR JSON:
-{"title_de":"","title_ar":"","summary_ar":"3 Sätze","source_level":"A1|A2|B1|B2|C1|C2","adapted_text_de":"Text auf Niveau ${lvl}, 150–350 Wörter, Absätze mit \\n","vocab":[{"de":"Nomen mit Artikel / Verb im Infinitiv","ar":"","example_de":""}],"expressions":[{"de":"feste Wendung, Redemittel oder Kollokation aus adapted_text_de (nicht ein einzelnes Wort)","ar":"","example_de":"Satz aus adapted_text_de"}],"grammar":[{"point_de":"aus der Liste","ar":"wie es im Text vorkommt","example_de":"Satz aus adapted_text_de"}],"questions":[{"type":"mc","q_de":"Frage auf Deutsch, nur zu adapted_text_de","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}],"exercises":[{"type":"gap","q_ar":"","prompt_de":"Satz mit ___","answer_de":"","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""},{"type":"mc","q_ar":"","prompt_de":"","hint_ar":"","sentence_ar":"","options":["","",""],"answer":0,"explain_ar":""}],"discussion_de":["offene Frage zum Inhalt"],"roleplay_de":"kurze Beschreibung einer Gesprächssituation zum Inhalt, in der du (Trainer) eine Rolle spielst","writing":{"situation_ar":"","situation_de":"","points_de":["",""]}}
-Mengen: vocab 12 (nur einzelne Wörter), expressions 6, grammar 2, questions 6 (4 mc, 2 tf), exercises 6 (Wortschatzübungen: Jede Übung prüft ein Wort oder eine Wendung aus vocab oder expressions dieser Lektion – die Lösung ist dieses Wort, höchstens passend gebeugt. Keine Grammatikübungen (keine Aufgaben wie „bilde Partizip II/Passiv/Konjunktiv“), keine grammatischen Fachbegriffe in q_ar; q_ar ist eine einfache Anweisung in fehlerfreiem Arabisch, z. B. „أكملي بالكلمة المناسبة“ oder die arabische Bedeutung des gesuchten Wortes. Eindeutige Lösungen. Sätze aus dem Inhalt der Lektion, natürlich und sinnvoll), discussion 4. Verständnisfragen und Antwortoptionen auf Deutsch, in einfacher Sprache auf Niveau ${lvl}; nur explain_ar auf Arabisch. ${D.GAP_RULE||''} ${D.HINT_RULE||''}
-Grammatik-Liste: ${gram}`,{temp:.4,neutral:shared,deep:true});
+  const r=await D.ask(LANG.P.contentLesson({D,shared,lvl,src,gram}),{temp:.4,neutral:shared,deep:true});
   if(shared&&Array.isArray(r.exercises)&&D.checkExercises)try{r.exercises=(await D.checkExercises(r.exercises,{level:lvl,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}
   return r;
 }
@@ -182,7 +172,7 @@ async function fromFile(f){
     if(/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|aac|flac|opus)$/i.test(f.name)){
       const seg=h('input',{type:'text',dir:'ltr',placeholder:'اختياري: 00:00–05:00','aria-label':'الدقائق'});
       box.replaceChildren(h('p',{text:`«${f.name}» (${(f.size/1e6).toFixed(1)} MB). للحلقات الطويلة اختاري جزءاً من 3–8 دقائق.`}),h('label',{class:'f',style:'max-width:260px'},'الدقائق',seg),
-        h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:async()=>{busy('أستمع إلى الحلقة وأفرّغها… (قد يستغرق دقيقة)');try{const x=await fromMediaFile(f,seg.value.trim(),'Höre dir diese Audiodatei an und transkribiere, was gesprochen wird.');await fromText({type:'audio',title:x.title||f.name,text:x.text,lang:x.lang,seg:seg.value.trim()})}catch(e){fail(e)}}})));
+        h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حوّليه إلى درس',onclick:async()=>{busy('أستمع إلى الحلقة وأفرّغها… (قد يستغرق دقيقة)');try{const x=await fromMediaFile(f,seg.value.trim(),LANG.P.extractAudio);await fromText({type:'audio',title:x.title||f.name,text:x.text,lang:x.lang,seg:seg.value.trim()})}catch(e){fail(e)}}})));
       return;
     }
     const text=await f.text();await fromText({type:'text',title:f.name,text});
@@ -268,7 +258,7 @@ async function readerSave(r){
 }
 async function readerMore(meta,text){
   if(!S.key){D.needKey();return}busy('أقرأ الجزء التالي…');
-  try{const x=await fromUrl(meta.url,`ab der Stelle direkt nach: „${text.split(/\s+/).slice(-12).join(' ')}“`);if(!x||!x.text)throw{code:'empty'};
+  try{const x=await fromUrl(meta.url,LANG.P.readerMore({text}));if(!x||!x.text)throw{code:'empty'};
     const t2=text+'\n\n'+x.text;const m2={...meta,more:!!x.more,words:t2.split(/\s+/).length};
     await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
 }
@@ -405,7 +395,7 @@ function renderLesson(l,keep){
 }
 function talk(l,mode){
   const L=l.lesson;const id='lesson_'+l.id;
-  D.TOPICS[id]=[('درس: '+(L.title_ar||l.title)).slice(0,60),`Gespräch über diesen Inhalt (${L.title_de}): ${(L.summary_ar||'')} Inhalt kurz: ${String(L.adapted_text_de||'').slice(0,700)}. ${L.roleplay_de||''} Stelle Fragen zum Inhalt, frage nach ihrer Meinung und ihren Erfahrungen dazu. Diskussionsfragen: ${(L.discussion_de||[]).join(' | ')}`];
+  D.TOPICS[id]=[('درس: '+(L.title_ar||l.title)).slice(0,60),LANG.P.contentTalk({L})];
   const words=(L.vocab||[]).filter(v=>v.de).map(v=>v.de);for(const v of L.vocab||[])D.addWord(v);
   D.memSetTargets&&D.memSetTargets(D.shuffle(words).slice(0,4));mark(l,'talk');
   const sel=$(mode==='chat'?'#topic':'#l-topic');if(!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));sel.value=id;

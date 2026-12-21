@@ -88,7 +88,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
 }
 const cardDone=(area,k)=>{const d=area.querySelector(`details.lsec[data-k=${k}]`);if(d)d.dispatchEvent(new CustomEvent('card-done',{bubbles:true}))};
 function talk(L,id,mode){
-  D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),`${L.talk.role_de} Wortschatz und Redemittel aus der Lektion: ${(L.chunks||[]).map(x=>x.de).join(' | ')}. Grammatik der Lektion: ${L.grammar}. ${L.talk.focus_de||''}`];
+  D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})];
   const sel=document.querySelector(mode==='chat'?'#topic':'#l-topic');
   if(sel&&!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));if(sel)sel.value=id;
   if(mode==='chat'){D.show('chat');D.startChat&&D.startChat()}else{D.show('live');D.liveStart&&D.liveStart()}

@@ -46,7 +46,7 @@ D.fixTyped=(after,accept,then,{prompt='اكتبي الإجابة الصحيحة 
   return form;
 };
 /* a typed answer matches the right one when they are equal apart from case, punctuation and spaces */
-D.sameAnswer=(a,b)=>{const x=norm(a),ys=String(b||'').split('/').map(s=>norm(s)).filter(Boolean);return ys.some(y=>y===x||y.replace(/^(der|die|das) /,'')===x&&!/^(der|die|das) /.test(y))};
+D.sameAnswer=(a,b)=>{const x=norm(a),ys=String(b||'').split('/').map(s=>norm(s)).filter(Boolean);return ys.some(y=>y===x||y.replace(LANG.re.articleSp,'')===x&&!LANG.re.articleSp.test(y))};
 
 /* ---------- unit session: after a step of the path, the next one starts by itself ---------- */
 let bar=null,barT=0;

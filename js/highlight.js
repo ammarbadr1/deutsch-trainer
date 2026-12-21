@@ -6,25 +6,14 @@
 'use strict';
 const D=window.DT,{store,S}=D;
 const FKEY='dt_wforms_v1';
-const ART=/^(der|die|das|ein|eine|einen)\s+/i;
-const SEP=['zurück','heraus','herein','hinaus','weiter','fest','los','nach','vor','weg','mit','auf','aus','ein','ab','an','zu','um','her','hin','dar','bei'];
+const ART=LANG.ART;
 const WORD=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const clean=de=>String(de||'').replace(/\(.*?\)/g,'').replace(/[„“"«»!?.,;:]/g,' ').replace(/\s+/g,' ').trim();
 
 let single=new Map(),phraseRe=null,phraseId=new Map(),sig='',known=new Set(),fresh=new Set();
 
-function heur(lemma,noun){
-  const l=lemma.toLowerCase(),f=new Set([l]);
-  if(noun){for(const s of['s','es','e','en','n','er','ern','nen','innen'])f.add(l+s)}
-  else if(/(en|eln|ern)$/.test(l)&&l.length>3){
-    const st=l.endsWith('en')?l.slice(0,-2):l.slice(0,-1);
-    for(const s of['e','st','t','en','et','est','te','test','ten','tet','end'])f.add(st+s);f.add('ge'+st+'t');
-    const p=SEP.find(p=>l.startsWith(p)&&l.length-p.length>3);
-    if(p){const r=l.slice(p.length),rs=r.endsWith('en')?r.slice(0,-2):r.slice(0,-1);for(const s of['e','st','t','en','et','te','ten'])f.add(rs+s);f.add(p+'ge'+rs+'t');f.add(p+'zu'+r)}
-  }else for(const s of['e','er','es','en','em','ere','eren','ste','sten','ster'])f.add(l+s);
-  return f;
-}
+const heur=(lemma,noun)=>LANG.heur(lemma,noun);
 function build(){
   const cache=store.get(FKEY,{});single=new Map();phraseId=new Map();const phr=[];
   for(const w of S.words.values()){

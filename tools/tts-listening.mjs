@@ -77,7 +77,7 @@ function style(level,x){
 
 /* ---------- read the course ---------- */
 function loadCourse(lv){
-  const f=path.join(root,'js',`course-${lv}.js`);if(!fs.existsSync(f))return[];
+  const f=path.join(root,'pack',`course-${lv}.js`);if(!fs.existsSync(f))return[];
   const w={DT:{}};vm.runInNewContext(fs.readFileSync(f,'utf8'),{window:w});
   return[...((w.DT.COURSE_START||{})[lv.toUpperCase()]||[]),...(w.DT.COURSE[lv.toUpperCase()]||[])].filter(L=>L.listen&&(L.listen.lines||[]).length);
 }
@@ -89,9 +89,9 @@ for(const lv of LEVELS)for(const L of loadCourse(lv)){
   it.key=hash(JSON.stringify([MODEL,it.style,it.voices,it.lines]));
   items.push(it);
 }
-/* the practice bank (js/bank-<lv>.js): skills listening (sb-*) and competency clips (cp-*), same file naming */
+/* the practice bank (pack/bank-<lv>.js): skills listening (sb-*) and competency clips (cp-*), same file naming */
 function loadBank(lv){
-  const f=path.join(root,'js',`bank-${lv}.js`);if(!fs.existsSync(f))return[];
+  const f=path.join(root,'pack',`bank-${lv}.js`);if(!fs.existsSync(f))return[];
   const w={DT:{}};vm.runInNewContext(fs.readFileSync(f,'utf8'),{window:w});const B=(w.DT.BANK||{})[lv.toUpperCase()]||{};
   return[...(B.listen||[]).map(x=>({x,unit:'Übung (Fertigkeiten)'})),...(B.comp||[]).map(x=>({x:{...x,comp:true,kind:new Set(x.lines.map(l=>l.speaker)).size>1?'dialog':'announce',title_ar:'اختبار الكفاءة: استماع'},unit:'Kompetenztest'}))]
     .filter(({x})=>(x.lines||[]).length);
@@ -108,7 +108,7 @@ const selected=items.filter(it=>onlyLv.includes(it.level.toLowerCase())&&(!onlyI
 /* ---------- transcript list (for review, and for pasting into AI Studio by hand) ---------- */
 function writeTranscripts(){
   const md=['# Listening transcripts','',
-    'Generated from `js/course-*.js` and `js/bank-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.','',
+    'Generated from `pack/course-*.js` and `pack/bank-*.js` by `tools/tts-listening.mjs --transcripts`. Do not edit here: change the course file and regenerate.','',
     `Model: \`${MODEL}\`. To make one clip by hand in Google AI Studio → Generate speech: choose multi-speaker for a dialog (single-speaker for an announcement), set the speaker names and voices as listed, paste the style line into the style instructions and the lines below it as the text.`,''];
   for(const lv of LEVELS){
     const xs=items.filter(it=>it.level===lv.toUpperCase());if(!xs.length)continue;
