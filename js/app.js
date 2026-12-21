@@ -137,7 +137,7 @@ const goalMin=()=>+D.P().goalMin||10;D.goalMin=goalMin;
 D.todaySlot=card=>{const a=$('#t-learn')||$('#t-next');a.insertAdjacentElement('afterend',card);return true};
 function renderToday(){
   const d=S.days[today()]||{},goal=goalMin(),mins=d.mins||0;
-  /* greeting and streak: one small line at the bottom of the page (Ammar, 2026-12-21) */
+  /* greeting and streak: one small line, the first of the page (Ammar, 2026-12-21: first at the bottom, then «ارفعه إلى أول سطر») */
   const st=D.streak();$('#t-hello').replaceChildren(h('span',{text:D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!'}),st?h('span',{class:'t-streak',text:st===1?'أول يوم تدريب':st===2?'يومان متتاليان':`${st} ${st<=10?'أيام متتالية':'يوماً متتالياً'}`}):null);
   renderNext();
   if(!(D.todayCard&&D.todayCard()))nameFixCard();
