@@ -125,7 +125,7 @@ function home(){
       h('p',{class:'hint',text:'الفيديو يجب أن يكون عاماً. المواقع التي تحتاج اشتراكاً لا يمكن قراءتها: الصقي نصها بدلاً من ذلك.'})),
     rs.length?h('div',{},h('h2',{class:'h2',text:'نصوصي المقروءة'}),h('div',{class:'weak reads'},rs.map(r=>h('div',{class:'wk'},de('b',r.title),
       h('p',{class:'why',style:'margin:4px 0',text:`${new Date(r.created).toLocaleDateString(D.locale?D.locale():'ar')} · ${r.words} كلمة`}),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اقرئي',onclick:()=>D.readerOpen(r.id)}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);home()}})))))):null,
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:r.yt?'شاهدي':'اقرئي',onclick:()=>D.readerOpen(r.id)}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);home()}})))))):null,
     D.shared&&D.shared.enabled()?h('div',{class:'task-card community-entry'},h('h3',{text:'مكتبة المجتمع'}),h('p',{style:'margin:0',text:'دروس جاهزة ولّدها مستخدمون آخرون من فيديوهات ومقالات عامة، ودروس قواعد وشروح: تفتح فوراً دون انتظار.'}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تصفّحي مكتبة المجتمع',onclick:community}))):null,
     h('h2',{class:'h2',text:'دروسي من المحتوى'}),libraryList());
   fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)fromFile(f);fileIn.value=''});
@@ -243,12 +243,12 @@ function ytHome(){
       inp,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي الفيديو',onclick:go}))),
     lib,
     mine.length?h('div',{},h('h2',{class:'h2',text:'فيديوهاتي'}),h('div',{class:'weak reads'},mine.map(r=>h('div',{class:'wk'},de('b',r.title),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{r.ytHome=true;renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);ytHome()}})))))):null);
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'شاهدي',onclick:()=>{r.ytHome=true;renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);ytHome()}})))))):null);
   fetch('yt/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{if(!list.length||view!=='yt')return;
     const lv=D.P().level;list=list.slice().sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
     lib.replaceChildren(h('h2',{class:'h2',text:'فيديوهات جاهزة'}),h('div',{class:'weak reads'},list.map(v=>h('div',{class:'wk'},de('b',v.title),
       h('p',{class:'why',style:'margin:4px 0',text:[v.level,v.min?v.min+' د':'' ,v.about_ar||''].filter(Boolean).join(' · ')}),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>ytStart(v.id,v.title,true)}))))));D.applyGender&&D.applyGender()});
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'شاهدي',onclick:()=>ytStart(v.id,v.title,true)}))))));D.applyGender&&D.applyGender()});
   a.scrollIntoView({block:'start'});
 }
 D.ytHome=()=>{D.show('learn');ytHome()};
