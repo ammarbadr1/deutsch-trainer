@@ -130,9 +130,18 @@ function home(){
     h('h2',{class:'h2',text:'دروسي من المحتوى'}),libraryList());
   fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)fromFile(f);fileIn.value=''});
 }
+/* the kind of source as an icon at the top of each lesson card (label kept for screen readers and on hover) */
+const TYPE_SVG={youtube:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
+  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  pdf:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-7a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H22z"/>',
+  audio:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  text:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>'};
+TYPE_SVG.epub=TYPE_SVG.pdf;
+function typeIcon(t){const lab=TYPE_AR[t]||t||'';const s=h('span',{class:'wk-ic',role:'img','aria-label':lab,title:lab});
+  s.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_SVG[t]||TYPE_SVG.text}</svg>`;return s}
 function libraryList(){
   const ls=lessons().slice().reverse();if(!ls.length)return h('div',{class:'empty',text:'لا دروس بعد. جرّبي فيديو تحبّينه أو مقالة عن موضوع يهمّكِ.'});
-  return h('div',{class:'weak'},ls.map(l=>{const done=Object.keys(l.done||{}).length,tot=6;return h('div',{class:'wk'},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('b',{text:l.lesson.title_ar||l.lesson.title_de||l.title}),h('span',{class:'badge',text:TYPE_AR[l.type]||l.type})),
+  return h('div',{class:'weak'},ls.map(l=>{const done=Object.keys(l.done||{}).length,tot=6;return h('div',{class:'wk'},h('div',{class:'wk-top'},typeIcon(l.type),h('b',{text:l.lesson.title_ar||l.lesson.title_de||l.title})),
     h('p',{class:'why',style:'margin:4px 0'},de('span',l.lesson.title_de||''),` · ${l.level}${l.partCount>1?` · الجزء ${l.part+1} من ${l.partCount}`:''}`),
     h('div',{class:'bar',style:'height:8px'},h('i',{style:`width:${Math.round(done/tot*100)}%`})),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{cur=l;renderLesson(l)}}),
