@@ -357,7 +357,8 @@ async function open(){
   box.replaceChildren(
     h('div',{class:'grid2'},h('label',{class:'f'},'النموذج',modelSel),h('label',{class:'f'},'المستوى',lvSel)),
     h('label',{class:'f'},'انتظار بين الطلبات (ثوانٍ)',delay),
-    h('p',{class:'hint',text:'كل تمرين استماع طلب واحد إلى Gemini، أما الأبجدية فطلب واحد لعشرات المقاطع معاً. مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
+    h('p',{class:'hint',text:'كل تمرين استماع طلب واحد إلى Gemini، أما الأبجدية فطلب واحد لعشرات المقاطع معاً.'}),
+    h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
     h('div',{class:'acts'},runBtn,redoBtn,stopBtn,allBtn),status,rawBox,list,
     h('h3',{text:'الرفع إلى الموقع',style:'margin:16px 0 4px'}),
     h('p',{class:'hint',text:'يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.'}),
