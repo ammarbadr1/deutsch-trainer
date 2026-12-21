@@ -147,7 +147,9 @@ function renderToday(){
   // tip
   const tip=$('#t-tip');tip.replaceChildren();
   const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
-  if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
+  const inSess=!!$('#t-next .nx.sess'); // the session card already offers the review
+  if(due>0&&inSess){}
+  else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
   else if(mins<goal&&S.key){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
   else if(mins>=goal){const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
   tip.hidden=!tip.childNodes.length;
@@ -183,7 +185,14 @@ function renderNext(){
   const n=D.pathNext&&D.pathNext(),d=S.days[today()]||{},mins=Math.floor(d.mins||0),goal=goalMin();
   const card=(small,title,sub,cta,fn,extra)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),h('span',{text:sub}),h('div',{class:'nx-go'},h('em',{text:cta}),extra||null));
   const goalBar=()=>h('div',{class:'nx-goal'},h('small',{text:mins>=goal?`حقّقتِ هدف اليوم: ${D.n(mins,'daqiqa')}`:`هدف اليوم: ${mins} من ${D.n(goal,'daqiqa')}`}),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,mins/goal*100)}%`})));
-  box.replaceChildren(
+  /* «جلسة اليوم» (Ammar, 2026-12-21): when cards are due and a path step waits, one button runs both, then a summary */
+  const sp=D.sessionPlan?D.sessionPlan():null;
+  if(sp&&!sp.finished&&sp.steps.length>1){
+    const list=h('ol',{class:'sess-steps'},sp.steps.map(x=>h('li',{class:x.done?'ok':''},h('i',{'aria-hidden':'true',text:x.done?'✓':''}),h('span',{text:x.t}))),h('li',{},h('i',{'aria-hidden':'true'}),h('span',{text:'ملخّص قصير'})));
+    const b=h('button',{type:'button',class:'nx sess',onclick:()=>D.sessionStart()},h('small',{text:`جلسة اليوم · نحو ${D.n(Math.max(1,sp.mins),'daqiqa')}`}),h('b',{text:sp.started?'تابعي جلسة اليوم':'ابدئي جلسة اليوم'}),list,h('div',{class:'nx-go'},h('em',{text:sp.started?'تابعي':'ابدئي'}),goalBar()));
+    box.replaceChildren(b,n?h('button',{type:'button',class:'linkbtn sess-alt',text:'أو ابدئي درس المسار وحده ←',onclick:n.go}):null);
+  }else box.replaceChildren(
+    D.sessionDoneCard&&D.sessionDoneCard(),
     n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,n.prev?`أكملتِ قبلها: ${n.prev}.`:'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go,goalBar())
      :!(D.pathStarted&&D.pathStarted())?card('مساري','ابدئي مساركِ التعليمي','8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي',()=>show('path'),goalBar())
      :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path'),goalBar()));

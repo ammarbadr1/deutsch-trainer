@@ -980,3 +980,13 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #v-today .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:22px 0 4px;font-size:16px;font-weight:600;color:var(--mut)}
 .t-streak{background:var(--gold);color:var(--gink);border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700}
 #t-learn .nx{background:var(--bg);color:var(--ink)}
+/* «جلسة اليوم» */
+.nx.sess{gap:8px}
+.sess-steps{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:4px}
+.sess-steps li{display:flex;align-items:center;gap:8px;font-size:15px;opacity:.9}
+.sess-steps i{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none;opacity:.7}
+.sess-steps li.ok{opacity:.6;text-decoration:line-through}
+.sess-steps li.ok i{background:var(--gold);border-color:var(--gold);color:var(--gink);opacity:1}
+.sess-alt{display:block;margin:6px 4px 0;font-size:14px}
+.sess-done{border:2px solid var(--ok);margin-top:10px}
+#t-next .nx{background:var(--ink);color:var(--bg)}
