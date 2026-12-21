@@ -645,6 +645,15 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-how li{margin:2px 0}
 .ytb-add textarea{width:100%;box-sizing:border-box}
 .ytb-mode{margin:4px 0}
+.ytb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
+.ytb-head h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ytb-more{position:relative}
+.ytb-more summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.ytb-more summary::-webkit-details-marker{display:none}
+.ytb-menu{position:absolute;inset-inline-end:0;top:50px;z-index:20;min-width:200px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 8px 24px rgb(0 0 0 / .18)}
+.ytb-menu a,.ytb-menu button{display:block;width:100%;text-align:start;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.ytb-menu a:hover,.ytb-menu button:hover{background:var(--card)}
+.ytb-menu [hidden]{display:none}
 .ytb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 .ytbook .hint{margin:2px 0 6px}
 .ytb-text .yts{padding:4px 6px;border-radius:8px;line-height:1.7;font-size:19px}

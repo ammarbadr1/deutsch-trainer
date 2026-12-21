@@ -104,7 +104,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const vid=meta.yt,url='https://www.youtube.com/watch?v='+vid;
   let player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
-  const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title||'YouTube'});
+  const title=h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:0',text:meta.title||'YouTube'});
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const ctl=h('div',{class:'readbar ytb-ctl',role:'group',hidden:true});
   const txt=h('div',{class:'ytb-text text de',lang:'de',dir:'ltr'});
@@ -133,11 +133,11 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
   const addBox=h('div',{class:'task-card ytb-add',hidden:true});
-  const change=h('button',{class:'mini',type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
+  const change=h('button',{type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
   /* the app's owner adds a video to «فيديوهات جاهزة» (needs the GitHub token of «استوديو الأصوات»; shown with it or in ?dev) */
   const canLib=()=>!!(D.ghCommit&&(D.ghToken()||document.body.classList.contains('dev')));
   const libBox=h('div',{class:'task-card ytb-lib',hidden:true});
-  const libBtn=h('button',{class:'mini',type:'button',text:'أضيفي إلى المكتبة',hidden:true,onclick:()=>{libBox.hidden?libForm():libBox.hidden=true}});
+  const libBtn=h('button',{type:'button',text:'أضيفي إلى المكتبة',hidden:true,onclick:()=>{libBox.hidden?libForm():libBox.hidden=true}});
   function libForm(){
     const ti=h('input',{type:'text',dir:'auto',value:meta.title&&meta.title!=='YouTube'?meta.title:'','aria-label':'عنوان الفيديو'});
     const lv=h('select',{'aria-label':'المستوى'},D.LV.map(l=>h('option',{value:l,text:l})));lv.value=D.P().level||'A2';
@@ -160,10 +160,14 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
       h('div',{class:'acts'},go,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{libBox.hidden=true}})),st);
     libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
+  /* the rarely needed actions wait behind «⋯» (Ammar, 2026-12-21) */
+  const more=h('details',{class:'ytb-more'},h('summary',{'aria-label':'خيارات أخرى',title:'خيارات أخرى',text:'⋯'}),
+    h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
+      h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
+      toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn));
+  document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
-    h('div',{class:'reader ytbook'},title,
-      h('div',{class:'acts'},h('a',{class:'btn ghost',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
-        toLesson?h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn),
+    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),
       libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,hint,drum,status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
