@@ -436,7 +436,10 @@ const clipRate=v=>{if(clip)clip.playbackRate=v};
 /* the speaker icon used for every «listen» button (Ammar, 2026-12-21): the icon replaces the word, the label stays for screen readers */
 const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const spkIcon=()=>{const t=document.createElement('template');t.innerHTML=SPK;return t.content.firstChild};
-const sayBtn=(text,label='استمعي')=>h('button',{class:'mini sayico',type:'button','aria-label':label,title:label,onclick:()=>speak(text)},spkIcon());
+/* clip ({id,lines}): its recording when there is one, else the device voice */
+const sayBtn=(text,label='استمعي',clip)=>h('button',{class:'mini sayico',type:'button','aria-label':label,title:label,onclick:async()=>{
+  if(clip){try{const u=await window.DT.courseAudio(clip.id,clip.lines);if(u&&await playClip(u))return}catch{}}
+  speak(text)}},spkIcon());
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

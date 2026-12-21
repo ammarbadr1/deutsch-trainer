@@ -42,8 +42,12 @@ function style(level,x){
   return `${base} It is a recorded message or announcement by "${x.lines[0].speaker}" (for example a voicemail, a loudspeaker announcement or a radio item): speak it as a real one would sound, with numbers, times and names pronounced very clearly.`;
 }
 const label=s=>s.normalize('NFKD').replace(/[^A-Za-z0-9]/g,'')||'Speaker';
-function request(it){
+function request(it,old){
+  if(it.body)return it.body(old);
   const speakers=Object.keys(it.voices);
+  if(newTts(it.model)&&!old&&speakers.length<=2){const two=speakers.length===2,voice=v=>({prebuiltVoiceConfig:{voiceName:v}});
+    return{contents:[{parts:it.lines.map(l=>({text:l.de,speechMetadata:{...(two?{speaker:label(l.speaker)}:{}),style:it.style}}))}],
+      generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:'de-DE',...(two?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:speakers.map(s=>({speaker:label(s),voiceConfig:voice(it.voices[s])}))}}:{voiceConfig:voice(it.voices[speakers[0]])})}}}}
   if(speakers.length===1)return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${it.style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${it.lines.map(l=>l.de).join('\n')}`}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:it.voices[speakers[0]]}}}}};
   if(speakers.length>2)throw new Error(`${it.id}: ${speakers.length} speakers; Gemini multi-speaker TTS supports 2`);
@@ -54,12 +58,12 @@ function request(it){
 const newTts=m=>{const v=((m||'').match(/gemini-(\d+(?:\.\d+)?)/)||[])[1];return+v>=3.8};
 function abcRequest(model,style,pieces,old){
   const cfg={responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}};
-  if(newTts(model)&&!old)return{contents:[{parts:[{text:pieces.map(p=>p+'.').join(' <long pause> '),speechMetadata:{style}}]}],generationConfig:{...cfg,speechConfig:{...cfg.speechConfig,languageCode:'de-DE'}}};
-  return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${pieces.map(p=>p+'.').join('\n\n')}`}]}],generationConfig:cfg};
+  if(newTts(model)&&!old)return{contents:[{parts:[{text:pieces.map(p=>/[.!?]$/.test(p)?p:p+'.').join(' <long pause> '),speechMetadata:{style}}]}],generationConfig:{...cfg,speechConfig:{...cfg.speechConfig,languageCode:'de-DE'}}};
+  return{contents:[{parts:[{text:`[Voice direction – never read this part aloud: ${style}]\nRead ONLY the following text aloud, exactly as written, without adding anything:\n\n${pieces.map(p=>/[.!?]$/.test(p)?p:p+'.').join('\n\n')}`}]}],generationConfig:cfg};
 }
 async function items(model,abcModel=model){
   const out=[];
-  for(const lv of LEVELS)for(const L of[...((D.COURSE_START||{})[lv.toUpperCase()]||[]),...(D.COURSE[lv.toUpperCase()]||[])]){
+  for(const lv of LEVELS)for(const L of(D.COURSE[lv.toUpperCase()]||[])){
     const x=L.listen;if(!x||!(x.lines||[]).length)continue;
     const lines=x.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
     const level=lv.toUpperCase(),voices=await castVoices(lines);
@@ -67,6 +71,16 @@ async function items(model,abcModel=model){
     it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
     it.file=`audio/${lv}/${it.id}-listen.mp3`;
     out.push(it);
+  }
+  /* the start lessons («الضمائر»): text, listening, expressions and examples, all with the newest voices */
+  for(const lv of LEVELS)for(const L of((D.COURSE_START||{})[lv.toUpperCase()]||[])){
+    const c=D.lessonClips(L),level=lv.toUpperCase();
+    const add=async(id,lines0,more,file=`audio/${lv}/${id}.mp3`)=>{const lines=lines0.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
+      const it={id,lv:'start',level,text:textKey(lines0),lines,voices:await castVoices(lines),unit:L.title_ar,file,model:abcModel,...more};
+      it.key=await sha1(JSON.stringify([abcModel,it.style,it.voices,it.lines]));out.push(it)};
+    for(const[i,t]of c.text.entries())await add(t.id,t.lines,{kind:'dialog',title_ar:`نص الدرس، الجزء ${i+1}`,style:START_STYLE});
+    if(L.listen)await add(L.id,L.listen.lines,{kind:'dialog',title_ar:'الاستماع: '+L.listen.title_ar,style:START_STYLE},`audio/${lv}/${L.id}-listen.mp3`);
+    for(const p of c.phrases)await add(p.id,p.lines,{kind:'announce',group:'phrases',voices:{Beispiel:'Kore'},say:p.lines[0].de,title_ar:p.lines[0].de,unit:ABC_NAME.phrases,style:ABC_STYLE.phrases});
   }
   /* «الأبجدية»: letter names, sounds of letters read together and the exercise words, one voice for all */
   for(const x of(D.ABC_CLIPS||[])){
@@ -89,11 +103,13 @@ async function items(model,abcModel=model){
   return out;
 }
 
-const ABC_NAME={letters:'أسماء الحروف',sounds:'حروف تُقرأ معاً',words:'كلمات التمارين'};
+const ABC_NAME={letters:'أسماء الحروف',sounds:'حروف تُقرأ معاً',words:'كلمات التمارين',phrases:'تعابير الدرس وأمثلته'};
+const START_STYLE='friendly everyday conversation, natural and warm, clear and a little slow for beginners';
 const ABC_STYLE={
   letters:'Clear, calm standard German teacher. Slow and distinct: names of single letters, as when spelling a word. Same pitch, volume and falling tone for each one.',
   sounds:'Clear, calm standard German teacher. Slow and distinct: single German speech sounds and tiny syllables, never spelled out letter by letter. Same volume for each one.',
-  words:'Clear, calm standard German teacher reading a word list to beginners: slow and distinct, same volume and falling tone for each word.'};
+  words:'Clear, calm standard German teacher reading a word list to beginners: slow and distinct, same volume and falling tone for each word.',
+  phrases:'Clear, friendly standard German teacher reading single example sentences to beginners: a little slow, natural intonation, no long pause inside a sentence.'};
 const PER_REQUEST=30; /* pieces in one recording: more would save little and make a slip more likely */
 
 /* ---------- clips on this device ---------- */
@@ -130,18 +146,20 @@ function pcmOf(u,rate){
   return{pcm,rate};
 }
 async function tts(it,stopped,say){
+  let old=false;
   for(let attempt=1;;attempt++){
-    const r=await fetch(D.API+'models/'+encodeURIComponent(it.model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(it.body||request(it))});
+    const r=await fetch(D.API+'models/'+encodeURIComponent(it.model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request(it,old))});
     if(r.ok){const j=await r.json();const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=p.find(x=>x.inlineData);
       if(!a)throw new Error('لم يصل صوت في الردّ');
       const rate=+((a.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;
       return pcmOf(Uint8Array.from(atob(a.inlineData.data),c=>c.charCodeAt(0)),rate)}
-    const body=await r.text();let msg=body.slice(0,300);try{msg=JSON.parse(body).error.message||msg}catch{}
+    const body=await r.text();if(r.status===400&&newTts(it.model)&&!old&&!/API.?key/i.test(body)){old=true;continue} /* a field this model does not know: ask the older way once */
+    let msg=body.slice(0,300);try{msg=JSON.parse(body).error.message||msg}catch{}
     if(r.status===429&&/limit:\s*0\b|free_tier/i.test(body)&&/limit:\s*0\b/.test(body))throw{code:'quota_model',message:`مفتاحكِ المجاني لا يتيح النموذج ${it.model}. اختاري gemini-2.5-flash-preview-tts من «النموذج» وأعيدي المحاولة.`};
     if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. تابعي غداً، وما وُلّد محفوظ.'};
     const hint=+((body.match(/"retryDelay":\s*"(\d+)/)||[])[1]||0);
     if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,Math.max(hint+2,15*2**(attempt-1)));say(`الخادم يطلب الانتظار (${r.status})، أنتظر ${w} ثانية… السبب: ${msg.slice(0,120)}`);await sleep(w*1000);continue}
-    throw{code:r.status===429?'quota':'net',status:r.status,message:`HTTP ${r.status}: ${msg}`};
+    throw{code:r.status===429?'quota':'net',message:`HTTP ${r.status}: ${msg}`};
   }
 }
 /* ---------- the alphabet page: many pieces in one recording, cut at the pauses ---------- */
@@ -174,8 +192,7 @@ const saveClip=async(it,pcm,rate)=>db.put({id:it.id,file:it.file,text:it.text,ke
 /* one request for the list. The recording itself is kept (raw:…), so an unclear cut is put right by ear without a new request */
 async function genAbc(list,stopped,say){
   const m=list[0],style=m.style+(m.ipa?` Pronunciation in order: ${list.map(it=>`[${it.ipa}]`).join(' ')}.`:'')+(newTts(m.model)?'':' Make a pause of about one second after each one.');
-  const ask=old=>tts({model:m.model,body:abcRequest(m.model,style,list.map(it=>it.say),old)},stopped,say);
-  const{pcm,rate}=await ask(false).catch(e=>{if(e&&e.status===400&&newTts(m.model))return ask(true);throw e});
+  const{pcm,rate}=await tts({model:m.model,body:old=>abcRequest(m.model,style,list.map(it=>it.say),old)},stopped,say);
   const{segs,sure}=cutPieces(pcm,rate,list.length);
   await db.put({id:'raw:'+list[0].id,ids:list.map(it=>it.id),pcm,rate,segs,sure,made:new Date().toISOString()});
   if(!sure)return 0;
@@ -252,7 +269,7 @@ async function open(){
   const pref=PREF_MODELS.find(m=>models.includes(m))||models[0];
   const abcPref=ABC_MODELS.find(m=>models.includes(m))||pref;let model=pref,abcModel=abcPref;
   const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===pref?'':null})));
-  const lvSel=h('select',{},h('option',{value:'',text:'كل المستويات'}),LEVELS.map(l=>h('option',{value:l,text:l.toUpperCase()})),h('option',{value:'abc',text:'الأبجدية'}));
+  const lvSel=h('select',{},h('option',{value:'',text:'كل المستويات'}),LEVELS.map(l=>h('option',{value:l,text:l.toUpperCase()})),h('option',{value:'abc',text:'الأبجدية'}),h('option',{value:'start',text:'درس الضمائر'}));
   const delay=h('input',{type:'number',min:'0',max:'120',value:'8',dir:'ltr',style:'width:5em'});
   const status=h('p',{class:'hint',role:'status'});const list=h('div',{class:'studio-list'});
   const runBtn=h('button',{class:'btn',type:'button',text:'ولّدي الناقص'}),stopBtn=h('button',{class:'btn ghost',type:'button',text:'إيقاف',hidden:true});
@@ -260,6 +277,7 @@ async function open(){
   const repo=h('input',{type:'text',dir:'ltr',value:store.get(GH_KEY,{}).repo||repoGuess()});
   const pubBtn=h('button',{class:'btn',type:'button',text:'ارفعي إلى الموقع'});
   const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div');
+  const HAND=lv=>lv==='abc'||lv==='start',requests=xs=>abcBatches(xs.filter(it=>it.group)).length+xs.filter(it=>!it.group).length;
   const marked=new Set();let playing=0;
   let all=[],stop=false,busy=false;const player=new Audio();
   const say=t=>{status.textContent=t};
@@ -270,13 +288,13 @@ async function open(){
     return'none'}
   const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد','site-old':'منشور بإعدادات أقدم',none:'لم يُولَّد'};
   async function draw(){
-    const abcView=lvSel.value==='abc';modelSel.value=abcView?abcModel:model;
+    const abcView=HAND(lvSel.value);modelSel.value=abcView?abcModel:model;
     all=await items(model,abcModel);const mf=await siteManifest(),saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));drawRaw(saved.filter(c=>/^raw:/.test(c.id)));
     const shown=all.filter(it=>!lvSel.value||it.lv===lvSel.value);const st={};
     for(const it of all)st[it.id]=await state(it,mf,local);
     const count=k=>shown.filter(it=>st[it.id]===k).length;
     const need=shown.filter(it=>st[it.id]==='none'||st[it.id]==='site-old');
-    say(abcView?`${shown.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد${need.length?` في ${abcBatches(need).length} طلبات فقط`:''}.`
+    say(abcView?`${shown.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد${need.length?` في ${requests(need)} طلبات فقط`:''}.`
       :`${shown.length} تمريناً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} لم يُولَّد.`);
     for(const id of marked)if(!shown.some(it=>it.id===id))marked.delete(id);
     const redoText=()=>{redoBtn.hidden=!marked.size||busy;redoBtn.textContent=`أعيدي توليد المحدّد (${marked.size})`};redoText();
@@ -289,11 +307,11 @@ async function open(){
         await new Promise(r=>{player.onended=player.onerror=player.onpause=r;player.play().catch(r)});await sleep(350);row.classList.remove('now')}
       if(playing===me){playing=0;allBtn.textContent='استمعي للكل'}};
     list.replaceChildren(...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
-      h('div',{},it.lv==='abc'?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.lv==='abc'?it.unit:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')?'صوت مؤقت (Piper)، سيُستبدل':LABEL[st[it.id]]})),
+      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')?'صوت مؤقت (Piper)، سيُستبدل':LABEL[st[it.id]]})),
       h('div',{class:'acts',style:'margin:0'},
         st[it.id]!=='none'?h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>{playing=0;allBtn.textContent='استمعي للكل';player.src=src(it);player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
-        st[it.id]==='local'&&it.lv==='abc'?h('button',{class:'mini',type:'button',text:'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
-        it.lv==='abc'?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
+        st[it.id]==='local'&&HAND(it.lv)?h('button',{class:'mini',type:'button',text:'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
+        HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
           :h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
     pubBtn.disabled=!count('local')&&!Object.values(st).includes('local');
     return st;
@@ -321,28 +339,29 @@ async function open(){
       const st=await draw();let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&(st[it.id]==='none'||st[it.id]==='site-old'));
       if(!todo.length){say('كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
       /* the alphabet page: a few requests for all of it, cut at the pauses (one request per clip would hit the daily free limit) */
-      const batches=abcBatches(todo.filter(it=>it.lv==='abc'));todo=todo.filter(it=>it.lv!=='abc');let unclear=0;
+      const batches=abcBatches(todo.filter(it=>it.group));todo=todo.filter(it=>!it.group);let unclear=0;
       for(let i=0;i<batches.length&&!stop;i++){const b=batches[i];
         say(`طلب ${i+1} من ${batches.length}: ${b[0].unit} (${b.length} مقطعاً)…`);
         try{const n=await genAbc(b,()=>stop,say);made+=n;if(n)for(const it of b)marked.delete(it.id);else unclear++;await draw()}
         catch(e){failed+=b.length;const t=e&&e.message?e.message:'تعذّر توليد الأبجدية';say(t);if(e&&(e.code==='quota_day'||e.code==='quota_model'||e.code==='quota'))return;await sleep(3000)}
-        if((i+1<batches.length||todo.length)&&!stop)await sleep(Math.max(+delay.value||0,batches.length>3?21:0)*1000)} /* free keys: 3 requests a minute */
-      if(unclear&&!todo.length){say(`وُلّد ${made} مقطعاً، و${unclear} تسجيلات تحتاج مراجعة التقطيع أدناه، بلا طلب جديد.`);return}
+        if((i+1<batches.length||todo.length)&&!stop)await sleep(Math.max(+delay.value||0,batches.length+todo.length>3?21:0)*1000)} /* free keys: 3 requests a minute */
+      const unclearMsg=()=>say(`وُلّد ${made} مقطعاً، و${unclear} تسجيلات تحتاج مراجعة التقطيع أدناه، بلا طلب جديد.`);
+      if(unclear&&!todo.length){unclearMsg();return}
       for(let i=0;i<todo.length&&!stop;i++){const it=todo[i];
         say(`أولّد ${i+1} من ${todo.length}: ${it.level} · ${it.title_ar}…`);
         try{const{pcm,rate}=await tts(it,()=>stop,say);const secs=pcm.length/rate,words=it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
-          const blob=await mp3(pcm,rate);
+          const blob=await mp3(pcm,rate,it.lv==='start');marked.delete(it.id);
           await db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices:it.voices,seconds:Math.round(secs*10)/10,made:new Date().toISOString(),mp3:blob});made++;
           if(secs<words*.25)toast(`${it.title_ar}: المقطع أقصر من المتوقع، استمعي إليه`);
         }catch(e){failed++;if(e&&(e.code==='quota_day'||e.code==='quota_model')){say(e.message);break}say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(todo.length>1)await sleep(3000)}
-        await draw();if(i<todo.length-1&&!stop)await sleep((+delay.value||0)*1000);
+        await draw();if(i<todo.length-1&&!stop)await sleep(Math.max(+delay.value||0,it.lv==='start'&&batches.length+todo.length>3?21:0)*1000);
       }
-      if(!/حدّ اليوم|لا يتيح النموذج/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
+      if(unclear)unclearMsg();else if(!/حدّ اليوم|لا يتيح النموذج/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
     }finally{busy=false;runBtn.hidden=false;stopBtn.hidden=true;redoBtn.hidden=!marked.size}
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
-  modelSel.onchange=()=>{if(lvSel.value==='abc')abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=draw;
+  modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=draw;
   pubBtn.onclick=async()=>{
     const token=tok.value.trim(),r=repo.value.trim();if(!token){toast('ضعي رمز GitHub أولاً');tok.focus();return}
     store.set(GH_KEY,{token,repo:r});pubBtn.disabled=true;
@@ -365,8 +384,8 @@ async function open(){
     h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener',text:'أنشئي رمزاً على GitHub ↗'}),
     h('div',{class:'grid2'},h('label',{class:'f'},'رمز GitHub',tok),h('label',{class:'f'},'الريبو',repo)),
     h('div',{class:'acts'},pubBtn));
-  /* alphabet clips still missing: open on «الأبجدية», so «ولّدي الناقص» makes only them (a few requests) */
-  const st0=await draw();if(all.some(it=>it.lv==='abc'&&st0[it.id]!=='site')){lvSel.value='abc';await draw()}
+  /* start-lesson or alphabet clips still missing: open on them, so «ولّدي الناقص» makes only them (a few requests) */
+  const st0=await draw();const open1=['start','abc'].find(lv=>all.some(it=>it.lv===lv&&st0[it.id]!=='site'));if(open1){lvSel.value=open1;await draw()}
 }
 D.audioStudioMount=mount;D.audioStudioItems=items;
 /* one commit of text files to the site (used by «كتاب يوتيوب» to add a video to the ready library).

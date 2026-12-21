@@ -12,3 +12,9 @@
 - Considered: one request per clip (hits the daily free limit), everything in one request (one slip loses all), device voice for the
   words (wrong without a German voice).
 - Until the clips are uploaded, the older clips and the device voice play.
+
+## Addition: «البداية: الضمائر» (Ammar 2026-12-21, wants it made by Gemini)
+- The lesson text and expressions were read by the device voice. The studio group «درس الضمائر» makes the text (stretches of at most
+  two speakers, `a1-0-t1…`), the listening part again with the newest voice, and one clip per expression/example (`a1-0-p1…`, one
+  request, cut at the pauses). `D.lessonClips(L)` in js/course.js defines them for any course lesson; only the start lessons are
+  offered in the studio so far.
