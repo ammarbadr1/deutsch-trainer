@@ -2410,5 +2410,9 @@
  "انتهى رصيد خدمة الترجمات لهذا الشهر.": [
   "The transcript service's monthly quota is used up.",
   "Das Monatskontingent des Untertiteldienstes ist aufgebraucht."
+ ],
+ "نكمل من {0}": [
+  "Continuing from {0}",
+  "Weiter ab {0}"
  ]
 }
