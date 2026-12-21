@@ -17,6 +17,17 @@ service cloud.firestore {
         && request.resource.data.created == request.time;
       allow update, delete: if false;
     }
+    // «أبلغي عن مشكلة» (js/feedback.js): app problem reports. Create-only; the owner reads them in the console.
+    match /feedback/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','kind','text','view','sheet','hash','target','targetText','targetHtml','targetBox','ver','lang','level','ua','screen','app','clientTime','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['bug','text','audio','design','idea']
+        && (!('text' in request.resource.data) || request.resource.data.text.size() <= 2000)
+        && (!('targetHtml' in request.resource.data) || request.resource.data.targetHtml.size() <= 1600)
+        && request.resource.data.created == request.time;
+      allow read, update, delete: if false;
+    }
     match /reports/{id} {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['lesson','uid','reason','created'])

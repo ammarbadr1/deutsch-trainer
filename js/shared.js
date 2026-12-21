@@ -131,7 +131,7 @@ async function keep(kind,level,pool,data,{title='',personal=false}={}){
 /* next unseen variant for "give me another one" */
 function nextVariant(kind,key){const s=store.get(SEEN,{});const k=kind+'|'+key;s[k]=(s[k]||0)+1;store.set(SEEN,s);return s[k]}
 
-D.shared={enabled,cfg,get,put,list,report,cached,nextVariant,stats,KINDS,pick,keep,history:lhist};
+D.shared={enabled,cfg,token,get,put,list,report,cached,nextVariant,stats,KINDS,pick,keep,history:lhist};
 D.sharedBadgeId=id=>D.sharedBadge({_shared:{id,reused:true}});
 D.sharedBadge=data=>{const x=data&&data._shared;if(!x)return null;
   const rep=h('button',{class:'mini',type:'button',text:'إبلاغ',onclick:async()=>{const why=prompt('ما المشكلة في هذا الدرس؟ (خطأ لغوي، محتوى غير مناسب…)');if(!why)return;try{await report(x.id,why);toast('وصل البلاغ، شكراً!');rep.remove()}catch{toast('تعذّر إرسال البلاغ')}}});

@@ -2438,5 +2438,93 @@
  "شاهدي": [
   "Watch",
   "Ansehen"
+ ],
+ "شيء لا يعمل": [
+  "Something doesn't work",
+  "Etwas funktioniert nicht"
+ ],
+ "خطأ في نص أو ترجمة": [
+  "Wrong text or translation",
+  "Fehler in Text oder Übersetzung"
+ ],
+ "صوت أو نطق": [
+  "Audio or pronunciation",
+  "Ton oder Aussprache"
+ ],
+ "شكل أو ترتيب": [
+  "Look or layout",
+  "Aussehen oder Anordnung"
+ ],
+ "اقتراح": [
+  "Suggestion",
+  "Vorschlag"
+ ],
+ "اضغطي على العنصر الذي فيه المشكلة": [
+  "Tap the element that has the problem",
+  "Tippe auf das Element mit dem Problem"
+ ],
+ "ماذا حدث؟ وماذا توقّعتِ أن يحدث؟": [
+  "What happened? What did you expect to happen?",
+  "Was ist passiert? Was hast du erwartet?"
+ ],
+ "أبلغي عن مشكلة": [
+  "Report a problem",
+  "Problem melden"
+ ],
+ "بلاغكِ يصل إلى فريق التطوير مع اسم هذه الشاشة. لا نرسل اسمكِ ولا مفتاحكِ.": [
+  "Your report reaches the development team together with the name of this screen. We don't send your name or your key.",
+  "Deine Meldung geht mit dem Namen dieses Bildschirms an das Entwicklerteam. Dein Name und dein Schlüssel werden nicht gesendet."
+ ],
+ "نوع المشكلة": [
+  "Type of problem",
+  "Art des Problems"
+ ],
+ "صفي المشكلة": [
+  "Describe the problem",
+  "Beschreibe das Problem"
+ ],
+ "العنصر المحدَّد:": [
+  "Selected element:",
+  "Gewähltes Element:"
+ ],
+ "اختياري: حدّدي العنصر الذي فيه المشكلة على الشاشة.": [
+  "Optional: mark the element on the screen that has the problem.",
+  "Optional: Markiere das Element auf dem Bildschirm, das das Problem hat."
+ ],
+ "غيّري العنصر": [
+  "Change element",
+  "Element ändern"
+ ],
+ "حدّدي العنصر": [
+  "Mark the element",
+  "Element markieren"
+ ],
+ "بلا عنصر": [
+  "No element",
+  "Ohne Element"
+ ],
+ "أرسلي البلاغ": [
+  "Send report",
+  "Meldung senden"
+ ],
+ "اكتبي جملة قصيرة عن المشكلة، أو حدّدي العنصر": [
+  "Write a short sentence about the problem, or mark the element",
+  "Schreib einen kurzen Satz zum Problem oder markiere das Element"
+ ],
+ "وصل بلاغكِ، شكراً لكِ!": [
+  "Your report arrived, thank you!",
+  "Deine Meldung ist angekommen, danke!"
+ ],
+ "لا اتصال الآن: سيُرسل البلاغ تلقائياً لاحقاً": [
+  "No connection right now: the report will be sent automatically later",
+  "Gerade keine Verbindung: Die Meldung wird später automatisch gesendet"
+ ],
+ "أبلغي عن مشكلة في هذه الشاشة": [
+  "Report a problem on this screen",
+  "Problem auf diesem Bildschirm melden"
+ ],
+ "زر «أبلغي عن مشكلة» في كل الشاشات (مرحلة التطوير)": [
+  "«Report a problem» button on every screen (development phase)",
+  "Schaltfläche «Problem melden» auf jedem Bildschirm (Entwicklungsphase)"
  ]
 }
