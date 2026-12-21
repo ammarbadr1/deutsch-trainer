@@ -1,5 +1,5 @@
 /* readaloud.js — listen to a text sentence by sentence. The sentence being read is highlighted (and the word, where
-   the voice reports word positions: desktop browsers, the Android app), with play/pause, stop and slow. Pausing keeps
+   the voice reports word positions: desktop browsers, the Android app), with play/pause, stop and a speed menu. Pausing keeps
    the place (saved per text, so reading can continue days later); selecting a word offers «read from here».
    Sentence-by-sentence playback is used because Chrome on Android neither reports words nor resumes after pause.
    Highlighting uses the CSS Custom Highlight API, so the text's DOM (dictionary taps, saved-word marks) is untouched. */
@@ -29,19 +29,30 @@ function paint(el,s,w){
 const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?m[0].length:1};
 
 /* el: the element holding the German text; key: keeps the place for this text between visits */
+const ICO={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>'};
+const icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${ICO[k]}</svg>`;return t.content.firstChild};
+const SPEEDS=[.5,.75,1,1.25],RK='readSpeed';
 D.readAloud=(el,{key=''}={})=>{
-  let idx=key?(store.get(PK,{})[key]||0):0,state='idle',slow=false,run=0;
-  const play=h('button',{class:'btn spk',type:'button'}),stop=h('button',{class:'btn ghost',type:'button',text:'إيقاف'}),
-    sl=h('button',{class:'mini',type:'button','aria-pressed':String(slow),text:'بطيء'});
-  const bar=h('div',{class:'acts readbar'},play,stop,sl);
+  let idx=key?(store.get(PK,{})[key]||0):0,state='idle',run=0;
+  let speed=SPEEDS.includes(+S.prefs[RK])?+S.prefs[RK]:1;
+  /* YouTube-style player (Ammar, 2026-12-21): icon buttons and a speed menu; while reading it floats above the tab bar
+     when its place scrolls out of sight, so pause and stop are always at hand */
+  const play=h('button',{class:'rb rb-main',type:'button'}),stop=h('button',{class:'rb',type:'button','aria-label':'إيقاف',title:'إيقاف'},icon('stop')),
+    sp=h('select',{class:'rb-speed','aria-label':'سرعة القراءة',title:'سرعة القراءة'},SPEEDS.map(v=>h('option',{value:String(v),text:v+'×'})));
+  sp.value=String(speed);
+  const bar=h('div',{class:'readbar',role:'group'},play,stop,sp),slot=h('div',{class:'readslot'},bar);
+  let seen=true;
+  const dock=()=>{const fl=!seen&&state!=='idle'&&el.isConnected;bar.classList.toggle('floating',fl);slot.style.minHeight=fl?bar.offsetHeight+'px':''};
+  if('IntersectionObserver'in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;dock()}).observe(slot);
   const save=()=>{if(!key)return;const p=store.get(PK,{});if(idx>0)p[key]=idx;else delete p[key];store.set(PK,p)};
-  const ui=()=>{play.textContent=state==='playing'?'إيقاف مؤقت':state==='paused'||idx>0?'تابعي القراءة':'استمعي للنص';stop.disabled=state==='idle'&&idx===0};
+  const ui=()=>{const k=state==='playing'?'pause':'play',t=state==='playing'?'إيقاف مؤقت':state==='paused'||idx>0?'تابعي القراءة':'استمعي للنص';
+    play.replaceChildren(icon(k));play.setAttribute('aria-label',t);play.title=t;stop.disabled=state==='idle'&&idx===0;dock()};
   async function loop(){
     const my=++run,text=el.textContent,ss=sentences(text);
     while(state==='playing'&&my===run&&idx<ss.length){
       if(!el.isConnected){halt();return}
       const s=ss[idx];paint(el,s);
-      await D.speak(text.slice(s[0],s[1]),{rate:slow?Math.min(.8,D.speakRate()*.8):D.speakRate(),onWord:(c,l)=>{if(my===run&&state==='playing')paint(el,s,[s[0]+c,s[0]+c+(l||wordLen(text,s[0]+c))])}});
+      await D.speak(text.slice(s[0],s[1]),{rate:speed,onWord:(c,l)=>{if(my===run&&state==='playing')paint(el,s,[s[0]+c,s[0]+c+(l||wordLen(text,s[0]+c))])}});
       if(state!=='playing'||my!==run)return;
       idx++;save();
     }
@@ -52,11 +63,11 @@ D.readAloud=(el,{key=''}={})=>{
   function halt(){state='idle';run++;D.stopSpeak();idx=0;save();paint(el,null);ui();if(active===ctl)active=null}
   play.onclick=()=>state==='playing'?pause():start();
   stop.onclick=halt;
-  sl.onclick=()=>{slow=!slow;sl.setAttribute('aria-pressed',String(slow))};
+  sp.onchange=()=>{speed=+sp.value;D.savePrefs&&D.savePrefs({[RK]:speed});if(state==='playing'){run++;D.stopSpeak();loop()}}; // the new speed applies from the current sentence
   const ctl={el,start,pause,halt,startAt:off=>{const ss=sentences(el.textContent);const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
   players.set(el,ctl);ui();
   if(idx>0)requestAnimationFrame(()=>{if(el.isConnected&&state==='idle'){const s=sentences(el.textContent)[idx];if(s)paint(el,s)}}); // show where she stopped
-  return bar;
+  return slot;
 };
 
 /* select a word in a text with a player → «read from here» */
