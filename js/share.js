@@ -74,7 +74,7 @@ function previewOf(spec){
   const text=spec.kind==='read'?d.text_de:spec.kind==='learn'?(d.lesson||{}).adapted_text_de:spec.kind==='lesson'?d.explain_ar:''; // listening and dictation: the text stays a surprise
   return{kind:K[spec.kind]||'درس',level:spec.level||'',title:spec.title||d.title_ar||d.title_de||'',sub:spec.kind==='learn'?(d.lesson||{}).title_de:'',text};
 }
-const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;setTimeout(()=>res(null),6000)});
+const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;setTimeout(()=>res(null),4000)});
 const isAr=t=>/[\u0600-\u06ff]/.test(t);
 function lines(ctx,t,w,max){const out=[];let cur='';for(const word of String(t).split(' ')){const x=cur?cur+' '+word:word;if(ctx.measureText(x).width>w&&cur){out.push(cur);cur=word;if(out.length===max)break}else cur=x}
   if(out.length<max&&cur)out.push(cur);if(out.length===max&&ctx.measureText(out[max-1]+' …').width<=w&&String(t).length>out.join(' ').length)out[max-1]+=' …';return out}
@@ -118,18 +118,26 @@ async function send(spec,btn){
 function sheet(url,text,pv){
   const pop=$('#sharesheet')||document.body.appendChild(h('div',{id:'sharesheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'sh-h',hidden:true,onclick:e=>{if(e.target.id==='sharesheet')close()}}));
   const close=()=>{pop.hidden=true;if(img.src)URL.revokeObjectURL(img.src)};
-  let blob=null;const img=h('img',{class:'sh-prev',alt:'معاينة الدرس',hidden:true});
+  let blob=null,ready=false;const img=h('img',{class:'sh-prev',alt:'معاينة الدرس',hidden:true});
   const wantPv=()=>S.prefs.sharePreview!==false;
   const pvBox=h('label',{class:'sh-opt'},h('input',{type:'checkbox',checked:wantPv()?'':null,onchange:e=>{D.savePrefs({sharePreview:e.target.checked});img.hidden=!e.target.checked||!blob}}),h('span',{text:'أرسلي صورة معاينة مع الرابط'}));
-  card(pv).then(b=>{blob=b;if(b){img.src=URL.createObjectURL(b);img.hidden=!wantPv()}}).catch(()=>{});
   const inp=h('input',{type:'text',readonly:'',dir:'ltr',value:url,'aria-label':'رابط المشاركة',onfocus:e=>e.target.select()});
-  const go=h('button',{class:'btn',type:'button',text:'شاركي…',onclick:async()=>{
+  /* with the preview: the phone's share menu carries the image (WhatsApp's own link can carry text only). The link is
+     copied first: some phones (iPhone) drop the text when an image is shared, then she pastes it as the caption. */
+  const canFiles=()=>{try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'x.jpg',{type:'image/jpeg'})]}))}catch{return false}};
+  const shareNative=async()=>{
     const file=wantPv()&&blob?new File([blob],'deutsch-lektion.jpg',{type:'image/jpeg'}):null;
-    try{if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+'\n'+url});else await navigator.share({title:'مدرّبتك للألمانية',text,url});close()}
-    catch(e){if(!(e&&e.name==='AbortError'))toast('تعذّر فتح قائمة المشاركة: انسخي الرابط')}}});
+    try{if(file&&canFiles()){try{await navigator.clipboard.writeText(text+'\n'+url)}catch{}await navigator.share({files:[file],text:text+'\n'+url});toast('إن وصلت الصورة بلا رابط: الرابط منسوخ، الصقيه تحتها')}
+      else await navigator.share({title:'مدرّبتك للألمانية',text,url});close()}
+    catch(e){if(!(e&&e.name==='AbortError'))toast('تعذّر فتح قائمة المشاركة: انسخي الرابط')}};
+  /* the share button waits until the picture is ready (a video's frame takes a moment): before, it went without it */
+  const go=h('button',{class:'btn',type:'button',text:'شاركي…',onclick:shareNative});go.dataset.t=go.textContent;
   const copy=h('button',{class:navigator.share?'btn ghost':'btn',type:'button',text:'انسخي الرابط',onclick:async()=>{try{await navigator.clipboard.writeText(text+'\n'+url)}catch{inp.select();document.execCommand&&document.execCommand('copy')}copy.textContent='نُسخ ✓';toast('نُسخ الرابط: الصقيه في أي محادثة')}});
   const wa=h('a',{class:'btn ghost wa',href:'https://wa.me/?text='+encodeURIComponent(text+'\n'+url),target:'_blank',rel:'noopener',text:'واتساب'});
+  wa.addEventListener('click',e=>{if(wantPv()&&canFiles()){e.preventDefault();if(ready)shareNative();else toast('لحظة: أجهّز صورة المعاينة')}});
   const save=h('button',{class:'btn ghost',type:'button',text:'احفظي الصورة',onclick:()=>{if(!blob)return;const a=h('a',{href:img.src,download:'deutsch-lektion.jpg'});document.body.append(a);a.click();a.remove()}});
+  if(wantPv()){go.disabled=true;go.textContent='أجهّز المعاينة…'}
+  card(pv).then(b=>{blob=b;if(b){img.src=URL.createObjectURL(b);img.hidden=!wantPv()}}).catch(()=>{}).finally(()=>{ready=true;go.disabled=false;go.textContent=go.dataset.t});
   pop.replaceChildren(h('div',{class:'sheet-in share-in'},
     h('div',{class:'sheet-top'},h('h3',{id:'sh-h',text:'شاركي هذا الدرس'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     h('p',{class:'hint',text:'من يفتح الرابط يجد نفس الدرس في التطبيق.'}),img,pvBox,inp,

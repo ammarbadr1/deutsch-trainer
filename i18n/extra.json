@@ -2618,5 +2618,17 @@
  "المشاركة غير متاحة الآن": [
   "Sharing is not available right now",
   "Teilen ist gerade nicht verfügbar"
+ ],
+ "إن وصلت الصورة بلا رابط: الرابط منسوخ، الصقيه تحتها": [
+  "If the image arrives without the link: the link is copied, paste it below",
+  "Falls das Bild ohne Link ankommt: Der Link ist kopiert, füge ihn darunter ein"
+ ],
+ "أجهّز المعاينة…": [
+  "Preparing the preview…",
+  "Vorschau wird vorbereitet…"
+ ],
+ "لحظة: أجهّز صورة المعاينة": [
+  "One moment: preparing the preview image",
+  "Einen Moment: Vorschaubild wird vorbereitet"
  ]
 }
