@@ -72,7 +72,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'محادثة مكتوبة',onclick:()=>talk(L,key,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية',onclick:()=>talk(L,key,'live')})))):h('span'),
     sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
-  if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key});else area.scrollIntoView({block:'start'});
+  if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key,share:{course:L,title:L.title_ar,level}});else area.scrollIntoView({block:'start'});
 }
 const cardDone=(area,k)=>{const d=area.querySelector(`details.lsec[data-k=${k}]`);if(d)d.dispatchEvent(new CustomEvent('card-done',{bubbles:true}))};
 function talk(L,id,mode){

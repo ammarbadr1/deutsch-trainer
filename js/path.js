@@ -292,7 +292,7 @@ Gib NUR JSON: ${LESSON_SCHEMA}`,{neutral:shared,deep:true,temp:.5}).then(async r
     for(const x of r.exercises||[]){for(const k of['prompt_de','answer_de'])if(x[k])x[k]=unmark(x[k]);if(Array.isArray(x.options))x.options=x.options.map(unmark)}
     D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));
     const trEls=[],trans=r.trchk?[]:[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // library lessons arrive already checked // checked with the exercises, in the same review
-    area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
+    area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind:'lesson',level,title:r.title_ar||grammar,data:r,meta:{g:grammar,t:topic}}))):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       table.length?h('div',{class:'examples rtable'},table.map((t,i)=>h('div',{class:'exm'},h('div',{},mk('div',t.de),trEls[i]=trLine(t)),D.sayBtn(unmark(t.de))))):null,
       r.tip_ar?h('p',{class:'tip',text:'💡 '+r.tip_ar}):null),
       h('h3',{text:'أمثلة',style:'margin:0'}),h('div',{class:'examples'},(r.examples||[]).map((x,i)=>h('div',{class:'exm'},h('div',{},mk('div',x.de),trEls[table.length+i]=trLine(x)),D.sayBtn(unmark(x.de))))),

@@ -285,6 +285,7 @@ $('#onb-next').addEventListener('click',async()=>{
   applyProfile();renderToday();
   if(place&&(S.key||D.PLACEMENT)&&D.startPlacement){show('path');D.startPlacement()}
   else if(place){show('path');D.needKey()}
+  else if(D.shareAfterOnb)D.shareAfterOnb(); // a shared lesson that brought her here (js/share.js)
 });
 function applyProfile(){D.fillLevel($('#level'),'speak');D.fillLevel($('#l-level'),'speak');if(D.skillsShow&&!$('#v-skills').hidden)D.skillsShow();D.fillTopics($('#topic'));D.fillTopics($('#l-topic'),{exam:true});if(S.prefs.topic&&$('#topic').querySelector(`option[value="${S.prefs.topic}"]`))$('#topic').value=S.prefs.topic;D.emit()}
 D.applyProfile=applyProfile;

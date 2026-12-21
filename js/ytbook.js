@@ -166,6 +166,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const more=h('details',{class:'ytb-more'},h('summary',{'aria-label':'خيارات أخرى',title:'خيارات أخرى',text:'⋯'}),
     h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
       h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
+      D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',S:raw?raw.S:S,untimed:!!(raw&&raw.untimed),inLib:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
       toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn));
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,

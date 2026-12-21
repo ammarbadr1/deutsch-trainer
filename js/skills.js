@@ -82,6 +82,8 @@ D.bankPick=(cat,lvl,kind,topic,{redo,personal}={})=>{
 };
 const fromBank=(kind,lvl,sub)=>D.bankPick(kind,lvl,kind==='diktat'?'':sub,$('#s-topic').value==='frei'?'':$('#s-topic').value,{redo:!!redoPrev,personal:!!(D.focusText&&D.focusText().trim())});
 const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
+/* «شاركي»: a link to this exercise, e.g. on WhatsApp (js/share.js) */
+const shareEx=(kind,lvl,r,title)=>D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind,level:lvl,title,data:r}))):null;
 /* open an exercise from «مكتبة المجتمع» */
 D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;D.show('skills');D.skillsShow(sk);busy=true;
   const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false};
@@ -159,7 +161,7 @@ async function genListen(lvl,topic,kind,preset){
   if(kind==='diktat'){
     const r=preset||await obtain('diktat',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle ein Diktat auf Niveau ${lvl} (${LEVELS[lvl][1]}) zum Thema: ${topic}. 5 kurze, zusammenhängende Sätze (je 5–10 Wörter).${D.textRules(lvl)}${D.redoNote(redoPrev)}
 Gib NUR JSON: {"plan":"","title_ar":"","sentences":[{"de":"","ar":""}],"words":[{"de":"Nomen mit Artikel","ar":""}]}`,{...TEXT_OPT,neutral:sh}));
-    return renderDiktat(r);
+    return renderDiktat(r,lvl);
   }
   const shape={dialog:'einen natürlichen Dialog zwischen zwei Personen mit Namen (z. B. Frau Schmidt, Herr Yilmaz, Lena), möglichst eine Frau und ein Mann, 8–12 kurze Beiträge; für jede Person gender m oder f',announce:'eine Ansage am Telefon oder eine Lautsprecherdurchsage bzw. Mailbox-Nachricht wie im DTZ Hören Teil 1/2, 4–7 Sätze, mit konkreten Informationen (Uhrzeit, Ort, Nummer)',story:'eine kurze Erzählung in 6–9 Sätzen'}[kind];
   const r=preset||await obtain('listen',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle eine Hörübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}.${D.targetRule(D.memTargets?D.memTargets(3,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
@@ -168,7 +170,7 @@ Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder
   const clipUrl=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines):null;
   const playAll=rate=>clipUrl?D.playClip(clipUrl,{rate}).then(ok=>ok||readLines(r.lines,rate)):readLines(r.lines,rate);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
-  const a=$('#s-area');a.replaceChildren(...[badge(r)].filter(Boolean));
+  const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('listen',lvl,r,r.title_ar||'')].filter(Boolean));
   let rate=D.speakRate();
   const playBtn=h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await playAll(rate);playBtn.disabled=false;playBtn.textContent='استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
   const plays=h('span',{text:'',style:'font-size:14px;opacity:.8'});
@@ -190,8 +192,8 @@ Gib NUR JSON: {"plan":"","title_ar":"","lines":[{"speaker":"Name der Person oder
   },{text:(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),level:$('#s-level').value});
   a.append(qb);
 }
-function renderDiktat(r){
-  ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(...[badge(r)].filter(Boolean),h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}),h('div',{class:'acts'},redoBtn((r.sentences||[]).map(s=>s.de).join(' '))));
+function renderDiktat(r,lvl){
+  ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('diktat',lvl,r,r.title_ar||'إملاء')].filter(Boolean),h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}),h('div',{class:'acts'},redoBtn((r.sentences||[]).map(s=>s.de).join(' '))));
   const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
     a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
@@ -211,7 +213,7 @@ async function genRead(lvl,topic,kind,preset){
   const r=preset||await obtain('read',lvl,kind,sh=>D.ask(`${D.personaFor(sh)} Erstelle eine Leseübung auf Niveau ${lvl} (${LEVELS[lvl][1]}): ${shape}. Thema: ${topic}. Realistisch wie im Alltag in Deutschland.${D.targetRule(D.memTargets?D.memTargets(4,true):[])}${D.textRules(lvl)}${D.redoNote(redoPrev)}
 Dann 5 Fragen auf Deutsch wie in der Prüfung (DTZ/Goethe): 3 Multiple Choice mit 3 Optionen auf Deutsch, 2 Aussagen richtig/falsch, zu konkreten Details. Fragen und Optionen in einfacher Sprache, nicht schwerer als der Text, keine Wörter über dem Niveau. Jede Frage hat zusätzlich q_ar: die arabische Übersetzung der Frage bzw. Aussage (nur als Hilfe). explain_ar auf Arabisch. Und ein Glossar mit 6 schwierigen Wörtern.
 Gib NUR JSON: {"plan":"","title_de":"","text_de":"Absätze mit \\n","translation_ar":"","glossary":[{"de":"","ar":""}],"used_words":[],"questions":[{"type":"mc","q_de":"Frage auf Deutsch","q_ar":"Übersetzung","options_de":["","",""],"answer":0,"explain_ar":""},{"type":"tf","q_de":"Aussage auf Deutsch","q_ar":"Übersetzung","answer":true,"explain_ar":""}]}`,{...TEXT_OPT,neutral:sh}));
-  ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r)].filter(Boolean));
+  ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
   a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt):null,rTxt,

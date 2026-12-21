@@ -17,6 +17,21 @@ service cloud.firestore {
         && request.resource.data.created == request.time;
       allow update, delete: if false;
     }
+    // «شاركي» (js/share.js): a lesson or exercise sent as a link (e.g. on WhatsApp). Read by its id only: nobody can
+    // list /links, so only people who have the link see it. Create-only, like /lessons.
+    match /links/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['kind','level','title','data','uid','v','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kind in ['lesson','learn','read','listen','diktat','video']
+        && request.resource.data.level in ['A1','A2','B1','B2','C1','C2','-']
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.data is string && request.resource.data.data.size() <= 300000
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
     // «أبلغي عن مشكلة» (js/feedback.js): app problem reports. Create-only; the owner reads them in the console.
     match /feedback/{id} {
       allow create: if request.auth != null

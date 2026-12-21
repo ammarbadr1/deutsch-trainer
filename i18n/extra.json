@@ -2526,5 +2526,97 @@
  "زر «أبلغي عن مشكلة» في كل الشاشات (مرحلة التطوير)": [
   "«Report a problem» button on every screen (development phase)",
   "Schaltfläche «Problem melden» auf jedem Bildschirm (Entwicklungsphase)"
+ ],
+ "شاركي هذا الدرس": [
+  "Share this lesson",
+  "Diese Lektion teilen"
+ ],
+ "شاركي": [
+  "Share",
+  "Teilen"
+ ],
+ "شاركي…": [
+  "Share…",
+  "Teilen…"
+ ],
+ "رابط المشاركة": [
+  "Share link",
+  "Link zum Teilen"
+ ],
+ "انسخي الرابط": [
+  "Copy link",
+  "Link kopieren"
+ ],
+ "نُسخ ✓": [
+  "Copied ✓",
+  "Kopiert ✓"
+ ],
+ "نُسخ الرابط: الصقيه في أي محادثة": [
+  "Link copied: paste it into any chat",
+  "Link kopiert: füge ihn in einen Chat ein"
+ ],
+ "واتساب": [
+  "WhatsApp",
+  "WhatsApp"
+ ],
+ "تيليغرام": [
+  "Telegram",
+  "Telegram"
+ ],
+ "احفظي الصورة": [
+  "Save image",
+  "Bild speichern"
+ ],
+ "أرسلي صورة معاينة مع الرابط": [
+  "Send a preview image with the link",
+  "Vorschaubild mit dem Link senden"
+ ],
+ "من يفتح الرابط يجد نفس الدرس في التطبيق.": [
+  "Whoever opens the link gets the same lesson in the app.",
+  "Wer den Link öffnet, bekommt dieselbe Lektion in der App."
+ ],
+ "لإرسال صورة المعاينة من الحاسوب: احفظيها ثم أرفقيها مع الرابط.": [
+  "To send the preview from a computer: save it, then attach it with the link.",
+  "Um die Vorschau vom Computer zu senden: speichere sie und hänge sie an den Link an."
+ ],
+ "معاينة الدرس": [
+  "Lesson preview",
+  "Vorschau der Lektion"
+ ],
+ "درس وصلكِ": [
+  "A lesson shared with you",
+  "Eine geteilte Lektion"
+ ],
+ "أفتح الدرس الذي وصلكِ…": [
+  "Opening the lesson shared with you…",
+  "Öffne die geteilte Lektion…"
+ ],
+ "تعذّر فتح الرابط: ربما حُذف المحتوى أو الرابط ناقص": [
+  "Couldn't open the link: the content may be gone or the link incomplete",
+  "Link konnte nicht geöffnet werden: Inhalt gelöscht oder Link unvollständig"
+ ],
+ "عرّفي بنفسكِ أولاً، ثم يُفتح الدرس الذي وصلكِ": [
+  "Introduce yourself first, then the shared lesson opens",
+  "Stell dich zuerst vor, dann öffnet sich die geteilte Lektion"
+ ],
+ "الدرس الذي وصلكِ جاهز": [
+  "The shared lesson is ready",
+  "Die geteilte Lektion ist bereit"
+ ],
+ "تعذّر فتح قائمة المشاركة: انسخي الرابط": [
+  "Couldn't open the share menu: copy the link",
+  "Teilen-Menü nicht verfügbar: kopiere den Link"
+ ],
+ "المشاركة لم تُفعَّل بعد في قاعدة البيانات": [
+  "Sharing is not enabled in the database yet",
+  "Teilen ist in der Datenbank noch nicht aktiviert"
+ ],
+ "المحتوى أكبر من حدّ المشاركة": [
+  "The content is too large to share",
+  "Der Inhalt ist zu groß zum Teilen"
+ ],
+ "المشاركة غير متاحة الآن": [
+  "Sharing is not available right now",
+  "Teilen ist gerade nicht verfügbar"
  ]
 }

@@ -140,14 +140,14 @@ D.levelLinesSync=()=>{for(const f of lvLines)f()};
 /* cards: a storage key. Then the lesson shows one section at a time, as a card (Ammar, 2026-12-21):
    «السابقة / التالية» at the bottom, a swipe, or a tap on the bar; the card she stopped at opens next time. */
 const CPOS='dt_cardpos_v1';
-D.focusOn=(area,{kicker='',title='',close=null,cards=null}={})=>{
+D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const old=area.querySelector(':scope > .focus-head');if(old)old.remove();
   const oldNav=area.querySelector(':scope > .fc-nav');if(oldNav)oldNav.remove();
   const secs=()=>[...area.querySelectorAll('details.lsec')];
   const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'إغلاق الدرس',title:'إغلاق الدرس',text:'✕',onclick:()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})}});
-  const head=h('div',{class:'focus-head'},x,t,cnt,bar);
+  const head=h('div',{class:'focus-head'},x,t,share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,cnt,bar);
   area.prepend(head);
   let cur=0,nav=null,prev=null,next=null;
   const S0=secs();
