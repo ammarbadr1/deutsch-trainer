@@ -272,7 +272,14 @@ async function readerMore(meta,text){
     const t2=text+'\n\n'+x.text;const m2={...meta,more:!!x.more,words:t2.split(/\s+/).length};
     await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
 }
+/* «اليوم ← تابِعي»: the last video she watched and the last text she read (Ammar, 2026-12-21) */
+const RESUME='dt_resume_v1';
+const markResume=meta=>{const r=store.get(RESUME,{});r[meta.yt?'video':'read']={id:meta.id,t:Date.now()};store.set(RESUME,r)};
+D.resumeItems=()=>{const r=store.get(RESUME,{}),all=reads(),pos=store.get('dt_ytpos_v1',{}),out={};
+  for(const k of['video','read']){const m=r[k]&&all.find(x=>x.id===r[k].id);if(m)out[k]={title:m.title||'',t:r[k].t,at:k==='video'?+(pos[m.yt]||0):0,go:()=>D.readerOpen(m.id)}}
+  return out};
 function renderReader(meta,text){
+  markResume(meta);
   if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
     D.ytBook(a,meta,{back:meta.ytHome?ytHome:home,loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
       saveTx:tx=>{idb.put('read_'+meta.id,{text:'',yt:tx});saveReads(reads().map(r=>r.id===meta.id?{...r,words:tx.S.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),

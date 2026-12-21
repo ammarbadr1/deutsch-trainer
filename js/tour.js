@@ -12,9 +12,9 @@ const byText=(root,sel,re)=>[...document.querySelectorAll(root+' '+sel)].find(b=
 /* ctx: the screen (data-view) or an open sheet (#id). ready: the tour waits until this element is on screen */
 const TOURS={
   today:{ready:'#t-next .nx',steps:[
-    ['#t-next .nx:nth-child(1)','خطوتكِ التالية في المسار: اضغطي هنا كل يوم وتابعي من حيث توقّفتِ.'],
-    ['#t-next .nx:nth-child(2)','تعلّمي من أي محتوى: الصقي رابط فيديو أو مقالة، ويصبح درساً بمستواكِ.'],
-    ['#t-chal','تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً.'],
+    ['#t-next .nx','خطوتكِ التالية في المسار: اضغطي هنا كل يوم وتابعي من حيث توقّفتِ.'],
+    ['#t-learn .nx','تعلّمي من أي محتوى: الصقي رابط فيديو أو مقالة، ويصبح درساً بمستواكِ.'],
+    ['#t-chal','تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً. زر «ابدئي» يفتح التحدّي مباشرة.'],
     ['.bnav','الأقسام الأربعة: اليوم، أتعلّم، أراجع، وتقدّمي.']]},
   learnhub:{ready:'.lh-path',steps:[
     ['.lh-path','مساركِ: الوحدة التي تعملين عليها الآن.'],

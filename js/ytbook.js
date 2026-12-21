@@ -265,7 +265,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const savePos=()=>{try{if(!player||!player.getCurrentTime)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
     if(d&&t>d-15)delete all[vid];else if(t>5)all[vid]=Math.round(t);const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];store.set(POS_KEY,all)}catch{}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&txt.isConnected)savePos()});
-  const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
+  const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);D.mediaBusy=false;return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
 
   /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
      (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
@@ -310,7 +310,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
-      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
+      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
         onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };

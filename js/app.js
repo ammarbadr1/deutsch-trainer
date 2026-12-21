@@ -112,25 +112,27 @@ function nameFixCard(){
         if(needLat?!D.isLatinName(v):!D.isArabicName(v)){toast(needLat?NAME_MSG.lat:NAME_MSG.ar);return}
         D.saveProfile(needLat?{...S.profile,nameLat:v}:{...S.profile,name:v,nameLat:S.profile.nameLat||lat});card.remove();renderToday()}}),
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:()=>{store.set('dt_namefix_skip',true);card.remove()}})));
-  $('#v-today .hero').insertAdjacentElement('afterend',card); // after the next step and the daily goal: the name can wait
+  D.todaySlot(card); // after the next step and «تابِعي»: the name can wait
 }
+/* the daily goal is in minutes of any activity (Ammar, 2026-12-21); the old goal counted chat sentences only */
+const goalMin=()=>+D.P().goalMin||10;D.goalMin=goalMin;
+/* context cards (backup, plan, name) go right after the next step and «تابِعي» */
+D.todaySlot=card=>{const a=$('#t-learn')||$('#t-next');a.insertAdjacentElement('afterend',card);return true};
 function renderToday(){
-  const p=D.P(),d=S.days[today()]||{},goal=+p.goal||10,sent=d.sent||0;
-  $('#t-hello').textContent=D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!';
-  if(!(D.todayCard&&D.todayCard()))nameFixCard();
-  const st=D.streak();$('#t-streak').textContent=st;$('#t-streak-l').textContent=st===1?'يوم تدريب':st===2?'يوما تدريب متتاليان':st>=3&&st<=10?'أيام تدريب متتالية':'يوم تدريب متتالٍ';
-  $('#t-goal-t').textContent=`هدف اليوم: ${D.n(goal,'jumla')}`;$('#t-goal-bar').style.width=Math.min(100,sent/goal*100)+'%';
-  $('#t-goal-s').textContent=sent>=goal?`أحسنتِ! ${D.n(sent,'jumla')} اليوم، تحقّق الهدف.`:`${sent} من ${D.n(goal,'jumla')}`;
-  const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;$('#t-mins').textContent=Math.round(d.mins||0);
-  /* only the counters that say something: a new learner sees no wall of zeros */
-  {const vals={'t-due':due,'t-open':D.openMistakes().length,'t-words':S.words.size,'t-mins':Math.round(d.mins||0)};let any=0;for(const[id,v]of Object.entries(vals)){const t=$('#'+id).closest('.tile');t.hidden=!v;if(v)any++}$('#t-tiles').hidden=!any}
+  const d=S.days[today()]||{},goal=goalMin(),mins=d.mins||0;
+  /* greeting and streak: one small line at the bottom of the page (Ammar, 2026-12-21) */
+  const st=D.streak();$('#t-hello').replaceChildren(h('span',{text:D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!'}),st?h('span',{class:'t-streak',text:st===1?'أول يوم تدريب':st===2?'يومان متتاليان':`${st} ${st<=10?'أيام متتالية':'يوماً متتالياً'}`}):null);
   renderNext();
+  if(!(D.todayCard&&D.todayCard()))nameFixCard();
+  const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;
+  /* only the counters that say something: a new learner sees no wall of zeros */
+  {const vals={'t-due':due,'t-open':D.openMistakes().length,'t-words':S.words.size};let any=0;for(const[id,v]of Object.entries(vals)){const t=$('#'+id).closest('.tile');t.hidden=!v;if(v)any++}$('#t-tiles').hidden=!any}
   // tip
   const tip=$('#t-tip');tip.replaceChildren();
   const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
   if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
-  else if(sent<goal&&S.key){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
-  else if(sent>=goal){const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
+  else if(mins<goal&&S.key){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
+  else if(mins>=goal){const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
   tip.hidden=!tip.childNodes.length;
   // today's new dictionary words
   let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
@@ -145,26 +147,39 @@ function renderToday(){
 }
 /* points, rank, badges and the last 7 days: shown in «تقدّمي ← إنجازاتي» */
 function renderStats(box){
-  const p=D.P(),goal=+p.goal||10,r=D.rank();
+  const p=D.P(),goal=goalMin(),r=D.rank();
   const xp=h('div',{class:'xp'},h('div',{},h('b',{text:String(S.xp)}),' نقطة · ',h('span',{text:r.name})),h('div',{class:'bar'},h('i',{style:'width:'+(r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%')})),
     h('p',{class:'hint',text:r.next?`${r.next[0]-S.xp} نقطة حتى «${r.next[1]}»`:'وصلتِ إلى أعلى رتبة!'}));
   const badges=h('div',{class:'badges'},...D.BADGES.map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
-  const wk=h('div',{class:'week'});let max=goal;
-  const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.sent||0}});
+  const wk=h('div',{class:'week'});let max=1;
+  const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.mins||0}});
   for(const x of days){const dt=new Date(x.k+'T12:00');wk.append(h('div',{class:'day'},h('small',{text:x.v?Math.round(x.v):''}),h('i',{class:x.s>=goal?'goal':x.v?'on':'',style:`height:${Math.max(3,x.v/max*100)}%`}),h('span',{text:x.k===today()?'اليوم':DAYN[dt.getDay()]})))}
   box.append(h('h3',{text:'نقاطي ورتبتي',style:'margin:16px 0 6px'}),xp,h('h3',{text:'آخر 7 أيام',style:'margin:16px 0 6px'}),wk,h('h3',{text:'أوسمتي',style:'margin:16px 0 6px'}),badges);
 }
 D.renderStats=renderStats;
-/* the two main ways in: the next step of the path, and a lesson from any video or text */
+/* the ways in (Ammar, 2026-12-21): the path is always there (its next step, after the one she finished last),
+   then «تابِعي المشاهدة» for the last video and «تابِعي القراءة» for the last text, when there are any,
+   then a lesson from any video or text */
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function renderNext(){
   const box=$('#t-next');if(!box)return;
-  const n=D.pathNext&&D.pathNext();
-  const card=(small,title,sub,cta,fn)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),h('span',{text:sub}),h('em',{text:cta}));
+  const n=D.pathNext&&D.pathNext(),d=S.days[today()]||{},mins=Math.floor(d.mins||0),goal=goalMin();
+  const card=(small,title,sub,cta,fn,extra)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),h('span',{text:sub}),h('div',{class:'nx-go'},h('em',{text:cta}),extra||null));
+  const goalBar=()=>h('div',{class:'nx-goal'},h('small',{text:mins>=goal?`حقّقتِ هدف اليوم: ${D.n(mins,'daqiqa')}`:`هدف اليوم: ${mins} من ${D.n(goal,'daqiqa')}`}),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,mins/goal*100)}%`})));
   box.replaceChildren(
-    n?card('مساري · خطوتكِ التالية',n.label,'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go)
-     :!(D.pathStarted&&D.pathStarted())?card('مساري','ابدئي مساركِ التعليمي','8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي',()=>show('path'))
-     :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path')),
-    card('تعلّمي من أي محتوى','من فيديو أو مقالة أو نص','الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.','الصقي رابطاً',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})}));
+    n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,n.prev?`أكملتِ قبلها: ${n.prev}.`:'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go,goalBar())
+     :!(D.pathStarted&&D.pathStarted())?card('مساري','ابدئي مساركِ التعليمي','8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي',()=>show('path'),goalBar())
+     :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path'),goalBar()));
+  let cont=$('#t-cont');if(!cont){cont=h('div',{id:'t-cont',class:'t-cont'});box.after(cont)}
+  const r=D.resumeItems?D.resumeItems():{};
+  const row=(ic,small,title,sub,fn)=>h('button',{type:'button',class:'rs',onclick:fn},h('span',{class:'rs-ic','aria-hidden':'true',text:ic}),
+    h('span',{class:'rs-tx'},h('small',{text:small}),h('b',{class:'de',lang:'de',text:title}),sub?h('span',{text:sub}):null),h('em',{text:'تابعي'}));
+  cont.replaceChildren(...[
+    r.video?row('▶','تابعي المشاهدة',r.video.title||'Video',r.video.at>15?`وصلتِ إلى ${mmss(r.video.at)}`:'',r.video.go):null,
+    r.read?row('¶','تابعي القراءة',r.read.title||'Text','',r.read.go):null].filter(Boolean));
+  cont.hidden=!cont.childElementCount;
+  let lb=$('#t-learn');if(!lb){lb=h('div',{id:'t-learn',class:'next2'});cont.after(lb)}
+  lb.replaceChildren(card('تعلّمي من أي محتوى','من فيديو أو مقالة أو نص','الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.','الصقي رابطاً',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})}));
 }
 function suggestTopic(){const t=D.goalTopics();const pool=t.length?t:['alltag','einkaufen','arzt','freizeit'];return pool[(new Date().getDate())%pool.length]}
 function weakestSkill(){let best='listen',v=999;for(const k of['listen','read','write','speak']){const a=D.skillAvg(k);const x=a==null?-1:a;if(x<v){v=x;best=k}}return best==='speak'?'listen':best}
@@ -173,7 +188,7 @@ function renderPlan(){
   if(!gs.length){box.hidden=true;return}
   box.hidden=false;box.replaceChildren(h('summary',{text:'خطّتكِ حسب أهدافكِ'}));
   const ul=h('ul');
-  ul.append(h('li',{text:`كل يوم: ${D.n(p.goal||10,'jumla')} في المحادثة + مراجعة البطاقات المستحقّة.`}));
+  ul.append(h('li',{text:`كل يوم: ${D.n(goalMin(),'daqiqa')} تدريب + مراجعة البطاقات المستحقّة.`}));
   const tps=D.goalTopics().slice(0,4).map(id=>TOPICS[id][0]);if(tps.length)ul.append(h('li',{text:'مواضيعكِ الأهم: '+tps.join('، ')+'.'}));
   if(gs.some(g=>['dtz','cert','citizen'].includes(g.id)))ul.append(h('li',{text:'مرتين في الأسبوع: جزء من محاكاة امتحان DTZ، وتمرين كتابة رسالة.'}));
   if(gs.some(g=>['speak','social'].includes(g.id)))ul.append(h('li',{text:'يومياً: مكالمة صوتية قصيرة وتدريب نطق على جملة واحدة على الأقل.'}));
@@ -182,6 +197,8 @@ function renderPlan(){
   box.append(ul);
 }
 D.on(()=>{if(!$('#v-today').hidden)renderToday();counts()});
+/* «اليوم» is first drawn before path.js and learn.js load (the next step, challenges, «تابِعي»): draw it again once all are in */
+document.addEventListener('DOMContentLoaded',()=>{if(!$('#v-today').hidden)renderToday()},{once:true});
 
 /* =================== onboarding =================== */
 const onb={step:0,pos:0,seq:[0],mode:'new',data:null};
@@ -191,7 +208,7 @@ const onb={step:0,pos:0,seq:[0],mode:'new',data:null};
 function openOnboarding(mode){
   mode=typeof mode==='string'?mode:(S.profile?'edit':'new');
   onb.mode=mode;onb.seq=mode==='plan'?[1,2,5]:mode==='edit'?[0,1,2,3,5]:[...(!store.get('dt_lang_chosen',false)?[-1]:[]),0,3];
-  onb.pos=0;onb.step=onb.seq[0];onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goal:10,...(S.profile||{})};
+  onb.pos=0;onb.step=onb.seq[0];onb.orig=null;onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goalMin:10,...(S.profile||{})};
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)&&!x.nameLat){x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
@@ -258,9 +275,9 @@ function renderOnb(){
     body.append(grid);
   }
   if(onb.step===5){
-    body.append(h('h2',{text:'كم جملة تريدين أن تتكلّمي يومياً؟'}));
-    const row=h('div',{class:'acts'});for(const n of[5,10,15,20,30])row.append(h('button',{class:'mini',type:'button','aria-pressed':String(+x.goal===n),text:n+(n===10?' (مقترح)':''),onclick:()=>{x.goal=n;renderOnb()}}));
-    body.append(row,h('p',{class:'why',text:'الاستمرار اليومي أهم من الكمية: 10 جمل يومياً أفضل من 70 جملة مرة في الأسبوع.',style:'margin-top:8px'}));
+    body.append(h('h2',{text:'كم دقيقة يمكنكِ التدرّب يومياً؟'}));
+    const row=h('div',{class:'acts'});for(const n of[5,10,15,20,30])row.append(h('button',{class:'mini',type:'button','aria-pressed':String((+x.goalMin||10)===n),text:n+(n===10?' (مقترح)':''),onclick:()=>{x.goalMin=n;renderOnb()}}));
+    body.append(row,h('p',{class:'why',text:'حتى 10 دقائق يومياً تصنع فرقاً كبيراً إذا كانت كل يوم.',style:'margin-top:8px'}));
   }
 }
 $('#onb-back').addEventListener('click',()=>{onb.pos=Math.max(0,onb.pos-1);renderOnb()});
@@ -277,7 +294,7 @@ $('#onb-next').addEventListener('click',async()=>{
   }
   onbErr('');
   if(onb.pos<onb.seq.length-1){onb.pos++;renderOnb();return}
-  if(onb.mode==='plan'){D.saveProfile({...S.profile,goals:x.goals,other:x.other,prof:x.prof,needs:x.needs||[],goal:x.goal,planSet:true});$('#onb').hidden=true;applyProfile();renderToday();toast('حُفظت خطتكِ ✓');return}
+  if(onb.mode==='plan'){D.saveProfile({...S.profile,goals:x.goals,other:x.other,prof:x.prof,needs:x.needs||[],goalMin:+x.goalMin||10,planSet:true});$('#onb').hidden=true;applyProfile();renderToday();toast('حُفظت خطتكِ ✓');return}
   const place=!!x.place;delete x.place;
   if(!x.name)x.name=x.nameLat; // no Arabic name (other interfaces): the Latin one everywhere
   D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
@@ -1069,7 +1086,7 @@ D.keyTools=keyTools;D.KEY_RE=KEY_RE;D.KEY_BAD=KEY_BAD;
 $('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){keyMsg(KEY_BAD,false);return}saveKey(k)});
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
-$('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goal:+$('#goal').value})});
+$('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goalMin:+$('#goal').value})});
 $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value}));
 /* «سرعة التحدث»: one speed for coach, texts, stories and listening; the listening bar changes the same value */
 D.syncRate=()=>{const r=String(D.speakRate()),s=$('#rate');if(s)s.value=[...s.options].some(o=>o.value===r)?r:'1'};D.syncRate();
@@ -1099,7 +1116,7 @@ function langCard(){
 }
 function renderSettings(){
   D.noGermanVoice().then(n=>{let w=$('#noDeVoice');const lab=$('#voice').closest('label');if(!w){w=h('p',{id:'noDeVoice',class:'tip',role:'note',text:D.NO_DE_VOICE});lab.after(w)}w.hidden=!n});
-  const p=D.P();$('#goal').value=String(p.goal||10);
+  const p=D.P();$('#goal').value=String(p.goalMin||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
   langCard();trFixCard();

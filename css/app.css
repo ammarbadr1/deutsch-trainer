@@ -951,3 +951,26 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
   .ytbook .hint:empty,.ytbook .ytb-st:empty{display:none}
 }
 }
+/* «اليوم» (2026-12-21): path card with the daily goal in minutes, «تابِعي» rows, challenges that open, greeting + streak at the bottom */
+#v-today .next2#t-next{margin-top:4px}
+.nx-go{display:flex;align-items:center;gap:14px;margin-top:4px}
+.nx-go em{margin:0}
+.nx-goal{flex:1;min-width:0;text-align:start}
+.nx-goal small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.nx-goal .bar{height:6px;margin-top:4px;background:color-mix(in srgb,currentColor 22%,transparent)}
+.nx:first-child .nx-goal .bar i{background:var(--gold)}
+.t-cont{display:grid;gap:8px;margin-top:10px}
+.rs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.rs-ic{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:18px}
+.rs-tx{display:flex;flex-direction:column;min-width:0}
+.rs-tx small{font-size:13px;font-weight:700;color:var(--mut)}
+.rs-tx b{font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-tx span{font-size:13px;color:var(--mut)}
+.rs em{font-style:normal;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:15px}
+#t-learn{margin-top:10px}
+#t-learn .nx{min-height:0}
+.ch{grid-template-columns:auto minmax(0,1fr) auto auto}
+.ch .ch-go{padding:4px 12px;font-size:14px}
+#v-today .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:22px 0 4px;font-size:16px;font-weight:600;color:var(--mut)}
+.t-streak{background:var(--gold);color:var(--gink);border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700}
+#t-learn .nx{background:var(--bg);color:var(--ink)}
