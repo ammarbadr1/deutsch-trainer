@@ -78,6 +78,8 @@ function completeStep(unitId,step,score){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
   if(first){D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
+  /* «جلسة اليوم» waits for this step: it leads on to its summary instead (session.js) */
+  if(D.sessionStepDone&&D.sessionStepDone(STEP_AR[step]))return;
   /* unit session: a step started from the path leads straight to the unit's next step */
   if(CTX.flow===unitId&&CTX.step===step){const nx=p.order.find(s=>!u.done[s]&&canRun(p,u,s));
     if(nx)setTimeout(()=>D.flowBar({title:`الوحدة ${u.i+1} · ✓ ${STEP_AR[step]}`,steps:p.order.map(s=>({done:!!u.done[s],cur:s===nx})),nextT:STEP_AR[nx],

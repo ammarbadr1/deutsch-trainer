@@ -97,9 +97,9 @@ async function dictCloze(w){
       return{sentence_de:ex.slice(0,m.index)+'___'+ex.slice(m.index+m[0].length),answer:m[0],ar:''}}}
   return null;
 }
-async function start(list){
+async function start(list,o={}){
   const q=list.slice(0,15).map(it=>({...it,mode:modeOf(it)}));
-  sess={q,i:0,ok:0,log:[]};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
+  sess={q,i:0,ok:0,log:[],onEnd:o.onEnd};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
   /* gap sentences from the example sentences of the local dictionary first; Gemini writes only those it lacks */
   for(const x of q.filter(x=>x.mode==='cloze'))x.cloze=await dictCloze(x.x).catch(()=>null)||undefined;
   /* then gap sentences someone already has (this device, then the shared library); Gemini writes only the rest, once for everyone */
@@ -169,7 +169,7 @@ function renderQ(){
   if(s.i>=s.q.length){const n=s.q.length;box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${s.ok}/${n}`}),
     h('p',{class:'task',text:s.ok===n?'ذاكرة قوية! 🧠':'أحسنتِ. ما أخطأتِ فيه سيعود قريباً، وما أتقنتِه ابتعد موعده.'}),
     h('div',{class:'crit'},s.log.map(l=>h('div',{class:'crow'},de('b',l.w),h('span',{text:l.ok?'✓':'✗'}),h('span',{class:'why',style:'margin:0',text:fmtIn(l.next-Date.now())})))),
-    h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{sess=null;overview()}})));D.act('cards',n);D.gainXP(s.ok,'cards');sess=null;return}
+    h('button',{class:'btn',type:'button',text:'رجوع',onclick:()=>{sess=null;overview()}})));D.act('cards',n);D.gainXP(s.ok,'cards');sess=null;if(s.onEnd)setTimeout(()=>s.onEnd(s),300);return}
   const it=s.q[s.i],x=it.x,t0=Date.now();let decided=null,adj=0;
   const steps=h('div',{class:'steps'},s.q.map((_,j)=>h('i',{class:j<s.i?'ok':j===s.i?'cur':''})));
   const kind={flash:'بطاقة',mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
@@ -249,7 +249,7 @@ function renderQ(){
   box.replaceChildren(steps,card,fb);
 }
 D.memSharedCloze=sharedCloze;D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
-D.memStart=list=>start(list);
+D.memStart=(list,o)=>{box=box||$('#r-cards');return start(list,o)};
 /* a session with the dictionary words only: due ones, else weak ones */
 D.memDictList=()=>{
   if(!D.dictCards)return[];const all=items().filter(it=>it.k==='w'&&D.dictCards.isDict(it.x));

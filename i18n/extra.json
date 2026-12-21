@@ -2751,5 +2751,18 @@
   "وُلّد {0} مقطعاً، و{1} تسجيلات تحتاج مراجعة التقطيع أدناه، بلا طلب جديد.": ["{0} clips made; {1} recordings need their cuts checked below, without a new request.", "{0} Clips erzeugt; bei {1} Aufnahmen bitte unten die Schnitte prüfen, ohne neue Anfrage."],
   "كل تمرين استماع طلب واحد، أما الأبجدية فطلب واحد لعشرات المقاطع معاً.": ["Each listening exercise is one request to Gemini; the alphabet makes dozens of clips in one request.", "Jede Hörübung ist eine Anfrage an Gemini; beim Alphabet entstehen Dutzende Clips mit einer Anfrage."],
   "مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.": ["Free keys have a small daily limit for voice models: when it runs out, stop and go on tomorrow. What was made stays on this device and is used at once.", "Kostenlose Schlüssel haben ein kleines Tageslimit für Sprachmodelle: Ist es erreicht, mach morgen weiter. Fertiges bleibt auf diesem Gerät und wird sofort benutzt."],
-  "التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.": ["The cuts are not certain. Listen and check each clip; no new request is needed.", "Die Schnitte sind unsicher. Hör jeden Abschnitt an und prüfe ihn, ohne neue Anfrage."]
+  "التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.": ["The cuts are not certain. Listen and check each clip; no new request is needed.", "Die Schnitte sind unsicher. Hör jeden Abschnitt an und prüfe ihn, ohne neue Anfrage."],
+  "جلسة اليوم · نحو {0}": ["Today's session · about {0}", "Heutige Session · etwa {0}"],
+  "ابدئي جلسة اليوم": ["Start today's session", "Heutige Session starten"],
+  "تابعي جلسة اليوم": ["Continue today's session", "Heutige Session fortsetzen"],
+  "ملخّص قصير": ["Short summary", "Kurze Zusammenfassung"],
+  "أو ابدئي درس المسار وحده ←": ["Or start just the path lesson →", "Oder nur die Lektion im Pfad →"],
+  "مراجعة {0}": ["Review {0}", "{0} wiederholen"],
+  "جلسة اليوم · ✓ {0}": ["Today's session · ✓ {0}", "Heutige Session · ✓ {0}"],
+  "ملخّص الجلسة": ["Session summary", "Zusammenfassung"],
+  "المراجعة": ["Review", "Wiederholung"],
+  "✓ أنهيتِ جلسة اليوم": ["✓ Today's session is done", "✓ Heutige Session geschafft"],
+  "راجعتِ {0} ({1} صحيحة)": ["You reviewed {0} ({1} correct)", "{0} wiederholt ({1} richtig)"],
+  "أكملتِ «{0}»": ["You completed “{0}”", "„{0}“ abgeschlossen"],
+  "تدرّبتِ اليوم {0}.": ["You practised {0} today.", "Heute {0} geübt."]
 }
