@@ -977,7 +977,7 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #t-learn .nx{min-height:0}
 .ch{grid-template-columns:auto minmax(0,1fr) auto auto}
 .ch .ch-go{padding:4px 12px;font-size:14px}
-#v-today .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:22px 0 4px;font-size:16px;font-weight:600;color:var(--mut)}
+#v-today .hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;font-size:18px;font-weight:700;color:var(--ink)}
 .t-streak{background:var(--gold);color:var(--gink);border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700}
 #t-learn .nx{background:var(--bg);color:var(--ink)}
 /* «جلسة اليوم» */
