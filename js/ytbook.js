@@ -60,6 +60,8 @@ const spread=(S,dur)=>{const tot=S.reduce((a,x)=>a+x.de.length,0)||1;let c=0;ret
    automatic one). Website: a web page may not read YouTube's captions, so it goes through a transcript service with
    the learner's own free key (Supadata, about 100 videos a month). Unofficial routes: if they fail, pasting stays. */
 const SVC_KEY='dt_txkey_v1';
+const POS_KEY='dt_ytpos_v1';
+const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const nativeHttp=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp||null};
 const arrAt=(s,i)=>{let d=0,q=false,e=false;for(let j=i;j<s.length;j++){const c=s[j];if(q){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}
   if(c==='"')q=true;else if(c==='[')d++;else if(c===']'&&!--d)return s.slice(i,j+1)}return null};
@@ -235,6 +237,12 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(!txt.isConnected){try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
     requestAnimationFrame(tick);
 
+  /* remember the place: every few seconds while playing, and on pause */
+  const savePos=()=>{try{if(!player||!player.getCurrentTime)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
+    if(d&&t>d-15)delete all[vid];else if(t>5)all[vid]=Math.round(t);const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];store.set(POS_KEY,all)}catch{}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&txt.isConnected)savePos()});
+  const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
+
   /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
      (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
   let autoPaused=false;
@@ -257,6 +265,12 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(jump||Math.abs(p-view)>.004)spin(p,jump);
   };
   requestAnimationFrame(tick);
+
+  /* remember the place: every few seconds while playing, and on pause */
+  const savePos=()=>{try{if(!player||!player.getCurrentTime)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
+    if(d&&t>d-15)delete all[vid];else if(t>5)all[vid]=Math.round(t);const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];store.set(POS_KEY,all)}catch{}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&txt.isConnected)savePos()});
+  const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
 
   /* a word tapped → the dictionary opens: the video pauses so she can read, and plays on when the dictionary
      (or any other sheet that opened while it played) is closed (Ammar, 2026-12-21) */
@@ -286,8 +300,11 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   loadAPI().then(YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
-    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},
-      events:{onReady:()=>{ctl.hidden=false;try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>ppUI(e.data),
+    /* resume where she stopped, 20 s earlier to find the thread again (Ammar, 2026-12-21) */
+    const was=+(store.get(POS_KEY,{})[vid]||0),from=was>30?Math.floor(was-20):0;
+    if(from)toast('نكمل من '+mmss(from));
+    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
+      events:{onReady:()=>{ctl.hidden=false;try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{ppUI(e.data);if(e.data===2||e.data===0)savePos()},
         onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };
