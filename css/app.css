@@ -550,7 +550,7 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .readslot{margin:4px 0 8px}
 .readbar{display:inline-flex;align-items:center;gap:6px;direction:ltr;padding:4px;border:1px solid var(--line);border-radius:28px;background:var(--bg)}
 .readbar .rb{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-.readbar .rb-main{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+.readbar .rb-main{background:var(--gold);border-color:var(--gold);color:var(--gink)}
 .readbar .rb:disabled{opacity:.4}
 .readbar .rb-speed{height:44px;min-width:76px;padding:0 10px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;direction:ltr}
 .readbar.floating{position:fixed;z-index:27;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 4px 18px rgb(0 0 0 / .25)}
