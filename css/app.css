@@ -778,6 +778,9 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
 .studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
+.studio-row.now{outline:2px solid light-dark(#6d28d9,#c4b5fd)}
+.studio-mark{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.abc-gap{color:var(--red);letter-spacing:.1em}
 .studio-row .badge{margin-top:4px;display:inline-block}
 /* the chat screens keep their input bar at the bottom: no floating return button there */
 body:is([data-view=chat],[data-view=live]) #backpill{display:none}
