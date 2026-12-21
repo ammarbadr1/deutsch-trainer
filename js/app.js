@@ -1077,6 +1077,10 @@ $('#rate').addEventListener('change',()=>D.savePrefs({rate:+$('#rate').value}));
 /* «الانتقال التلقائي» (js/flow.js): on unless she turned it off */
 $('#sounds').checked=S.prefs.sounds!==false;$('#sounds').addEventListener('change',e=>{D.savePrefs({sounds:e.target.checked});if(e.target.checked&&D.chime)D.chime(true,{force:true})});
 $('#autoNext').checked=S.prefs.autoNext!==false;$('#autoNext').addEventListener('change',e=>{D.savePrefs({autoNext:e.target.checked});if(!e.target.checked&&D.flowBarClose)D.flowBarClose()});
+/* «كمية النص على الأسطوانة» (كتاب يوتيوب): scales the drum's height and how many sentences it shows; 1.2 = default */
+const DRK=[1,1.2,1.45,1.75];D.drumK=()=>DRK.includes(+S.prefs.drumSize)?+S.prefs.drumSize:1.2;
+const drkApply=()=>document.documentElement.style.setProperty('--drk',D.drumK());drkApply();
+$('#drumSize').value=String(D.drumK());$('#drumSize').addEventListener('change',e=>{D.savePrefs({drumSize:+e.target.value});drkApply()});
 $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak('Guten Tag! Wie geht es Ihnen heute?')});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}

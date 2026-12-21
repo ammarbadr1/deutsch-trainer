@@ -660,7 +660,7 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-text.ytb-play .yts{cursor:pointer}
 .ytb-text.ytb-play .yts:hover{background:light-dark(#f3f4f6,#1f2937)}
 .ytb-text .yts.cur{background:light-dark(#fef3c7,#3a3410)}
-.ytb-drum{position:relative;height:min(36vh,320px);overflow:hidden;perspective:640px;perspective-origin:24px 50%;border-radius:14px;background:var(--card);touch-action:pan-x;
+.ytb-drum{position:relative;height:min(calc(36vh * var(--drk,1.2)),calc(320px * var(--drk,1.2)),72vh);overflow:hidden;perspective:640px;perspective-origin:24px 50%;border-radius:14px;background:var(--card);touch-action:pan-x;
   -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
 .ytb-drum .ytb-text{transition:transform .45s cubic-bezier(.2,.7,.2,1);padding:0 14px 0 6px;will-change:transform}
 .ytb-drum::before{content:'';position:absolute;left:23px;top:0;bottom:0;width:2px;background:var(--line);z-index:1;pointer-events:none}

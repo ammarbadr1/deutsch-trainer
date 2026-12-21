@@ -123,9 +123,10 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
      turns continuously with the video; anim: glide there (a jump, a tap, a swipe) instead of following frame by frame */
   function spin(p,anim=true){
     if(!S.length||drum.classList.contains('full'))return;p=Math.max(0,Math.min(S.length-1,p));view=p;
-    const i=Math.floor(p),f=p-i,now=new Set();drum.classList.toggle('live',!anim);
-    for(let j=Math.max(0,i-5);j<=Math.min(S.length-1,i+6);j++){const d=j-p,a=Math.abs(d);if(a>4.6)continue;const el=txt.children[j];if(!el)continue;now.add(j);
-      el.classList.toggle('mid',a<.5);el.style.cssText=`visibility:visible;transform:rotateX(${(-d*17).toFixed(2)}deg);opacity:${Math.max(.12,1-a*.25).toFixed(3)}`}
+    const i=Math.floor(p),f=p-i,now=new Set(),k=D.drumK?D.drumK():1.2,R=4.6*k,n=Math.ceil(R)+1;drum.classList.toggle('live',!anim);
+    /* k (Settings «كمية النص على الأسطوانة»): a taller drum holds more rows, each tilted less, so the curve keeps its shape */
+    for(let j=Math.max(0,i-n);j<=Math.min(S.length-1,i+n+1);j++){const d=j-p,a=Math.abs(d);if(a>R)continue;const el=txt.children[j];if(!el)continue;now.add(j);
+      el.classList.toggle('mid',a<.5);el.style.cssText=`visibility:visible;transform:rotateX(${(-d*17/k).toFixed(2)}deg);opacity:${Math.max(.12,1-a*.25/k).toFixed(3)}`}
     for(const j of lit)if(!now.has(j)){const el=txt.children[j];if(el){el.style.cssText='';el.classList.remove('mid')}}lit=now;
     const c=j=>{const e=txt.children[j];return e.offsetTop+e.offsetHeight/2};
     const y=c(i)+(f&&i+1<S.length?(c(i+1)-c(i))*f:0);
