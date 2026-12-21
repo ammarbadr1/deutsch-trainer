@@ -2754,5 +2754,10 @@
   "التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.": ["The cuts are not certain. Listen and check each clip; no new request is needed.", "Die Schnitte sind unsicher. Hör jeden Abschnitt an und prüfe ihn, ohne neue Anfrage."],
   "درس الضمائر": ["Pronoun lesson", "Lektion Pronomen"],
   "تعابير الدرس وأمثلته": ["Expressions and examples", "Ausdrücke und Beispiele"],
-  "نص الدرس، الجزء {0}": ["Lesson text, part {0}", "Lektionstext, Teil {0}"]
+  "نص الدرس، الجزء {0}": ["Lesson text, part {0}", "Lektionstext, Teil {0}"],
+ "أهلاً بك!": ["Welcome!", "Willkommen!"],
+ "ما اسمك بالأحرف اللاتينية؟": ["What's your name?", "Wie heißt du?"],
+ "الاسم بالعربية (اختياري)": ["Name in Arabic (optional)", "Name auf Arabisch (optional)"],
+ "كيف نخاطبك؟": ["How should we address you?", "Wie sollen wir dich ansprechen?"],
+ "ليظهر بالعربية في التقرير الذي تشاركينه أو تطبعينه.": ["It appears in Arabic in the report you share or print.", "Er erscheint auf Arabisch im Bericht, den du teilst oder druckst."]
 }

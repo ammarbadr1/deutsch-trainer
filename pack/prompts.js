@@ -29,6 +29,7 @@ extractPdf:'Lies dieses PDF-Dokument (auch eingescannte Seiten).',
 herJob:'ihr Beruf',
 personaShared:native=>'Die Lernerin hat '+native+' als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).',
 maleLearner:prompt=>prompt.replace(/Lernerin/g,'Lerner').replace(/Teilnehmerin/g,'Teilnehmer')+'\nWICHTIG: Die lernende Person ist ein Mann. Alle arabischen Texte in männlicher Anrede (أنتَ).',
+anyLearner:prompt=>prompt.replace(/Lernerin/g,'Lernperson')+'\nWICHTIG: Das Geschlecht der lernenden Person ist nicht bekannt. Nimm keines an: Sprich sie direkt an, vermeide „Herr“ und „Frau“ und werte bei Aussagen über sich selbst männliche und weibliche Formen (Lehrer/Lehrerin) beide als richtig.',
 
 /* alphabet.js */
 spellPlease:'Können Sie das bitte buchstabieren?',
@@ -121,7 +122,7 @@ Gib NUR JSON: {"level":"A1|A2|B1|B2|C1|C2","sub":1,"goal_reached":true,"criteria
 
 /* core.js */
 focus:({CTX})=>` Grammatischer Schwerpunkt dieser Lerneinheit: ${CTX.grammar}. Baue Fragen und Texte so, dass sie diese Struktur oft hört und selbst benutzen muss.`,
-persona:({p,nameLat,g})=>`${p.gender==='f'?'Die Lernerin':'Der Lerner (männlich)'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Besonders üben möchte ${p.gender==='f'?'sie':'er'}: ${(p.needs||[]).join(', ')}.`:''} Sprich ${p.gender==='f'?'sie':'ihn'} ab und zu mit Namen an. Arabische Texte richtest du an ${p.gender==='f'?'eine Frau (أنتِ, weibliche Verbformen und Anrede)':'einen Mann (أنتَ, männliche Verbformen und Anrede)'} in einfachem Hocharabisch.`,
+persona:({p,nameLat,g,sex})=>`${sex==='f'?'Die Lernerin':sex?'Der Lerner (männlich)':'Die Lernperson'} heißt ${nameLat()?nameLat()+' (schreibe den Namen immer genau so)':p.name||'(Name unbekannt)'}, Muttersprache ${window.DT&&window.DT.nativeName?window.DT.nativeName():'Arabisch'}, lebt in Deutschland.${p.prof?` Beruf: ${p.prof}.`:''}${g.length?` Lernziele: ${g.join('; ')}.`:''} ${(p.needs||[]).length?` Besonders üben möchte ${sex==='m'?'er':'sie'}: ${(p.needs||[]).join(', ')}.`:''} Sprich ${sex==='m'?'ihn':'sie'} ab und zu mit Namen an.${sex?` Arabische Texte richtest du an ${sex==='f'?'eine Frau (أنتِ, weibliche Verbformen und Anrede)':'einen Mann (أنتَ, männliche Verbformen und Anrede)'} in einfachem Hocharabisch.`:''}`,
 uiEnglish:'\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Englisch. Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen klares, einfaches Englisch. Feldnamen bleiben unverändert. Deutsche Inhalte bleiben deutsch.',
 uiTarget:({S})=>`\nWICHTIG – SPRACHE DER ERKLÄRUNGEN: Die Oberfläche der App ist auf Deutsch (Immersion). Überall, wo oben Arabisch verlangt wird (Erklärungen, Übersetzungen, Bedeutungen, Feedback, Fragen und Optionen, alle Felder mit der Endung _ar), schreibe stattdessen einfaches Deutsch auf Niveau ${(S.profile&&S.profile.level)||'A2'} (kurze Sätze, bekannte Wörter). Statt einer Übersetzung gib eine kurze deutsche Umschreibung oder ein Synonym. Feldnamen bleiben unverändert.`,
 textRules:({plan,lvl})=>`
@@ -290,8 +291,8 @@ storyChoiceSchema:'{"type":"choice","prompt_de":"kurze Frage, z. B. Was machst d
 storyChoiceRule:({L})=>`- decision.type "choice": genau 3 kurze Optionen auf Deutsch (Niveau ${L.lv}). Zwei sind sinnvoll und führen in verschiedene Richtungen ("understood": true). Eine wirkt nur dann sinnvoll, wenn man ein bestimmtes Detail im Dialog falsch verstanden hat ("understood": false, "miss_ar": welches Detail missverstanden wurde, auf Arabisch, 1 Satz).`,
 storyFreeRule:({L})=>`- decision.type "free": Die Hauptfigur muss selbst etwas sagen (antworten, fragen, erklären, verhandeln oder sich entschuldigen). prompt_de: die Situation als kurze Frage; goal_ar: was sie sagen soll (Arabisch); example_de: eine mögliche Antwort auf Niveau ${L.lv}.`,
 storyEndRule:`- Dies ist das ENDE: Schließe die Geschichte befriedigend ab, passend zu ihren Entscheidungen. decision: null, "ending": true, "epilogue_ar": 2–3 Sätze auf Arabisch, wie ihre Entscheidungen die Geschichte geprägt haben.`,
-story:({D,isMale,s,lvText,L,n,arc,lastText,dec,redo,rule,freeEval,decSchema})=>`${D.persona()}
-Du schreibst eine interaktive Geschichte zum Deutschlernen. Die Hauptfigur ist die lernende Person selbst (${isMale()?'männlich':'weiblich'}, Name: ${D.nameLat()||s.name||'—'}) und wird in der Erzählung mit "du" angesprochen.
+story:({D,sex,s,lvText,L,n,arc,lastText,dec,redo,rule,freeEval,decSchema})=>`${D.persona()}
+Du schreibst eine interaktive Geschichte zum Deutschlernen. Die Hauptfigur ist die lernende Person selbst (${sex==='m'?'männlich, ':sex==='f'?'weiblich, ':''}Name: ${D.nameLat()||s.name||'—'}) und wird in der Erzählung mit "du" angesprochen.
 Welt: ${s.premise}
 Sprachniveau jetzt: ${lvText(s.th)}. ${STYLE[L.i]} Steigere die Sprache innerhalb des Niveaus langsam.
 Szene ${n} von ${s.total} – ${arc(n,s.total)}.

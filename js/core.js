@@ -177,9 +177,13 @@ function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.top
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||LANG.P.herJob);
 const personaGeneric=()=>LANG.P.personaShared(window.DT&&window.DT.nativeName?window.DT.nativeName():LANG.nativeNames.ar);
 const personaFor=shared=>shared?personaGeneric():persona();
+/* only Arabic changes with the person addressed: as the interface or as the language taught */
+const needsGender=()=>LANG.code==='ar'||!window.DT||!window.DT.lang||window.DT.lang()==='ar';
+/* 'f', 'm', or '' when the learner was never asked: where it matters, no answer means masculine */
+const learnerGender=()=>P().gender||(needsGender()?'m':'');
 function persona(){
   const p=P(),g=profGoals().map(x=>x.de);if(p.other)g.push(p.other);
-  return LANG.P.persona({p,nameLat,g});
+  return LANG.P.persona({p,nameLat,g,sex:learnerGender()});
 }
 function fillLevel(sel,skill){sel.replaceChildren(...Object.entries(LEVELS).map(([v,[t]])=>h('option',{value:v,text:t})));sel.value=skill?skillLevel(skill):(P().level||'A2')}
 function fillTopics(sel,{exam=false}={}){
@@ -206,7 +210,7 @@ async function ask(prompt,o={}){
 }
 async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
-  if(!neutral&&(S.profile&&S.profile.gender)!=='f')prompt=LANG.P.maleLearner(prompt);
+  if(!neutral&&learnerGender()!=='f')prompt=learnerGender()==='m'?LANG.P.maleLearner(prompt):LANG.P.anyLearner(prompt);
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
   if(UL==='en')prompt+=LANG.P.uiEnglish;
   else if(UL==='de')prompt+=LANG.P.uiTarget({S});
@@ -469,6 +473,6 @@ function importAll(obj){
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

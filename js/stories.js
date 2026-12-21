@@ -15,7 +15,6 @@ const lvOf=th=>{const i=Math.max(0,Math.min(5,Math.floor(th)));const f=Math.max(
 const fmt=th=>{const x=lvOf(th);return`${x.lv}.${x.sub}`};
 const lvText=th=>{const x=lvOf(th);return`${x.lv} (${[LANG.P.third1,LANG.P.third2,LANG.P.third3][x.sub-1]} Drittel)`};
 function startTheta(){if(D.compSummary){const c=D.compSummary();const r=c.find(x=>x.id==='read'),l=c.find(x=>x.id==='listen');if(r&&l)return Math.max(0,(r.theta+l.theta)/2-.15)}return Math.max(0,LV.indexOf(D.P().level||'A2'))+.3}
-const isMale=()=>D.isMale?D.isMale():D.P().gender==='m';
 
 /* ---------- voices ---------- */
 let cast=D.voiceCast();let playing=false;
@@ -84,7 +83,7 @@ async function nextScene(s,opt={}){
     :type==='free'?LANG.P.storyFreeRule({L})
     :LANG.P.storyEndRule;
   try{
-    const r=await D.ask(LANG.P.story({D,isMale,s,lvText,L,n,arc,lastText,dec,redo,rule,freeEval,decSchema}),{temp:.6,deep:true});
+    const r=await D.ask(LANG.P.story({D,sex:D.learnerGender(),s,lvText,L,n,arc,lastText,dec,redo,rule,freeEval,decSchema}),{temp:.6,deep:true});
     if(!r.narration_de&&!(r.dialogue||[]).length)throw new Error('empty');
     if(freeEval&&r.eval){const ev=r.eval;last.eval=ev;const cs=(ev.corrections||[]).filter(c=>c&&c.wrong&&c.right);cs.forEach(c=>D.addMistake(c));const sc=Math.max(0,Math.min(100,+ev.score||0));
       const good=ev.understandable!==false&&ev.fits_situation!==false;s.stats.freeOK+=good?1:0;

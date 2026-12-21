@@ -582,6 +582,7 @@ function reportView(){
   const name=D.nameUI();
   const summary=`${name?name+'، ':''}في هذا الشهر تدرّبتِ ${D.n(m.days,'yawm')} (${D.n(m.mins,'daqiqa')})، وقلتِ ${D.n(m.sent,'jumla')}، وأكملتِ ${D.n(m.ex,'tamrin')} بمتوسط ${m.avg}%، وتعلّمتِ ${D.n(m.words,'kalima')}، وأتقنتِ ${D.n(m.mastered,'khata')}.`;
   const topc=Object.entries(m.cats).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  const ask=D.nameArCard&&D.nameArCard(reportView);if(ask)a.append(ask);
   a.append(h('div',{class:'report s-area'},h('div',{class:'acts',style:'margin:0'},sel),h('p',{style:'font-weight:600;font-size:18px;margin:0',text:summary}),
     h('div',{class:'kpis'},kpi(m.days,'أيام تدريب',p.days),kpi(m.mins,'دقائق',p.mins),kpi(m.sent,'جمل منطوقة/مكتوبة',p.sent),kpi(m.ex,'تمارين',p.ex),kpi(m.words,'كلمات جديدة',p.words),kpi(m.mastered,'أخطاء أتقنتِها',p.mastered),kpi(m.units,'وحدات مكتملة',p.units),kpi(m.xp,'نقاط XP',p.xp),kpi(m.avg,'متوسط النتائج %',p.avg)),
     h('h3',{text:'المهارات هذا الشهر',style:'margin:0'}),h('div',{class:'crit'},Object.entries(m.sk).filter(([,v])=>v!=null).map(([k,v])=>h('div',{class:'crow'},h('b',{text:SKILLS[k]||'القواعد'}),h('div',{class:'bar'},h('i',{style:`width:${v}%`})),h('span',{text:v+'%'})))),
