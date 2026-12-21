@@ -28,7 +28,7 @@ function parseTx(raw){
     if(/^\d+$/.test(l)&&/-->/.test(lines[i+1]||''))continue; // SRT number
     const ts=l.match(/^((?:\d+:)?\d{1,2}:\d{2})(?:\s+(.+))?$/);if(ts){cur={t:sec(ts[1]),de:''};cues.push(cur);l=ts[2]||'';if(!l)continue}
     if(/^\d+\s+(Sekunden?|Minuten?|Stunden?|seconds?|minutes?|hours?)\b/i.test(l)||/^\d+\s*(ثانية|ثوانٍ|دقيقة|دقائق|ساعة)/.test(l))continue; // YouTube's spoken-time lines
-    l=l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!l||NOISE.test(l))continue;
+    l=unent(l.replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim();if(!l||NOISE.test(l))continue;
     if(!cur){cur={t:null,de:''};cues.push(cur)}cur.de=cur.de?cur.de+' '+l:l;
   }
   /* auto-captions repeat the previous line at the start of the next cue */
@@ -36,18 +36,57 @@ function parseTx(raw){
     if(p&&c.t!=null&&c.de===p.de)continue;if(p&&c.de.startsWith(p.de+' '))c.de=c.de.slice(p.de.length+1);out.push(c)}
   const timed=out.some(c=>c.t!=null);
   if(!timed){const txt=out.map(c=>c.de).join(' ');return{timed:false,S:(txt.match(/[^.!?…]+[.!?…]+["“”»«]*|[^.!?…]+$/g)||[]).map(x=>({t:null,de:x.trim()})).filter(x=>x.de)}}
-  /* cues → sentences when the text has punctuation; otherwise short cues are joined to about a line */
+  return{timed:true,S:group(out)};
+}
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+const unent=t=>t.replace(/&(#x?[0-9a-f]+|\w+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):+e.slice(1)):ENT[e.toLowerCase()]||m);
+/* timed cues → sentences when the text has punctuation; otherwise short cues are joined to about a line */
+function group(out){
   const punct=out.filter(c=>/[.!?…]["“”»]?$/.test(c.de)).length>=out.length*.2;
   const S=[];let acc=null;
   for(const c of out){if(c.t==null&&acc){acc.de+=' '+c.de;continue}
     if(!acc)acc={t:c.t||0,de:c.de};else acc.de+=' '+c.de;
     if(punct?/[.!?…]["“”»]?$/.test(acc.de)||acc.de.length>260:acc.de.length>=70){S.push(acc);acc=null}}
   if(acc)S.push(acc);
-  return{timed:true,S:S.sort((a,b)=>a.t-b.t)};
+  return S.sort((a,b)=>a.t-b.t);
 }
 D.ytParse=parseTx;
 /* text without times: spread over the video by length */
 const spread=(S,dur)=>{const tot=S.reduce((a,x)=>a+x.de.length,0)||1;let c=0;return S.map(x=>{const t=dur*c/tot;c+=x.de.length;return{t,de:x.de}})};
+
+/* ---------- the video's own German subtitles, fetched automatically ----------
+   Android app: the phone asks YouTube itself (the native HTTP of Capacitor is not limited like a web page), reads the
+   caption list from the video page and downloads the German track (made by people if there is one, else YouTube's
+   automatic one). Website: a web page may not read YouTube's captions, so it goes through a transcript service with
+   the learner's own free key (Supadata, about 100 videos a month). Unofficial routes: if they fail, pasting stays. */
+const SVC_KEY='dt_txkey_v1';
+const nativeHttp=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp||null};
+const arrAt=(s,i)=>{let d=0,q=false,e=false;for(let j=i;j<s.length;j++){const c=s[j];if(q){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')q=false;continue}
+  if(c==='"')q=true;else if(c==='[')d++;else if(c===']'&&!--d)return s.slice(i,j+1)}return null};
+async function viaPhone(vid){
+  const http=nativeHttp();if(!http)return null;
+  const r=await http.get({url:`https://www.youtube.com/watch?v=${vid}&hl=de`,headers:{'Accept-Language':'de-DE,de;q=0.9'}});
+  const html=typeof r.data==='string'?r.data:'';const k=html.indexOf('"captionTracks":');if(k<0)return null;
+  const raw=arrAt(html,html.indexOf('[',k));if(!raw)return null;const tracks=JSON.parse(raw);
+  const t=tracks.find(x=>/^de/.test(x.languageCode)&&x.kind!=='asr')||tracks.find(x=>/^de/.test(x.languageCode));if(!t)return{none:true};
+  const v=await http.get({url:t.baseUrl+'&fmt=vtt'});const p=parseTx(typeof v.data==='string'?v.data:'');
+  const title=unent((html.match(/<title>([^<]*)<\/title>/)||[])[1]||'').replace(/\s*-\s*YouTube\s*$/,'');
+  return p.S.length>1?{S:p.S,title,auto:t.kind==='asr'}:null;
+}
+async function viaService(vid){
+  const key=store.get(SVC_KEY,'');if(!key)return null;
+  const api='https://api.supadata.ai/v1/transcript',hd={headers:{'x-api-key':key}};
+  let r=await fetch(`${api}?url=${encodeURIComponent('https://www.youtube.com/watch?v='+vid)}&lang=de`,hd);
+  if(r.status===401||r.status===403)throw new Error('مفتاح خدمة الترجمات غير صالح.');
+  if(r.status===429)throw new Error('انتهى رصيد خدمة الترجمات لهذا الشهر.');
+  if(!r.ok)return null;let j=await r.json();
+  if(j&&j.jobId&&!Array.isArray(j.content)){const id=j.jobId;j=null; // long videos: the service works on it, ask again
+    for(let n=0;n<40;n++){await new Promise(x=>setTimeout(x,1500));r=await fetch(`${api}/${id}`,hd);if(!r.ok)return null;const x=await r.json();
+      if(x.status==='failed')return null;if(x.status==='completed'||Array.isArray(x.content)){j=x;break}}}
+  if(!j||!Array.isArray(j.content)||(j.lang&&!/^de/.test(j.lang)))return null;
+  const S=group(j.content.map(c=>({t:(+c.offset||0)/1000,de:unent(String(c.text||'')).replace(/\s+/g,' ').trim()})).filter(c=>c.de&&!NOISE.test(c.de)));
+  return S.length>1?{S,title:''}:null;
+}
 
 /* the app's ready videos (made once, shipped) and transcripts made earlier (kept in the cache) */
 const ready=vid=>fetch('yt/'+vid+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -148,10 +187,23 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
       h('ol',{class:'why ytb-how'},
         h('li',{text:'في صفحة الفيديو على يوتيوب: «…المزيد» تحت الفيديو ← «عرض النص» (Transkript)، واختاري الألمانية، ثم انسخي النص كله مع التوقيتات والصقيه هنا.'}),
         h('li',{},'أو حمّلي ملف الترجمة الألمانية (SRT أو VTT) من موقع مثل ',h('a',{href:'https://downsub.com/?url='+encodeURIComponent(url),target:'_blank',rel:'noopener',text:'downsub.com'}),' واختاريه هنا.')),
+      nativeHttp()?null:h('details',{class:'ytb-svc'},h('summary',{text:'أو اجعليه يُجلب تلقائياً في كل فيديو'}),
+        h('p',{class:'why',style:'margin:4px 0'},'الموقع لا يستطيع قراءة ترجمات يوتيوب بنفسه، لكن خدمة ',h('a',{href:'https://supadata.ai',target:'_blank',rel:'noopener',text:'Supadata'}),' تجلبها له: سجّلي فيها مجاناً (نحو 100 فيديو في الشهر)، وانسخي مفتاحها والصقيه هنا مرة واحدة. في تطبيق أندرويد يجلبها الهاتف بنفسه بلا مفتاح.'),
+        (()=>{const k=h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'sd_…','aria-label':'مفتاح Supadata',value:store.get(SVC_KEY,'')});
+          return h('div',{class:'acts'},k,h('button',{class:'btn',type:'button',text:'احفظي واجلبي',onclick:async()=>{const v=k.value.trim();if(!v){k.focus();return}store.set(SVC_KEY,v);if(await auto())toast('جُلبت الترجمة ✓')}}))})()),
       ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اعرضي النص',onclick:use}),h('button',{class:'btn ghost',type:'button',text:'اختاري ملف ترجمة',onclick:()=>file.click()}),
         again?h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{addBox.hidden=true}}):null),file);
     addBox.hidden=false;if(!S.length){modeBar.hidden=hint.hidden=true}
     if(again)addBox.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  /* the video's own German subtitles: from the phone (app) or the transcript service (website, with her key) */
+  async function auto(){
+    if(!nativeHttp()&&!store.get(SVC_KEY,''))return false;
+    status.replaceChildren(h('div',{class:'typing',text:'أجلب ترجمة الفيديو الألمانية…'}));
+    let r=null;try{r=nativeHttp()?await viaPhone(vid):await viaService(vid)}catch(e){status.textContent=e.message||'';console.warn('auto transcript',e);return false}
+    if(!r||r.none||!r.S){status.textContent=r&&r.none?'هذا الفيديو بلا ترجمة ألمانية. أضيفي النص بنفسكِ أو جرّبي فيديو آخر.':'تعذّر جلب الترجمة تلقائياً. أضيفيها بنفسكِ:';return false}
+    if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}
+    show(r.S);saveTx&&saveTx({S:r.S});if(r.auto)status.textContent='هذه ترجمة يوتيوب الآلية: قد تخلو من علامات الترقيم وفيها أخطاء أحياناً.';return true;
   }
   (async()=>{
     status.replaceChildren(h('div',{class:'typing',text:'أبحث عن نص الفيديو…'}));
@@ -161,6 +213,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(r&&r.sentences&&r.sentences.length){if(r.title&&(!meta.title||meta.title==='YouTube')){meta.title=r.title;title.textContent=r.title;setTitle&&setTitle(r.title)}show(r.sentences);saveTx&&saveTx({S:r.sentences});return}
     const o=await older(vid);
     if(o){if(o.title&&(!meta.title||meta.title==='YouTube')){meta.title=o.title;title.textContent=o.title;setTitle&&setTitle(o.title)}show(o.S);saveTx&&saveTx({S:o.S});return}
+    if(await auto())return;
     status.textContent='';showAdd(false);
   })();
   txt.addEventListener('click',e=>{

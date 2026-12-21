@@ -481,7 +481,7 @@ const CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie ge
 const BETTER_RULE=`"better": höchstens 1 Eintrag, NUR wenn ihr Satz (nach Korrektur) verständlich ist, es aber eine deutlich natürlichere, idiomatischere oder höherwertige Formulierung auf ihrem Niveau gibt. Nicht dasselbe wie eine Korrektur. Sonst leeres Array.`;
 
 /* ---------- backup ---------- */
-const BACKUP_SKIP=/^dt_(key|gh_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_)/;
+const BACKUP_SKIP=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_)/;
 function exportAll(){
   /* «extra»: every other saved state (path, units, lessons from content, stories, dictionary cards …), so a new device gets the whole progress back.
      Secrets and device-only values stay out: the Gemini key, the GitHub token, the library login, chosen models, the last screen. */

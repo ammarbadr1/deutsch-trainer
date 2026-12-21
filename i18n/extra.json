@@ -2362,5 +2362,53 @@
  "سرعة الفيديو": [
   "Video speed",
   "Videogeschwindigkeit"
+ ],
+ "أجلب ترجمة الفيديو الألمانية…": [
+  "Fetching the video's German subtitles…",
+  "Lade die deutschen Untertitel des Videos…"
+ ],
+ "هذا الفيديو بلا ترجمة ألمانية. أضيفي النص بنفسكِ أو جرّبي فيديو آخر.": [
+  "This video has no German subtitles. Add the text yourself or try another video.",
+  "Dieses Video hat keine deutschen Untertitel. Füge den Text selbst hinzu oder versuche ein anderes Video."
+ ],
+ "تعذّر جلب الترجمة تلقائياً. أضيفيها بنفسكِ:": [
+  "Could not fetch the subtitles automatically. Add them yourself:",
+  "Untertitel konnten nicht automatisch geladen werden. Füge sie selbst hinzu:"
+ ],
+ "هذه ترجمة يوتيوب الآلية: قد تخلو من علامات الترقيم وفيها أخطاء أحياناً.": [
+  "These are YouTube's automatic subtitles: they may lack punctuation and sometimes contain mistakes.",
+  "Das sind YouTubes automatische Untertitel: oft ohne Satzzeichen und manchmal fehlerhaft."
+ ],
+ "أو اجعليه يُجلب تلقائياً في كل فيديو": [
+  "Or have it fetched automatically for every video",
+  "Oder lass ihn bei jedem Video automatisch laden"
+ ],
+ "الموقع لا يستطيع قراءة ترجمات يوتيوب بنفسه، لكن خدمة ": [
+  "The website cannot read YouTube's subtitles itself, but the service ",
+  "Die Website kann YouTube-Untertitel nicht selbst lesen, aber der Dienst "
+ ],
+ " تجلبها له: سجّلي فيها مجاناً (نحو 100 فيديو في الشهر)، وانسخي مفتاحها والصقيه هنا مرة واحدة. في تطبيق أندرويد يجلبها الهاتف بنفسه بلا مفتاح.": [
+  " can fetch them: sign up for free (about 100 videos a month), copy its key and paste it here once. In the Android app the phone fetches them itself, no key needed.",
+  " holt sie: kostenlos anmelden (etwa 100 Videos im Monat), Schlüssel kopieren und hier einmal einfügen. In der Android-App lädt das Handy sie selbst, ohne Schlüssel."
+ ],
+ "مفتاح Supadata": [
+  "Supadata key",
+  "Supadata-Schlüssel"
+ ],
+ "احفظي واجلبي": [
+  "Save and fetch",
+  "Speichern und laden"
+ ],
+ "جُلبت الترجمة ✓": [
+  "Subtitles fetched ✓",
+  "Untertitel geladen ✓"
+ ],
+ "مفتاح خدمة الترجمات غير صالح.": [
+  "The transcript service key is not valid.",
+  "Der Schlüssel des Untertiteldienstes ist ungültig."
+ ],
+ "انتهى رصيد خدمة الترجمات لهذا الشهر.": [
+  "The transcript service's monthly quota is used up.",
+  "Das Monatskontingent des Untertiteldienstes ist aufgebraucht."
  ]
 }
