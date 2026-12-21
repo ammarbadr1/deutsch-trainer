@@ -12,9 +12,12 @@ const LANG=Object.assign(window.LANG,{
   greeting:'Guten Tag! Wie geht es Ihnen heute?', /* «try the speed» in settings */
   /* identity of the app. store = prefix of everything saved on the device (never change it for a published app),
      col = prefix of the Firestore collections */
-  app:{id:'deutsch-trainer',title:'مدرّبتك للألمانية',tagline:'Deutsch lernen',store:'dt',col:'',repo:'ammarbadr1/deutsch-trainer',site:'https://ammarbadr1.github.io/deutsch-trainer/'},
+  app:{id:'deutsch-trainer',title:'مدرّبتك للألمانية',tagline:'Deutsch lernen',store:'dt',col:'',shareFile:'deutsch-lektion.jpg',repo:'ammarbadr1/deutsch-trainer',site:'https://ammarbadr1.github.io/deutsch-trainer/'},
   /* parts of the engine this language uses; false hides the part */
   has:{exam:true,bridge:true,alphabet:true,pronlab:true,stories:true,dictionary:true},
+  tf:['richtig','falsch'], /* true / false on answer buttons */
+  uiLangs:['ar','en','de'], /* interface languages offered; the taught language itself = immersion */
+  dictCdn:'https://cdn.jsdelivr.net/gh/ammarbadr1/DE-DE-AR-woerterbuch@main/data/web/', /* dictionary data when ./dict/ is missing */
   /* corrects the language's name in the interface; null = the source text already fits. (text, uiLang) => text */
   uiText:null,
   /* the learner's own language, as the prompts name it */
@@ -113,6 +116,7 @@ LANG.ABC_STYLE={
   phrases:'Clear, friendly standard German teacher reading single example sentences to beginners: a little slow, natural intonation, no long pause inside a sentence.'};
 
 /* ---------- bridge.js ---------- */
+LANG.BRIDGE_CHIPS=['على راسي','خلّيها علينا','الله يرحم والديك','Ich habe keinen Bock','Feierabend','I miss you'];
 LANG.MONO=[
   ['A1','Was siehst du gerade? Nenne drei Dinge um dich herum.','ماذا ترين الآن؟ اذكري ثلاثة أشياء حولكِ.'],
   ['A1','Was hast du heute gegessen und getrunken?','ماذا أكلتِ وشربتِ اليوم؟'],

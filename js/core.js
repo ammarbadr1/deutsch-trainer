@@ -6,9 +6,12 @@ for(const P of [Element.prototype,DocumentFragment.prototype])for(const m of ['a
 const $=s=>document.querySelector(s);
 // Arabic text with embedded German: isolate each Latin run so punctuation and lists keep their order.
 const AR_RE=/[\u0600-\u06FF]/,LAT_RE=/(?:[(„"«\-]\s*)?[A-Za-zÄÖÜäöüßÉé](?:[A-Za-zÄÖÜäöüßÉé0-9\s,،.;:'’+\/…→←\-–()"“„!?]*[A-Za-zÄÖÜäöüßÉé0-9)…!?"“])?/g,BIDI_TAGS=/^(P|DIV|SPAN|LI|B|STRONG|EM|SMALL|H[1-6]|LABEL|SUMMARY|TD|TH|BUTTON|A|DD|DT|FIGCAPTION|BLOCKQUOTE)$/;
-const bidiText=(e,v)=>{const s=v==null?'':String(v);if(!BIDI_TAGS.test(e.tagName)||!AR_RE.test(s)||!/[A-Za-zÄÖÜäöüß]/.test(s)||/(^|\s)de(\s|$)/.test(e.className)){e.textContent=s;return}
+const bidiText=(e,v)=>{let s=v==null?'':String(v);if(LANG.uiText&&AR_RE.test(s)&&(!window.DT||!window.DT.lang||window.DT.lang()==='ar')&&!/(^|\s)de(\s|$)/.test(e.className))s=LANG.uiText(s,'ar'); // before the text is cut into runs
+  if(!BIDI_TAGS.test(e.tagName)||!AR_RE.test(s)||!/[A-Za-zÄÖÜäöüß]/.test(s)||/(^|\s)de(\s|$)/.test(e.className)){e.textContent=s;return}
   e.textContent='';let i=0;for(const m of s.matchAll(LAT_RE)){let r=m[0];if(r.startsWith('(')&&!r.includes(')')){r=r.slice(1);if(!r.trim())continue}else if(r.endsWith(')')&&!r.includes('(')&&r.length>1)r=r.slice(0,-1);const at=s.indexOf(r,m.index);if(at>i)e.append(s.slice(i,at));let t=r.replace(/\s*،\s*/g,', ');const at2=at+r.length;if(t.length>26&&/^[.،؛:]/.test(s.slice(at2))){t+=s[at2]==='،'?',':s[at2];r+=s[at2]}e.append(Object.assign(document.createElement('bdi'),{dir:'ltr',className:t.length>26?'lt long':'lt',textContent:t}));i=at+r.length}if(i<s.length)e.append(s.slice(i))};
-const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);let tx;for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')tx=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}if(tx!==undefined)bidiText(e,tx);for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);let tx;for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')tx=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='lang'&&v==='de'&&LANG.code!=='de'){e.lang=LANG.code;e.dataset.tl=''}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}if(tx!==undefined)bidiText(e,tx);for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+/* text in the language taught. Everywhere in the engine «de» (class, field, lang) means that language, German or not;
+   for another language h() writes its real code and marks the element data-tl */
 const de=(tag,text,cls='')=>h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr',text});
 /* every saved key is written «dt_…» in the code; an app with its own store name (LANG.app.store) keeps its data apart,
    because two apps under the same address share localStorage and IndexedDB */
@@ -308,7 +311,7 @@ const NO_HL='button,label,select,textarea,input,.opt,.gopt,[role=radio],[role=op
 function findSpoken(text){
   const t=nz(text).s;if(!t||!HL)return null;
   const ok=el=>el.isConnected&&el.getClientRects().length&&!el.closest(NO_HL)&&nz(el.textContent).s.includes(t);
-  const pick=root=>{let best=null;for(const el of root.querySelectorAll('.de,[lang=de]'))if((!best||el.textContent.length<best.textContent.length)&&ok(el))best=el;return best};
+  const pick=root=>{let best=null;for(const el of root.querySelectorAll('.de,[lang=de],[data-tl]'))if((!best||el.textContent.length<best.textContent.length)&&ok(el))best=el;return best};
   const a=document.activeElement;
   for(let n=a&&a!==document.body?a.parentElement:null;n&&n!==document.body;n=n.parentElement){const b=pick(n);if(b)return b}
   return pick(document.body);

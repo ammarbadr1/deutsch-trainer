@@ -4,6 +4,7 @@
    recorded clips only (device voice as fallback): no Gemini request, works without a key. Shown before unit 1 for A1, and in «القواعد» for all. */
 (()=>{
 'use strict';
+if(LANG.has.alphabet===false)return; // no alphabet page: the path and «القواعد» skip it when D.alphabetOpen is missing
 const D=window.DT,{h,de,store,toast,S}=D;
 const K='dt_abc_v1';
 const arUI=()=>D.lang()==='ar';

@@ -1,0 +1,34 @@
+# One engine, several languages
+
+The app is split in two:
+
+| Part | Where | What |
+|---|---|---|
+| Engine | `js/`, `css/`, `index.html`, `sw.js` | Every screen and everything it does. Knows no language. |
+| Language pack | `pack/` | What is taught: `lang.js` (settings and data), `prompts.js` (texts for Gemini and short target-language texts), lessons and exercise banks. |
+| Media and data | `audio/`, `dict/`, `yt/`, `icons/`, `manifest.webmanifest` | Belong to the language too. |
+
+This repository is the German app **and** the home of the engine. Another language has its own repository with only a `pack/` (plus its own media); it never holds a copy of the engine.
+
+## Rules
+
+- A fix or feature for a screen goes into the engine, here, whichever app the problem was seen in. A mistake in a lesson is fixed in that language's pack.
+- No text of the taught language in `js/`. Read it from `LANG.…` or `LANG.P.…`. `de` in class names, `lang="de"` and field names (`text_de`, `answer_de`) means «the language taught», not German; keep these names, saved data uses them.
+- A new setting or prompt is added to every pack, `tools/mini-pack` included.
+- `LANG.app.store` (prefix of everything saved on the device) and `LANG.app.col` (prefix of the database collections) must never change once an app is published. Write storage keys as `dt_…` in the code; `D.SK()` turns them into the app's own.
+- Interface text stays written for German. `LANG.uiText` puts another language's name in at display time.
+
+## Before a release
+
+```
+node tools/check-engine.mjs . tools/mini-pack
+node tools/check-course.mjs
+```
+
+The first fails when German returns to the engine, when a pack lacks something the engine uses, or when `index.html` and `sw.js` list different files. `tools/mini-pack` is a tiny English pack for trying the engine without German:
+
+```
+node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m http.server
+```
+
+`build-app.mjs` puts any second app together the same way (engine from here, pack from its repository). The German app needs no build.

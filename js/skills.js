@@ -105,10 +105,10 @@ async function history(a){
 function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area qflow'});const sel=qs.map(()=>null);let cur=0;
   const pos=h('p',{class:'why qpos','aria-live':'polite'});
-  const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer==='richtig'||q.answer===0?0:1):+q.answer;
+  const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer===LANG.tf[0]||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
-  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:LANG.P.trueOrFalse+(q.q_de||q.q_ar||q.q||''),options:['richtig','falsch'],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
+  const dispute=(q,i)=>D.disputeBtn(()=>q.type==='tf'?{instr:LANG.P.trueOrFalse+(q.q_de||q.q_ar||q.q||''),options:LANG.tf,answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level}
     :{instr:q.q_de||q.q_ar||q.q||'',options:q.options_de||q.options_ar||q.options||[],answer:ansOf(q),given:sel[i],text:opts.text,level:opts.level},v=>{
     if(v.verdict==='learner_wrong')return;
     const prev=res;
@@ -129,7 +129,7 @@ function questions(qs,onDone,opts={}){
     if(ex)q._box.append(ex);q._box.append(dispute(q,i));
     D.fixChoice(q._ob,kids[ans],()=>{kids.forEach(c=>c.disabled=true);D.autoNext(q._box,next,{delay:700,label:i+1<qs.length?'التالي':'النتيجة'})})};
   qs.forEach((q,i)=>{
-    const deQ=!!q.q_de,deO=deQ&&(q.type==='tf'||!!q.options_de),opts=q.type==='tf'?(deQ?['richtig','falsch']:['صحيح','خطأ']):q.options_de||q.options_ar||q.options||[];
+    const deQ=!!q.q_de,deO=deQ&&(q.type==='tf'||!!q.options_de),opts=q.type==='tf'?(deQ?LANG.tf:['صحيح','خطأ']):q.options_de||q.options_ar||q.options||[];
     const tr=deQ&&q.q_ar?h('p',{class:'qtr why',hidden:true,text:q.q_ar}):null;
     const box=h('div',{class:'q'},deQ?h('p',{class:'qt',dir:'ltr',lang:'de'},`${i+1}. `,de('span',q.q_de)):h('p',{class:'qt',text:`${i+1}. ${q.q_ar||q.q||''}`}),
       tr?h('button',{type:'button',class:'trbtn qtrbtn',text:'ترجمة السؤال',onclick:()=>{tr.hidden=!tr.hidden}}):null,tr);
@@ -234,7 +234,7 @@ function renderWrite(r,lvl){
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl]||[40,80];const kind=r.kind||'custom';
   ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');const a=$('#s-area');a.replaceChildren();
   const key='dt_draft_'+D.hid(r.situation_de||'');
-  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:'Schreiben Sie hier …','aria-label':'نصّكِ'});
+  const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:LANG.P.writeHere,'aria-label':'نصّكِ'});
   ta.value=store.get(key,'');
   const wc=h('div',{class:'wc'});const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} كلمة · المطلوب تقريباً ${len[0]}–${len[1]}`;store.set(key,ta.value)};ta.addEventListener('input',upd);upd();
   a.append(h('div',{class:'task-card'},h('h3',{text:'المهمة'}),h('p',{text:r.situation_ar||'',style:'margin:0 0 6px'}),de('p',r.situation_de||'','why'),h('ul',{},(r.points_de||[]).map(p=>de('li',p)))),

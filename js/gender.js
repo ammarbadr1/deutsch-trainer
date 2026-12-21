@@ -44,24 +44,27 @@ function masc(s){
 /* feminine only when the user chose it explicitly; no choice yet = masculine */
 const isMale=()=>(D.genderPreview||(D.S.profile&&D.S.profile.gender)||'')!=='f';
 const arUI=()=>!D.lang||D.lang()==='ar';
-D.g=s=>isMale()&&arUI()?masc(s):s;
+D.g=s=>arUI()?conv(s):s;
 D.masc=masc;D.isMale=isMale;
 
 /* DOM conversion with originals kept */
 const orig=new WeakMap(),origAttr=new WeakMap(),ATTRS=['placeholder','aria-label','title'];
-const skip=n=>{const p=n.parentElement;return!p||p.closest('.de,[lang=de],[data-nog],script,style,textarea,input,code')};
-function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;const o=orig.get(n);if(o!==undefined&&masc(o)===v)return;const m=masc(v);if(m!==v){orig.set(n,v);n.nodeValue=m}}
-function convAttrs(el){if(el.nodeType!==1||el.closest('.de,[lang=de],[data-nog]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(!v)continue;const m=masc(v);if(m!==v){const map=origAttr.get(el)||{};map[a]=v;origAttr.set(el,map);el.setAttribute(a,m)}}}
+const skip=n=>{const p=n.parentElement;return!p||p.closest('.de,[lang=de],[data-tl],[data-nog],script,style,textarea,input,code')};
+/* what the learner reads: the language's name from the pack (LANG.uiText), then the masculine form */
+const conv=s=>{const u=LANG.uiText?LANG.uiText(s,'ar'):s;return isMale()?masc(u):u};
+const on=()=>isMale()||!!LANG.uiText;
+function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;const o=orig.get(n);if(o!==undefined&&conv(o)===v)return;const m=conv(v);if(m!==v){orig.set(n,v);n.nodeValue=m}}
+function convAttrs(el){if(el.nodeType!==1||el.closest('.de,[lang=de],[data-tl],[data-nog]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(!v)continue;const m=conv(v);if(m!==v){const map=origAttr.get(el)||{};map[a]=v;origAttr.set(el,map);el.setAttribute(a,m)}}}
 function walk(root){if(root.nodeType===3){convNode(root);return}if(root.nodeType!==1)return;convAttrs(root);const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=tw.nextNode()))n.nodeType===3?convNode(n):convAttrs(n)}
 function revert(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n=root;do{if(n.nodeType===3){const o=orig.get(n);if(o!==undefined&&masc(o)===n.nodeValue)n.nodeValue=o;orig.delete(n)}else if(n.nodeType===1){const m=origAttr.get(n);if(m){for(const[a,v]of Object.entries(m))n.setAttribute(a,v);origAttr.delete(n)}}}while((n=tw.nextNode()))}
 let obs=null;
 function apply(){
   if(!arUI())return;
-  if(isMale()){walk(document.body);if(!obs){obs=new MutationObserver(ms=>{if(!isMale())return;for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}});obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
-    document.title=masc(document.title)}
+  if(on()){walk(document.body);if(!obs){obs=new MutationObserver(ms=>{if(!on())return;for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}});obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
+    document.title=conv(document.title)}
   else{if(obs){obs.disconnect();obs=null}revert(document.body)}
 }
 D.applyGender=apply;
 D.on(()=>{const m=isMale();if(m!==D._lastMale){D._lastMale=m;apply()}});
-D._lastMale=isMale();if(D._lastMale)document.readyState==='loading'?document.addEventListener('DOMContentLoaded',apply):apply();
+D._lastMale=isMale();if(on())document.readyState==='loading'?document.addEventListener('DOMContentLoaded',apply):apply();
 })();

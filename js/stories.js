@@ -56,7 +56,7 @@ function setup(w){
     if(prem&&prem.value.trim().length<10){toast('اكتبي فكرة القصة');prem.focus();return}
     const p=D.P();const premise=w?(w.id==='goal'?LANG.P.storyFromLife({D}):w.p):prem.value.trim();
     const th=lvSel.value==='auto'?th0:LV.indexOf(lvSel.value)+.3;
-    const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:'Meine Welt',premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
+    const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:LANG.P.myWorld,premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
     upd(s);cast=D.voiceCast();await nextScene(s);
   }});
   area.replaceChildren(h('button',{class:'mini',type:'button',text:'← القصص',onclick:home}),
@@ -141,7 +141,7 @@ function decisionArea(s,sc){
   if(sc.type==='choice'){
     if(sc.picked!=null)return box;
     const name='ch'+sc.n;
-    box.append(de('p',d.prompt_de||'Was machst du?','qt'),
+    box.append(de('p',d.prompt_de||LANG.P.whatDo,'qt'),
       h('div',{class:'chlist'},d.choices.map((c,k)=>h('label',{class:'choice'},h('input',{type:'radio',name,value:String(k)}),de('span',c.de)))));
     const ok=h('button',{class:'btn',type:'button',text:'هذا قراري',onclick:()=>{
       const sel=box.querySelector('input:checked');if(!sel){toast('اختاري قراراً');return}
@@ -163,7 +163,7 @@ function decisionArea(s,sc){
     const exB=h('button',{class:'mini',type:'button',text:'مثال',onclick:ev=>{sc.help=true;ev.currentTarget.replaceWith(de('span',d.example_de||'','why'))}});
     const send=h('button',{class:'btn',type:'button',text:'قوليها',onclick:()=>{const t=inp.ta.value.trim();if(t.length<3){toast('اكتبي أو قولي ما تريدين قوله');return}inp.stop&&inp.stop();
       sc.free=t;sc.usedMic=!!inp.usedMic;s.stats.free++;upd(s);D.act&&D.act('write');nextScene(s)}});
-    box.append(h('p',{class:'why',style:'margin:0',text:'دوركِ: تكلّمي بنفسكِ'}),de('p',d.prompt_de||'Was sagst du?','qt'),h('div',{class:'acts',style:'margin:0'},goal,exB),inp,h('div',{class:'acts'},send));
+    box.append(h('p',{class:'why',style:'margin:0',text:'دوركِ: تكلّمي بنفسكِ'}),de('p',d.prompt_de||LANG.P.whatSay,'qt'),h('div',{class:'acts',style:'margin:0'},goal,exB),inp,h('div',{class:'acts'},send));
   }
   return box;
 }

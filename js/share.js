@@ -126,7 +126,7 @@ function sheet(url,text,pv){
      copied first: some phones (iPhone) drop the text when an image is shared, then she pastes it as the caption. */
   const canFiles=()=>{try{return!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'x.jpg',{type:'image/jpeg'})]}))}catch{return false}};
   const shareNative=async()=>{
-    const file=wantPv()&&blob?new File([blob],'deutsch-lektion.jpg',{type:'image/jpeg'}):null;
+    const file=wantPv()&&blob?new File([blob],LANG.app.shareFile,{type:'image/jpeg'}):null;
     try{if(file&&canFiles()){try{await navigator.clipboard.writeText(text+'\n'+url)}catch{}await navigator.share({files:[file],text:text+'\n'+url});toast('إن وصلت الصورة بلا رابط: الرابط منسوخ، الصقيه تحتها')}
       else await navigator.share({title:'مدرّبتك للألمانية',text,url});close()}
     catch(e){if(!(e&&e.name==='AbortError'))toast('تعذّر فتح قائمة المشاركة: انسخي الرابط')}};
@@ -135,7 +135,7 @@ function sheet(url,text,pv){
   const copy=h('button',{class:navigator.share?'btn ghost':'btn',type:'button',text:'انسخي الرابط',onclick:async()=>{try{await navigator.clipboard.writeText(text+'\n'+url)}catch{inp.select();document.execCommand&&document.execCommand('copy')}copy.textContent='نُسخ ✓';toast('نُسخ الرابط: الصقيه في أي محادثة')}});
   const wa=h('a',{class:'btn ghost wa',href:'https://wa.me/?text='+encodeURIComponent(text+'\n'+url),target:'_blank',rel:'noopener',text:'واتساب'});
   wa.addEventListener('click',e=>{if(wantPv()&&canFiles()){e.preventDefault();if(ready)shareNative();else toast('لحظة: أجهّز صورة المعاينة')}});
-  const save=h('button',{class:'btn ghost',type:'button',text:'احفظي الصورة',onclick:()=>{if(!blob)return;const a=h('a',{href:img.src,download:'deutsch-lektion.jpg'});document.body.append(a);a.click();a.remove()}});
+  const save=h('button',{class:'btn ghost',type:'button',text:'احفظي الصورة',onclick:()=>{if(!blob)return;const a=h('a',{href:img.src,download:LANG.app.shareFile});document.body.append(a);a.click();a.remove()}});
   if(wantPv()){go.disabled=true;go.textContent='أجهّز المعاينة…'}
   card(pv).then(b=>{blob=b;if(b){img.src=URL.createObjectURL(b);img.hidden=!wantPv()}}).catch(()=>{}).finally(()=>{ready=true;go.disabled=false;go.textContent=go.dataset.t});
   pop.replaceChildren(h('div',{class:'sheet-in share-in'},

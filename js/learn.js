@@ -71,7 +71,7 @@ async function epubOpen(file){
   const chapters=[];
   for(const ref of opf.querySelectorAll('spine itemref')){const href=man[ref.getAttribute('idref')];if(!href)continue;const f=zip.file(decodeURIComponent(base+href));if(!f)continue;
     const doc=new DOMParser().parseFromString(await f.async('text'),'text/html');const text=(doc.body?doc.body.innerText||doc.body.textContent:'').replace(/\n{3,}/g,'\n\n').trim();
-    if(text.split(/\s+/).length<40)continue;const hd=doc.querySelector('h1,h2,h3,title');chapters.push({title:(hd&&hd.textContent.trim())||('Kapitel '+(chapters.length+1)),text})}
+    if(text.split(/\s+/).length<40)continue;const hd=doc.querySelector('h1,h2,h3,title');chapters.push({title:(hd&&hd.textContent.trim())||(LANG.P.chapter+' '+(chapters.length+1)),text})}
   return{title,chapters};
 }
 function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[];let cur=[];let n=0;for(const p of paras){const w=p.split(/\s+/).length;if(n+w>words&&cur.length){parts.push(cur.join('\n\n'));cur=[];n=0}cur.push(p);n+=w}if(cur.length)parts.push(cur.join('\n\n'));
@@ -159,7 +159,7 @@ async function fromFile(f){
       box.replaceChildren(h('p',{text:`«${f.name}»: ${n} صفحة. اختاري الصفحات التي تريدين التعلّم منها (يُفضّل 2–6 صفحات للدرس الواحد).`}),h('div',{class:'acts'},h('label',{class:'f'},'من',from),h('label',{class:'f'},'إلى',to),
         h('button',{class:'btn',type:'button',text:'حوّليها إلى درس',onclick:async()=>{const a=Math.max(1,+from.value),b=Math.min(n,Math.max(a,+to.value));busy('أستخرج نص الصفحات…');
           try{let text=await pdfText(doc,a,b);let lang;
-            if(text.split(/\s+/).length<40){busy('الصفحات صور ممسوحة، أقرؤها بالذكاء الاصطناعي…');const x=await fromMediaFile(f,`Seiten ${a}–${b}`,'Lies dieses PDF-Dokument (auch eingescannte Seiten).');text=x.text;lang=x.lang}
+            if(text.split(/\s+/).length<40){busy('الصفحات صور ممسوحة، أقرؤها بالذكاء الاصطناعي…');const x=await fromMediaFile(f,LANG.P.pages({a,b}),LANG.P.extractPdf);text=x.text;lang=x.lang}
             await fromText({type:'pdf',title:f.name.replace(/\.pdf$/i,'')+` (ص ${a}–${b})`,text,lang,pages:[a,b],pageCount:n})}catch(e){fail(e)}}})));
       return;
     }
@@ -382,7 +382,7 @@ function renderLesson(l,keep){
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل المفردات إلى ذاكرتي',onclick:e=>{let n=0;for(const v of words)if(D.addWord(v))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'vocab')}})))),
     exprs.length?sec('expr','التعابير',h('div',{},h('div',{class:'examples'},exprs.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar}),x.example_de?de('div',x.example_de,'why'):null),D.sayBtn(x.de)))),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل التعابير إلى ذاكرتي',onclick:e=>{let n=0;for(const x of exprs)if(D.addWord(x,'p'))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'expr')}})))):h('span'),
-    (L.grammar||[]).length?sec('grammar','القواعد في هذا المحتوى',h('div',{class:'examples'},L.grammar.map(g=>h('div',{class:'exm'},h('div',{},de('b',g.point_de),h('div',{class:'why',style:'margin:0',text:g.ar}),g.example_de?de('div',g.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>{mark(l,'grammar');D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:g.point_de,level:l.level,topic:`Inhalt: ${L.title_de}. ${L.adapted_text_de.slice(0,400)}`,title:'درس من: '+(L.title_ar||l.title),onDone:()=>{}}),0)}}))))):h('span'),
+    (L.grammar||[]).length?sec('grammar','القواعد في هذا المحتوى',h('div',{class:'examples'},L.grammar.map(g=>h('div',{class:'exm'},h('div',{},de('b',g.point_de),h('div',{class:'why',style:'margin:0',text:g.ar}),g.example_de?de('div',g.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>{mark(l,'grammar');D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:g.point_de,level:l.level,topic:`${LANG.P.contentWord}: ${L.title_de}. ${L.adapted_text_de.slice(0,400)}`,title:'درس من: '+(L.title_ar||l.title),onDone:()=>{}}),0)}}))))):h('span'),
     sec('questions','أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc,ok,{prev}={})=>{const wasRead=l.done.text!=null;mark(l,'questions',sc);if(sc>=50){mark(l,'text');if(!(prev&&wasRead))D.act('read')}else if(!prev)toast('راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً');if(prev)D.reviseScore('read',prev.sc,sc);else D.addScore('read',sc,{lesson:l.id});refresh(l)},{text:L.adapted_text_de,level:l.level,sharedId:l.shared}):h('p',{text:'—'})),
     sec('exercises','تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc,ok,n,rev)=>{mark(l,'exercises',sc);if(rev)D.reviseScore('vocab',rev.prev.sc,sc);else D.addScore('vocab',sc,{lesson:l.id});refresh(l)},
       {level:l.level,sharedId:l.shared,onChecked:its=>{L.exercises=its;const ls=lessons();const x=ls.find(y=>y.id===l.id);if(x){x.lesson={...x.lesson,exercises:its};saveLessons(ls)}}}):h('p',{text:'—'})),

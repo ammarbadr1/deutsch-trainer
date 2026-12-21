@@ -25,10 +25,15 @@ function pill(){
 function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 D.goBack=goBack;
 /* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
+/* parts a language does not use (LANG.has in pack/lang.js) disappear from the menus */
+const VIEW_PART={exam:'exam',bridge:'bridge',pron:'pronlab',stories:'stories'};
+const hasView=v=>!VIEW_PART[v]||LANG.has[VIEW_PART[v]]!==false;D.hasView=hasView;
+for(const v of Object.keys(VIEW_PART))if(!hasView(v)){document.querySelectorAll(`.tabs [data-v=${v}],[data-go=${v}]`).forEach(b=>b.remove())}
 const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
+  if(!hasView(v))v='learnhub';
   if(curView&&curView!==v){
     if(opt.user&&D.flowBarClose)D.flowBarClose(); // she went elsewhere: no step starts behind her back
     if(opt.user||hubOf(curView)===hubOf(v))back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
@@ -87,11 +92,11 @@ const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();const[a,b]=v.split('-');s
 function learnHub(){
   const n=D.pathNext&&D.pathNext();
   const card=(v,t,d,k)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null);
-  const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
+  const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&hasView(x[0])&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
   $('#lh-body').replaceChildren(
     h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
     sg.length?h('div',{class:'lh-grp lh-sugg'},h('h3',{text:'مقترح لكِ'}),h('div',{class:'lh-grid'},sg.map(x=>card(...x)))):null,
-    ...LH.map(([g,xs],i)=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(xs.length===4?' lh-four':'')},xs.map(x=>card(...x))))),
+    ...LH.map(([g,xs],i)=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(xs.length===4?' lh-four':'')},xs.filter(x=>hasView(x[0])).map(x=>card(...x))))),
     h('p',{class:'lh-more'},h('button',{type:'button',class:'linkbtn','data-lh':'grammar',text:'فهرس القواعد A1–C2 ←',onclick:()=>show('grammar')})));
   D.applyGender&&D.applyGender();
 }
@@ -320,7 +325,7 @@ $('#level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,ski
 
 function coachPrompt(userText){
   const lvl=$('#level').value;
-  const open=D.openMistakes().slice(0,6).map(m=>`- "${m.wrong}" → richtig: "${m.right}"`).join('\n');
+  const open=D.openMistakes().slice(0,6).map(m=>`- "${m.wrong}" → ${LANG.tf[0]}: "${m.right}"`).join('\n');
   const hist=C.turns.slice(-10).map(t=>(t.role==='coach'?LANG.P.roleTrainer:LANG.P.roleLearner)+t.de).join('\n');
   return LANG.P.coach({D,lvl,$,userText,C,open,hist});
 }
@@ -593,7 +598,7 @@ function renderQ(){
     box.append(h('div',{class:'quiz'},steps,h('div',{class:'score de',text:`${ok}/${q.items.length}`}),h('p',{class:'task',text:ok===q.items.length?'ممتاز! كل الإجابات صحيحة.':'أحسنتِ في المحاولة. ما لم يُتقَن بعد سيعود في المراجعة القادمة.'}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار جديد',onclick:()=>{Q.q=null;quizIntro()}}))));D.gainXP(ok*2);return}
   const it=q.items[q.i];
-  const inp=h('input',{class:'de',lang:'de',dir:'ltr',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'إجابتكِ',placeholder:'Antwort …'});
+  const inp=h('input',{class:'de',lang:'de',dir:'ltr',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'إجابتكِ',placeholder:LANG.P.answerHere});
   const check=h('button',{class:'btn',type:'submit',text:'تحقّقي'});const out=h('div');const form=h('form',{class:'answer'},inp,check);
   form.addEventListener('submit',async e=>{
     e.preventDefault();const ans=inp.value.trim();if(!ans||check.disabled)return;check.disabled=true;inp.disabled=true;check.textContent='…';
@@ -684,7 +689,7 @@ $('#addWord').addEventListener('submit',e=>{e.preventDefault();const w={de:$('#a
 /* 1) the user's DE-DE-AR dictionary (122k entries, sharded JSON, loaded on demand)
    2) a custom JSON/CSV list or a search-URL template from settings
    3) Gemini as fallback for words the dictionary does not know */
-const KO_CDN='https://cdn.jsdelivr.net/gh/ammarbadr1/DE-DE-AR-woerterbuch@main/data/web/';
+const KO_CDN=LANG.dictCdn;
 const POS_AR={Substantiv:'اسم',Verb:'فعل',Adjektiv:'صفة',Adverb:'ظرف','Präposition':'حرف جر',Konjunktion:'أداة ربط',Subjunktion:'أداة ربط',Pronomen:'ضمير','Personalpronomen':'ضمير',Artikel:'أداة',Numerale:'عدد',Interjektion:'تعجّب',Partikel:'أداة',Eigenname:'اسم علم',Toponym:'اسم مكان',Abkürzung:'اختصار',Redewendung:'تعبير',Sprichwort:'مثل',Wortverbindung:'تركيب',Hilfsverb:'فعل مساعد',Modalverb:'فعل مساعد'};
 const DICT={map:null,loading:null,koP:null,ko:undefined};
 function dictKO(){

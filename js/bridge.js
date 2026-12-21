@@ -4,6 +4,7 @@
    3) "think in German": progressive tasks that fade Arabic support (trap, define, monologue, reformulate) + Denk-Index */
 (()=>{
 'use strict';
+if(LANG.has.bridge===false)return; // expressions between languages: needs pack/bridge-data.js
 const D=window.DT,{$,h,de,store,norm,toast,LV,S,shuffle}=D;
 const KEY='dt_bridge_v1';
 const st=()=>store.get(KEY,{log:[],seen:{}});
@@ -65,7 +66,7 @@ D.bridgeCompare=text=>{D.show('bridge','compare');compareView(text)};
 D.bridgeShowShared=x=>{D.show('bridge','compare');area.append(D.sharedBadge(x.data),compareCard(x.title||x.key,x.data));area.lastChild.scrollIntoView({block:'start'})};
 
 /* ---------- 1) compare ---------- */
-const EX_CHIPS=['على راسي','خلّيها علينا','الله يرحم والديك','Ich habe keinen Bock','Feierabend','I miss you'];
+const EX_CHIPS=LANG.BRIDGE_CHIPS;
 function compareView(pre){
   const inp=h('textarea',{rows:'2',dir:'auto','aria-label':'عبارة بالعربية أو الألمانية أو الإنجليزية',placeholder:'اكتبي عبارة بالعربية أو الألمانية أو الإنجليزية: «على راسي»، «Feierabend»، «I miss you» …'});
   const ctx=h('input',{type:'text',dir:'auto','aria-label':'الموقف (اختياري)',placeholder:'الموقف (اختياري): مع مديري، رسالة لصديقة…'});
@@ -276,7 +277,7 @@ async function monoMode(){
         card,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'سؤال جديد',onclick:monoMode})));
       const sc=+r.score||0;D.thinkLog(sc>=60&&inter.length===0,help,'monolog');D.addScore&&D.addScore('write',sc,{lvl:lvl(),bridge:true});D.memUsage&&D.memUsage(t,cs);D.act&&D.act('write');
     }catch(e){res.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}finally{b.disabled=false}}});
-  area.replaceChildren(back(),h('div',{class:'task-card'},h('p',{class:'why',style:'margin:0',text:'Innerer Monolog'}),de('p',qde,'big'),aidLevel()==='full'?h('p',{class:'why',style:'margin:2px 0 0',text:qar}):arBtn),
+  area.replaceChildren(back(),h('div',{class:'task-card'},h('p',{class:'why',style:'margin:0',text:LANG.P.monologueTitle}),de('p',qde,'big'),aidLevel()==='full'?h('p',{class:'why',style:'margin:2px 0 0',text:qar}):arBtn),
     instr(LANG.P.monologueHint,'فكّري مباشرة بالألمانية. الجمل القصيرة مقبولة. إذا لم تعرفي كلمة فصفيها بكلمات أخرى.'),inp,h('div',{class:'acts'},b),res);
 }
 const RUN={trap:trapMode,reform:reformMode,define:defineMode,monolog:monoMode};

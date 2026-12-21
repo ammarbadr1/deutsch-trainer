@@ -14,6 +14,17 @@ const HINT_RULE=LANG.HINT_RULE=`Jede Übung hat außerdem "hint_ar": einen kurze
 const LESSON_SCHEMA=LANG.LESSON_SCHEMA=`{"title_ar":"","explain_ar":"einfache Erklärung auf Arabisch in 3–5 kurzen Sätzen, ohne Fachjargon","table":[{"de":"","ar":""}],"examples":[{"de":"","ar":""}],"tip_ar":"Merkhilfe auf Arabisch","exercises":[{"type":"gap","q_ar":"Anweisung auf Arabisch","prompt_de":"Satz mit ___","answer_de":"fehlendes Stück (Alternativen mit /)","cue_de":"Grundform in Klammern oder leer","explain_ar":"","hint_ar":"","sentence_ar":""},{"type":"mc","q_ar":"","prompt_de":"Satz mit ___","options":["","",""],"answer":0,"explain_ar":"","hint_ar":"","sentence_ar":""}]}`;
 
 LANG.P={
+/* short texts on screen */
+answerHere:'Antwort …',
+writeHere:'Schreiben Sie hier …',
+myWorld:'Meine Welt',
+whatDo:'Was machst du?',
+whatSay:'Was sagst du?',
+monologueTitle:'Innerer Monolog',
+chapter:'Kapitel',
+contentWord:'Inhalt',
+pages:({a,b})=>`Seiten ${a}–${b}`,
+extractPdf:'Lies dieses PDF-Dokument (auch eingescannte Seiten).',
 /* about the learner */
 herJob:'ihr Beruf',
 personaShared:native=>'Die Lernerin hat '+native+' als Muttersprache und lebt in Deutschland. Verwende KEINEN Namen und keine persönlichen Details (der Inhalt wird mit anderen Lernenden geteilt). Arabische Texte richtest du an eine Frau (أنتِ, weibliche Verbformen).',

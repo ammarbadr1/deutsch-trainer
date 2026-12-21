@@ -20,7 +20,7 @@ const GRAMMAR=vm.runInNewContext('('+pathSrc.match(/LANG\.GRAMMAR=(\{[\s\S]*?\n\
 /* gender.js masc(), to find Arabic it cannot convert */
 let masc=null;
 try{
-  const ctx={window:{DT:{S:{profile:{gender:'m'}},on(){},lang:()=>'ar',h:()=>({}),store:{get:()=>null,set:()=>{}}}},document:{addEventListener(){},querySelectorAll:()=>[],body:{}},MutationObserver:class{observe(){}},Node:{},console};
+  const ctx={LANG:{uiText:null},window:{DT:{S:{profile:{gender:'m'}},on(){},lang:()=>'ar',h:()=>({}),store:{get:()=>null,set:()=>{}}}},document:{addEventListener(){},querySelectorAll:()=>[],body:{}},MutationObserver:class{observe(){}},Node:{},console};
   ctx.window.document=ctx.document;vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root,'js/gender.js'),'utf8'),ctx);
   masc=ctx.window.DT.masc||null;

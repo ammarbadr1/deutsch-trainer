@@ -5,7 +5,7 @@
 (()=>{
 'use strict';
 const D=window.DT;
-const LANGS={ar:'العربية',en:'English',de:'Deutsch'};
+const LANGS=Object.fromEntries(Object.entries({ar:'العربية',en:'English',de:'Deutsch'}).filter(([k])=>LANG.uiLangs.includes(k)));
 const lang=(()=>{try{const p=JSON.parse(localStorage.getItem(D.SK('dt_prefs_v1'))||'{}');return LANGS[p.lang]?p.lang:'ar'}catch{return'ar'}})();
 D.lang=()=>lang;
 D.LANGS=LANGS;
@@ -16,7 +16,7 @@ D.native=()=>{const p=(D.S&&D.S.profile)||{};return p.native||(lang==='ar'?'ar':
    With the Arabic interface and no explicit choice in the settings, the learner's language is Arabic. */
 {const p=D.S&&D.S.profile;if(p&&lang==='ar'&&p.native==='en'&&!p.nativeSet&&D.saveProfile)D.saveProfile({...p,native:'ar'})}
 D.nativeName=()=>{const p=(D.S&&D.S.profile)||{};const n=D.native();return n==='other'?(p.nativeOther||NATIVE_DE.other):NATIVE_DE[n]||NATIVE_DE.ar};
-if(lang==='ar'){D.t=s=>s;return}
+if(lang==='ar'){D.t=s=>LANG.uiText?LANG.uiText(s,'ar'):s;return}
 
 /* number words */
 const NW={en:{jumla:['sentence','sentences'],yawm:['day','days'],tamrin:['exercise','exercises'],kalima:['word','words'],khata:['mistake','mistakes'],daqiqa:['minute','minutes'],bitaqa:['card','cards'],marra:['time','times'],wahda:['unit','units'],nuqta:['point','points'],saa:['hour','hours'],shahr:['month','months']},
@@ -52,20 +52,20 @@ function tcore(c,depth=0){
   cache.set(c,r);return r;
 }
 function tr(s){if(!s||!AR.test(s))return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];const c=s.trim().replace(/\s+/g,' ');const r=tcore(c);return r==null?s:lead+r+trail}
-D.t=tr;
+D.t=LANG.uiText?s=>LANG.uiText(tr(s),lang):tr;
 
-const SKIP='.de,body [lang=de],script,style,textarea,code,[data-noi18n]';
+const SKIP='.de,body [lang=de],[data-tl],script,style,textarea,code,[data-noi18n]';
 const ATTRS=['placeholder','aria-label','title'];
 const skip=n=>{const p=n.parentElement;return!p||p.closest(SKIP)};
-function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;if(!AR.test(v))return;const r=tr(v);if(r!==v)n.nodeValue=r}
-function convAttrs(el){if(el.nodeType!==1||el.closest('.de,body [lang=de],[data-noi18n]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(v&&AR.test(v)){const r=tr(v);if(r!==v)el.setAttribute(a,r)}}}
+function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;if(!AR.test(v))return;const r=D.t(v);if(r!==v)n.nodeValue=r}
+function convAttrs(el){if(el.nodeType!==1||el.closest('.de,body [lang=de],[data-tl],[data-noi18n]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(v&&AR.test(v)){const r=D.t(v);if(r!==v)el.setAttribute(a,r)}}}
 function walk(root){if(root.nodeType===3){convNode(root);return}if(root.nodeType!==1)return;convAttrs(root);const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=tw.nextNode()))n.nodeType===3?convNode(n):convAttrs(n)}
 const oc=window.confirm.bind(window),op=window.prompt.bind(window),oa=window.alert.bind(window);
-window.confirm=m=>oc(tr(String(m)));window.prompt=(m,d)=>op(tr(String(m)),d);window.alert=m=>oa(tr(String(m)));
+window.confirm=m=>oc(D.t(String(m)));window.prompt=(m,d)=>op(D.t(String(m)),d);window.alert=m=>oa(D.t(String(m)));
 
 let obs=null;
 function start(){
-  walk(document.body);document.title=tr(document.title);reveal();
+  walk(document.body);document.title=D.t(document.title);reveal();
   obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}obs.takeRecords()});
   obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 }
