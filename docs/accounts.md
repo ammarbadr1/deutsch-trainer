@@ -43,6 +43,23 @@ Never uploaded: Gemini key, GitHub token, transcript key, the community library'
 - **A new app** needs its `LANG.app.store` in `apps()` and the checks beside it in the rules, and its name in `APPS` in `js/social.js`.
 - Stopping a person: Firebase console, `accounts/{uid}`, `status` = `suspended`; back: `active`. They keep learning and syncing.
 
+## Achievements, news and notifications
+
+`js/achievements.js` (sharing, public links, picture, news of people followed) and `js/notify.js` (notifications).
+
+| Path | Fields | Read by |
+|---|---|---|
+| `posts/{uid}_{app}_{type}` | `by`, `app`, `type`, `vis` (`followers`, `everyone`), `m` (month, 202612), `created` | owner; by `vis`, as for profile parts |
+| `accounts/{uid}/shares/{token}` | the owner's own list of public links | owner |
+| `shares/{token}` | `app`, `type`, `created`, `name` only if ticked | anyone who has the link; cannot be listed |
+| `accounts/{uid}/inbox/main` | `seen`, `cleared`, `read`, `gone`, `off`, `hid`, `mute` (lists up to 300) | owner |
+
+- Nothing is shared without a tap in the sheet that shows the preview. «Only me» = no post. A post holds the type of the achievement and no other number.
+- A public link holds a random token, never a user id. It stays open while the account is paused and whoever has it can open it; stopping the link, taking the achievement back or deleting the account ends it.
+- The news are read by month, newest first, for up to 4 people per query (the rules may look up only 10 documents per query). The queries compare for equality only, so no composite index is needed.
+- Notifications are not stored. They are derived from requests, follows, devices and posts, so a blocked person's disappear by themselves and none can be doubled. `inbox/main` keeps only what was read, deleted, hidden or switched off. News of achievements are off until switched on. There is no push.
+- A new type of achievement needs its place in `achievement()` in the rules.
+
 ## Behaviour that is easy to break
 
 - An account is always a new Firebase user. The anonymous user's id is public in shared lessons; never link it.

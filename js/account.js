@@ -82,6 +82,8 @@ async function db(url,body){
   throw fail(r.status===429?'many':'server',{status:r.status,message:m});
 }
 const get=async path=>{const j=await db(`${STORE}${ROOT}/${path}`);return j&&j.name?out(j):null};
+/* readable without an account (the rules say which): sends no sign-in */
+const open=async path=>{const{r,j}=await send(`${STORE}${ROOT}/${path}?key=${C.apiKey}`);if(r.ok)return out(j);if(r.status===404||r.status===403)return null;throw fail('server')};
 const list=async path=>{const all=[];let p='';do{const j=await db(`${STORE}${ROOT}/${path}?pageSize=100${p?'&pageToken='+encodeURIComponent(p):''}`);all.push(...((j&&j.documents)||[]).map(out));p=j&&j.nextPageToken||''}while(p);return all};
 /* where: [[field,'EQUAL'|'IN',value]]; the rules answer only when every result may be read */
 const query=async(coll,where,{parent='',max=200}={})=>{const w=where.map(([f,op,v])=>({fieldFilter:{field:{fieldPath:f},op,value:enc(v)}}));
@@ -125,13 +127,14 @@ async function remove(password){
   for(const c of['state','devices'])for(const d of await list(`${a}/${c}`))await commit([del(`${a}/${c}/${d.id}`)]);
   for(const w of await links())await commit([del(w)]);
   for(const d of await list('profiles/'+ses.uid+'/sections'))await commit([del(`profiles/${ses.uid}/sections/${d.id}`)]);
+  for(const d of await list(a+'/shares'))await commit([del('shares/'+d.id),del(`${a}/shares/${d.id}`)]);
   const p=await get('profiles/'+ses.uid);if(p)await commit([del('usernames/'+p.data.username),del('profiles/'+ses.uid)]);
-  await commit([del(a+'/limits/social'),del(a)]);
+  await commit([del(a+'/limits/social'),del(a+'/inbox/main'),del(a)]);
   await auth('delete',{idToken:ses.id});keep(null);
 }
 
 /* follows and requests in both directions, and the people this account blocked: the paths of all documents */
-async function links(){const u=ses.uid,all=[];for(const[c,f]of[['follows','from'],['follows','to'],['requests','from'],['requests','to'],['blocks','from']])all.push(...(await query(c,[[f,'EQUAL',u]],{max:5000})).map(d=>c+'/'+d.id));return all}
+async function links(){const u=ses.uid,all=[];for(const[c,f]of[['follows','from'],['follows','to'],['requests','from'],['requests','to'],['blocks','from'],['posts','by']])all.push(...(await query(c,[[f,'EQUAL',u]],{max:5000})).map(d=>c+'/'+d.id));return all}
 /* paused: the rules hide the profile from everybody; learning and syncing go on */
 async function setStatus(status){await commit([set('accounts/'+ses.uid,{status},{only:true})]);keep({...ses,status})}
 
@@ -149,5 +152,5 @@ async function setProfile(username,name,more={}){ // more: {find,open}
 
 D.acct={user:()=>ses&&{uid:ses.uid,email:ses.email,verified:ses.verified,expired:!!ses.dead,status:ses.status||'active'},on:f=>subs.push(f),
   signUp,signIn,signOut,sendVerify,resetPw,refreshUser,signOutAll,changePw,remove,profile,setProfile,NAME_RE,
-  setStatus,links,get,list,query,commit,set,del,NOW,Bytes,fail};
+  setStatus,links,open,get,list,query,commit,set,del,NOW,Bytes,fail};
 })();

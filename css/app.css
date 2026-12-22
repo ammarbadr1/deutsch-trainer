@@ -1129,3 +1129,22 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #acctsheet .sorow select{width:auto}
 #acctsheet h4{margin:16px 0 4px}
 [data-g="friends"][data-count]::after{content:attr(data-count);display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 4px;border-radius:9px;background:var(--red,#c8102e);color:#fff;font-size:12px;line-height:18px;text-align:center}
+/* achievements and notifications (js/achievements.js, js/notify.js) */
+.achlist{display:flex;flex-wrap:wrap;gap:8px}
+.achbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;text-align:start}
+.achbtn small{font-weight:400;opacity:.75}
+.achbtn.on{border-color:var(--gold);border-width:2px}
+#acctsheet .sheet-in{min-height:56vh} /* a short sheet would have its close button under the report flag */
+.achcard{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0;padding:18px;border-radius:16px;border:2px solid var(--gold);background:var(--card);text-align:center}
+.achcard b{font-size:22px}
+.achstar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--gink);font-size:28px}
+.achpost{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:6px 0}
+.achpost .hint{margin:0}
+.achrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.achvis .acok{margin:4px 0}
+.solist.first{border-top:0;margin-top:0}
+.acnews li{flex-wrap:nowrap}
+.acnews .soopen{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.acnews .new .soopen{border-inline-start:4px solid var(--gold);padding-inline-start:10px}
+.account-n{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 5px;border-radius:10px;background:#c8102e;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.acbell.small{min-height:32px;padding:2px 10px;font-size:14px}

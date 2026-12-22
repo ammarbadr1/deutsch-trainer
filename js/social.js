@@ -58,18 +58,19 @@ async function counted(id,writes){
   if(old&&!fresh&&old.n>=40)throw A.fail('daily');
   await A.commit([...writes,A.set(p,{start:fresh?A.NOW:old.start,n:fresh?1:old.n+1,last:id,at:A.NOW},{when:l?{updateTime:l.updateTime}:{exists:false}})]);
 }
-const link=(from,to)=>({from,to,created:A.NOW});
+const month=()=>{const d=new Date();return d.getUTCFullYear()*100+d.getUTCMonth()+1};
+const link=(from,to)=>({from,to,m:month(),created:A.NOW});
 const follow=(p,again)=>{const id=pair(uid(),p.uid),c=p.open?'follows':'requests';return counted(id,[A.set(c+'/'+id,link(uid(),p.uid),{when:{exists:false}})]).catch(async e=>{ // changed to «with approval» meanwhile
   if(e.code==='denied'&&!again){const n=await person(p.uid);if(n&&n.open!==p.open)return follow(n,true)}throw e})};
 const drop=(c,from,to)=>A.commit([A.del(c+'/'+pair(from,to))]);
-const accept=id=>A.commit([A.set('follows/'+pair(id,uid()),link(id,uid())),A.del('requests/'+pair(id,uid()))]);
+const accept=id=>A.commit([A.set('follows/'+pair(id,uid()),{...link(id,uid()),ok:true}),A.del('requests/'+pair(id,uid()))]);
 const blockId=id=>{const me=uid();return A.commit([A.set('blocks/'+pair(me,id),link(me,id)),...['follows','requests'].flatMap(c=>[A.del(c+'/'+pair(me,id)),A.del(c+'/'+pair(id,me))])])};
 const unblock=id=>drop('blocks',uid(),id);
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const report=(p,reason,text)=>{const id=rid();return counted(id,[A.set('user_reports/'+id,{from:uid(),about:p.uid,username:p.username,reason,text:String(text||'').trim().slice(0,500),created:A.NOW})])};
 const LISTS={requests:['requests','to','from'],followers:['follows','to','from'],following:['follows','from','to'],sent:['requests','from','to'],blocks:['blocks','from','to']};
 const people=async k=>{const[c,f,o]=LISTS[k];return(await A.query(c,[[f,'EQUAL',uid()]],{max:500})).sort((a,b)=>b.data.created-a.data.created).map(d=>d.data[o])};
-async function exported(){const o={parts:await sections()};for(const k in LISTS)o[k]=(await A.query(LISTS[k][0],[[LISTS[k][1],'EQUAL',uid()]],{max:5000})).map(d=>d.data);return o}
+async function exported(){const o={parts:await sections()};for(const k in LISTS)o[k]=(await A.query(LISTS[k][0],[[LISTS[k][1],'EQUAL',uid()]],{max:5000})).map(d=>d.data);const H=D.achievements;o.achievements=await H.own();o.links=await H.links();o.notifications=await D.notify.state();return o}
 
 /* ---------- screens ---------- */
 const mini=(text,run,cls='')=>h('button',{class:'mini '+cls,type:'button',text,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await run()}catch(x){if(!x.code)console.error(x);toast(msg(x))}finally{b.disabled=false}}});
@@ -85,6 +86,7 @@ function shownParts(o){
     if(rows.length)out.push(h('div',{class:'acbox'},h('b',{text:APPS[app]}),h('dl',{class:'sodl'},rows.flatMap(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})]))))}
   return out.length?out:[why('لا شيء ظاهر هنا.')];
 }
+const achieved=l=>l.length?[h('h4',{text:'إنجازات'}),...l.slice(0,12).map(D.achievements.line)]:[];
 const wait=t=>view(t,h('div',{class:'typing',text:'لحظة من فضلكِ…'}));
 
 async function open(p){ // one person
@@ -92,12 +94,12 @@ async function open(p){ // one person
   wait('الملف التعليمي');
   try{
     const now=await person(p.uid);if(!now)return gone();
-    const r=await relation(p.uid),o=await parts(p.uid,r.follows),again=()=>{open(p);refresh()},me=uid();
+    const r=await relation(p.uid),[o,ach]=await Promise.all([parts(p.uid,r.follows),D.achievements.shownBy(p.uid,r.follows)]),again=()=>{open(p);refresh()},me=uid();
     const main=r.follows?btn('إلغاء المتابعة',()=>run(()=>drop('follows',me,p.uid)),'btn ghost'):r.asked?btn('إلغاء الطلب',()=>run(()=>drop('requests',me,p.uid)),'btn ghost'):btn(now.open?'متابعة':'طلب متابعة',()=>run(()=>follow(now)));
     const run=async f=>{main.disabled=true;try{await f();again()}catch(e){toast(msg(e));main.disabled=false}};
     view('الملف التعليمي',who(now),r.asked?hint('أُرسل طلبكِ. ينتظر الموافقة.'):r.followed?hint('يتابعكِ'):null,
       r.asks?h('div',{class:'acwarn'},why('يطلب متابعتكِ.'),acts(mini('قبول',async()=>{await accept(p.uid);again()}),mini('رفض',async()=>{await drop('requests',p.uid,me);again()}))):null,
-      ...shownParts(o),acts(main),
+      ...(ach.length&&!Object.keys(o).length?[]:shownParts(o)),...achieved(ach),acts(main),
       h('div',{class:'acts acmenu'},r.followed?mini('إزالة من متابعيّ',async()=>{await drop('follows',p.uid,me);again()}):null,mini('حجب',()=>askBlock(now)),mini('إبلاغ',()=>askReport(now))));
   }catch(e){view('الملف التعليمي',why(msg(e)),acts(btn('حاولي مرة أخرى',()=>open(p))))}
 }
@@ -117,8 +119,8 @@ function askReport(p){
 /* own profile */
 async function preview(){
   wait('كيف يراني الآخرون');
-  try{const me=await A.profile(),o=await sections(),only=v=>Object.fromEntries(Object.entries(o).filter(([,d])=>v.includes(d.vis))),p={username:me.username,name:me.name||''};
-    view('كيف يراني الآخرون',who(p),h('h4',{text:'متابعوني'}),...shownParts(only(['followers','everyone'])),h('h4',{text:'كل المسجّلين'}),...(me.find?shownParts(only(['everyone'])):[why('لا شيء: ملفكِ غير ظاهر لمن لا يتابعكِ.')]),
+  try{const me=await A.profile(),o=await sections(),posts=await D.achievements.own(),only=v=>Object.fromEntries(Object.entries(o).filter(([,d])=>v.includes(d.vis))),p={username:me.username,name:me.name||''};
+    view('كيف يراني الآخرون',who(p),h('h4',{text:'متابعوني'}),...shownParts(only(['followers','everyone'])),...achieved(posts),h('h4',{text:'كل المسجّلين'}),...(me.find?[...shownParts(only(['everyone'])),...achieved(posts.filter(p=>p.vis==='everyone'))]:[why('لا شيء: ملفكِ غير ظاهر لمن لا يتابعكِ.')]),
       hint('الزوار بلا حساب لا يرون شيئاً أبداً.'),acts(btn('تعديل ما يظهر',edit)));
   }catch(e){view('كيف يراني الآخرون',why(msg(e)))}
 }
@@ -145,7 +147,7 @@ async function edit(){
       h('div',{class:'acts acmenu'},mini('كيف يراني الآخرون',preview),mini('أخفي ملفي مؤقتاً',askPause)));
   }catch(e){view('ملفي والخصوصية',why(msg(e)),acts(btn('حاولي مرة أخرى',edit)))}
 }
-function askPause(){view('إخفاء الملف مؤقتاً',why('يختفي ملفكِ عن الجميع، حتى متابعيكِ، ولا تصلكِ طلبات. لا يُحذف شيء، ويستمر تعلّمكِ وحفظ تقدّمكِ كالمعتاد.'),form([],'أخفي ملفي',async()=>{await A.setStatus('paused');close();refresh()}),acts(btn('رجوع',edit,'btn ghost')))}
+function askPause(){view('إخفاء الملف مؤقتاً',why('يختفي ملفكِ عن الجميع، حتى متابعيكِ، ولا تصلكِ طلبات. لا يُحذف شيء، ويستمر تعلّمكِ وحفظ تقدّمكِ كالمعتاد.'),hint('الروابط الخارجية لإنجازاتكِ تبقى مفتوحة حتى توقفيها.'),form([],'أخفي ملفي',async()=>{await A.setStatus('paused');close();refresh()}),acts(btn('رجوع',edit,'btn ghost')))}
 async function share(p){const t=location.origin+location.pathname+'?u='+p.username;try{if(navigator.share){await navigator.share({url:t});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('نُسخ الرابط')}catch{toast(t)}}
 
@@ -171,7 +173,6 @@ A.on(()=>{if(!A.user())try{localStorage.removeItem(NAMES)}catch{}});
 const list=kind=>{const box=h('div',{});return h('details',{class:'solist','data-list':kind,ontoggle:async e=>{if(!e.currentTarget.open)return;box.replaceChildren(h('div',{class:'typing',text:'أحمّل القائمة…'}));try{await rows(kind,await people(kind),box)}catch(x){box.replaceChildren(why(msg(x)))}}},h('summary',{text:TITLES[kind]}),box)};
 
 let slot=null,run=0;
-const badge=n=>{const b=document.querySelector('[data-g="friends"]');if(b)n?b.dataset.count=n:delete b.dataset.count};
 const card=(...k)=>slot.replaceChildren(h('div',{class:'card'},...k));
 async function refresh(){
   if(!slot||!slot.isConnected)return;const u=A.user(),mine=++run,T=t=>h('h3',{text:t,style:'margin:0 0 6px'});
@@ -186,25 +187,24 @@ async function refresh(){
       else if(!me)card(T('التعلّم مع الآخرين'),why('اختياري تماماً. اختاري اسماً، ثم قرّري ما يظهر منكِ ولمن.'),acts(btn('أنشئي الملف',setup)));
       else if(status==='paused')card(T('ملفكِ مخفي مؤقتاً'),why('لا يراه أحد الآن، ولا تصلكِ طلبات.'),acts(btn('أظهريه من جديد',async()=>{try{await A.setStatus('active')}catch(e){toast(msg(e))}refresh()})));
       else{
-        if(!cache())await sections();const ask=await people('requests');if(mine!==run)return;badge(ask.length);const box=h('div',{});
+        if(!cache())await sections();const ask=await people('requests');if(mine!==run)return;const box=h('div',{});
         const s=field('اسم المستخدم الكامل',{type:'text',maxlength:'21',autocomplete:'off',enterkeyhint:'search'});
-        slot.replaceChildren(h('div',{class:'card'},who({username:me.username,name:me.name||''}),acts(btn('ملفي والخصوصية',edit),btn('كيف يراني الآخرون',preview,'btn ghost'),me.find?btn('إرسال رابط ملفي',()=>share(me),'btn ghost'):null)),
+        slot.replaceChildren(h('div',{class:'card'},who({username:me.username,name:me.name||''}),acts(btn('ملفي والخصوصية',edit),btn('كيف يراني الآخرون',preview,'btn ghost'),me.find?btn('إرسال رابط ملفي',()=>share(me),'btn ghost'):null,D.notify.bell())),
           ...(ask.length?[h('div',{class:'card',id:'soAsk'},T('طلبات متابعة'),box)]:[]),
+          ...D.achievements.cards(),
           h('div',{class:'card'},T('البحث عن شخص'),form([s],'بحث',async()=>{const p=await find(s.input.value);p?open(p):gone()}),...Object.keys(TITLES).map(list)));
-        if(ask.length)await rows('requests',ask,box);
+        D.notify.collect().catch(()=>{});if(ask.length)await rows('requests',ask,box);
       }
     }catch(e){if(mine===run)card(T('التعلّم مع الآخرين'),why(msg(e)),acts(btn('حاولي مرة أخرى',refresh)))}
   }
   D.applyGender&&D.applyGender();
 }
 D.friendsTop=a=>{if(!U.shown())return;slot=h('div',{id:'social'});a.append(slot);refresh()};
-let last=uid();A.on(()=>{if(uid()!==last){last=uid();badge(0);if(slot)slot.replaceChildren()}refresh()});
-/* a waiting request shows on the tab: one question a visit, and only to people with a profile */
-setTimeout(()=>{const u=A.user();if(u&&u.verified&&!u.expired&&cache()&&navigator.onLine)people('requests').then(l=>badge(l.length)).catch(()=>{})},6000);
+let last=uid();A.on(()=>{if(uid()!==last){last=uid();if(slot)slot.replaceChildren()}refresh()});
 /* a link to a profile: ?u=name */
 {const q=new URLSearchParams(location.search),n=q.get('u');if(n){q.delete('u');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash);
   if(U.shown()&&A.NAME_RE.test(n)){const u=A.user();if(u&&u.verified&&!u.expired){wait('الملف التعليمي');find(n).then(p=>p?open(p):gone()).catch(e=>view('الملف التعليمي',why(msg(e))))}
     else view('الملف التعليمي',why('لرؤية هذا الملف يلزم حساب ببريد مؤكّد. كل الدروس تعمل بلا حساب.'),u?null:acts(btn('إنشاء حساب',U.register),btn('لديّ حساب',U.signin,'btn ghost')))}}}
 
-D.social={refresh,sections,setPart,publish,find,person,relation,parts,follow,drop,accept,block,unblock,report,people,exported,open,edit,preview,setup};
+D.social={ui:{who,mini,APPS,VIS,quiet,counted},known:()=>!!cache(),refresh,sections,setPart,publish,find,person,relation,parts,follow,drop,accept,block,unblock,report,people,exported,open,edit,preview,setup};
 })();

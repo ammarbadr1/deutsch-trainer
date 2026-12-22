@@ -20,7 +20,7 @@ const word=(id,x={})=>({id:'w'+id,de:id,ar:'كلمة',kind:'w',box:0,due:day(0),
 async function device({seed={dt_profile_v1:profile},dev=true,emu=true}={}){
   const c=await br.newContext({viewport:{width:390,height:844},locale:'ar'});
   await c.route(u=>!/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname),r=>r.abort());
-  await c.addInitScript(([s,d,e])=>{if(localStorage.getItem('seeded'))return;localStorage.setItem('seeded','1');if(e)localStorage.setItem('acct_emu','1');if(d)localStorage.setItem('dt_dev_v1','1');localStorage.setItem('dt_lang_chosen','true');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]))},[seed,dev,emu]);
+  await c.addInitScript(([s,d,e])=>{if(localStorage.getItem('seeded'))return;localStorage.setItem('seeded','1');if(e)localStorage.setItem('acct_emu','1');if(d)localStorage.setItem('dt_dev_v1','1');localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_tours_v1',JSON.stringify({today:1,progress:1})); /* the first-use tour would lie over what is tapped */for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]))},[seed,dev,emu]);
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.acctUI);return p;
 }
 let n=0;const address=()=>`t${Date.now()}${n++}@example.com`;
@@ -170,7 +170,7 @@ test('following through the screens: search, request, accept, and only the shown
   assert.deepEqual(Object.keys((await raw(`profiles/${a.id}/sections`)).documents.reduce((o,d)=>({...o,[d.name.split('/').pop()]:1}),{})).sort(),['time','words']);
   await friends(b);await search(b,'@'+an.toUpperCase());let t=await sheet(b);assert.match(t,/2 كلم|كلمتان|كلمتين/);assert.doesNotMatch(t,/وقت التعلّم/);
   await b.locator('#acctsheet .acts .btn').click();await b.waitForFunction(()=>/ينتظر الموافقة/.test(document.querySelector('#acctsheet').textContent));assert.ok(await raw(`requests/${b.id}_${a.id}`));
-  await a.evaluate(()=>DT.acctUI.close());await friends(a);await a.locator('#soAsk .mini').first().waitFor();assert.equal(await a.locator('[data-g=friends]').getAttribute('data-count'),'1');
+  await a.evaluate(()=>DT.acctUI.close());await friends(a);await a.locator('#soAsk .mini').first().waitFor();await a.waitForFunction(()=>document.querySelector('[data-g=friends]').dataset.count);assert.equal(await a.locator('[data-g=friends]').getAttribute('data-count'),'1');
   await a.locator('#soAsk .mini').first().click();await a.waitForFunction(()=>!document.querySelector('#soAsk'));assert.ok(await raw(`follows/${b.id}_${a.id}`));assert.equal(await raw(`requests/${b.id}_${a.id}`),null);
   await b.evaluate(()=>DT.acctUI.close());await search(b,an);t=await sheet(b);assert.match(t,/وقت التعلّم/);assert.match(t,/إلغاء المتابعة/);
   await b.evaluate(()=>DT.acctUI.close());await b.locator('[data-list=following] summary').click();await b.locator('[data-list=following] .soopen').waitFor();assert.match(await b.locator('[data-list=following]').innerText(),new RegExp(an));
@@ -210,4 +210,48 @@ test('people who want nothing of this: no profile is needed, and a guest sends n
   await g.goto(url+'?u=somebody');await g.waitForFunction(()=>window.DT&&DT.social&&document.querySelector('#acctsheet'));assert.match(await sheet(g),/يلزم حساب/);assert.ok(!g.url().includes('?u='));assert.deepEqual(asked,[]);
   const pub=await device({dev:false});await pub.goto(url+'?u=somebody');await pub.waitForFunction(()=>window.DT&&DT.social);assert.equal(await pub.locator('#acctsheet').count(),0);
   await pub.evaluate(()=>{DT.show('progress');DT.progressShow('friends')});assert.equal(await pub.locator('#social').count(),0);
+});
+
+/* ---------- achievements, feed, notifications ---------- */
+const follows=async(b,an)=>{await b.evaluate(async n=>DT.social.follow(await DT.social.find(n)),an)};
+const rich={dt_profile_v1:profile,dt_words_v1:Array.from({length:112},(_,i)=>word('wort'+i)),dt_days_v1:{[day(1)]:{mins:77,sent:3}}};
+test('an achievement is shown only after a tap, says nothing else, reaches the feed, and can be taken back',async()=>{
+  const an=tag(),bn=tag(),a=await member(an,{seed:rich,more:{open:true}}),b=await member(bn);await follows(b,an);
+  await friends(a);await a.locator('.achbtn',{hasText:'100 كلمة'}).waitFor();assert.equal((await raw(`posts/${a.id}_dt_w100`)),null);
+  await a.locator('.achbtn',{hasText:'100 كلمة'}).click();await a.locator('.achcard').waitFor();assert.doesNotMatch(await sheet(a),/112|77/);await a.locator('#acctsheet .btn').first().click();await a.waitForFunction(()=>/إلغاء النشر/.test(document.querySelector('#acctsheet').textContent));
+  const d=await raw(`posts/${a.id}_dt_w100`);assert.deepEqual(Object.keys(d.fields).sort(),['app','by','created','m','type','vis']);assert.equal(d.fields.vis.stringValue,'followers');
+  await friends(b);await b.locator('#achFeed summary').click();await b.locator('.achrow').waitFor();assert.match(await b.locator('.achrow').innerText(),/100 كلمة/);
+  await b.locator('.achrow .mini').first().click();await b.waitForFunction(()=>!document.querySelector('.achrow'));await b.evaluate(async()=>DT.notify.save({hid:[]}));
+  const c=await member(tag());assert.deepEqual(await c.evaluate(async i=>[(await DT.achievements.shownBy(i,false)).length,(await DT.achievements.postsOf([i],DT.achievements.month())).length],a.id),[0,0]);
+  await a.locator('#acctsheet .mini',{hasText:'إلغاء النشر'}).click();await a.waitForFunction(()=>/انشر/.test(document.querySelector('#acctsheet .btn')?.textContent));assert.equal(await raw(`posts/${a.id}_dt_w100`),null);
+  assert.equal(await b.evaluate(async i=>(await DT.achievements.postsOf([i],DT.achievements.month())).length,a.id),0);assert.deepEqual([...a.errors,...b.errors],[]);
+});
+test('the feed of several people survives one who paused, newest first, and a muted person is left out',async()=>{
+  const ns=[tag(),tag(),tag()],ps=await Promise.all(ns.map(n=>member(n,{more:{open:true}}))),b=await member(tag());for(const n of ns)await follows(b,n);
+  for(const p of ps)await p.evaluate(()=>DT.achievements.setVis('first','followers'));
+  const get=()=>b.evaluate(async i=>(await DT.achievements.postsOf(i,DT.achievements.month())).map(p=>p.by),ps.map(p=>p.id));assert.deepEqual(await get(),ps.map(p=>p.id).reverse());
+  await ps[1].evaluate(()=>DT.acct.setStatus('paused'));assert.deepEqual(await get(),[ps[2].id,ps[0].id]);
+  await b.evaluate(i=>DT.notify.add('mute',i),ps[0].id);await friends(b);await b.locator('#achFeed summary').click();await b.locator('.achrow').first().waitFor();assert.equal(await b.locator('.achrow').count(),1);
+});
+test('a public link opens without an account, names nobody by itself, and stops when the achievement is taken back',async()=>{
+  const a=await member(tag(),{seed:rich}),t=await a.evaluate(()=>DT.achievements.makeLink('w100',''));assert.match(t,/^[A-Za-z0-9]{24}$/);
+  const pub=JSON.stringify((await raw('shares/'+t)).fields);assert.ok(!pub.includes(a.id));
+  const g=await device({dev:false});await g.goto(url+'?a='+t);await g.locator('.achcard').waitFor();assert.match(await g.locator('.achcard').innerText(),/100 كلمة/);assert.ok(!g.url().includes(t));
+  await a.evaluate(()=>DT.achievements.setVis('w100','me'));assert.equal(await raw('shares/'+t),null);await g.goto(url+'?a='+t);await g.waitForFunction(()=>/لم يعد يعمل/.test((document.querySelector('#acctsheet')||{}).textContent));assert.deepEqual(g.errors,[]);
+  assert.ok(await a.evaluate(async()=>(await DT.achievements.picture('w100','dt','Sami')).size)>9000);
+});
+test('notifications: request, acceptance, new device; read, deleted and switched off stay so on every device; nothing twice',async()=>{
+  const an=tag(),a=await member(an),b=await member(tag()),kinds=p=>p.evaluate(async()=>{await DT.notify.collect();return DT.notify.unread().map(x=>x.kind)});
+  await follows(b,an);assert.deepEqual(await kinds(a),['request']);assert.deepEqual(await kinds(a),['request']);await a.evaluate(i=>DT.social.accept(i),b.id);assert.deepEqual(await kinds(a),[]);assert.deepEqual(await kinds(b),['accepted']);
+  await a.evaluate(()=>DT.achievements.setVis('first','followers'));assert.deepEqual(await kinds(b),['accepted']); // achievements only for those who want them
+  await b.evaluate(()=>DT.notify.save({off:[]}));assert.deepEqual((await kinds(b)).sort(),['accepted','post']);
+  await b.evaluate(()=>DT.notify.open());await b.locator('.acnews li.new').first().waitFor();assert.equal(await b.locator('.acnews li').count(),2);await b.locator('.acnews [data-kind=accepted] .mini').click();await b.waitForFunction(()=>document.querySelectorAll('.acnews li').length===1);
+  await b.locator('#acctsheet .mini',{hasText:'الكل مقروء'}).click();await b.waitForFunction(()=>document.querySelector('.acnews li')&&!document.querySelector('.acnews li.new'));
+  const q=await device({seed:{}});await enter(q,b.mail);assert.deepEqual(await kinds(q),[]);assert.deepEqual(await q.evaluate(async()=>(await DT.notify.collect()).map(x=>x.kind)),['post']);
+  await a.evaluate(i=>DT.social.block(i),b.id);assert.deepEqual(await b.evaluate(async()=>(await DT.notify.collect()).map(x=>x.kind)),[]);assert.deepEqual([...a.errors,...b.errors,...q.errors],[]);
+});
+test('deleting the account also ends achievements, public links and the notes about notifications',async()=>{
+  const a=await member(tag(),{seed:rich}),t=await a.evaluate(async()=>{await DT.achievements.setVis('w100','everyone');await DT.notify.save({off:[]});return DT.achievements.makeLink('w100','S')});
+  const e=await a.evaluate(()=>DT.sync.exportAccount());assert.deepEqual([e.shown.achievements.length,e.shown.links.length],[1,1]);
+  await a.evaluate(w=>DT.acct.remove(w),PW);for(const x of['posts/'+a.id+'_dt_w100','shares/'+t,`accounts/${a.id}/shares/${t}`,`accounts/${a.id}/inbox/main`,'accounts/'+a.id])assert.equal(await raw(x),null,x);
 });

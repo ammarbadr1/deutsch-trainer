@@ -104,9 +104,9 @@ async function device(uid){
   const p=`accounts/${uid}/devices/${devId()}`,reg=localStorage.getItem('acct_devreg');
   const d=await A.get(p);
   if(!d&&reg===uid){localStorage.removeItem('acct_devreg');A.signOut();throw A.fail('expired')}
-  if(!d||Date.now()-new Date(d.data.last)>12*3600e3){await A.commit([A.set(p,{name:devName(),last:A.NOW})]);localStorage.setItem('acct_devreg',uid)}
+  if(!d||Date.now()-new Date(d.data.last)>12*3600e3){await A.commit([A.set(p,{name:devName(),last:A.NOW,...(d?{}:{first:A.NOW})},{only:true})]);localStorage.setItem('acct_devreg',uid)}
 }
-const devices=async()=>{const u=A.user();return(await A.list(`accounts/${u.uid}/devices`)).map(d=>({id:d.id,name:d.data.name,last:d.data.last,me:d.id===devId()})).sort((a,b)=>b.me-a.me||b.last-a.last)};
+const devices=async()=>{const u=A.user();return(await A.list(`accounts/${u.uid}/devices`)).map(d=>({id:d.id,name:d.data.name,last:d.data.last,first:d.data.first,me:d.id===devId()})).sort((a,b)=>b.me-a.me||b.last-a.last)};
 const removeDevice=id=>A.commit([A.del(`accounts/${A.user().uid}/devices/${id}`)]);
 
 /* ---------- joining and leaving ---------- */

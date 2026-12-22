@@ -175,6 +175,22 @@ service cloud.firestore {
           && request.resource.data.commits is list && request.resource.data.commits.size() <= 20
           && request.resource.data.updated == request.time;
       }
+      // js/notify.js: what was read, deleted, switched off. The notifications themselves are worked out from follows, requests and posts
+      match /inbox/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && id == 'main'
+          && request.resource.data.keys().hasOnly(['seen','cleared','read','gone','off','hid','mute'])
+          && short('read') && short('gone') && short('off') && short('hid') && short('mute');
+      }
+      function short(k) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= 300); }
+      // whose public links are whose. Only here, so that the public document names nobody
+      match /shares/{token} {
+        allow read: if owner(uid);
+        allow create: if owner(uid) && !exists(/databases/$(database)/documents/shares/$(token)) && existsAfter(/databases/$(database)/documents/shares/$(token))
+          && request.resource.data.keys().hasOnly(['app','type','created']) && request.resource.data.created == request.time;
+        allow update: if false;
+        allow delete: if owner(uid) && !existsAfter(/databases/$(database)/documents/shares/$(token));
+      }
       // how many follows, requests and reports were sent since `start`: at most 40 in 24 hours. `last` names the one document it was raised for
       match /limits/{id} {
         allow get: if owner(uid);
@@ -188,7 +204,8 @@ service cloud.firestore {
         allow read, delete: if owner(uid);
         allow create, update: if owner(uid)
           && id.matches('[A-Za-z0-9]{16,40}')
-          && request.resource.data.keys().hasOnly(['name','last'])
+          && request.resource.data.keys().hasOnly(['name','last','first'])
+          && (!('first' in request.resource.data) || (request.resource.data.first is timestamp && request.resource.data.first <= request.time))
           && request.resource.data.name is string && request.resource.data.name.size() <= 80
           && request.resource.data.last == request.time;
       }
@@ -277,8 +294,11 @@ service cloud.firestore {
     }
 
     function mine(id) { return id.split('_')[0] == request.auth.uid || id.split('_')[1] == request.auth.uid; }
+    function month(d) { return !('m' in d) || (d.m is int && d.m > 202000 && d.m < 210000); }
     function newPair(id) {
-      return request.resource.data.keys().hasOnly(['from','to','created']) && request.resource.data.created == request.time
+      // m: the month (202612), for asking only for recent ones; ok: made by the followed person's approval
+      return request.resource.data.keys().hasOnly(['from','to','created','m','ok']) && request.resource.data.created == request.time
+        && month(request.resource.data) && (!('ok' in request.resource.data) || request.resource.data.ok == (request.resource.data.to == request.auth.uid))
         && id == pair(request.resource.data.from, request.resource.data.to) && request.resource.data.from != request.resource.data.to;
     }
     // Following: at once when the other profile is open, otherwise only the followed person creates it, out of a request that exists
@@ -312,6 +332,32 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/requests/$(pair(request.resource.data.to, request.auth.uid)));
       allow update: if false;
       allow delete: if owner(request.auth.uid) && id.split('_')[0] == request.auth.uid;
+    }
+    // Achievements somebody chose to show (js/achievements.js). {uid}_{app}_{type}: the same one cannot be posted twice.
+    // Followers read by the follow alone: a block ends the follow in the same commit
+    match /posts/{id} {
+      allow read: if owner(resource.data.by) || (member() && account(resource.data.by).status == 'active'
+        && (follows(request.auth.uid, resource.data.by)
+          || (resource.data.vis == 'everyone' && reaches(resource.data.by, profileOf(resource.data.by).get('find', false)))));
+      allow create: if member() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['by','app','type','vis','m','created']) && request.resource.data.keys().hasAll(['by','app','type','vis','m','created'])
+        && request.resource.data.by == request.auth.uid && achievement(request.resource.data)
+        && id == request.auth.uid + '_' + request.resource.data.app + '_' + request.resource.data.type
+        && request.resource.data.vis in ['followers','everyone'] && month(request.resource.data) && request.resource.data.created == request.time;
+      allow update: if owner(resource.data.by) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vis'])
+        && request.resource.data.vis in ['followers','everyone'];
+      allow delete: if owner(id.split('_')[0]); // also when there is none
+    }
+    function achievement(d) { return d.app in ['dt','en','ar','he'] && d.type is string && d.type.matches('[a-zA-Z0-9]{1,12}'); }
+    // A public link to one achievement: whoever has the random token. No id, no username; a name only if the owner typed or left one
+    match /shares/{token} {
+      allow get: if true;
+      allow list, update: if false;
+      allow create: if member() && token.matches('[A-Za-z0-9]{24}') && counted(token)
+        && request.resource.data.keys().hasOnly(['app','type','name','created']) && achievement(request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40 && request.resource.data.created == request.time
+        && existsAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)/shares/$(token));
+      allow delete: if owner(request.auth.uid) && exists(/databases/$(database)/documents/accounts/$(request.auth.uid)/shares/$(token));
     }
     // About a person. Nobody reads these through the app, so nobody learns who wrote one; the owner of the app reads them in the console
     match /user_reports/{id} {

@@ -136,3 +136,39 @@ test('requests and reports are counted: no way around the counter, and 40 are en
   await yes(send('r1'));await no(send('r2',{from:'a'}));await no(send('r3',{reason:'x'}));await no(setDoc(ref(B,'user_reports/r4'),rep));
   for(const f of[as('a'),B])await no(getDoc(ref(f,'user_reports/r1')));await no(getDocs(collection(as('a'),'user_reports')));
 });
+
+/* ---------- achievements, links, notifications ---------- */
+const post=(u,type='w50',x={})=>setDoc(ref(as(u),`posts/${u}_dt_${type}`),{by:u,app:'dt',type,vis:'followers',m:202612,created:now(),...x});
+const feed=(f,...by)=>getDocs(query(collection(f,'posts'),where('by','in',by),where('m','==',202612)));
+test('achievements: followers, everyone, and nobody after a block, a pause or a withdrawal',async()=>{
+  await person('a',{find:true});await person('b');await person('c');await person('d',{find:true,open:true});await yes(post('a'));await yes(post('a','st7',{vis:'everyone'}));await post('d');
+  const B=as('b'),C=as('c');await ask('b','a');await accept('a','b');await ask('b','d','follows');
+  const r=await yes(feed(B,'a','d'));if(r.size!==3)throw Error('size '+r.size);
+  await no(feed(C,'a'));await no(getDoc(ref(C,'posts/a_dt_w50')));await yes(getDoc(ref(C,'posts/a_dt_st7')));await yes(getDocs(query(collection(C,'posts'),where('by','==','a'),where('vis','==','everyone'))));
+  await no(feed(B,'a','c'));await no(getDocs(collection(B,'posts')));for(const f of[out(),anon('b'),as('b',{email_verified:false})])await no(getDoc(ref(f,'posts/a_dt_st7')));
+  await yes(updateDoc(ref(as('a'),'posts/a_dt_st7'),{vis:'followers'}));await no(getDoc(ref(C,'posts/a_dt_st7')));
+  await updateDoc(ref(as('d'),'accounts/d'),{status:'paused'});await no(feed(B,'d'));
+  await block('a','b');await no(feed(B,'a'));await yes(deleteDoc(ref(as('a'),'posts/a_dt_w50')));
+});
+test('achievements: only own ones, only known fields, no private numbers',async()=>{
+  await person('a',{find:true});await person('b');await open('n');
+  await no(setDoc(ref(as('b'),'posts/a_dt_w50'),{by:'a',app:'dt',type:'w50',vis:'everyone',m:202612,created:now()}));await no(setDoc(ref(as('a'),'posts/other'),{by:'a',app:'dt',type:'w50',vis:'everyone',m:202612,created:now()}));
+  for(const x of[{words:412},{text:'x'},{vis:'me'},{app:'zz'},{m:'x'}])await no(post('a','w50',x));await no(post('n'));await no(post('a','a-b'));
+  await yes(post('a'));await no(updateDoc(ref(as('a'),'posts/a_dt_w50'),{type:'w500'}));await no(updateDoc(ref(as('b'),'posts/a_dt_w50'),{vis:'everyone'}));await no(deleteDoc(ref(as('b'),'posts/a_dt_w50')));
+});
+const TOK='abcdefghijkmnopqrstuvwx1',share=async(u,t=TOK,x={},rec=true)=>{const f=as(u),b=writeBatch(f);b.set(ref(f,'shares/'+t),{app:'dt',type:'w50',name:'',created:now(),...x});if(rec)b.set(ref(f,`accounts/${u}/shares/${t}`),{app:'dt',type:'w50',created:now()});await count(b,f,u,t);return b.commit()};
+test('public links: open for whoever has the token, without any id; only the owner ends one',async()=>{
+  await person('a');await person('b');await no(share('a',TOK,{by:'a'}));await no(share('a','short'));await no(share('a',TOK,{},false));await yes(share('a'));
+  const d=await yes(getDoc(ref(out(),'shares/'+TOK)));if(Object.keys(d.data()).sort().join()!=='app,created,name,type')throw Error(Object.keys(d.data()));
+  await no(getDocs(collection(out(),'shares')));await no(getDoc(ref(as('b'),`accounts/a/shares/${TOK}`)));
+  await no(setDoc(ref(as('b'),`accounts/b/shares/${TOK}`),{app:'dt',type:'w50',created:now()}));await no(deleteDoc(ref(as('b'),'shares/'+TOK)));await no(share('b'));
+  await no(deleteDoc(ref(as('a'),`accounts/a/shares/${TOK}`)));const f=as('a'),b=writeBatch(f);b.delete(ref(f,'shares/'+TOK));b.delete(ref(f,`accounts/a/shares/${TOK}`));await yes(b.commit());
+  if((await getDoc(ref(out(),'shares/'+TOK))).exists())throw Error('still there');
+});
+test('notifications: the notes about them belong to their owner; an approval says so itself',async()=>{
+  await person('a',{find:true});await person('b');const I=u=>ref(as(u),'accounts/a/inbox/main');
+  await yes(setDoc(I('a'),{seen:now(),off:['posts'],read:[]}));await no(getDoc(I('b')));await no(setDoc(I('b'),{seen:now()}));await no(setDoc(I('a'),{x:1}));await no(setDoc(I('a'),{gone:Array(301).fill('x')}));
+  await yes(setDoc(ref(as('a'),'accounts/a/devices/abcdefghijklmnop'),{name:'C',last:now(),first:now()}));await yes(updateDoc(ref(as('a'),'accounts/a/devices/abcdefghijklmnop'),{last:now()}));await no(setDoc(ref(as('a'),'accounts/a/devices/abcdefghijklmnoq'),{name:'C',last:now(),first:Timestamp.fromMillis(Date.now()+9e6)}));
+  await ask('b','a');const F=as('a'),mk=ok=>{const w=writeBatch(F);w.set(ref(F,'follows/b_a'),{...P('b','a'),m:202612,ok});w.delete(ref(F,'requests/b_a'));return w.commit()};await no(mk(false));await yes(mk(true));
+  await yes(getDocs(query(collection(as('b'),'follows'),where('from','==','b'),where('m','in',[202611,202612]))));
+});
