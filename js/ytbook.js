@@ -488,6 +488,14 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
           if(![100,101,150].includes(code)&&!tries++){try{player.destroy()}catch{}player=null;holder.replaceChildren(h('div',{id:pid}));setTimeout(()=>start(YT),800);return}
           blocked(code)}}});
   };
-  loadAPI().then(start);
+  /* nothing is loaded from YouTube before she agreed once; the setting «ytOk» takes it back */
+  const play=()=>{holder.classList.remove('off');holder.replaceChildren(h('div',{id:pid}));loadAPI().then(start)};
+  if(D.S.prefs.ytOk===true)play();
+  else{holder.classList.add('off');
+    holder.replaceChildren(h('p',{class:'why',text:'الفيديو من YouTube. عند تشغيله تصل بيانات مثل عنوان الإنترنت (IP) إلى Google، وقد تُحفظ ملفات تعريف الارتباط.'}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اعرضي الفيديوهات هنا',onclick:()=>{setYt(true);play()}}),h('a',{class:'mini',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'})),
+      h('p',{class:'why',text:'نسألكِ مرة واحدة. يمكنكِ التراجع في الإعدادات.'}))}
 };
+const ytBox=document.getElementById('ytOk'),setYt=v=>{D.savePrefs({ytOk:v});if(ytBox)ytBox.checked=v};
+if(ytBox){ytBox.checked=D.S.prefs.ytOk===true;ytBox.addEventListener('change',()=>setYt(ytBox.checked))}
 })();

@@ -82,7 +82,7 @@ async function card(p){
   const W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const AR='"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif',LA='"IBM Plex Sans",system-ui,sans-serif';
   try{await Promise.all([document.fonts.load('700 40px "IBM Plex Sans Arabic"'),document.fonts.load('400 30px "IBM Plex Sans"')])}catch{}
-  const thumb=p.thumb?await loadImg(p.thumb):null;
+  const thumb=p.thumb&&S.prefs.ytOk===true?await loadImg(p.thumb):null;
   x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);
   x.fillStyle='#ffcc00';x.fillRect(0,0,W,96);
   x.fillStyle='#1d1d1f';x.direction='rtl';x.textAlign='right';x.textBaseline='middle';x.font=`700 38px ${AR}`;x.fillText(LANG.app.title,W-56,50);

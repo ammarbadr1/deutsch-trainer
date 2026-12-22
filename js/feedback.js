@@ -33,8 +33,9 @@ function selector(el){
 function describe(el){
   if(!el)return null;
   const r=el.getBoundingClientRect();
-  const html=el.outerHTML.replace(/\s+/g,' ');
-  return{target:cut(selector(el),500),targetText:cut(el.innerText||el.value||el.getAttribute('aria-label')||el.title||'',300),
+  const own=s=>D.scrubMine?D.scrubMine(s):s; /* her name on the screen is not sent */
+  const html=own(el.outerHTML.replace(/\s+/g,' '));
+  return{target:cut(selector(el),500),targetText:cut(own(el.innerText||el.value||el.getAttribute('aria-label')||el.title||''),300),
     targetHtml:html.length>1500?html.slice(0,1500)+'…':html,targetBox:`${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`};
 }
 
@@ -110,7 +111,7 @@ function render(){
     h('label',{class:'f',for:'fb-text',text:'صفي المشكلة'}),ta,
     h('div',{class:'fb-el'},
       el?h('div',{class:'fb-chosen'},h('b',{text:'العنصر المحدَّد: '}),h('span',{text:el.targetText?'«'+cut(el.targetText,80)+'»':el.target}))
-        :h('span',{class:'hint',text:'اختياري: حدّدي العنصر الذي فيه المشكلة على الشاشة.'}),
+        :h('span',{class:'hint',text:'اختياري: حدّدي العنصر الذي فيه المشكلة. سيصلنا النص الظاهر فيه بلا اسمكِ.'}),
       h('div',{class:'acts'},
         h('button',{class:'btn ghost',type:'button',text:el?'غيّري العنصر':'حدّدي العنصر',onclick:startPick}),
         el?h('button',{class:'mini',type:'button',text:'بلا عنصر',onclick:()=>{picked=null;ring.hidden=true;render()}}):null)),

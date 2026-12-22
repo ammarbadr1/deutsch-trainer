@@ -69,7 +69,30 @@ async function get(kind,key,level){
   if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);
   const d=decode(await r.json());return d.hidden||!d.data?null:d;
 }
-async function put(kind,key,level,data,{title='',src=''}={}){
+/* What comes from the learner's own words or links is published only after she said yes (pref shareMine; privacy page, section 7):
+   a phrase, a word, a gap sentence for a saved word, a lesson from a web address, a lesson topic with her profession in it.
+   Not asked for here: a pasted text or file, which is shared by a button with its own warning. */
+const fromHer=(kind,key,src)=>['bridge','graph','cloze'].includes(kind)||(kind==='learn'&&!!src&&!/^https:\/\/www\.youtube\.com\//.test(src))
+  ||(kind==='lesson'&&!!(D.P().prof||'').trim()&&String(key).includes(D.P().prof.trim()));
+const mineBox=()=>$('#shareMine');
+const setMine=v=>{D.savePrefs({shareMine:v});if(mineBox())mineBox().checked=v};
+let asked=false;
+function askMine(then){
+  if(asked)return;asked=true;
+  const close=()=>s.remove(),say=v=>{setMine(v);close();if(v)then()};
+  const s=document.body.appendChild(h('div',{id:'minesheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'mine-h',onclick:e=>{if(e.target.id==='minesheet')close()}},
+    h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{id:'mine-h',tabindex:'-1',text:'هل ننشر هذا في مكتبة المجتمع؟'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+      h('p',{class:'why',text:'يستفيد متعلّمون آخرون من الشروح التي تُنشأ من كلماتكِ وعباراتكِ وروابطكِ. ما يُنشر يراه الجميع، ولا يمكن حذفه من التطبيق. لا ننشر اسمكِ.'}),
+      h('p',{class:'why',text:'يسري اختياركِ على المرات القادمة أيضاً، ويمكنكِ تغييره في الإعدادات.'}),
+      h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'نعم، انشروه',onclick:()=>say(true)}),h('button',{class:'btn ghost',type:'button',text:'لا، يبقى عندي',onclick:()=>say(false)})))));
+  D.applyGender&&D.applyGender();$('#mine-h').focus();
+}
+if(mineBox()){mineBox().checked=S.prefs.shareMine===true;mineBox().addEventListener('change',e=>setMine(e.target.checked))}
+async function put(kind,key,level,data,o={}){
+  const{title='',src=''}=o;
+  if(fromHer(kind,key,src)&&S.prefs.shareMine!==true){
+    if(S.prefs.shareMine===undefined&&kind!=='cloze')askMine(()=>put(kind,key,level,data,o).catch(e=>console.warn('shared put',e))); // not in the middle of a review
+    return null}
   const a=await token();const id=await docId(kind,key,level);const c=cfg();
   const fields={kind:{stringValue:kind},key:{stringValue:String(key).slice(0,400)},level:{stringValue:level&&LV.includes(level)?level:'-'},title:{stringValue:String(title||'').slice(0,200)},data:{stringValue:JSON.stringify(data)},uid:{stringValue:a.uid},v:{integerValue:'1'}};
   if(src)fields.src={stringValue:String(src).slice(0,500)};
