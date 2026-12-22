@@ -678,6 +678,8 @@ html[dir=rtl] .ytb-lyr input:placeholder-shown{direction:rtl}
 .ytb-hit-m{flex:none;text-align:right}
 .ytb-src{margin-bottom:6px}
 .ytb-shift{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ytb-lyr summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.ytb-lyr textarea{width:100%;box-sizing:border-box}
 .ytb-sync{padding:6px 0}
 .ytb-sync .why{margin:0 0 6px}
 .ytb-next{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:light-dark(#fef3c7,#3a3410);font-size:19px;font-weight:600}

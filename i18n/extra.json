@@ -2963,5 +2963,18 @@
   "زامني بنفسكِ": ["Sync it yourself", "Selbst anpassen"],
   "احفظي": ["Save", "Speichern"],
   "توقيت نسخة أخرى": ["times of another version", "Zeiten einer anderen Version"],
-  "في متصفح Brave قد يكون السبب درع الحماية (Shields): أوقفيه لهذا الموقع، أو افتحي التطبيق في Chrome.": ["In the Brave browser this can come from Shields: turn it off for this site, or open the app in Chrome.", "Im Browser Brave kann das an Shields liegen: Schalte es für diese Seite aus oder öffne die App in Chrome."]
+  "في متصفح Brave قد يكون السبب درع الحماية (Shields): أوقفيه لهذا الموقع، أو افتحي التطبيق في Chrome.": ["In the Brave browser this can come from Shields: turn it off for this site, or open the app in Chrome.", "Im Browser Brave kann das an Shields liegen: Schalte es für diese Seite aus oder öffne die App in Chrome."],
+  "طابقتُ {0} من {1} سطراً مع ترجمة الفيديو ✓": ["Matched {0} of {1} lines with the video's subtitles ✓", "{0} von {1} Zeilen mit den Untertiteln abgeglichen ✓"],
+  "أجلب ترجمة الفيديو…": ["Fetching the video's subtitles…", "Ich hole die Untertitel …"],
+  "ترجمة هذا الفيديو لا تطابق الكلمات": ["This video's subtitles do not match the lyrics", "Die Untertitel passen nicht zum Liedtext"],
+  "هذا الفيديو بلا ترجمة CC بهذه اللغة. جرّبي «زامني بنفسكِ».": ["This video has no subtitles in this language. Try “Sync it yourself”.", "Dieses Video hat keine Untertitel in dieser Sprache. Probiere „Selbst anpassen“."],
+  "ترجمة الفيديو": ["Video subtitles", "Untertitel des Videos"],
+  "لم أجد توقيتات في هذا النص": ["I found no times in this text", "In diesem Text sind keine Zeitangaben"],
+  "زامني من ترجمة الفيديو (CC)": ["Sync from the video's subtitles (CC)", "Nach den Untertiteln (CC) abgleichen"],
+  "يوتيوب لا يعطي الموقع ملف الترجمة مباشرة. حمّليه من downsub.com واختاريه هنا، فتأخذ الكلمات توقيته:": ["YouTube does not give the subtitles to a website. Download them from downsub.com and choose the file here: the lyrics take its times.", "YouTube gibt Untertitel nicht an Webseiten weiter. Lade sie bei downsub.com herunter und wähle die Datei hier: Der Liedtext übernimmt ihre Zeiten."],
+  "اختاري ملف الترجمة": ["Choose the subtitle file", "Untertiteldatei wählen"],
+  "أو الصقي الترجمة مع التوقيتات": ["Or paste the subtitles with times", "Oder Untertitel mit Zeiten einfügen"],
+  "زامني": ["Sync", "Abgleichen"],
+  "بمفتاح مجاني من خدمة": ["With a free key from", "Mit einem kostenlosen Schlüssel von"],
+  "زامني من CC": ["Sync from CC", "Nach CC abgleichen"]
 }
