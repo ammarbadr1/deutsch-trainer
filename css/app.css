@@ -1207,6 +1207,10 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .gn-rh{display:flex;gap:8px;align-items:baseline;margin:0 0 4px;font-size:18px}
 .gn-rules ul{margin:0;padding-inline-start:20px}.gn-rules li{margin:6px 0}
 .gn-ex{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700}
+.gn-cases{display:grid;gap:4px;margin-top:6px}.gn-case{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:baseline}
+.gn-case>b{justify-self:start;color:light-dark(var(--gc,var(--ink)),var(--ink))}
+#gn-wrong{margin-top:28px}#gn-wrong summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}
+#gn-wrong summary::after{content:'▾';margin-inline-start:auto}#gn-wrong [open]>summary::after{content:'▴'}#gn-wrong summary::-webkit-details-marker{display:none}
 
 /* ---- ux-evolution A1/A2 (2026-12-22) ---- */
 .needkey.nk-mini{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 12px;border-width:1px;border-color:var(--line);background:var(--card);font-size:14px;color:var(--mut)}

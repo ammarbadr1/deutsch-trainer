@@ -14,17 +14,19 @@ if(!G)return;
 const{$,h,de,store}=D,K='dt_genus_v1',ROUND=12;
 const LV=Object.keys(G.words);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* what she knows: word → times right in a row, 0 after a mistake */
+/* what she knows: word → times right in a row */
 const st=()=>store.get(K,{});
-const note=(w,right)=>{const s=st();s[w]=right?Math.min((s[w]||0)+1,9):0;store.set(K,s)};
-const rank=w=>{const n=st()[w];return n===0?-1:n||0};
+/* a mistake sets it to -2: the word stands in the list of mistakes until it was right twice in a row (0: a mistake noted before that list) */
+const note=(w,right)=>{const s=st(),n=s[w];if(!right)delete s[w];s[w]=!right?-2:n===undefined?1:n===0||n===-2?-1:n===-1?1:Math.min(n+1,9);store.set(K,s)};
+const isWrong=n=>typeof n==='number'&&n<=0;
+const rank=w=>{const n=st()[w];return isWrong(n)?n-1:n||0};
 /* her saved words whose gender is certain, as [word, gender, meaning, why]; what was found out is kept until the page closes */
 const known=new Map(),WAIT=1200;
 const gender=w=>{const k=w.id+w.de;if(!known.has(k)){let r=null;try{r=G.of(w.de,{genus:w.genus,ar:w.ar})}catch(e){console.warn(e)}known.set(k,r)}return known.get(k)};
 let waited=false,full=false;
 const prepare=()=>{
   if(!G.ready||full)return null;
-  const p=G.ready().then(()=>{if(!full){full=true;known.clear()}},e=>console.warn(e));
+  const p=G.ready().then(()=>{if(!full){full=true;known.clear();wrongList()}},e=>console.warn(e));
   if(waited)return null;
   return Promise.race([p,new Promise(f=>setTimeout(f,WAIT))]).then(()=>{waited=true})};
 function own(max){
@@ -44,14 +46,35 @@ function pick(lvl){
   }
   return shuffle(list);
 }
+/* the words she got wrong, from her own words and the pack's lists of all levels, the latest first. Closed at first: it names the
+   genders, and these words are the first to be asked again */
+let shown=10;
+function mistakes(){
+  const s=st(),bad=Object.keys(s).filter(w=>isWrong(s[w])).reverse();if(!bad.length)return[];
+  const all=new Map(Object.values(G.words).flat().map(x=>[x[0],x]));
+  for(const w of D.S.words.values()){if(w.kind==='p'||!w.de||!w.ar)continue;const r=gender(w);if(r&&isWrong(s[r[0]]))all.set(r[0],[r[0],r[1],w.ar,r[2],true])}
+  return bad.map(w=>all.get(w)).filter(Boolean);
+}
+function wrongList(){
+  const box=$('#gn-wrong'),xs=mistakes(),open=!!(box.firstChild&&box.firstChild.open);
+  const d=h('details',{},h('summary',{},h('span',{text:'كلمات أخطأتِ في جنسها'}),h('span',{class:'badge',text:String(xs.length)})),
+    h('p',{class:'why',text:xs.length?'تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.':'لا أخطاء الآن. كل كلمة تخطئين في جنسها تظهر هنا.'}),
+    xs.length?h('div',{class:'gn-list'},xs.slice(0,shown).map(row)):null,
+    xs.length?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تدرّبي على هذه الكلمات',onclick:()=>{run++;round(shuffle(mistakes().slice(0,ROUND)));$('#v-genus').scrollIntoView({block:'start'})}}),
+      xs.length>shown?h('button',{class:'btn ghost',type:'button',text:'أظهري الكل',onclick:()=>{shown=Infinity;wrongList()}}):null):null);
+  d.open=open;box.replaceChildren(d);
+}
+const row=([w,g,m])=>h('div',{class:'gn-row gn-'+g},de('b',G.show(w,g)),h('span',{text:m}),D.sayBtn(G.show(w,g)));
 /* the rules, always there under the cards */
+/* examples: words, or one line per case as [case, words …] */
+const examples=ex=>Array.isArray(ex[0])?h('div',{class:'gn-cases'},ex.map(([c,...ws])=>h('div',{class:'gn-case'},h('b',{dir:'auto',text:c}),h('span',{class:'gn-ex'},ws.map(x=>de('span',x)))))):h('span',{class:'gn-ex'},ex.map(x=>de('span',x)));
 const cat=g=>G.cats.find(c=>c.g===g);
 function rules(){
   const box=$('#gn-rules');if(!G.rules||box.firstChild)return;
   box.append(h('h3',{text:'كيف تعرف جنس الكلمة؟'}),h('p',{class:'why',text:G.tip}),
     ...[...new Set(G.rules.map(r=>r[0]))].map(g=>[g,G.rules.filter(r=>r[0]===g)]).filter(x=>x[1].length).map(([g,rs])=>h('div',{class:'gn-rules'+(g?' gn-'+g:'')},
       g?h('p',{class:'gn-rh'},de('b',cat(g).de),h('span',{text:cat(g).ar})):null,
-      h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),h('span',{class:'gn-ex'},ex.map(x=>de('span',x)))))))));
+      h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),examples(ex)))))));
 }
 let lvl='',run=0;
 async function go(){const my=++run,wait=prepare();if(wait){$('#gn-area').replaceChildren(h('div',{class:'typing',text:'لحظة من فضلكِ…'}));await wait}if(my===run)round(pick(lvl))}
@@ -75,7 +98,7 @@ function round(list){
       const rule=why||(!right&&G.none);
       extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,D.sayBtn(G.show(w,g))].filter(Boolean));
       b.classList.add(right?'right':'wrong');
-      if(!again)note(w,right);
+      if(!again){note(w,right);wrongList()}
       const lock=()=>[...opts.children].forEach(o=>o.disabled=true);
       if(right){done++;lock();D.autoNext(box,next,{delay:why?2400:1300})}
       else{if(!again)wrong.push(x);queue.push(x);D.fixChoice(opts,btn(g),()=>{lock();D.autoNext(box,next,{delay:900})})}
@@ -89,7 +112,7 @@ function round(list){
     pos.textContent='';src.remove();
     box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),
       wrong.length?h('p',{class:'gn-rep',text:'كلمات تحتاج إلى تكرار:'}):null,
-      wrong.length?h('div',{class:'gn-list'},wrong.map(([w,g,m])=>h('div',{class:'gn-row gn-'+g},de('b',G.show(w,g)),h('span',{text:m}),D.sayBtn(G.show(w,g))))):null,
+      wrong.length?h('div',{class:'gn-list'},wrong.map(row)):null,
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:go}))));
   };
   next();
@@ -97,5 +120,5 @@ function round(list){
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
 sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});
-D.genusShow=()=>{const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();go()};
+D.genusShow=()=>{const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
 })();
