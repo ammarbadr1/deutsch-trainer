@@ -204,8 +204,8 @@ function card(){
 }
 function testerAsk(){
   if(!undecided()||!st().ask||$('#trkSheet'))return;
-  document.body.append(h('div',{id:'trkSheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'trk-h',style:'z-index:60'},h('div',{class:'sheet-in'},h('h3',{id:'trk-h',text:'هل تريدين المساعدة في تحسين التطبيق؟'}),...text(),buttons())));
-  D.applyGender&&D.applyGender();$('#trkSheet button').focus();
+  document.body.append(h('div',{id:'trkSheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'trk-h',style:'z-index:60'},h('div',{class:'sheet-in'},h('h3',{id:'trk-h',tabindex:'-1',style:'outline:0',text:'هل تريدين المساعدة في تحسين التطبيق؟'}),...text(),buttons())));
+  D.applyGender&&D.applyGender();$('#trk-h').focus(); // not a button: neither answer is suggested
 }
 /* settings: the switch and «delete» */
 function settings(){
