@@ -1078,37 +1078,71 @@ async function refreshModels(quiet){
     const ls=$('#liveModel');ls.replaceChildren(...m.live.map(x=>h('option',{value:x.id,text:x.label})));if(!m.live.length)ls.append(h('option',{value:'gemini-2.5-flash-native-audio-preview-12-2025',text:'gemini-2.5-flash-native-audio-preview-12-2025'}));
     ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);
     status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();return{ok:true};
-  }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err));return{ok:false,err}}
+  }catch(err){const bad=!err||err.code==='bad_key';status(bad?'المفتاح غير صالح':'تعذّر التحقّق الآن',false);if(!quiet)toast(D.failMsg(err));return{ok:false,err}}
 }
-/* one way to save a key, used by the key sheet (js/ux.js): a key Google refuses is not kept; a network problem keeps it */
+/* the one way to save a key (js/ux.js, the settings card): a key Google refuses is not kept; one that could not be checked (offline, server busy) is */
 D.setKey=async k=>{const prev=S.key;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);const r=await refreshModels(true);keyTrk(r);
   if(!r.ok&&r.err&&r.err.code==='bad_key'){S.key=prev;store.set('dt_key',prev||'');if(prev)refreshModels(true);else status('',true);return r}
-  D.emit();return r};
+  if(D.keyCardsClear)D.keyCardsClear();D.emit();return r};
 const keyTrk=r=>{if(r){if(!r.ok&&r.err&&r.err.code==='bad_key')D.trk('key_error',{why:'refused'});else D.trk('key_saved',{ok:r.ok})}};
-/* Gemini key: «احصلي على المفتاح» opens AI Studio; back in the app, «الصقي المفتاح» pulses and reads the clipboard.
-   A pasted key is checked and saved at once, so there is no field to find and no «حفظ» to press. */
-/* a first, offline look at the format only; whether the key works is checked by asking Google for the models list.
-   Google AI Studio gives two formats: the classic «AIza…» (39 characters) and, for newer accounts, «AQ.…» (longer) */
+/* Gemini key. Google AI Studio gives two formats: the classic «AIza…» (39 characters) and, for newer accounts, «AQ.…» (53).
+   findKey takes the key out of whatever was copied around it (GEMINI_API_KEY=…, a line of code, quotes). The format is only a first,
+   offline look; whether the key works is checked by asking Google for the models list. */
 const KEY_RE=/^(AIza[0-9A-Za-z_-]{30,45}|AQ\.[0-9A-Za-z_.-]{20,300})$/;
+const KEY_IN=/(?:^|[^0-9A-Za-z_-])(AIza[0-9A-Za-z_-]{35,45}|AQ\.[0-9A-Za-z_.-]{36,300})/;
 const KEY_BAD='هذا ليس مفتاح Gemini: المفتاح يبدأ بـ AIza أو بـ AQ. كما يظهر في Google AI Studio.';
+const KEY_CUT='هذا جزء من المفتاح فقط. انسخيه كاملاً بأيقونة النسخ بجانبه.';
+const findKey=v=>{v=String(v||'').trim();const m=v.match(KEY_IN);if(m)return m[1].replace(/\.+$/,'');const j=v.replace(/\s+/g,'');return KEY_RE.test(j)?j:''};
+const keyCut=v=>/^(AIza|AQ\.)\S*$/.test(v)||/^(\.{2,}|…|•+|\*+)[\w-]{2,}$/.test(v);
+/* «احصلي على المفتاح» opens AI Studio in another tab. The time is kept for this tab only, because a phone may throw the app away
+   meanwhile: js/ux.js then opens the sheet again. Back here, the key is taken from the clipboard by itself where the browser
+   already allows reading it; otherwise «الصقي المفتاح» pulses. */
+const AWAY=D.SK('dt_key_away');
 let keyAway=false;
-const keyBack=()=>{if(!keyAway||document.visibilityState!=='visible')return;keyAway=false;
-  const b=[...document.querySelectorAll('.keypaste')].find(x=>x.offsetParent);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');b.focus()}};
+D.keyWasAway=()=>{try{return Date.now()-(+sessionStorage.getItem(AWAY)||0)<15*60e3}catch{return false}};
+const awaySet=on=>{keyAway=on;try{if(on)sessionStorage.setItem(AWAY,Date.now());else sessionStorage.removeItem(AWAY)}catch{}};
+const clipAllowed=async()=>{try{return(await navigator.permissions.query({name:'clipboard-read'})).state==='granted'}catch{return false}};
+async function keyBack(){
+  if(!keyAway||document.visibilityState!=='visible')return;keyAway=false;
+  const b=[...document.querySelectorAll('.keypaste')].find(x=>x.offsetParent);if(!b)return;
+  if(await clipAllowed()){for(let i=0;i<20&&!document.hasFocus();i++)await new Promise(r=>setTimeout(r,50));
+    let k='';try{k=findKey(await navigator.clipboard.readText())}catch{}
+    if(k&&k!==S.key){b.take(k);return}}
+  b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');b.focus()}
+D.keyBack=()=>{keyAway=true;return keyBack()};
 document.addEventListener('visibilitychange',keyBack);window.addEventListener('focus',keyBack);
-function keyTools(input,save,say){
-  const take=v=>{v=(v||'').trim().replace(/\s+/g,'');if(!v)return;input.value=v;if(KEY_RE.test(v))save(v);else{D.trk('key_error',{why:'format'});say(KEY_BAD,false)}};
-  const paste=h('button',{class:'btn keypaste',type:'button',text:'الصقي المفتاح'});
-  paste.addEventListener('click',async()=>{paste.classList.remove('nudge');let v='';try{v=await navigator.clipboard.readText()}catch{}
-    if(v)take(v);else{input.focus();say('لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».',false)}});
-  input.addEventListener('paste',e=>{const v=e.clipboardData&&e.clipboardData.getData('text');if(v){e.preventDefault();take(v)}});
-  const get=h('a',{class:'btn ghost',href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener',text:'احصلي على المفتاح',onclick:()=>{keyAway=true}});
-  return h('div',{class:'keyacts'},get,paste);
+/* the three steps with their buttons, used by the key sheet and the settings card; one main button at a time.
+   A pasted key is checked and saved at once; the field is only the way out where the clipboard cannot be read. */
+function keyBox({id,type='text',onSaved}={}){
+  let busy=false;
+  const inp=h('input',{...(id?{id}:{}),type,dir:'ltr',placeholder:'AIza… أو AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'});
+  const msg=h('p',{class:'hint keymsg',role:'status'});
+  const say=(t,ok)=>{msg.textContent=t;msg.className='hint keymsg '+(ok?'ok':'no');D.applyGender&&D.applyGender()};
+  const take=async v=>{v=String(v||'').trim();if(!v||busy)return;const k=findKey(v);
+    if(!k){D.trk('key_error',{why:'format'});say(keyCut(v)?KEY_CUT:KEY_BAD,false);return}
+    busy=true;paste.classList.remove('nudge');inp.value=k;say('أتحقّق من المفتاح…',true);
+    const r=await D.setKey(k);busy=false;
+    if(!r.ok&&r.err&&r.err.code==='bad_key'){say('لم يقبل Google هذا المفتاح. انسخيه من جديد من AI Studio وحاولي مرة أخرى.',false);return}
+    awaySet(false);say('',true);toast(r.ok?'تمّ حفظ المفتاح ✓ يمكنكِ المتابعة الآن':'حُفظ المفتاح، لكن تعذّر التحقّق منه الآن. سنتحقّق منه عند فتح التطبيق في المرة القادمة.');
+    if(onSaved)onSaved(r)};
+  const man=h('details',{class:'keyman'},h('summary',{text:'لصق المفتاح يدوياً'}),
+    h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();if(inp.value.trim())take(inp.value);else inp.focus()}},inp,h('button',{class:'btn ghost',type:'submit',text:'حفظ'})));
+  const paste=h('button',{class:'btn ghost keypaste',type:'button',text:'الصقي المفتاح',onclick:async()=>{paste.classList.remove('nudge');let v='',read=true;
+    try{v=await navigator.clipboard.readText()}catch{read=false}
+    if(v.trim())take(v);else if(read)say('لم أجد شيئاً منسوخاً. انسخي المفتاح أولاً ثم ارجعي إلى هنا.',false);
+    else{man.open=true;inp.focus();say('لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».',false)}}});
+  paste.take=take;
+  inp.addEventListener('paste',e=>{const v=e.clipboardData&&e.clipboardData.getData('text');if(v){e.preventDefault();inp.value=v.trim();take(v)}});
+  const get=h('a',{class:'btn',href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener',text:'احصلي على المفتاح',onclick:()=>{awaySet(true);next()}});
+  const next=()=>{get.classList.add('ghost');paste.classList.remove('ghost')};
+  if(D.keyWasAway())next();
+  return h('div',{class:'keybox'},h('ol',{class:'ksteps'},
+    h('li',{},h('span',{text:'افتحي صفحة المفتاح في Google، وسجّلي الدخول ووافقي على الشروط.'}),get),
+    h('li',{},h('span',{text:'انسخي المفتاح الظاهر هناك بأيقونة النسخ. إن لم يظهر مفتاح، فاضغطي «Create API key» أولاً.'})),
+    h('li',{},h('span',{text:'ارجعي إلى هنا، والصقيه.'}),paste)),msg,man);
 }
-const keyMsg=(t,ok)=>{const m=$('#keyMsg');m.textContent=t;m.className='hint keymsg '+(ok?'ok':'no')};
-const saveKey=k=>{S.key=k;store.set('dt_key',k);keyMsg('',true);status('يتحقّق …',true);refreshModels(false).then(keyTrk)};
-$('#keyActs').replaceWith(keyTools($('#key'),saveKey,keyMsg));
-D.keyTools=keyTools;D.KEY_RE=KEY_RE;D.KEY_BAD=KEY_BAD;
-$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){D.trk('key_error',{why:'format'});keyMsg(KEY_BAD,false);return}saveKey(k)});
+D.keyBox=keyBox;D.findKey=findKey;
+$('#keyBox').replaceWith(keyBox({id:'key',type:'password'}));
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
 $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goalMin:+$('#goal').value})});

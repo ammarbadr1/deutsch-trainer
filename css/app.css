@@ -201,8 +201,10 @@ textarea:focus{border-color:var(--ink)}
 /* settings */
 .keyrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}
 .keyrow input{min-height:48px;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
-.keyacts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.keyacts .btn{flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.keyacts .nudge{animation:pulse 1.4s ease-in-out 4}
+.keybox .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ksteps .btn{width:100%;margin:6px 0 4px}
+.keyman summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.keybox .nudge{animation:pulse 1.4s ease-in-out 4}
 .keymsg:empty{display:none}.keymsg.ok{color:var(--ok)}.keymsg.no{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 4px}
 .status{font-size:15px;font-weight:600;margin-inline-start:8px}
@@ -932,8 +934,7 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 .needkey .why{margin:0 0 10px}
 .needkey.nk-pulse{animation:nkpulse .6s ease-out}
 @keyframes nkpulse{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:none}}
-.ksteps{margin:8px 0 12px;padding-inline-start:22px}.ksteps li{margin:2px 0}
-#keysheet .keyrow{margin-top:10px}
+.ksteps{margin:8px 0 12px;padding-inline-start:22px}.ksteps li{margin:0 0 10px}
 .lvline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 10px;min-height:44px}
 .lvline .lv-v{font-weight:700;direction:ltr;unicode-bidi:isolate}
 .lvline .hint{margin:0;font-size:14px}

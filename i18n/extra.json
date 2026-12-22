@@ -3526,5 +3526,37 @@
   "الصقي رابطاً أو نصاً": ["Paste a link or text", "Link oder Text einfügen"],
   "قارني بين اللغات": ["Compare the languages", "Sprachen vergleichen"],
   "تعبير اليوم": ["Expression of the day", "Ausdruck des Tages"],
-  "«أبلغي عن مشكلة هنا» في زر المساعدة ؟ أعلى الشاشة (مرحلة التطوير)": ["“Report a problem here” in the help button ? at the top (development phase)", "„Hier ein Problem melden“ im Hilfe-Knopf ? oben (Entwicklungsphase)"]
+  "«أبلغي عن مشكلة هنا» في زر المساعدة ؟ أعلى الشاشة (مرحلة التطوير)": ["“Report a problem here” in the help button ? at the top (development phase)", "„Hier ein Problem melden“ im Hilfe-Knopf ? oben (Entwicklungsphase)"],
+ "هذا جزء من المفتاح فقط. انسخيه كاملاً بأيقونة النسخ بجانبه.": [
+  "This is only part of the key. Copy all of it with the copy icon next to it.",
+  "Das ist nur ein Teil des Schlüssels. Kopiere ihn ganz, mit dem Kopiersymbol daneben."
+ ],
+ "حُفظ المفتاح، لكن تعذّر التحقّق منه الآن. سنتحقّق منه عند فتح التطبيق في المرة القادمة.": [
+  "The key is saved, but it could not be checked right now. It will be checked the next time you open the app.",
+  "Der Schlüssel ist gespeichert, konnte aber gerade nicht geprüft werden. Er wird beim nächsten Öffnen der App geprüft."
+ ],
+ "لصق المفتاح يدوياً": [
+  "Paste the key by hand",
+  "Schlüssel von Hand einfügen"
+ ],
+ "لم أجد شيئاً منسوخاً. انسخي المفتاح أولاً ثم ارجعي إلى هنا.": [
+  "Nothing has been copied. Copy the key first, then come back here.",
+  "Es ist nichts kopiert. Kopiere zuerst den Schlüssel und komm dann hierher zurück."
+ ],
+ "افتحي صفحة المفتاح في Google، وسجّلي الدخول ووافقي على الشروط.": [
+  "Open Google's key page, sign in and accept the terms.",
+  "Öffne die Schlüsselseite von Google, melde dich an und stimme den Bedingungen zu."
+ ],
+ "انسخي المفتاح الظاهر هناك بأيقونة النسخ. إن لم يظهر مفتاح، فاضغطي «Create API key» أولاً.": [
+  "Copy the key shown there with the copy icon. If no key is shown, tap “Create API key” first.",
+  "Kopiere den Schlüssel, der dort steht, mit dem Kopiersymbol. Steht dort keiner, tippe zuerst auf „Create API key“."
+ ],
+ "ارجعي إلى هنا، والصقيه.": [
+  "Come back here and paste it.",
+  "Komm hierher zurück und füge ihn ein."
+ ],
+ "تعذّر التحقّق الآن": [
+  "Could not check right now",
+  "Prüfung gerade nicht möglich"
+ ]
 }

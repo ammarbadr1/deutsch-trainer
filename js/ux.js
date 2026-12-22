@@ -11,33 +11,19 @@ function keySheet(after){
   keyAfter=after||null;D.trk('key_open');
   const pop=$('#keysheet')||document.body.appendChild(h('div',{id:'keysheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'ks-h',hidden:true,onclick:e=>{if(e.target.id==='keysheet')close()}}));
   const close=()=>{pop.hidden=true};
-  const inp=h('input',{type:'text',dir:'ltr',placeholder:'AIza… أو AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'});
-  const msg=h('p',{class:'hint keymsg',role:'status'});
-  const say=(t,ok)=>{msg.textContent=t;msg.className='hint keymsg '+(ok?'ok':'no')};
-  const save=async k=>{
-    say('أتحقّق من المفتاح…',true);
-    const r=await D.setKey(k);
-    if(!r.ok&&r.err&&r.err.code==='bad_key'){say('لم يقبل Google هذا المفتاح. انسخيه من جديد من AI Studio وحاولي مرة أخرى.',false);return}
-    close();keyCardsClear();
-    toast(r.ok?'تمّ حفظ المفتاح ✓ يمكنكِ المتابعة الآن':D.failMsg(r.err));
-    const f=keyAfter;keyAfter=null;if(f)try{f()}catch(e){console.error(e)}
-  };
-  const form=h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();const k=inp.value.trim().replace(/\s+/g,'');if(!k){inp.focus();return}if(!D.KEY_RE.test(k)){D.trk('key_error',{why:'format'});say(D.KEY_BAD,false);return}save(k)}},
-    inp,h('button',{class:'btn',type:'submit',text:'حفظ'}));
+  const done=()=>{close();const f=keyAfter;keyAfter=null;if(f)try{f()}catch(e){console.error(e)}};
   pop.replaceChildren(h('div',{class:'sheet-in'},
     h('div',{class:'sheet-top'},h('h3',{id:'ks-h',text:'مفتاح Gemini المجاني'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     h('p',{class:'why',text:'إعداد لمرة واحدة، دقيقتان تقريباً. المفتاح يُحفظ في هذا الجهاز فقط، ولا يُرسل إلا إلى Google.'}),
-    h('ol',{class:'ksteps'},
-      h('li',{text:'اضغطي «احصلي على المفتاح» وسجّلي الدخول بحساب Google.'}),
-      h('li',{text:'في الصفحة التي تفتح اضغطي «Create API key» ثم «Copy».'}),
-      h('li',{text:'ارجعي إلى هنا واضغطي «الصقي المفتاح».'})),
-    D.keyTools(inp,save,say),form,msg,
+    D.keyBox({onSaved:done}),
     h('p',{class:'hint',text:'بلا مفتاح تعمل: دروس المسار والقواعد، تمارين الاستماع والقراءة، المراجعة، المعجم، واختبار المستوى.'})));
   D.applyGender&&D.applyGender();
   pop.hidden=false;
-  setTimeout(()=>{const b=pop.querySelector('.keypaste');if(b)b.focus()},50);
+  setTimeout(()=>{const b=pop.querySelector('.ksteps .btn:not(.ghost)');if(b)b.focus()},50);
 }
 D.keySheet=keySheet;
+/* the phone threw the app away while she was on Google's page: back to the step she was at */
+window.addEventListener('load',()=>{if(!S.key&&S.profile&&D.keyWasAway()){keySheet();D.keyBack()}});
 
 /* ---------- «this needs a key»: a card that stays in the screen, instead of a message that disappears ----------
    «لاحقاً» is kept for 7 days on this device (dt_key_snooze, local: the key itself never leaves the device either).

@@ -290,9 +290,9 @@ function failMsg(e){
 }
 const BAD=/(image|tts|audio|live|embed|robotics|computer|native|veo|imagen|learnlm|gemma|aqa)/i;
 async function loadModels(){
-  const res=await fetch(API+'models?pageSize=300&key='+encodeURIComponent(S.key));
+  let res;try{res=await fetch(API+'models?pageSize=300&key='+encodeURIComponent(S.key))}catch{throw{code:'network'}}
   const j=await res.json().catch(()=>({}));
-  if(!res.ok)throw{code:'bad_key',message:j.error&&j.error.message};
+  if(!res.ok)throw{code:res.status===429?'rate_limited':res.status>=500?'busy':'bad_key',status:res.status,message:j.error&&j.error.message};
   const all=j.models||[];
   const text=all.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!BAD.test(m.name));
   const rank=n=>(/flash/i.test(n)?0:4)+(/lite/i.test(n)?0:1)+(/preview|exp/i.test(n)?2:0)+(/latest/i.test(n)?-0.5:0);
