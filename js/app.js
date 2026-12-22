@@ -36,6 +36,7 @@ function show(v,sub,opt={}){
     if(ACT[curView])ACT[curView].y=window.scrollY;
   }
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
+  if(curView&&(curView!==v||!keep))D.quiet();
   D.navEnter(v,opt);
   curView=v;document.body.dataset.view=v;
   if(v==='book')bookSub=sub||bookSub||'mistakes';
@@ -368,7 +369,7 @@ function coachMsg(r,el=log){
     words.length?h('div',{class:'words'},words.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))):null,
     h('div',{class:'acts'},D.sayBtn(r.reply_de),h('button',{class:'mini',type:'button',text:'الترجمة',onclick:()=>{ar.hidden=!ar.hidden}}))));
   scrollEnd(el);
-  if($('#auto').checked)D.speak(r.reply_de);
+  if($('#auto').checked&&curView==='chat')D.speak(r.reply_de);
 }
 const meMsg=(text,el=log)=>{el.append(h('div',{class:'msg me'},h('div',{class:'who',text:'أنتِ'}),de('div',text)));scrollEnd(el)};
 const typing=(el=log)=>{const t=h('div',{class:'typing',text:'يكتب …'});el.append(t);scrollEnd(el);return t};

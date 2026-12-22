@@ -66,11 +66,14 @@ D.readAloud=(el,{key=''}={})=>{
   stop.onclick=halt;
   again.onclick=()=>{run++;D.stopSpeak();start(0)};
   sp.onchange=()=>{speed=+sp.value;D.savePrefs&&D.savePrefs({[RK]:speed});if(state==='playing'){run++;D.stopSpeak();loop()}}; // the new speed applies from the current sentence
-  const ctl={el,start,pause,halt,startAt:off=>{const ss=sentences(el.textContent);const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
+  const ctl={el,playing:()=>state==='playing',start,pause,halt,startAt:off=>{const ss=sentences(el.textContent);const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
   players.set(el,ctl);ui();
   if(idx>0)requestAnimationFrame(()=>{if(el.isConnected&&state==='idle'){const s=sentences(el.textContent)[idx];if(s)paint(el,s)}}); // show where she stopped
   return slot;
 };
+
+/* she left the screen: the reading pauses and keeps its place */
+window.addEventListener('dt:quiet',()=>{if(active&&active.playing())active.pause()});
 
 /* select a word in a text with a player → «read from here» */
 let selT=0;

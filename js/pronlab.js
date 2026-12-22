@@ -34,8 +34,9 @@ function wav16(x,rate){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b);
   w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++){const s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}return b}
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-let playCtx=null;
-function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();return s}catch{return null}}
+let playCtx=null,pcm=null;
+window.addEventListener('dt:quiet',()=>{try{pcm&&pcm.stop()}catch{}pcm=null});
+function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();pcm=s;return s}catch{return null}}
 
 /* =================== acoustic analysis (local, free) =================== */
 function analyze(x16){ // x16: Float32 @16k
@@ -168,7 +169,7 @@ function render(res,L){
     (g.top_tips_ar||[]).length?h('div',{class:'tip'},h('b',{text:'أهم ما تحسّنينه:'}),h('ul',{style:'margin:4px 0 0'},g.top_tips_ar.map(t=>h('li',{text:t})))):null,
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'▶ تسجيلي',onclick:()=>playPCM(L.data,L.rate)}),
       h('button',{class:'btn ghost',type:'button',text:'▶ صوت الجهاز',onclick:()=>D.speak(text,{rate:.9})}),
-      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{await D.speak(text,{rate:.9});playPCM(L.data,L.rate)}}),
+      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{const here=D.stillHere();await D.speak(text,{rate:.9});if(here())playPCM(L.data,L.rate)}}),
       h('button',{class:'btn',type:'button',text:'سجّلي مرة أخرى',onclick:()=>{area().querySelector('.callbtn.rec').click()}})));
   requestAnimationFrame(()=>drawPlot(cv,an));
   // track
@@ -234,7 +235,7 @@ function earGame(sounds,from){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
     box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
-    setTimeout(()=>box.isConnected&&D.speak(word,{rate:.8}),250);
+    setTimeout(()=>box.offsetParent&&D.speak(word,{rate:.8}),250);
   }
   round();
 }

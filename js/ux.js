@@ -147,7 +147,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>{if(!D.back())leave()}},$('#backbtn svg').cloneNode(true));
-  const leave=()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
+  const leave=()=>{D.quiet();off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
   const head=h('div',{class:'focus-head'},x,t,share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,cnt,bar);
   area.prepend(head);
   let cur=0,nav=null,prev=null,next=null;
