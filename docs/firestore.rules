@@ -2,7 +2,8 @@ rules_version = '2';
 // Deutsch-Trainer «مكتبة المجتمع»: anyone may read, signed-in (anonymous) users may only ADD new documents.
 // Nothing can be changed or deleted from the app; the owner moderates in the Firebase console
 // (set a field hidden: true to hide a document).
-// The English app (LANG.app.col 'en_' in its pack) has the same collections with the prefix en_, under the same rules.
+// The English app (LANG.app.col 'en_' in its pack) and the Arabic app ('ar_') have the same collections with their prefix,
+// under the same rules.
 service cloud.firestore {
   match /databases/{database}/documents {
     // what a new document must look like
@@ -54,6 +55,11 @@ service cloud.firestore {
       allow create: if newLesson();
       allow update, delete: if false;
     }
+    match /ar_lessons/{id} {
+      allow get, list: if true;
+      allow create: if newLesson();
+      allow update, delete: if false;
+    }
     // «شاركي» (js/share.js): a lesson or exercise sent as a link (e.g. on WhatsApp). Read by its id only: nobody can
     // list /links, so only people who have the link see it. Create-only, like /lessons.
     match /links/{id} {
@@ -63,6 +69,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /en_links/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if newLink();
+      allow update, delete: if false;
+    }
+    match /ar_links/{id} {
       allow get: if true;
       allow list: if false;
       allow create: if newLink();
@@ -81,11 +93,21 @@ service cloud.firestore {
       allow get, list: if request.auth != null && request.auth.uid == 'H32BYwESd8X2Ta3M1IPYVmGpfWA3';
       allow update, delete: if false;
     }
+    match /ar_feedback/{id} {
+      allow create: if newFeedback();
+      // read: only the developer's reader account (Claude collects and fixes the reports; Ammar approved 2026-12-21)
+      allow get, list: if request.auth != null && request.auth.uid == 'H32BYwESd8X2Ta3M1IPYVmGpfWA3';
+      allow update, delete: if false;
+    }
     match /reports/{id} {
       allow create: if newReport();
       allow read, update, delete: if false;
     }
     match /en_reports/{id} {
+      allow create: if newReport();
+      allow read, update, delete: if false;
+    }
+    match /ar_reports/{id} {
       allow create: if newReport();
       allow read, update, delete: if false;
     }
