@@ -2780,5 +2780,9 @@
   "{0} min",
   "{0} Min."
  ],
- "تكلّم": ["Speak","Sprechen"]
+ "تكلّم": ["Speak","Sprechen"],
+ "البداية: أشكال الحروف": ["Getting started: letter shapes","Der Anfang: Buchstabenformen"],
+ "أشكال الحروف": ["Letter shapes","Buchstabenformen"],
+ "✓ أكملتِ «البداية: أشكال الحروف»": ["✓ You completed «Getting started: letter shapes»","✓ «Der Anfang: Buchstabenformen» geschafft"],
+ "متى نستعمل كل شكل من أشكال الحرف؟": ["When is each shape of a letter used?","Wann benutzt man welche Form eines Buchstabens?"]
 }

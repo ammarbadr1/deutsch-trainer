@@ -780,6 +780,22 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .abc-l .lat,.abc-c .lat{display:inline-block}
 .lat-text>div{margin:0 0 10px}
 .lat-text p{margin:0}
+/* lesson on letter shapes (js/letterforms.js) */
+.lf-word{font-size:24px;font-weight:700}
+.lf-big,.lf-big .lf-word{font-size:34px;font-weight:700;line-height:1.7;margin:4px 0}
+.tl-rtl .lesson p.lf-big{text-align:center}
+.lf-pos{margin:4px 0 0;font-size:15px}
+.lf-group{margin:14px 0}
+.lf-table{table-layout:fixed;direction:rtl}
+.lf-table th,.lf-table td{text-align:center;padding:4px;font-size:14px}
+.lf-cell{width:100%;min-height:52px;border:0;background:none;color:inherit;cursor:pointer}
+.tl-rtl .lf-table td .lf-cell{font-size:30px;line-height:1.5;text-align:center}
+.tl-rtl .lf-table td.lf-td{text-align:center}
+.tl-rtl .abc-opts.words{direction:ltr}
+.tl-rtl .abc-opts .opt{border:1px solid light-dark(#d6d3cb,#475569);border-radius:12px;background:light-dark(#fff,#111827);color:inherit;padding:6px 14px;font-size:24px}
+.tl-rtl .abc-opts.words .opt{font-size:16px}
+.tl-rtl .abc-opts .opt.right{border-color:#15803d;background:light-dark(#dcfce7,#14532d)}
+.tl-rtl .abc-opts .opt.wrong{border-color:#b91c1c;background:light-dark(#fee2e2,#7f1d1d)}
 .tl-rtl .lat-text .lat{text-align:right;font-size:14px;margin-top:-2px}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}

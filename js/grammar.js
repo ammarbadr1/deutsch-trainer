@@ -67,6 +67,8 @@ D.grammarShow=()=>{
   renderWeak();renderList();
   if(D.alphabetOpen&&!$('#gr-abc'))head.append(h('div',{id:'gr-abc',class:'card gt-abc'},h('b',{text:'البداية: الأبجدية الألمانية'}),
     h('span',{class:'why',text:' الحروف وأسماؤها والتهجئة'}),h('button',{class:'btn ghost',type:'button',text:'افتحي',onclick:()=>D.alphabetOpen($('#gr-area'),{back:{text:'رجوع',fn:()=>$('#gr-area').replaceChildren()}})})));
+  if(D.formsOpen&&!$('#gr-forms'))head.append(h('div',{id:'gr-forms',class:'card gt-abc'},h('b',{text:'البداية: أشكال الحروف'}),
+    h('button',{class:'btn ghost',type:'button',text:'افتحي',onclick:()=>D.formsOpen($('#gr-area'),{back:{text:'رجوع',fn:()=>$('#gr-area').replaceChildren()}})})));
   if(D.startOpen&&D.COURSE_START&&!$('#gr-start'))head.append(h('div',{id:'gr-start',class:'card gt-abc'},h('b',{text:'البداية: الضمائر'}),
     h('span',{class:'why'},' ',de('span',D.startForms())),h('button',{class:'btn ghost',type:'button',text:'افتحي',onclick:()=>D.startOpen($('#gr-area'),{text:'رجوع',fn:()=>$('#gr-area').replaceChildren()})})));
 };

@@ -44,6 +44,9 @@ D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
 const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+/* «البداية: أشكال الحروف» (js/letterforms.js): only for a script whose letters change their shape */
+const openForms=()=>D.formsOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+const formsDone=()=>!D.formsOpen||D.formsDone();
 /* «البداية: الضمائر»: a course lesson after the alphabet and before unit 1 (D.COURSE_START.A1 in js/course-a1.js).
    Not a path unit: its result is kept apart (dt_start_v1), so the units and saved paths stay as they are. */
 const KS='dt_start_v1';
@@ -63,6 +66,7 @@ D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
   if(S.profile&&(D.P().level||'A2')==='A1'){const p0=loadPath(),fresh=!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length));
     if(fresh&&D.abcDone&&!D.abcDone())return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}};
+    if(fresh&&!formsDone())return{label:'البداية: أشكال الحروف',go:()=>{D.show('path');openForms()}};
     if(fresh&&!startDone())return{label:'البداية: الضمائر',go:()=>{D.show('path');openStart()}}}
   const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);if(!s)return null;
   /* where she is in the unit, and the step she finished last (the one before this) */
@@ -101,7 +105,11 @@ function pathShow(){
     list.append(h('div',{id:'p-abc',class:'unit'+(ok?' done':' cur')},h('h3',{},'البداية: الأبجدية الألمانية',h('small',{text:ok?'مكتملة ✓':''})),
       h('p',{class:'g',text:ok?'الحروف وأسماؤها والتهجئة.':'ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.'}),
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
-  if(lv==='A1'&&startL()){const ok=startDone(),ready=!D.abcDone||D.abcDone(),L0=startL();
+  if(lv==='A1'&&D.formsOpen){const ok=D.formsDone(),ready=D.abcDone();
+    list.append(h('div',{id:'p-forms',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: أشكال الحروف',h('small',{text:ok?'مكتملة ✓':''})),
+      h('p',{class:'g',text:'متى نستعمل كل شكل من أشكال الحرف؟'}),
+      h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openForms}))))}
+  if(lv==='A1'&&startL()){const ok=startDone(),ready=(!D.abcDone||D.abcDone())&&formsDone(),L0=startL();
     list.append(h('div',{id:'p-start',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: الضمائر',h('small',{text:ok?'مكتملة ✓':''})),
       h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span',D.startForms())),
       h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openStart}),

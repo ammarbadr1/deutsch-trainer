@@ -21,7 +21,7 @@ const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähl
 const GERMAN=/\b(richtig|falsch|Schreib\w*|Antwort|Kapitel|Seiten|Inhalt|Was|Meine|Wer|der|die|das|und|ist|nicht|Gib|Niveau|eine[nmr]?|Erstelle|für|Lernerin\w*|deutsch\w*|Deutsch\w*|German)\b/;
 const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
-const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','spoken','LATIN_NOTE']);
+const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','spoken','FORMS','COMBO_GAP','LATIN_NOTE']);
 
 /* string and template literals of a file, comments and regular expressions left out */
 function strings(s){
@@ -54,7 +54,7 @@ function main(){
   for(const dir of(process.argv.slice(2).length?process.argv.slice(2):[root])){
     let L;try{L=loadPack(path.resolve(dir))}catch(e){err(`${dir}: pack does not load: ${e.message}`);continue}
     /* pages a language does not have are not asked for */
-    const skip=[L.has.alphabet===false&&'alphabet.js',L.has.bridge===false&&'bridge.js'],need=fs=>![...fs].every(f=>skip.includes(f));
+    const skip=[L.has.alphabet===false&&'alphabet.js',L.has.alphabet===false&&'letterforms.js',L.has.bridge===false&&'bridge.js'],need=fs=>![...fs].every(f=>skip.includes(f));
     for(const[k,fs]of used){if(!need(fs))continue;const[a,b]=k.split('.');if(OPTIONAL.has(a))continue;if(b?!(L[a]&&b in L[a]):!(a in L))err(`${dir}: LANG.${k} is used by the engine but missing in pack/lang.js`)}
     for(const[k,fs]of usedP)if(need(fs)&&L.P[k]==null)err(`${dir}: LANG.P.${k} is used by the engine but missing in pack/prompts.js`);
     if(L.code!=='de'){if(L.app.store==='dt')err(`${dir}: LANG.app.store 'dt' belongs to the German app; its saved data would mix`);if(!L.app.col)err(`${dir}: LANG.app.col is empty; shared lessons would mix with the German app's`)}

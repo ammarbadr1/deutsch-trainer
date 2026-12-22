@@ -361,7 +361,7 @@ function wordPlan(text,rate){
 }
 /* how the voice gets the text: a pack can change it (Arabic: a single word ends without its case vowel) */
 const spoken=t=>LANG.spoken?LANG.spoken(t):t;
-function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
+function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exactly as written, e.g. a syllable
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
     if(hlOwn){if(!onWord&&HL){try{CSS.highlights.delete('dt-read');CSS.highlights.delete('dt-word')}catch{}}hlOwn=0}
@@ -369,7 +369,7 @@ function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
     const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
     const word=onWord||paint;
     const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(text));u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(raw?text:spoken(text));u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(paint){hlOwn=my;paint(null)}
       if(word){

@@ -48,6 +48,8 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.ABC_FORMS` | The alphabet cards show the letter at the start, in the middle and at the end of a word. |
 | `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word on a consonant (pausal form), without the last vowel sign or tanwin. |
 | `LANG.latin(text)` | The sound of a text in Latin letters, shown on the alphabet page and in the pronoun lesson. |
+| `LANG.COMBO_GAP` | Milliseconds between the parts when a card of «letters read together» plays (sound, sound, word). With it the device voice also says the whole sequence when there is no recording. |
+| `LANG.FORMS` | The lesson on letter shapes after the alphabet (`js/letterforms.js`): its texts, words and letter groups. Without it the lesson does not exist. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 
 Its explanations come in two languages, written `'English‖Deutsch'` and split by `LANG.two()` in the pack. `tools/check-course.mjs` reports a string with only one half.

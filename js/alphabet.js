@@ -59,7 +59,10 @@ const sayWord=w=>sayOr([w.clip],0,w.de);
 /* letters read together: the sound, the sound again, then the word. Until the sound is recorded in the studio, the older clip
    (audio/abc/combo-*.mp3, a temporary voice; ch-c has the sound without a word) plays; the device voice is the last resort */
 async function sayCombo(x,word=true){
-  const run=++spellRun;if(await playSeq(word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd],450,run)||run!==spellRun)return;
+  const run=++spellRun,gap=LANG.COMBO_GAP;if(await playSeq(word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd],gap||450,run)||run!==spellRun)return;
+  /* LANG.COMBO_GAP: the device voice says the same sequence, sound · pause · sound · pause · word (Ammar, 2026-12-22, Arabic app) */
+  if(gap){for(const[i,t]of[x.snd.say,x.snd.say,...(word?[x.words[0].de]:[])].entries()){
+    if(i)await new Promise(r=>setTimeout(r,gap));if(run!==spellRun)return;await D.speak(t,{rate:.8,raw:i<2,hl:i>1})}return}
   try{if(await D.playClip(`audio/abc/combo-${x.code}.mp3`,{rate:1})||run!==spellRun)return}catch{}
   say(x.words[0].de);
 }
@@ -79,12 +82,13 @@ function saveEx(n,score){
 /* a small quiz shell: items → render(q, item, onAnswer) one at a time, then the score. A missed item comes back at the end of its
    round (the score counts first tries). round: a break after that many items, with the rest kept for later: id(item) names an item,
    so an exercise that covers everything can be done in parts */
-function quiz(box,n,items,render,{round=0,id,again}={}){
-  const all=items,saved=round&&st().run&&st().run[n];let ok=0,total=items.length;
+function quiz(box,n,items,render,{round=0,id,again,save=saveEx,run:runKey=''}={}){
+  const rk=runKey+n; // where an unfinished exercise is kept
+  const all=items,saved=round&&st().run&&st().run[rk];let ok=0,total=items.length;
   if(saved&&saved.left.length){const left=saved.left.map(k=>items.find(x=>id(x)===k)).filter(Boolean);if(left.length){items=left;ok=saved.ok;total=Math.max(all.length,left.length)}}
-  const keep=left=>{if(!round)return;const s=st();s.run={...s.run};if(left.length)s.run[n]={left:left.map(id),ok};else delete s.run[n];store.set(K,s)};
-  const restart=()=>again?again():quiz(box,n,shuffle(all),render,{round,id,again});
-  const result=()=>{keep([]);saveEx(n,Math.round(ok/total*100));
+  const keep=left=>{if(!round)return;const s=st();s.run={...s.run};if(left.length)s.run[rk]={left:left.map(id),ok};else delete s.run[rk];store.set(K,s)};
+  const restart=()=>again?again():quiz(box,n,shuffle(all),render,{round,id,again,save,run:runKey});
+  const result=()=>{keep([]);save(n,Math.round(ok/total*100));
     box.replaceChildren(h('p',{class:'abc-res',text:`${ok} من ${total} صحيحة`}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:restart})))};
   const run=()=>{
     const now=round?items.slice(0,round):items,rest=items.slice(now.length),queue=now.map(x=>({x,first:true})),before=total-items.length;let i=0,seen=0;
@@ -104,9 +108,9 @@ function quiz(box,n,items,render,{round=0,id,again}={}){
   run();
 }
 /* the choices of one question; after(right) runs once she has answered */
-function choices(q,opts,right,done,after){
+function choices(q,opts,right,done,after,{text=false}={}){ // text: the choices are explanations, not the language taught
   let answered=false;
-  q.append(h('div',{class:'abc-opts',dir:'ltr'},opts.map(l=>h('button',{class:'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===right;ev.currentTarget.classList.add(r?'right':'wrong');
+  q.append(h('div',{class:'abc-opts'+(text?' words':''),dir:text?null:'ltr'},opts.map(l=>h('button',{class:text?'opt':'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===right;ev.currentTarget.classList.add(r?'right':'wrong');
     const rb=[...q.querySelectorAll('.opt')].find(o=>o.textContent===right);if(!r)rb.classList.add('right');if(after)after(r);done(r,then=>D.fixChoice(rb.parentNode,rb,then))}}))));
 }
 function ex1(box){ // hear a letter name → choose the letter: all 30, in rounds of 10
@@ -149,6 +153,8 @@ function ex3(box){ // Buchstabieren: her own name, then spelled surnames
   quiz(qbox,3,shuffle(SURNAMES).slice(0,5),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>w,v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace(LANG.P.eszett,'ss'),()=>w,done),{again:()=>ex3(box)});
 }
 
+/* for js/letterforms.js */
+D.abcKit={quiz,choices,shuffle,sayLetter:l=>BY[l]&&sayL(BY[l])};
 D.alphabetOpen=(area,{back}={})=>{
   D.activityStart&&D.activityStart(area.closest('section')&&area.closest('section').id.replace('v-',''),'الأبجدية');
   const s=st();const exBox=h('div',{class:'abc-ex'});
