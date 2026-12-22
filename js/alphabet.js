@@ -9,7 +9,7 @@ const D=window.DT,{h,de,store,toast,S}=D;
 const K='dt_abc_v1';
 const arUI=()=>D.lang()==='ar';
 /* how a word sounds, in Latin letters, for a language with another script (LANG.latin) */
-const lat=t=>LANG.latin?h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
+const lat=t=>LANG.latin?h('small',{class:'lat',dir:LANG.latinDir||'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
 /* letter, German name (Duden), what the voice says, Arabic sound, example, Arabic, English, note for Arabic speakers */
 const clipOf=(id,de,say,ipa)=>({id,lines:[{speaker:'Alphabet',gender:'f',de}],say,ipa});
 const ABC=LANG.ABC_ROWS.map(([l,name,say,ar,ex,exAr,exEn,note])=>({l,name,say,ar,ex,exAr,exEn,note}));
@@ -146,7 +146,7 @@ function ex2(box){ // letter dictation: abbreviations she will meet
     ()=>a[0]+' — '+(arUI()?a[1]:a[2]),(r,fix)=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r,fix&&(then=>D.fixTyped(q.lastElementChild,v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],then)))}),{again:()=>ex2(box)});
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
-  const nm=D.RTL?D.nameAr():D.nameLat&&D.nameLat();
+  const nm=D.RTL?D.ARS&&D.nameAr():D.nameLat&&D.nameLat();
   const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>nm,'استمعي')):null;
   const tip=h('p',{class:'why'},h('span',{text:'في الهاتف أو في الدائرة يسألونكِ: '}),de('b',LANG.P.spellPlease));
   const qbox=h('div');box.replaceChildren(...[own,tip,qbox].filter(Boolean));

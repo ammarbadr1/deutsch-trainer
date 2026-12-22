@@ -8,13 +8,19 @@ const $=s=>document.querySelector(s);
    for a character class) and LANG.norm (what does not count when two answers are compared, e.g. vowel signs) */
 const RTL=!!LANG.rtl,TL=LANG.letters||'A-Za-zÄÖÜäöüß';
 if(RTL)document.documentElement.classList.add('tl-rtl');
+if(LANG.font)document.documentElement.style.setProperty('--tlfont',LANG.font);
+/* the taught language shares its script with the Arabic interface texts (Arabic), or it does not (Hebrew). Only the first case needs
+   care to keep the two apart; isTL: this text is in the taught language, whatever the interface language */
+const ARS=RTL&&/[\u0621-\u064A]/.test(TL),TL_RE=new RegExp('['+TL+']');
+const isTL=s=>ARS?!/[A-Za-z]/.test(s):TL_RE.test(s)&&!/[A-Za-z\u0621-\u064A]/.test(s);
 // Arabic text with embedded German: isolate each Latin run so punctuation and lists keep their order.
 const AR_RE=/[\u0600-\u06FF]/,LAT_RE=/(?:[(„"\-]\s*)?[A-Za-zÄÖÜäöüßÉé](?:[A-Za-zÄÖÜäöüßÉé0-9\s,،.;:'’+\/…→←\-–()"“„!?]*[A-Za-zÄÖÜäöüßÉé0-9)…!?"“])?/g,BIDI_TAGS=/^(P|DIV|SPAN|LI|B|STRONG|EM|SMALL|H[1-6]|LABEL|SUMMARY|TD|TH|BUTTON|A|DD|DT|FIGCAPTION|BLOCKQUOTE)$/;
 /* explanations in Latin letters with words of a right-to-left language in them: each such run is isolated and never translated */
-const RTL_RUN=/[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*(?:[ \u0640،]+[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*)*/g;
+const RTL_RUN=!RTL||ARS?/[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*(?:[ \u0640،]+[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*)*/g:new RegExp(`[${TL}]+(?:[ ,־\\-]+[${TL}]+)*`,'g');
 const mostlyLatin=s=>{const l=(s.match(/\p{Script=Latin}/gu)||[]).length;return l>=2&&(l>=(s.match(/[\u0621-\u064A]/g)||[]).length||/^[^\p{L}]*\p{Script=Latin}{2}/u.test(s))};
 const rtlRuns=(e,s)=>{e.textContent='';let i=0;for(const m of s.matchAll(RTL_RUN)){if(m.index>i)e.append(s.slice(i,m.index));const b=document.createElement('bdi');b.dir='rtl';b.lang=LANG.code;b.className='tlrun';b.dataset.tl='';b.textContent=m[0];e.append(b);i=m.index+m[0].length}if(i<s.length)e.append(s.slice(i));e._ar={s,nodes:[...e.childNodes]}}; // shown before the interface texts were loaded: i18n.js translates it as a whole
-const bidiText=(e,v)=>{let s=v==null?'':String(v);if(RTL){if(AR_RE.test(s)&&mostlyLatin(s)&&window.DT&&window.DT.t&&!/(^|\s)de(\s|$)/.test(e.className))s=window.DT.t(s);if(BIDI_TAGS.test(e.tagName)&&AR_RE.test(s)&&mostlyLatin(s)&&!/(^|\s)de(\s|$)/.test(e.className))rtlRuns(e,s);else e.textContent=s;return}if(LANG.uiText&&AR_RE.test(s)&&(!window.DT||!window.DT.lang||window.DT.lang()==='ar')&&!/(^|\s)de(\s|$)/.test(e.className))s=LANG.uiText(s,'ar'); // before the text is cut into runs
+const bidiText=(e,v)=>{let s=v==null?'':String(v);if(ARS){if(AR_RE.test(s)&&mostlyLatin(s)&&window.DT&&window.DT.t&&!/(^|\s)de(\s|$)/.test(e.className))s=window.DT.t(s);if(BIDI_TAGS.test(e.tagName)&&AR_RE.test(s)&&mostlyLatin(s)&&!/(^|\s)de(\s|$)/.test(e.className))rtlRuns(e,s);else e.textContent=s;return}if(LANG.uiText&&AR_RE.test(s)&&(!window.DT||!window.DT.lang||window.DT.lang()==='ar')&&!/(^|\s)de(\s|$)/.test(e.className))s=LANG.uiText(s,'ar'); // before the text is cut into runs
+  if(RTL&&!ARS&&BIDI_TAGS.test(e.tagName)&&!AR_RE.test(s)&&TL_RE.test(s)&&/\p{Script=Latin}/u.test(s)&&!/(^|\s)de(\s|$)/.test(e.className)){rtlRuns(e,s);return}
   if(!BIDI_TAGS.test(e.tagName)||!AR_RE.test(s)||!/[A-Za-zÄÖÜäöüß]/.test(s)||/(^|\s)de(\s|$)/.test(e.className)){e.textContent=s;return}
   e.textContent='';let i=0;for(const m of s.matchAll(LAT_RE)){let r=m[0];if(r.startsWith('(')&&!r.includes(')')){r=r.slice(1);if(!r.trim())continue}else if(r.endsWith(')')&&!r.includes('(')&&r.length>1)r=r.slice(0,-1);const at=s.indexOf(r,m.index);if(at>i)e.append(s.slice(i,at));let t=r.replace(/\s*،\s*/g,', ');const at2=at+r.length;if(t.length>26&&/^[.،؛:]/.test(s.slice(at2))){t+=s[at2]==='،'?',':s[at2];r+=s[at2]}e.append(Object.assign(document.createElement('bdi'),{dir:'ltr',className:t.length>26?'lt long':'lt',textContent:t}));i=at+r.length}if(i<s.length)e.append(s.slice(i));
   e._ar={s,nodes:[...e.childNodes]}}; // the whole sentence, for i18n.js: its runs cannot be translated one by one
@@ -194,8 +200,8 @@ function goalTopics(){const t=[];for(const g of profGoals())for(const x of g.top
 const topicText=id=>(TOPICS[id]||TOPICS.frei)[1].replace('{prof}',P().prof||LANG.P.herJob);
 const personaGeneric=()=>LANG.P.personaShared(window.DT&&window.DT.nativeName?window.DT.nativeName():LANG.nativeNames.ar);
 const personaFor=shared=>shared?personaGeneric():persona();
-/* only Arabic changes with the person addressed: as the interface or as the language taught */
-const needsGender=()=>LANG.code==='ar'||!window.DT||!window.DT.lang||window.DT.lang()==='ar';
+/* Arabic changes with the person addressed, as the interface or as the language taught; so may another one (LANG.gendered) */
+const needsGender=()=>LANG.code==='ar'||!!LANG.gendered||!window.DT||!window.DT.lang||window.DT.lang()==='ar';
 /* 'f', 'm', or '' when the learner was never asked: where it matters, no answer means masculine */
 const learnerGender=()=>P().gender||(needsGender()?'m':'');
 function persona(){
@@ -495,6 +501,6 @@ function importAll(obj){
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,TL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

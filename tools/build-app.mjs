@@ -38,6 +38,7 @@ put(/(<h1>)[^<]*(<\/h1>)/,L.app.title,'h1');
 put(/(<textarea id="input"[^>]* placeholder=")[^"]*(")/,ix.writePlaceholder||'','chat placeholder');
 put(/(<input id="gr-in"[^>]* placeholder=")[^"]*(")/,ix.graphPlaceholder||'','graph placeholder');
 put(/(<input id="aw-de"[^>]* placeholder=")[^"]*(")/,ix.wordPlaceholder||'','word placeholder');
+if(ix.fonts)html=html.replace(/(family=IBM\+Plex\+Sans:wght@400;600;700)/,(m)=>m+'&family='+ix.fonts); // extra Google Fonts of the taught script
 if(L.uiText)html=html.replace(/ aria-label="([^"]*)"/g,(m,t)=>` aria-label="${attr(L.uiText(t,'ar'))}"`); // fields in the taught language are skipped by the live conversion
 if(L.rtl)html=html.replace(/<[^>]* lang="de"[^>]*>/g,t=>t.replace(' dir="ltr"',' dir="rtl"'));
 html=html.replace(/ lang="de"/g,` lang="${L.code}" data-tl=""`);

@@ -532,6 +532,8 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .gt-row[hidden]{display:none}
 .gt-row>div{flex:1;min-width:0}
 .gt-row .gt-ar{display:block;color:var(--mut);font-size:14px}
+/* longer words in the Latin interface languages: on a phone the title gets the whole width, status and button stand below it */
+@media (max-width:520px){html:is([lang=en],[lang=de]) .gt-row{flex-wrap:wrap}html:is([lang=en],[lang=de]) .gt-row>div{flex:1 1 100%}}
 .gt-weak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:6px}
 
 /* noun gender colours: der blue, die red, das green (article stays written) */
@@ -792,10 +794,12 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .gtable{border-collapse:collapse;width:100%;font-size:16px}
 .gtable th,.gtable td{border:1px solid light-dark(#e5e1d8,#3a3a3a);padding:6px 10px;text-align:left}
 .gtable th{background:light-dark(#f4f1ea,#262626);font-weight:700}
+.gtable[dir=rtl] th,.gtable[dir=rtl] td{text-align:right}
 .gtable td.ar{text-align:right;font-size:14px}
 .saycell{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lat{display:block;direction:ltr;text-align:start;font-size:14px;line-height:1.5;opacity:.75}
 .abc-l .lat,.abc-c .lat{display:inline-block}
+.lat[dir=rtl]{direction:rtl}
 .lat-text>div{margin:0 0 10px}
 .lat-text p{margin:0}
 /* the signs above and below the letters, on the alphabet page */
@@ -815,11 +819,16 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .lf-cell{width:100%;min-height:52px;border:0;background:none;color:inherit;cursor:pointer}
 .tl-rtl .lf-table td .lf-cell{font-size:30px;line-height:1.5;text-align:center}
 .tl-rtl .lf-table td.lf-td{text-align:center}
-.tl-rtl .abc-opts.words{direction:ltr}
+.tl-rtl[dir=ltr] .abc-opts.words{direction:ltr}
 .tl-rtl .abc-opts .opt{border:1px solid light-dark(#d6d3cb,#475569);border-radius:12px;background:light-dark(#fff,#111827);color:inherit;padding:6px 14px;font-size:24px}
 .tl-rtl .abc-opts.words .opt{font-size:16px}
 .tl-rtl .abc-opts .opt.right{border-color:#15803d;background:light-dark(#dcfce7,#14532d)}
 .tl-rtl .abc-opts .opt.wrong{border-color:#b91c1c;background:light-dark(#fee2e2,#7f1d1d)}
+.lf-pair{flex-direction:row;align-items:center;justify-content:center;gap:18px}
+.tl-rtl .lf-hand{line-height:1.5}
+.tl-rtl .lf-big.lf-hand{font-size:46px}
+.lf-both{display:flex;gap:22px;align-items:baseline;margin:0;font-size:24px}
+.lf-both .lf-hand{font-size:32px}
 .tl-rtl .lat-text .lat{text-align:right;font-size:14px;margin-top:-2px}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
@@ -1039,12 +1048,12 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #t-next .nx{background:var(--ink);color:var(--bg)}
 
 /* ---------- a taught language written from right to left (LANG.rtl): each text takes the direction of its own first letter ---------- */
-.tl-rtl .de{direction:rtl;unicode-bidi:plaintext;text-align:start;line-height:1.9;font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+.tl-rtl .de{direction:rtl;unicode-bidi:plaintext;text-align:start;line-height:1.9;font-family:var(--tlfont,"IBM Plex Sans Arabic"),"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
 .tl-rtl :is(p,div,li,input,textarea,h1,h2,h3).de{text-align:right}
 .tl-rtl .q :is(.opt,.qt)[dir=rtl]{text-align:right}
 .tl-rtl .gtable td{vertical-align:middle}
 .tl-rtl .gtable td .de{font-size:1.15em}
-.tl-rtl .tlrun{unicode-bidi:isolate;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:1.08em}
+.tl-rtl .tlrun{unicode-bidi:isolate;font-family:var(--tlfont,"IBM Plex Sans Arabic"),"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:1.08em}
 .tl-rtl .course-text{font-size:1.15em}
 .tl-rtl .abc-grid,.tl-rtl .abc-opts{direction:rtl}
 .abc-forms{letter-spacing:.35em;opacity:.8}
@@ -1052,19 +1061,19 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .tkeys{margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:6px}
 .tk-keys{display:grid;gap:5px}
 .tk-row{display:flex;gap:4px;justify-content:center}
-.tk{flex:1 1 0;min-width:0;max-width:56px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1.2 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
+.tk{flex:1 1 0;min-width:0;max-width:56px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1.2 var(--tlfont,"IBM Plex Sans Arabic"),"IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
 .tk:active,.tk.on{background:var(--gold);color:var(--gink)}
 .tk.wide{max-width:none;flex:5}
 .tk-own{justify-self:center}
 .tk-ask{text-align:start}.tk-pick{margin:0}.tk-pick .btn{flex:1 1 200px}
-.tl-rtl .band .tag{text-align:left}
-.tl-rtl .gtable td.ar{text-align:left}
+.tl-rtl[dir=ltr] .band .tag{text-align:left}
+.tl-rtl[dir=ltr] .gtable td.ar{text-align:left}
 .tl-rtl .gtable td:not(.ar):has(.de),.tl-rtl .gtable td.de{text-align:right}
 .tl-rtl .gapline .gap{flex:1 1 100%;text-align:right}
 .tl-rtl .course ul:has(>li.de),.tl-rtl ul:has(>li.de){padding-left:0;padding-right:22px}
 /* Latin interface languages need more room in the bar: on a phone the dictionary button is only its icon */
 @media (max-width:420px){html:is([lang=en],[lang=de]) .gear.dictbtn .ln{display:none}html:is([lang=en],[lang=de]) .gear.dictbtn{width:40px;padding:0;justify-content:center}}
-.tl-rtl .abc-note{direction:ltr;text-align:left}
+.tl-rtl[dir=ltr] .abc-note{direction:ltr;text-align:left;align-self:stretch}
 
 /* accountui.js: the optional account */
 .acform{margin-top:8px}

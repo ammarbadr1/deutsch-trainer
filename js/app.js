@@ -1000,7 +1000,7 @@ async function dictOpen(w,context='',at=null){
 D.dictOpen=dictOpen;
 
 /* ---- dictionary for any word: search sheet (German ⇄ your language) + translate any selected text ---- */
-const LATIN=D.RTL?new RegExp('['+D.TL+']'):/[A-Za-zÄÖÜäöüß]/,ARAB=D.RTL?/\p{Script=Latin}/u:/[\u0600-\u06FF]/; // the language taught, and the learner's
+const LATIN=D.RTL?new RegExp('['+D.TL+']'):/[A-Za-zÄÖÜäöüß]/,ARAB=D.RTL?(D.ARS?/\p{Script=Latin}/u:/[\p{Script=Latin}\u0621-\u064A]/u):/[\u0600-\u06FF]/; // the language taught, and the learner's
 async function toGerman(q,box){
   if(!S.key){box.replaceChildren(D.keyCard());return}
   box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
@@ -1105,13 +1105,13 @@ $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak(LANG.greet
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>LANG.voiceRe.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
 /* the first language that goes with an interface language; without an Arabic interface (Arabic is taught) it is that language */
-function nativeOf(k){return !D.LANGS.ar||k==='en'?k:'ar'}
+function nativeOf(k){return !D.LANGS.ar||k==='en'||LANG.two?k:'ar'}
 function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:nativeOf(k)});if(fromOnb)store.set('dt_onb_native',nativeOf(k));location.reload()}
 D.setLang=setLang;
 const langPick=fromOnb=>h('div',{class:'langpick',role:'group','aria-label':'لغة الواجهة'},Object.entries(D.LANGS).map(([k,t])=>h('button',{type:'button',class:'gopt','aria-pressed':String(D.lang()===k),'data-noi18n':'',lang:k,onclick:()=>setLang(k,fromOnb)},h('b',{text:t}))));
 function langCard(){
   const c=$('#langCard');if(!c)return;const p=D.P();const cur=D.native();
-  const nat=h('select',{'aria-label':'لغتي الأم'},...(D.LANGS.ar?[['ar','العربية'],['en','English']]:Object.entries(D.LANGS)).map(([v,t])=>h('option',{value:v,text:t,'data-noi18n':''})),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
+  const nat=h('select',{'aria-label':'لغتي الأم'},...(D.LANGS.ar&&!LANG.two?[['ar','العربية'],['en','English']]:Object.entries(D.LANGS)).map(([v,t])=>h('option',{value:v,text:t,'data-noi18n':''})),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
   const other=h('input',{type:'text',value:p.nativeOther||'',placeholder:'اكتبي اسم لغتكِ','aria-label':'اكتبي اسم لغتكِ',hidden:cur!=='other'});
   nat.addEventListener('change',()=>{other.hidden=nat.value!=='other';D.saveProfile({...D.P(),native:nat.value,nativeSet:true})});
   other.addEventListener('change',()=>D.saveProfile({...D.P(),native:'other',nativeOther:other.value.trim(),nativeSet:true}));

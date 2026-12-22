@@ -19,7 +19,7 @@ const unmark=s=>String(s||'').replace(/\[\[|\]\]/g,'');
 const isStart=L=>Object.values(D.COURSE_START||{}).some(a=>a.some(x=>x.id===L.id));
 const tablePhrases=L=>{const g=L.grammar_box||{};return isStart(L)?(g.rows||[]).map(r=>unmark(r[g.firstAr?1:0])):[]};
 /* the sound of a text of the language taught, in small Latin letters below it */
-const lat=t=>h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)});
+const lat=t=>h('small',{class:'lat',dir:LANG.latinDir||'ltr','data-noi18n':'',text:LANG.latin(t)});
 
 /* the recordings of a lesson (made in «استوديو الأصوات»): the text in stretches of at most two speakers, because one Gemini
    recording holds two voices, and one clip for each expression and example. Without them the device voice reads */
@@ -52,9 +52,9 @@ function courseView(area,L,{level,title='',onDone,back}={}){
 
   const chunks=(L.chunks||[]).filter(x=>x&&x.de);
   const g=L.grammar_box||{},sayCol=isStart(L)?(g.firstAr?1:0):-1;
-  const table=g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},
+  const table=g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:D.RTL&&!D.ARS&&D.lang()==='ar'?'rtl':'ltr'},
     h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),
-    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr&&!(LANG.two&&!/[A-Za-z]/.test(c))?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},j===sayCol?h('span',{class:'saycell'},deM('span',c),sayP(unmark(c))):deM('span',c)))))))):null;
+    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr&&!(LANG.two&&D.isTL(c))?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},j===sayCol?h('span',{class:'saycell'},deM('span',c),sayP(unmark(c))):deM('span',c)))))))):null;
 
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
