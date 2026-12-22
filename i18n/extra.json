@@ -3163,5 +3163,14 @@
   "بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.": ["Only the email address of your Google account, with Google's Firebase service. We do not take your name or picture.", "Nur die E-Mail-Adresse deines Google-Kontos, beim Google-Dienst Firebase. Name und Bild übernehmen wir nicht."],
   "لا، شكراً": ["No, thank you", "Nein, danke"],
   "الدخول بحساب Google": ["Sign in with Google", "Anmelden mit Google"],
-  "لم يكتمل الدخول بحساب Google": ["Sign-in with Google was not completed", "Anmeldung mit Google nicht abgeschlossen"]
+  "لم يكتمل الدخول بحساب Google": ["Sign-in with Google was not completed", "Anmeldung mit Google nicht abgeschlossen"],
+ "تواصل معنا": ["Contact us", "Kontakt"],
+ "أرسلي الرسالة": ["Send message", "Nachricht senden"],
+ "وصلت رسالتكِ": ["Your message has arrived", "Deine Nachricht ist angekommen"],
+ "شكراً لكِ. سنردّ على بريدكِ الإلكتروني.": ["Thank you. We will reply to your email address.", "Danke. Wir antworten an deine E-Mail-Adresse."],
+ "تعذّر الإرسال. رسالتكِ ما زالت هنا: تحقّقي من الاتصال ثم حاولي مرة أخرى.": ["Sending failed. Your message is still here: check your connection and try again.", "Senden fehlgeschlagen. Deine Nachricht ist noch da: Prüfe die Verbindung und versuche es noch einmal."],
+ "بريدكِ الإلكتروني، للردّ عليكِ": ["Your email address, for our reply", "Deine E-Mail-Adresse, für unsere Antwort"],
+ "الاسم (اختياري)": ["Name (optional)", "Name (optional)"],
+ "الرسالة": ["Message", "Nachricht"],
+ "نستعمل بريدكِ للردّ على هذه الرسالة فقط.": ["We use your address only to answer this message.", "Wir nutzen deine Adresse nur, um diese Nachricht zu beantworten."]
 }
