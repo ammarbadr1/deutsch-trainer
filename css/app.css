@@ -678,6 +678,12 @@ html[dir=rtl] .ytb-lyr input:placeholder-shown{direction:rtl}
 .ytb-hit-m{flex:none;text-align:right}
 .ytb-src{margin-bottom:6px}
 .ytb-shift{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ytb-sync{padding:6px 0}
+.ytb-sync .why{margin:0 0 6px}
+.ytb-next{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:light-dark(#fef3c7,#3a3410);font-size:19px;font-weight:600}
+.ytb-now{display:block;width:100%;min-height:64px;font-size:22px;touch-action:manipulation}
+.ytb-sync .acts{margin:6px 0 0}
+.ytb-drum.syncing{pointer-events:none}
 .ytb-shift b{min-width:40px;text-align:center}
 .ytb-text .yts{padding:4px 6px;border-radius:8px;line-height:1.7;font-size:19px}
 .ytb-text.ytb-play .yts{cursor:pointer}

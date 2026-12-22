@@ -30,12 +30,21 @@ const words=t=>String(t||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').
 const within=(a,b)=>{const B=new Set(words(b)),A=words(a);return A.length>0&&A.every(w=>B.has(w))};
 
 /* ---------- search ---------- */
-const row=x=>({id:x.id,track:x.trackName||x.name||'',artist:x.artistName||'',dur:+x.duration||0,synced:!!x.syncedLyrics,raw:x.syncedLyrics||x.plainLyrics||''});
+const row=x=>({id:x.id,track:x.trackName||x.name||'',artist:x.artistName||'',dur:+x.duration||0,synced:!!x.syncedLyrics,times:[...String(x.syncedLyrics||'').matchAll(/^\s*\[(\d+):([\d.]+)\]\s*\S/gm)].map(m=>+m[1]*60+ +m[2]),raw:x.syncedLyrics||x.plainLyrics||''});
+/* people also file the times of one recording under another (the radio version's under «live»): such an entry is `odd`.
+   Seen when its last line comes after its own end, or when most entries with the same times have another length. */
+function odd(list){
+  const sig=x=>x.times.slice(0,5).map(t=>Math.round(t*2)).join(),by={};
+  for(const x of list)if(x.synced)(by[sig(x)]=by[sig(x)]||[]).push(x.dur);
+  for(const x of list){if(!x.synced)continue;const ds=by[sig(x)],near=d=>ds.filter(y=>Math.abs(y-d)<=3).length;
+    x.odd=x.times[x.times.length-1]>x.dur+1||ds.some(d=>near(d)>near(x.dur))}
+  return list;
+}
 /* best first: with times before without, then the length closest to the video's; the same song at the same length once */
 function rank(list,dur){
   const off=x=>dur?Math.abs(x.dur-dur):0,seen=new Set();
-  return list.filter(x=>x&&!x.instrumental&&(x.syncedLyrics||x.plainLyrics)).map(row)
-    .sort((a,b)=>(b.synced-a.synced)||(off(a)-off(b)))
+  return odd(list.filter(x=>x&&!x.instrumental&&(x.syncedLyrics||x.plainLyrics)).map(row))
+    .sort((a,b)=>(b.synced-a.synced)||(!!a.odd-!!b.odd)||(off(a)-off(b)))
     .filter(x=>{const k=[words(trimmed(x.track)||x.track).join(' '),words(x.artist).join(' '),Math.round(x.dur),x.synced].join('|');return seen.has(k)?false:seen.add(k)});
 }
 const search=async(q,dur=0)=>rank(await ask('search',{q})||[],dur);
@@ -43,7 +52,7 @@ const search=async(q,dur=0)=>rank(await ask('search',{q})||[],dur);
    and it is as long as the video; otherwise null and the learner chooses herself */
 async function match({title,channel,dur}){
   const g=guess(title,channel);if(!g.sure||!g.track||!g.artist||!dur||dur>900)return null;
-  const sure=x=>x.synced&&Math.abs(x.dur-dur)<=3&&within(trimmed(x.track)||x.track,title)&&within(x.artist.split(/\s*(?:,|&|;|\bfeat\b\.?|\bft\b\.?)\s*/i)[0],title+' '+channel);
+  const sure=x=>x.synced&&!x.odd&&Math.abs(x.dur-dur)<=3&&within(trimmed(x.track)||x.track,title)&&within(x.artist.split(/\s*(?:,|&|;|\bfeat\b\.?|\bft\b\.?)\s*/i)[0],title+' '+channel);
   return(await search(g.artist+' '+g.track,dur)).find(sure)||null;
 }
 const get=async id=>{const x=await ask('get/'+encodeURIComponent(id));return x&&(x.syncedLyrics||x.plainLyrics)?row(x):null};

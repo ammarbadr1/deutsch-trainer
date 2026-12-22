@@ -2954,5 +2954,14 @@
   "تنزيل بياناتي": ["Download my data", "Meine Daten herunterladen"],
   "حذف الحساب": ["Delete account", "Konto löschen"],
   "هل نحفظ تقدّمكِ من الضياع؟": ["Shall we keep your progress safe?", "Sollen wir deinen Fortschritt sichern?"],
-  "تقدّمكِ على هذا الجهاز فقط. بحساب مجاني تجدينه على كل أجهزتكِ. الحساب اختياري.": ["Your progress is on this device only. With a free account you find it on all your devices. The account is optional.", "Dein Fortschritt ist nur auf diesem Gerät. Mit einem kostenlosen Konto findest du ihn auf allen deinen Geräten. Das Konto ist freiwillig."]
+  "تقدّمكِ على هذا الجهاز فقط. بحساب مجاني تجدينه على كل أجهزتكِ. الحساب اختياري.": ["Your progress is on this device only. With a free account you find it on all your devices. The account is optional.", "Dein Fortschritt ist nur auf diesem Gerät. Mit einem kostenlosen Konto findest du ihn auf allen deinen Geräten. Das Konto ist freiwillig."],
+  "انتظري حتى يجهز الفيديو": ["Wait until the video is ready", "Warte, bis das Video bereit ist"],
+  "الآن!": ["Now!", "Jetzt!"],
+  "السطر السابق": ["Previous line", "Vorige Zeile"],
+  "اضغطي «الآن!» لحظة بدء غناء السطر المميَّز. يكفي بضعة أسطر ثم «احفظي»، فتُزاح البقية معها.": ["Tap “Now!” the moment the marked line is sung. A few lines are enough: tap “Save” and the rest move along.", "Tippe auf „Jetzt!“, sobald die markierte Zeile gesungen wird. Ein paar Zeilen reichen: „Speichern“, und der Rest rückt mit."],
+  "حُفظ توقيتكِ ✓": ["Your timing is saved ✓", "Dein Timing ist gespeichert ✓"],
+  "زامني بنفسكِ": ["Sync it yourself", "Selbst anpassen"],
+  "احفظي": ["Save", "Speichern"],
+  "توقيت نسخة أخرى": ["times of another version", "Zeiten einer anderen Version"],
+  "في متصفح Brave قد يكون السبب درع الحماية (Shields): أوقفيه لهذا الموقع، أو افتحي التطبيق في Chrome.": ["In the Brave browser this can come from Shields: turn it off for this site, or open the app in Chrome.", "Im Browser Brave kann das an Shields liegen: Schalte es für diese Seite aus oder öffne die App in Chrome."]
 }

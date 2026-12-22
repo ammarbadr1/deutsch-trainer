@@ -118,6 +118,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   /* the video's own title becomes the book's title while it has none (Ammar, 2026-12-21); a title she set stays */
   const useTitle=t=>{t=String(t||'').trim();if(!t||(meta.title&&meta.title!=='YouTube'))return;meta.title=t;title.textContent=t;setTitle&&setTitle(t)};
   const playerTitle=()=>{try{useTitle(player&&player.getVideoData&&player.getVideoData().title)}catch{}};
+  const syncBox=h('div',{class:'ytb-sync',hidden:true});let sync=null;
   const holder=h('div',{class:'ytb-player'},h('div',{id:pid}));
   const ctl=h('div',{class:'readbar ytb-ctl',role:'group',hidden:true});
   const txt=h('div',{class:'ytb-text text de',lang:'de',dir:'ltr'});
@@ -194,7 +195,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
   area.replaceChildren(back?h('button',{class:'mini',type:'button',text:song?'← أغانيّ':'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),
-      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,lyrBox,hint,drum,status));
+      libBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,drum,status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
   /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
@@ -202,26 +203,59 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   function show(list,{untimed=false,lrc=null}={}){
     /* also cleans texts saved before the filter existed */
     list=list.map(x=>({...x,de:unnoise(x.de)})).filter(x=>x.de);
-    raw={untimed,S:list,lrc};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
+    /* her own times (tapped along, see startSync) take the place of the entry's */
+    if(lrc&&lrc.times&&lrc.times.length===list.length){list=retimed(list,lrc.times);untimed=false}
+    endSync();raw={untimed,S:list,lrc};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!!lrc||!canLib();if(lrc)libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
-    status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
+    status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
     if(lrc)lyrStatus();
     if(player&&player.clock)clockUI();
+  }
+  /* ---------- tap along: she plays the song and taps as each line begins; the times are hers from then on, so any
+     recording fits (Ammar, 2026-12-22). Works for a text without times too. ---------- */
+  const retimed=(list,T)=>list.map((x,i)=>{const y={...x,t:T[i]};if(x.e!=null&&x.t!=null)y.e=x.e+T[i]-x.t;else delete y.e;return y});
+  const endSync=()=>{if(!sync)return;sync=null;syncBox.hidden=true;drum.classList.remove('syncing');lastT=-1};
+  function startSync(){
+    if(!S.length||!player||!player.seekTo){toast('انتظري حتى يجهز الفيديو');return}
+    sync={T:[]};lyrBox.hidden=true;browseT=0;drum.classList.add('syncing');try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}
+    const now=h('button',{class:'btn ytb-now',type:'button',text:'الآن!',onclick:()=>{
+      if(!sync)return;const p=sync.T[sync.T.length-1]||0;sync.T.push(Math.max(p+.1,(+player.getCurrentTime()||0)-.2)); // a finger is about 0.2 s late
+      sync.T.length>=S.length?saveSync():mark()}});
+    const back=h('button',{class:'mini',type:'button',text:'السطر السابق',onclick:()=>{if(!sync||!sync.T.length)return;const t=sync.T.pop();player.seekTo(Math.max(0,t-3),true);player.playVideo();mark()}});
+    const done=h('button',{class:'mini',type:'button',text:'احفظي',onclick:()=>saveSync()});
+    const line=h('p',{class:'de ytb-next',lang:'de',dir:'auto'});
+    const mark=()=>{const i=sync.T.length;line.textContent=S[i].de;paint(i);spin(i);back.disabled=done.disabled=!i};
+    syncBox.replaceChildren(h('p',{class:'why',text:'اضغطي «الآن!» لحظة بدء غناء السطر المميَّز. يكفي بضعة أسطر ثم «احفظي»، فتُزاح البقية معها.'}),line,now,
+      h('div',{class:'acts'},back,done,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{endSync();curI=-1}})));
+    syncBox.hidden=false;mark();player.seekTo(0,true);player.playVideo();
+  }
+  function saveSync(){
+    if(!sync||!sync.T.length)return;const T=sync.T.slice(),n=T.length,L=raw.lrc,old=raw.S;
+    if(raw.untimed){ // the rest: as fast as the tapped lines, by their length, but not past the end
+      const len=k=>old[k].de.length+8;let sum=0;for(let k=0;k<n-1;k++)sum+=len(k);
+      let rest=0;for(let k=n-1;k<old.length;k++)rest+=len(k);const room=dur?Math.max(1,dur-T[n-1]-3):1e9;
+      const v=Math.min(n>2?(T[n-1]-T[0])/sum:.09,room/rest);for(let k=n;k<old.length;k++)T.push(T[k-1]+len(k-1)*v)}
+    else{const d=T[n-1]-old[n-1].t;for(let k=n;k<old.length;k++)T.push(Math.max(T[k-1]+.1,old[k].t+d))}
+    const R=T.map(t=>Math.round(t*10)/10);
+    if(L){const lrc={...L,shift:0,times:R};show(old,{untimed:raw.untimed,lrc});saveTx&&saveTx({lrc})}
+    else{const list=retimed(old,R);show(list);saveTx&&saveTx({S:list,untimed:false})}
+    toast('حُفظ توقيتكِ ✓');
   }
   /* ---------- a song's words (lyrics.js). Only {id,shift} is kept: the words are fetched again at each opening,
      and they go neither into the library, nor into a shared link, nor into a lesson ---------- */
   const retime=()=>raw.S.forEach((x,i)=>{const d=raw.lrc.shift||0;S[i].t=Math.max(0,x.t+d);if(x.e!=null)S[i].e=x.e+d});
+  const syncBtn=()=>h('button',{class:'mini',type:'button',text:'زامني بنفسكِ',onclick:startSync});
   function lyrStatus(){
     const L=raw.lrc,val=h('b',{dir:'ltr'});
     const put=()=>{const v=L.shift||0;val.textContent=(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)};put();
     const move=d=>{L.shift=Math.max(-120,Math.min(120,Math.round(((L.shift||0)+d)*10)/10));retime();browseT=0;lastT=-1;put();saveTx&&saveTx({lrc:L})};
     status.replaceChildren(h('div',{class:'ytb-src'},h('span',{text:'كلمات الأغنية:'}),' ',h('bdi',{dir:'auto',text:[L.track,L.artist].filter(Boolean).join(' – ')}),' (',h('a',{href:'https://lrclib.net',target:'_blank',rel:'noopener',text:'LRCLIB'}),')'),
-      raw.untimed?h('div',{text:'هذه الكلمات بلا توقيت: وزّعتُها على طول الأغنية.'}):h('div',{class:'ytb-shift',role:'group','aria-label':'توقيت الكلمات'},
-        h('button',{class:'mini',type:'button',text:'قدّمي ½ ث',onclick:()=>move(-.5)}),val,h('button',{class:'mini',type:'button',text:'أخّري ½ ث',onclick:()=>move(.5)}),h('button',{class:'mini ytb-other',type:'button',text:'كلمات أخرى',onclick:()=>showLyrics()})));
+      raw.untimed?h('div',{},h('span',{text:'هذه الكلمات بلا توقيت: وزّعتُها على طول الأغنية.'}),' ',syncBtn()):h('div',{class:'ytb-shift',role:'group','aria-label':'توقيت الكلمات'},
+        h('button',{class:'mini',type:'button',text:'قدّمي ½ ث',onclick:()=>move(-.5)}),val,h('button',{class:'mini',type:'button',text:'أخّري ½ ث',onclick:()=>move(.5)}),syncBtn(),h('button',{class:'mini ytb-other',type:'button',text:'كلمات أخرى',onclick:()=>showLyrics()})));
   }
-  function useLyrics(x,{shift=0}={}){
-    const r=D.lyrics.parse(x.raw);if(r.S.length<2)return false;const lrc={id:x.id,shift,track:x.track,artist:x.artist};
+  function useLyrics(x,{shift=0,times=null}={}){
+    const r=D.lyrics.parse(x.raw);if(r.S.length<2)return false;const lrc={id:x.id,shift,track:x.track,artist:x.artist,...(times?{times}:{})};
     show(r.S,{untimed:!r.timed,lrc});if(saveTx)saveTx({lrc},r.S);if(player&&player.clock)useTitle([x.artist,x.track].filter(Boolean).join(' – '));return true;
   }
   /* what the player says about the video; null when it does not load (or takes too long) */
@@ -235,7 +269,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     status.replaceChildren(h('div',{class:'typing',text:'أجلب كلمات الأغنية…'}));
     let x=null,off=false;try{x=await D.lyrics.get(L.id)}catch{off=true}
     if(!txt.isConnected||S.length)return;
-    if(x&&useLyrics(x,{shift:+L.shift||0}))return;
+    if(x&&useLyrics(x,{shift:+L.shift||0,times:Array.isArray(L.times)?L.times:null}))return;
     if(off){status.replaceChildren(h('span',{text:'تعذّر جلب كلمات الأغنية. تحققي من الاتصال.'}),' ',h('button',{class:'mini',type:'button',text:'أعيدي المحاولة',onclick:()=>reLyrics(L)}));return}
     status.textContent='';showLyrics();
   }
@@ -253,7 +287,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
       out.replaceChildren(...xs.slice(0,8).map(x=>{const d=v.dur?Math.abs(x.dur-v.dur):null;
         return h('button',{class:'ytb-hit',type:'button',onclick:()=>{if(useLyrics(x))drum.scrollIntoView({block:'nearest',behavior:'smooth'});else toast('هذه الكلمات فارغة، اختاري غيرها')}},
           h('span',{class:'ytb-hit-t'},h('bdi',{dir:'auto',text:x.track}),h('small',{dir:'auto',text:x.artist})),
-          h('span',{class:'ytb-hit-m'},h('span',{dir:'ltr',text:mmss(x.dur)}),!x.synced?h('small',{text:'بلا توقيت'}):d!=null&&d<=3?h('small',{class:'ok',text:'بطول الفيديو'}):null))}))};
+          h('span',{class:'ytb-hit-m'},h('span',{dir:'ltr',text:mmss(x.dur)}),!x.synced?h('small',{text:'بلا توقيت'}):x.odd?h('small',{text:'توقيت نسخة أخرى'}):d!=null&&d<=3?h('small',{class:'ok',text:'بطول الفيديو'}):null))}))};
     lyrBox.replaceChildren(h('h3',{text:'كلمات الأغنية',style:'margin:0 0 4px'}),
       h('p',{class:'why',style:'margin:0 0 6px',text:'اختاري الأغنية التي طولها مثل طول الفيديو، فيطابق توقيتها الغناء.'}),
       q,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابحثي',onclick:find}),h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{lyrBox.hidden=true;if(!S.length)showAdd(false)}})),out);
@@ -324,6 +358,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     if(!txt.isConnected){try{CSS.highlights&&CSS.highlights.delete('dt-word')}catch{}return}
     requestAnimationFrame(tick);
     if(!player||!player.getCurrentTime||!S.length||S[0].t==null)return;
+    if(sync)return; // the drum waits for her taps
     const t=+player.getCurrentTime()||0,playing=player.getPlayerState&&player.getPlayerState()===1;
     let i=-1;for(let j=0;j<S.length;j++){if(S[j].t<=t+.2)i=j;else break}
     if(i>=0){paint(i);if(playing)word(i,t)}
@@ -386,6 +421,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     player=stopwatch(st,()=>S.length&&S[S.length-1].t!=null?endOf(S.length-1)+5:0);st(2);
     holder.classList.add('off');
     holder.replaceChildren(h('p',{class:'why'},h('span',{text:code===101||code===150?'صاحب الفيديو لا يسمح بعرضه خارج YouTube.':code===100?'هذا الفيديو محذوف أو خاص.':'تعذّر تشغيل الفيديو هنا.'}),h('bdi',{dir:'ltr',text:` (${code})`})),
+      navigator.brave&&code!==100?h('p',{class:'why',text:'في متصفح Brave قد يكون السبب درع الحماية (Shields): أوقفيه لهذا الموقع، أو افتحي التطبيق في Chrome.'}):null,
       h('p',{class:'why ytb-how2',hidden:true,text:'شغّليه في YouTube أو في أي مكان آخر، وحين تسمعين سطراً اضغطي النقطة بجانبه: يمشي النص معه من هناك.'}),
       h('div',{class:'acts'},song&&other?h('button',{class:'btn',type:'button',text:'ابحثي عن نسخة أخرى',onclick:()=>other((meta.title!=='YouTube'&&meta.title)||songName||'')}):null,
         h('a',{class:'mini',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'})));
