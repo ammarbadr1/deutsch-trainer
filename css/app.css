@@ -1122,7 +1122,7 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .acwarn p{margin-top:0}
 .acmenu{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .btn.acdanger{background:var(--red);border-color:var(--red);color:#fff}
-#acctsheet .fld input,#social .fld input{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+#acctsheet .fld input,#social .fld input,#contactsheet .fld input,#contactsheet .fld textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:16px}
 /* profile and following (js/social.js) */
 .sowho{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .soname{font-weight:700;overflow-wrap:anywhere}
@@ -1160,6 +1160,7 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .acnews .new .soopen{border-inline-start:4px solid var(--gold);padding-inline-start:10px}
 .account-n{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 5px;border-radius:10px;background:#c8102e;color:#fff;font-size:12px;line-height:20px;text-align:center}
 .acbell.small{min-height:32px;padding:2px 10px;font-size:14px}
+body:has(#contactsheet) #fbbtn{display:none} /* the flag would lie on the fields */
 
 /* gender of nouns (js/genus.js): blue masculine, red feminine, green neuter, as .g-m .g-f .g-n */
 .gn-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}

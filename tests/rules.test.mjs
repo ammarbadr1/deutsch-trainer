@@ -173,3 +173,10 @@ test('notifications: the notes about them belong to their owner; an approval say
   await ask('b','a');const F=as('a'),mk=ok=>{const w=writeBatch(F);w.set(ref(F,'follows/b_a'),{...P('b','a'),m:202612,ok});w.delete(ref(F,'requests/b_a'));return w.commit()};await no(mk(false));await yes(mk(true));
   await yes(getDocs(query(collection(as('b'),'follows'),where('from','==','b'),where('m','in',[202611,202612]))));
 });
+test('a message to the owner: anyone may send one, nobody may read, change or delete it through the app',async()=>{
+  const m=(x={})=>({uid:'x',app:'dt',lang:'de',email:'a@b.de',text:'Hallo',created:now(),...x}),X=anon('x');
+  await yes(setDoc(doc(X,'contact/1'),m()));await yes(setDoc(doc(X,'contact/2'),m({name:'Sami'})));
+  for(const bad of[{email:'nothing'},{email:''},{text:''},{text:'x'.repeat(3001)},{uid:'y'},{extra:1},{name:'n'.repeat(81)}])await no(setDoc(doc(X,'contact/3'),m(bad)));
+  await no(setDoc(doc(out(),'contact/3'),m()));await no(setDoc(doc(X,'contact/1'),m({text:'other'})));await no(deleteDoc(doc(X,'contact/1')));
+  for(const f of[X,out(),as('a'),as('H32BYwESd8X2Ta3M1IPYVmGpfWA3')]){await no(getDoc(doc(f,'contact/1')));await no(getDocs(collection(f,'contact')))}
+});
