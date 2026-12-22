@@ -40,12 +40,13 @@ function load(data){
 function tcore(c,depth=0){
   if(!AR.test(c))return c;
   if(cache.has(c))return cache.get(c);
-  if(D.RTL&&!EX.has(c)&&D.mostlyLatin(c))return c; // an explanation that quotes the language taught
+  const quotes=D.RTL&&!EX.has(c)&&D.mostlyLatin(c); // an explanation that quotes the language taught: only our own patterns apply
   cache.set(c,null);
   const sub=x=>{x=x.trim();if(!x)return'';if(!AR.test(x))return x;const y=depth<5?tcore(x,depth+1):null;return y==null&&D.RTL?x:y}; // a word of the language taught stays as it is
   let r=EX.has(c)?EX.get(c):null;
-  if(r==null)for(const t of TPL){const m=t.re.exec(c);if(!m)continue;const vals={};let ok=true;t.order.forEach((k,i)=>{const v=m[i+1]||'';const tv=sub(v);if(tv==null)ok=false;vals[k]=tv});if(!ok)continue;r=t.out.replace(/\{(\d)\}/g,(_,k)=>vals[k]??'');break}
+  if(r==null)for(const t of TPL){if(quotes&&!AR.test(t.re.source))continue;const m=t.re.exec(c);if(!m)continue;const vals={};let ok=true;t.order.forEach((k,i)=>{const v=m[i+1]||'';const tv=sub(v);if(tv==null)ok=false;vals[k]=tv});if(!ok)continue;r=t.out.replace(/\{(\d)\}/g,(_,k)=>vals[k]??'');break}
   if(r==null)for(const p of PFX){if(!c.startsWith(p)||(!/[:：·،(«\s]$/.test(p)&&c.length>p.length&&!/[\s:،·]/.test(c[p.length])))continue;const rest=c.slice(p.length);const tv=sub(rest);if(tv==null)continue;r=EX.get(p)+(rest.trim()?' '+tv:'');break}
+  if(r==null&&quotes){const m=/^([^\p{L}\d]+)(.*)$/u.exec(c);r=m&&depth<5?m[1]+(tcore(m[2],depth+1)??m[2]):c;cache.set(c,r);return r}
   if(r==null){const m=c.match(/^(.*?)\s*([—·:،\-–(]+)\s*$/);if(m&&m[1]){const tv=sub(m[1]);if(tv!=null)r=tv+' '+m[2].replace('،',',')}}
   if(r==null){for(const sep of [': ',' · ',' — ',' – ','، ','. (',' (']){const i=c.indexOf(sep);if(i<=0)continue;let L=sub(c.slice(0,i));const R=sub(sep===' ('||sep==='. ('?'('+c.slice(i+sep.length):c.slice(i+sep.length));if(sep==='. ('&&L==null){const L2=sub(c.slice(0,i)+'.');if(L2!=null&&R!=null){r=L2+' '+R;break}}if(L!=null&&R!=null){r=L+(sep==='. ('?'. ':sep===' ('?' ':sep.replace('،',','))+R;break}}}
   if(r==null){const m=c.match(/^([^\u0600-\u06FF]+?)\s*([\u0600-\u06FF].*)$/);if(m){const tv=sub(m[2]);if(tv!=null)r=m[1]+' '+tv}}
@@ -68,6 +69,7 @@ window.confirm=m=>oc(D.t(String(m)));window.prompt=(m,d)=>op(D.t(String(m)),d);w
 
 let obs=null;
 function start(){
+  if(LANG.two){const t=document.querySelector('.band h1');if(t)t.textContent=document.title=LANG.app.title} // a pack in several languages: the built page has only the first one
   walk(document.body);document.title=D.t(document.title);reveal();
   obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}obs.takeRecords()});
   obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});

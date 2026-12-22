@@ -16,7 +16,7 @@ const key=(t,fn,cls='',label)=>h('button',{type:'button',class:('tk '+cls).trim(
 function draw(){
   const K=LANG.keyboard;
   box.replaceChildren(...(on()?[
-    h('div',{class:'tk-keys de',lang:'de',dir:'ltr','data-noi18n':''},
+    h('div',{class:'tk-keys de',lang:LANG.code,dir:'rtl','data-noi18n':''},
       signs&&K.signs?h('div',{class:'tk-row'},K.signs.map(c=>key('\u25CC'+c,()=>put(c)))):null,
       K.rows.map(r=>h('div',{class:'tk-row'},r.map(c=>key(c,()=>put(c)))))),
     h('div',{class:'tk-row tk-low'},K.signs?key('\u25CC'+K.signs[0],()=>{signs=!signs;draw()},signs?'on':'','حركات'):null,
