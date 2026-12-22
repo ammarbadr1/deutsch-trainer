@@ -59,7 +59,7 @@ function sync(){
   timer=0;
   const t=top(),i=innerOf(t.v);
   if(t.fresh){t.fresh=false;t.direct=!!i}else if(!i)t.direct=false;
-  const b=$('#backbtn');if(b)b.hidden=!i&&HOME.includes(t.v);
+  const b=$('#backbtn'),hide=!i&&HOME.includes(t.v);if(b&&b.hidden!==hide)b.hidden=hide; // only a change: writing it again would wake the observer below, forever
   if(wait)return;
   const want=depth();
   if(want<pos){wait=setTimeout(()=>{wait=0;pos=want;changed()},900);history.go(want-pos);return}
