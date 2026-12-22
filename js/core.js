@@ -359,6 +359,8 @@ function wordPlan(text,rate){
   while((m=re.exec(text))){out.push([t,m.index,m[0].length]);t+=(m[0].length+1)/cps*1000;if(/^[^\p{L}\p{N}]*[.!?…;:]/u.test(text.slice(m.index+m[0].length)))t+=300;else if(text[m.index+m[0].length]===',')t+=150}
   return out;
 }
+/* how the voice gets the text: a pack can change it (Arabic: a single word ends without its case vowel) */
+const spoken=t=>LANG.spoken?LANG.spoken(t):t;
 function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
@@ -367,7 +369,7 @@ function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
     const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
     const word=onWord||paint;
     const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(text));u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(paint){hlOwn=my;paint(null)}
       if(word){
@@ -482,6 +484,6 @@ function importAll(obj){
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,TL,mostlyLatin,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,TL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

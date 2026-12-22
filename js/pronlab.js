@@ -91,7 +91,7 @@ async function nativeRef(text){
   const m=S.ttsModel;if(!m||S.ttsOff)return null;
   try{
     const res=await fetch(D.API+'models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:D.spoken(text)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
     if(!res.ok){if([400,403,404,429].includes(res.status)&&res.status!==429)S.ttsOff=true;return null}
     const j=await res.json();const p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)return null;
     const mt=p.inlineData.mimeType||'';let u=unb64(p.inlineData.data),rate=+(mt.match(/rate=(\d+)/)||[])[1]||24000,off=0;

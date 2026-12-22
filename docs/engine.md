@@ -46,6 +46,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.norm(text)` | How typed answers are compared (Arabic ignores vowel signs). |
 | `LANG.keyboard` | Rows of an on-screen keyboard shown under answer fields (`js/keyboard.js`). |
 | `LANG.ABC_FORMS` | The alphabet cards show the letter at the start, in the middle and at the end of a word. |
+| `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word on a consonant (pausal form), without the last vowel sign or tanwin. |
 | `LANG.latin(text)` | The sound of a text in Latin letters, shown on the alphabet page and in the pronoun lesson. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 
