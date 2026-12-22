@@ -30,7 +30,9 @@ function intro(){
   const t={listen:['تمرين استماع','تسمعين نصاً بصوت ألماني دون أن تريه، ثم تجيبين عن أسئلة. بعدها يظهر النص مع الترجمة، وتُحفظ الكلمات الجديدة.'],
     read:['تمرين قراءة','نص قصير بمستواكِ من مواقف حقيقية (رسائل، إعلانات، معلومات). اضغطي على أي كلمة لترجمتها، ثم أجيبي عن الأسئلة.'],
     write:['تمرين كتابة','مهمة كتابة بنقاط محدّدة مثل الامتحان. تكتبين، ثم تحصلين على تصحيح مفصّل وتقييم ونموذج إجابة.']}[cur];
-  a.append(h('div',{class:'note sk-intro'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'})));
+  const o=D.pathOpenFor&&D.pathOpenFor(cur);
+  a.append(h('div',{class:'note sk-intro'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'}),
+    o?h('p',{class:'sk-path',text:`يُحسب لمساركِ: تمرين بمستوى ${o.level} ونتيجة 60% أو أكثر يكمل ${o.label}.`}):null));
   history(a);
 }
 const spin=t=>{const a=$('#s-area');a.replaceChildren(h('div',{class:'typing',text:t}))};

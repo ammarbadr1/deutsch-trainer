@@ -114,6 +114,11 @@ test('«جلسة اليوم» finished: how many steps and the minutes in use, o
   await p.evaluate(()=>{DT.store.set('dt_session_v1',{day:DT.today(),done:{review:true,path:true},started:true,m0:2});DT.S.days[DT.today()]={...(DT.S.days[DT.today()]||{}),mins:7};DT.sessionStart();DT.sessionStart()});
   await flush(p);assert.deepEqual((await events(p.aid)).filter(e=>e.n==='session_done').map(e=>e.p),[{steps:2,mins:5}]);quiet(p);
 });
+test('practice outside the path fills the open unit step: path_credit, then step_done',async()=>{
+  const p=await consenting();await p.evaluate(()=>{DT.buildPath(false);DT.addScore('listen',80,{lvl:'A2'});DT.addScore('read',40,{lvl:'A2'})});await flush(p);
+  const ev=(await events(p.aid)).filter(e=>/^(path_credit|step_done)$/.test(e.n)).map(e=>e.n+':'+e.p.step);
+  assert.deepEqual(ev,['step_done:listen','path_credit:listen']);quiet(p);
+});
 test('offline: events wait on the device, survive a reload and arrive once; a lost answer makes no duplicate',async()=>{
   const p=await consenting();await flush(p);const before=(await events(p.aid)).length;
   await p.context().route('**/documents:commit*',r=>r.abort());await p.evaluate(()=>{DT.show('grammar');DT.show('path')});await flush(p);assert.equal((await events(p.aid)).length,before);

@@ -153,14 +153,28 @@ function launch(unitId,step){
   if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
   D.show('skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
 }
-D.onChatSentence=good=>{
-  if(CTX.step!=='chat'||!CTX.unit)return;CTX.count++;if(good)CTX.good++;
-  if(CTX.count===8)completeStep(CTX.unit,'chat',Math.round(CTX.good/8*100));
-};
-D.onScore((skill,score)=>{
-  if(!CTX.unit||CTX.step!==skill||!['listen','read','write'].includes(skill))return;
-  if(score>=50)completeStep(CTX.unit,skill,score);else toast('تحتاجين 50% لإكمال هذه الخطوة. جرّبي تمريناً آخر.');
+D.onScore((skill,score,extra)=>{
+  if(!['listen','read','write'].includes(skill))return;
+  if(CTX.unit&&CTX.step===skill){if(score>=50)completeStep(CTX.unit,skill,score);else toast('تحتاجين 50% لإكمال هذه الخطوة. جرّبي تمريناً آخر.');return}
+  /* the path is the backbone (Ammar, 2026-12-23): practice outside the path at her path level, 60% or more, fills the open step of the same kind */
+  const o=D.pathOpenFor(skill);if(o&&score>=60&&(!extra||!extra.lvl||extra.lvl===o.level))credit(o,skill,score);
 });
+/* {unit, i, level, label} when the current unit's step of this kind (listen, read, write, chat) is still open */
+D.pathOpenFor=kind=>{
+  if(!S.profile||!['listen','read','write','chat'].includes(kind))return null;
+  const p=loadPath(),u=curUnit(p);if(!u||u.done[kind]||!p.order.includes(kind))return null;
+  return{unit:u.id,i:u.i,level:p.level,label:`«${STEP_AR[kind]}» في الوحدة ${u.i+1}`};
+};
+function credit(o,kind,score){completeStep(o.unit,kind,score);D.trk('path_credit',{unit:o.unit,step:kind});toast(`✓ حُسب لمساركِ: ${o.label}`)}
+/* a free conversation at her path level: 8 sentences count as the unit's conversation step */
+const freeChat={n:0,good:0,unit:''};
+D.onChatSentence=good=>{
+  if(CTX.step==='chat'&&CTX.unit){CTX.count++;if(good)CTX.good++;if(CTX.count===8)completeStep(CTX.unit,'chat',Math.round(CTX.good/8*100));return}
+  const o=D.pathOpenFor('chat'),lv=$('#level')&&$('#level').value;if(!o||(lv&&lv!==o.level))return;
+  if(freeChat.unit!==o.unit)Object.assign(freeChat,{n:0,good:0,unit:o.unit});
+  freeChat.n++;if(good)freeChat.good++;
+  if(freeChat.n===8){const sc=Math.round(freeChat.good/8*100);Object.assign(freeChat,{n:0,good:0});credit(o,'chat',sc)}
+};
 
 /* =================== lesson + exercises component =================== */
 D.exercisesBlock=(items,onScore,opts)=>exercisesBlock(items,onScore,opts);
@@ -524,16 +538,25 @@ let gtab='comp';
 const TABS=['comp','report','chal'];
 const tabOf=g=>g==='friends'?'chal':g;
 function weekMins(){let m=0;for(let i=0;i<7;i++)m+=(S.days[D.addDays(-i)]||{}).mins||0;return Math.floor(m)}
+/* the one suggested action: always the path first (Ammar, 2026-12-23: the path is the backbone) */
 function suggestion(){
-  const c=D.compNext&&D.compNext();if(c)return c;
-  if(D.backupDue&&D.backupDue())return{t:'احفظي نسخة من تقدّمكِ',why:'لم تحفظي نسخة منذ أكثر من شهر.',go:()=>{const b=document.querySelector('.backup2 .btn');if(b){b.scrollIntoView({block:'center'});b.focus()}}};
-  const n=D.pathNext&&D.pathNext();return{t:n?'تابعي مساركِ':'ابدئي مساركِ',why:n?(n.title||n.label):'أول درس قصير الآن.',go:()=>D.goNextLesson?D.goNextLesson():D.show('path')};
+  const n=D.pathNext&&D.pathNext();
+  if(n)return{t:'تابعي: '+STEP_AR_OF(n),go:n.go};
+  if(!D.pathStarted||!D.pathStarted())return{t:'ابدئي الدرس الأول',go:()=>D.goNextLesson?D.goNextLesson():D.show('path')};
+  return{t:'افتحي مساري: اختبار الانتقال',go:()=>D.show('path')};
 }
+const STEP_AR_OF=n=>(n.title||n.label||'').split(':')[0].split(' — ')[0];
 function summary(){
-  const box=$('#p-sum');if(!box)return;const s=suggestion(),lv=D.P().level||'A2';
+  const box=$('#p-sum');if(!box)return;const s=suggestion(),p=S.profile?buildPath(false):null,lv=(p&&p.level)||D.P().level||'A2';
   const kpi=(v,l)=>h('div',{class:'ps-k'},h('b',{text:v}),h('span',{text:l}));
-  box.replaceChildren(h('div',{class:'ps-row'},kpi(D.streak(),'أيام متتالية'),kpi(weekMins(),'دقيقة هذا الأسبوع'),kpi(lv,'المستوى')),
-    h('div',{class:'ps-go'},h('div',{},h('small',{text:'مقترح الآن'}),h('p',{class:'why',style:'margin:2px 0 0',text:s.why})),h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})));
+  const u=p&&curUnit(p),doneU=p?p.units.filter(x=>x.complete).length:0;
+  const path=p?h('div',{class:'ps-path'},
+    h('div',{class:'ps-ph'},h('small',{text:'مساري · '+lv}),h('b',{text:u?`الوحدة ${u.i+1} من ${p.units.length}: ${u.grammar[1]}`:`أكملتِ وحدات ${lv}`})),
+    h('div',{class:'bar ps-bar',role:'img','aria-label':`${doneU} من ${p.units.length} وحدات`},h('i',{style:`width:${Math.round(doneU/p.units.length*100)}%`})),
+    u?h('ol',{class:'ps-steps'},p.order.map(st=>h('li',{class:u.done[st]?'ok':st===nextStep(u,p)?'cur':''},h('i',{'aria-hidden':'true',text:u.done[st]?'✓':''}),h('span',{text:STEP_AR[st]})))):null,
+    h('p',{class:'hint',style:'margin:6px 0 0',text:'تمارين الاستماع والقراءة والكتابة والمحادثة خارج المسار تُحسب لخطوة الوحدة المفتوحة إذا كانت بمستواكِ ونتيجتها 60% أو أكثر.'})):null;
+  box.replaceChildren(path,h('div',{class:'ps-go'},h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})),
+    h('div',{class:'ps-row'},kpi(D.streak(),'أيام متتالية'),kpi(weekMins(),'دقيقة هذا الأسبوع'),kpi(doneU,'وحدات مكتملة')));
   D.applyGender&&D.applyGender();
 }
 let innerSet=false;
@@ -548,7 +571,8 @@ D.progressShow=sub=>{
 };
 function compView(){
   const a=$('#g-area'),comp=h('div',{id:'g-comp'});
-  a.replaceChildren(comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
+  const cn=D.compNext&&D.compNext();
+  a.replaceChildren(cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go})):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
     h('p',{class:'why',style:'margin:0 0 6px',text:'أخطاؤكِ المتكرّرة وأضعف مهاراتكِ، مع تمرين مركّز على كل منها.'}),
     h('button',{class:'linkbtn','data-g':'weak',type:'button',text:'نقاط ضعفي ←',onclick:()=>D.progressShow('weak')})));
   D.compShow&&D.compShow(comp);D.applyGender&&D.applyGender();
