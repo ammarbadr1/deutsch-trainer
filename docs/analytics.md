@@ -1,7 +1,7 @@
 # Usage tracking
 
 How the apps are used, where lessons stop and what blocks people. Plan (Arabic, approved by Ammar 2026-12-22): https://claude.ai/artifact/LpFz7mKti9ghJ31ajYVxZo
-Status: stage 1 (this file, `js/track.js`). **Inert**: `BUILTIN` in `js/track.js` is `null`, so nobody is asked and nothing is stored.
+Status: stages 1 (recording) and 2 (deletion, totals, owner's page) on branch `analytics`, **not released**. The project `app-usage-6fea9` exists; `.github/workflows/analytics-rules.yml` publishes its rules (secret `ANALYTICS_KEY`).
 
 ## Rules that must hold
 - Nothing is recorded, stored or sent before «أوافق». «لا، شكراً» looks the same and is final; the question is not repeated. The switch in the settings takes effect at once.
@@ -39,13 +39,29 @@ The names and fields are the table `EV` in `js/track.js`. What needs an explanat
 Add it to `EV`, call `D.trk('name',{…})` where it happens, test it in `tests/analytics.test.mjs`, explain it here if its name does not. A changed meaning needs a higher `SCHEMA`.
 
 ## Tests
-`tests/analytics.sh`: rules and real journeys in Chrome against a local emulator (`localStorage.trk_emu='1'` on localhost).
+`tests/analytics.sh`: totals against numbers worked out by hand, rules, real journeys, the nightly job and the owner's page in Chrome against a local emulator (`localStorage.trk_emu='1'` on localhost).
+
+## Every night
+`tools/analytics/nightly.mjs` (`.github/workflows/analytics-nightly.yml`, 02:40 UTC, schedule only from `main`):
+1. deletes batches received more than 90 days ago; totals older than 24 months; and after 90 days the totals of a version, platform or level that fewer than 5 people used that day;
+2. works out the last 3 days again (and any missed night, up to 30 days back), so late batches count. What arrives later than that is not in the totals;
+3. writes `totals/{env}_{part}_{day}`, `…_back` (who came back after exactly 1, 7, 30 days) and `{env}_index` (versions). Part: `all`, `dt`, `dt.ver.…`, `dt.plat.…`, `dt.level.…`.
+`u/{identifier}` holds what the job remembers about one identifier: first day, active days, versions. It is deleted with the learner's data and when nothing of the 90 days is left. Totals hold no identifiers.
+The log is public: print how much was handled, never a number about learners. A failed run sends the owner GitHub's e-mail. GitHub switches schedules off after 60 days without a push.
+
+All numbers are worked out in `tools/analytics/totals.mjs`:
+- Days are UTC. A session belongs to the day it began; platform, version and level are those of its first batch.
+- An attempt at a journey belongs to the day it began, and every stage must be reached within 24 hours. A skipped stage counts as passed, without a time. The same lesson opened again within the 24 hours is the same attempt.
+- Times are stored as counts per class (`EDGES`), because medians cannot be added up. The page writes them with ≈.
+- `sig` is [times, people]; over several days the people are people per day. One learner has one identifier per app and device.
+
+## The owner's page
+`stats/` (Arabic, not part of the other apps' builds). Sign-in with the one account of the analytics project; its uid stands in `owner()` in `docs/analytics.rules`. Percentages appear only from 30 attempts and 20 people on, a part of an app with fewer than 5 people is not shown, and test data carry a banner. For a platform or level the number of people is not known over several days; the day with the most is used, which is the least it can be.
 
 ## Before it is switched on
-1. Create the project, publish `docs/analytics.rules` there, put its web config into `BUILTIN`.
-2. Deletion after 90 days must run (nightly job, stage 2): the question promises it.
-3. `privacy.html` says today that there is no tracking. Replace those three lines and add the section below (not reviewed by a lawyer).
-4. Ammar's OK for the text of the question and for publishing.
+1. The owner's account: create it, put its uid into `owner()`.
+2. `privacy.html` says today that there is no tracking. Replace those three lines and add the section below (not reviewed by a lawyer).
+3. Ammar's OK for the text of the question and for publishing. After the release, run the nightly job once by hand and check that the schedule runs.
 
 Draft for `privacy.html`:
 - ar: لا إعلانات. ونسجّل طريقة استخدام التطبيق فقط إذا وافقت، ويمكنك إيقاف ذلك وحذفه من الإعدادات.

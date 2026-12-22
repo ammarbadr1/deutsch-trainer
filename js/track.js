@@ -123,6 +123,7 @@ async function erase(){const s=st();buf=[];setQueue({ev:[],out:[]});setSt({ok:fa
 async function wipe(){for(const id of st().del||[]){
   for(;;){const r=await api(`${ROOT()}/u/${id}/b?pageSize=300&mask.fieldPaths=n`);if(!r.ok)throw Error('list '+r.status);const docs=(await r.json()).documents||[];if(!docs.length)break;
     const d=await api(ROOT()+':commit',{writes:docs.map(x=>({delete:x.name}))});if(!d.ok)throw Error('delete '+d.status)}
+  const m=await api(ROOT()+':commit',{writes:[{delete:`${ROOT()}/u/${id}`}]});if(!m.ok)throw Error('delete '+m.status); // the active days the nightly job remembers
   setSt({del:st().del.filter(x=>x!==id)})}}
 
 /* ---------- time in use and screens ---------- */

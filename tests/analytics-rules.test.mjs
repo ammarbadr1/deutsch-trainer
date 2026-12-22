@@ -23,3 +23,10 @@ test('whoever has the number sees and deletes its data; nobody can look for numb
   await no(getDocs(collection(f,'u')));await no(getDocs(collectionGroup(f,'b')));await no(getDoc(doc(f,'u/x/b/y')));
   await yes(deleteDoc(doc(f,at)));
 });
+test('the totals are for the owner only, and nobody writes them; what the job remembers goes with the data',async()=>{
+  await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),'totals/x'),{d:'{}'});await setDoc(doc(c.firestore(),'u/'+A),{m:'{}'});await setDoc(doc(c.firestore(),'job/state'),{last:'x'})});
+  const own=env.authenticatedContext('not-set-yet').firestore(),other=env.authenticatedContext('somebody').firestore();
+  await yes(getDoc(doc(own,'totals/x')));await yes(getDocs(collection(own,'totals')));await no(setDoc(doc(own,'totals/x'),{}));await no(getDocs(collection(own,'u')));
+  for(const f of[db(),other]){await no(getDoc(doc(f,'totals/x')));await no(getDocs(collection(f,'totals')));await no(getDoc(doc(f,'job/state')))}
+  await no(setDoc(doc(db(),'u/'+A),{m:'x'}));await yes(deleteDoc(doc(db(),'u/'+A)));
+});

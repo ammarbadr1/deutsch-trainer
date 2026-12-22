@@ -4,6 +4,11 @@ rules_version = '2';
    Batches are written once and never changed; js/track.js sends only names of events and short tokens. The dashboard and the nightly job use a service account, which these rules do not concern. */
 service cloud.firestore {
   match /databases/{database}/documents {
+    /* the owner of the apps, signed in on stats/ with the one account of this project (its uid is not a secret). Totals hold no identifiers */
+    function owner() { return request.auth != null && request.auth.uid in ['not-set-yet']; }
+    match /totals/{id} { allow read: if owner(); }
+    /* what the nightly job remembers about one identifier: first day, active days, versions */
+    match /u/{aid} { allow get, delete: if aid.matches('^[0-9a-f]{32}$'); }
     match /u/{aid}/b/{id} {
       function secret() { return aid.matches('^[0-9a-f]{32}$'); }
       function token(v, max) { return v is string && v.size() <= max && v.matches('^[A-Za-z0-9_.:|#+-]*$'); }

@@ -1,4 +1,4 @@
 {
   "firestore": {"rules": ".analytics.rules.tmp"},
-  "emulators": {"firestore": {"host": "127.0.0.1", "port": 8080}, "ui": {"enabled": false}, "singleProjectMode": false}
+  "emulators": {"auth": {"host": "127.0.0.1", "port": 9099}, "firestore": {"host": "127.0.0.1", "port": 8080}, "ui": {"enabled": false}, "singleProjectMode": false}
 }
