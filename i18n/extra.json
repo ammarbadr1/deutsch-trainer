@@ -3485,5 +3485,7 @@
  "حدّثي الأغنية في «أغانٍ مختارة»": ["Update the song in “Selected songs”", "Lied in „Ausgewählte Lieder“ aktualisieren"],
  "أضيفي الأغنية إلى «أغانٍ مختارة»": ["Add the song to “Selected songs”", "Lied zu „Ausgewählte Lieder“ hinzufügen"],
  "يُنشر رقم الأغنية وتوقيتها فقط. الكلمات يجلبها جهاز كل مستخدم من LRCLIB.": ["Only the song’s number and timing are published. Each user’s device fetches the lyrics from LRCLIB.", "Veröffentlicht werden nur Nummer und Zeiten des Liedes. Den Text lädt jedes Gerät selbst von LRCLIB."],
- "أغانٍ مختارة": ["Selected songs", "Ausgewählte Lieder"]
+ "أغانٍ مختارة": ["Selected songs", "Ausgewählte Lieder"],
+  "سياسة الخصوصية": ["Privacy policy", "Datenschutzerklärung"],
+  "يعمل هذا بلا حساب: كل صديقة ترسل «كود التقدّم» الخاص بها (عبر واتساب مثلاً)، والأخرى تلصقه هنا. يتحدّث الترتيب كلما وصل كود جديد.": ["This works without an account: each friend sends their \"progress code\" (by WhatsApp, for example) and the other pastes it here. The ranking updates whenever a new code arrives.", "Das geht ohne Konto: Jede Person schickt ihren „Fortschrittscode“ (zum Beispiel per WhatsApp), und die andere fügt ihn hier ein. Die Rangliste ändert sich mit jedem neuen Code."]
 }

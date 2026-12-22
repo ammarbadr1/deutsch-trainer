@@ -40,7 +40,7 @@ const failsWith=(p,f,arg)=>p.evaluate(async([f,a])=>{try{await (0,eval)('('+f+')
 test('a guest learns without being asked for an account and without a request to it',async()=>{
   const p=await device({dev:false}),asked=[];p.on('request',r=>{if(/9099|8080|identitytoolkit|firestore/.test(r.url()))asked.push(r.url())});
   await p.reload();await p.waitForTimeout(3500);
-  assert.deepEqual(asked,[]);assert.equal(await p.locator('#acctOffer').count(),0);assert.equal(await p.evaluate(()=>document.querySelector('#acctCard').hidden),true);
+  assert.deepEqual(asked,[]);assert.equal(await p.locator('#acctOffer').count(),0);assert.equal(await p.evaluate(()=>document.querySelector('#acctCard').hidden),false); // open to everybody, in the settings only
   const fresh=await device();assert.equal(await fresh.locator('#acctOffer').count(),0);assert.deepEqual(p.errors,[]);
   const later=await device({seed:{dt_profile_v1:profile,dt_days_v1:{[day(3)]:{mins:5},[day(2)]:{mins:5},[day(1)]:{mins:5}}}});
   await later.locator('#acctOffer').waitFor();await later.locator('#acctOffer .ghost').click();assert.equal(await later.locator('#acctOffer').count(),0);
@@ -208,8 +208,8 @@ test('changing the username keeps the privacy choices; export and deletion cover
 test('people who want nothing of this: no profile is needed, and a guest sends no request',async()=>{
   const g=await device(),asked=[];g.on('request',r=>{if(/9099|8080/.test(r.url()))asked.push(r.url())});await friends(g);assert.match(await g.locator('#social').innerText(),/اختياري تماماً/);
   await g.goto(url+'?u=somebody');await g.waitForFunction(()=>window.DT&&DT.social&&document.querySelector('#acctsheet'));assert.match(await sheet(g),/يلزم حساب/);assert.ok(!g.url().includes('?u='));assert.deepEqual(asked,[]);
-  const pub=await device({dev:false});await pub.goto(url+'?u=somebody');await pub.waitForFunction(()=>window.DT&&DT.social);assert.equal(await pub.locator('#acctsheet').count(),0);
-  await pub.evaluate(()=>{DT.show('progress');DT.progressShow('friends')});assert.equal(await pub.locator('#social').count(),0);
+  const pub=await device({dev:false});await pub.goto(url+'?u=somebody');await pub.waitForFunction(()=>window.DT&&DT.social);assert.match(await pub.locator('#acctsheet').innerText(),/كل الدروس تعمل بلا حساب/);
+  await pub.evaluate(()=>{DT.show('progress');DT.progressShow('friends')});assert.equal(await pub.locator('#social .btn').count(),2); // an offer, nothing more
 });
 
 /* ---------- achievements, feed, notifications ---------- */
@@ -249,6 +249,11 @@ test('notifications: request, acceptance, new device; read, deleted and switched
   await b.locator('#acctsheet .mini',{hasText:'الكل مقروء'}).click();await b.waitForFunction(()=>document.querySelector('.acnews li')&&!document.querySelector('.acnews li.new'));
   const q=await device({seed:{}});await enter(q,b.mail);assert.deepEqual(await kinds(q),[]);assert.deepEqual(await q.evaluate(async()=>(await DT.notify.collect()).map(x=>x.kind)),['post']);
   await a.evaluate(i=>DT.social.block(i),b.id);assert.deepEqual(await b.evaluate(async()=>(await DT.notify.collect()).map(x=>x.kind)),[]);assert.deepEqual([...a.errors,...b.errors,...q.errors],[]);
+});
+test('deleting while syncs run in two tabs leaves nothing behind',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_xp_v1:5}});await reg(p);await join(p);const u=await uid(p),tab=await p.context().newPage();await tab.goto(url);await tab.waitForFunction(()=>window.DT&&DT.acctUI);
+  await tab.evaluate(()=>{window.t=setInterval(()=>DT.sync.now().catch(()=>{}),30)});assert.equal(await failsWith(p,w=>{const t=setInterval(()=>DT.sync.now().catch(()=>{}),30);return DT.acct.remove(w).finally(()=>clearInterval(t))},PW),'ok');
+  assert.equal((await docs(u)).length,0);assert.equal(await raw('accounts/'+u),null);assert.equal(await p.evaluate(()=>DT.acct.user()),null);
 });
 test('deleting the account also ends achievements, public links and the notes about notifications',async()=>{
   const a=await member(tag(),{seed:rich}),t=await a.evaluate(async()=>{await DT.achievements.setVis('w100','everyone');await DT.notify.save({off:[]});return DT.achievements.makeLink('w100','S')});

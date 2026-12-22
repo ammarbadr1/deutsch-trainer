@@ -14,7 +14,7 @@ const AUTH=(EMU?'http://127.0.0.1:9099/':'https://')+'identitytoolkit.googleapis
 const TOKEN=(EMU?'http://127.0.0.1:9099/':'https://')+'securetoken.googleapis.com/v1/token';
 const STORE=(EMU?'http://127.0.0.1:8080':'https://firestore.googleapis.com')+'/v1/';
 const ROOT=`projects/${C.projectId}/databases/(default)/documents`;
-const CONSENT='2026-12'; // version of the text agreed to when registering
+const CONSENT='2026-12-22'; // version of the text agreed to when registering
 
 let ses=null;
 const subs=[];const tell=()=>{for(const f of subs)try{f()}catch(e){console.error(e)}};
@@ -159,17 +159,18 @@ async function changePw(old,password){
   await confirm(old);keep(session(await auth('update',{idToken:ses.id,password,returnSecureToken:true}),ses));
   await confirm(password);await cutOld();await confirm(password);
 }
-/* deletes everything the account has, the sign-in itself last, so an interrupted deletion can be finished by signing in again */
+/* deletes everything the account has, the sign-in itself last, so an interrupted deletion can be finished by signing in again.
+   Progress, devices and the account go in one commit: a sync running meanwhile (another tab too) that misses its device signs out */
 async function remove(password){
   await confirm(password);const a='accounts/'+ses.uid;await ensure();
   await commit([set(a,{status:'deleting'},{only:true})]);
-  for(const c of['state','devices'])for(const d of await list(`${a}/${c}`))await commit([del(`${a}/${c}/${d.id}`)]);
   for(const w of await links())await commit([del(w)]);
   for(const d of await list('profiles/'+ses.uid+'/sections'))await commit([del(`profiles/${ses.uid}/sections/${d.id}`)]);
   for(const d of await list(a+'/shares'))await commit([del('shares/'+d.id),del(`${a}/shares/${d.id}`)]);
   const p=await get('profiles/'+ses.uid);if(p)await commit([del('usernames/'+p.data.username),del('profiles/'+ses.uid)]);
-  await commit([del(a+'/limits/social'),del(a+'/inbox/main'),del(a)]);
-  await auth('delete',{idToken:ses.id});keep(null);
+  const rest=[];for(const c of['state','devices'])for(const d of await list(`${a}/${c}`))rest.push(del(`${a}/${c}/${d.id}`));
+  const id=await token();await commit([...rest,del(a+'/limits/social'),del(a+'/inbox/main'),del(a)]);
+  await auth('delete',{idToken:id});keep(null);
 }
 
 /* follows and requests in both directions, and the people this account blocked: the paths of all documents */
