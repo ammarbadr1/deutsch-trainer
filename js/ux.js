@@ -8,7 +8,7 @@ const DAY=864e5;
 /* ---------- the key sheet: the one place to add the key from anywhere ---------- */
 let keyAfter=null;
 function keySheet(after){
-  keyAfter=after||null;
+  keyAfter=after||null;D.trk('key_open');
   const pop=$('#keysheet')||document.body.appendChild(h('div',{id:'keysheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'ks-h',hidden:true,onclick:e=>{if(e.target.id==='keysheet')close()}}));
   const close=()=>{pop.hidden=true};
   const inp=h('input',{type:'text',dir:'ltr',placeholder:'AIza… أو AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح Gemini'});
@@ -22,7 +22,7 @@ function keySheet(after){
     toast(r.ok?'تمّ حفظ المفتاح ✓ يمكنكِ المتابعة الآن':D.failMsg(r.err));
     const f=keyAfter;keyAfter=null;if(f)try{f()}catch(e){console.error(e)}
   };
-  const form=h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();const k=inp.value.trim().replace(/\s+/g,'');if(!k){inp.focus();return}if(!D.KEY_RE.test(k)){say(D.KEY_BAD,false);return}save(k)}},
+  const form=h('form',{class:'keyrow',onsubmit:e=>{e.preventDefault();const k=inp.value.trim().replace(/\s+/g,'');if(!k){inp.focus();return}if(!D.KEY_RE.test(k)){D.trk('key_error',{why:'format'});say(D.KEY_BAD,false);return}save(k)}},
     inp,h('button',{class:'btn',type:'submit',text:'حفظ'}));
   pop.replaceChildren(h('div',{class:'sheet-in'},
     h('div',{class:'sheet-top'},h('h3',{id:'ks-h',text:'مفتاح Gemini المجاني'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
@@ -55,6 +55,7 @@ D.needKey=(where,{quiet=false}={})=>{
   if(S.key)return;
   const sec=where||document.querySelector('main > section:not([hidden])');if(!sec)return;
   let c=sec.querySelector(':scope > .needkey');
+  if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet}); // shown: the card came with the screen, nothing was tapped yet
   if(!c){c=keyCard();sec.prepend(c);D.applyGender&&D.applyGender()}
   if(quiet)return;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -88,6 +89,7 @@ function planCard(){
   D.todaySlot(card);D.applyGender&&D.applyGender();return true;
 }
 D.todayCard=()=>{for(const id of['backupCard','planCard']){const o=$('#'+id);if(o)o.remove()}
+  if(D.track&&D.track.card())return true;
   if(backupDue())return D.backupCard();
   if(planDue())return planCard();
   return false};
@@ -151,6 +153,9 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   area.prepend(head);
   let cur=0,nav=null,prev=null,next=null;
   const S0=secs();
+  const lid=cards?cards.replace(/^course_/,''):'';let trkI=-1,over=!cards; // js/track.js: the card on display; the lesson was finished or closed
+  const trkCard=s=>{if(trkI===cur||!s[cur])return;trkI=cur;D.trk('lesson_card',{id:lid,card:s[cur].dataset.k,i:cur+1,n:s.length})};
+  const trkOff=()=>{if(over)return;over=true;D.trk('lesson_leave',{id:lid,i:cur+1,n:S0.length})};
   if(cards){
     area.classList.add('cards');
     const pos=store.get(CPOS,{});const saved=pos[cards];
@@ -166,14 +171,14 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
       if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const rtl=getComputedStyle(area).direction==='rtl';go(cur+((dx>0)===rtl?1:-1))},{passive:true});
     /* a finished quiz moves on by itself; the final test ends the lesson and the next visit starts from the beginning */
     area.addEventListener('card-done',e=>{const s=secs(),d=e.target.closest&&e.target.closest('details.lsec');const i=s.indexOf(d);
-      if(i<0)return;d.dataset.seen='1';if(i===s.length-1){const p=store.get(CPOS,{});delete p[cards];store.set(CPOS,p);upd();return}
+      if(i<0)return;d.dataset.seen='1';if(i===s.length-1){over=true;const p=store.get(CPOS,{});delete p[cards];store.set(CPOS,p);upd();return}
       setTimeout(()=>{if(cur===i&&area.isConnected)go(i+1)},1400)});
   }
   function go(i){const s=secs();if(i<0||i>=s.length)return;cur=i;
     if(cards){const p=store.get(CPOS,{});if(i>0)p[cards]={i,t:Date.now()};else delete p[cards];store.set(CPOS,p)}
     upd();window.scrollTo({top:0});const sm=s[i].querySelector(':scope > summary');(sm||t).focus({preventScroll:true})}
   const upd=()=>{const s=secs();
-    if(cards){s.forEach((d,i)=>{d.hidden=i!==cur;if(i===cur){d.open=true;d.dataset.seen='1'}});
+    if(cards){trkCard(s);s.forEach((d,i)=>{d.hidden=i!==cur;if(i===cur){d.open=true;d.dataset.seen='1'}});
       const hero=area.querySelector(':scope > .lvlhero');if(hero)hero.hidden=cur!==0;
       cnt.textContent=(cur+1)+' / '+s.length;prev.disabled=cur===0;next.textContent=cur===s.length-1?'إغلاق الدرس':'التالية';
       bar.replaceChildren(...s.map((d,i)=>{const sm=d.querySelector(':scope > summary');return h('button',{type:'button',class:i===cur?'cur':d.dataset.seen?'on':'','aria-label':(i+1)+'. '+(sm?sm.textContent.replace(/^\S+\s*/,''):''),'aria-current':i===cur?'step':null,onclick:()=>go(i)})}));
@@ -185,7 +190,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const set=()=>{if(head.isConnected&&!head.closest('[hidden]'))document.body.dataset.focus='lesson';else delete document.body.dataset.focus};
   const mo=new MutationObserver(()=>{if(!head.isConnected)off()});mo.observe(area,{childList:true});
   const mv=new MutationObserver(()=>requestAnimationFrame(set));mv.observe(document.body,{attributes:true,attributeFilter:['data-view']});
-  function off(){delete document.body.dataset.focus;area.classList.remove('cards');mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
+  function off(){trkOff();delete document.body.dataset.focus;area.classList.remove('cards');mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
   set();D.applyGender&&D.applyGender();
   requestAnimationFrame(()=>{window.scrollTo({top:0});t.focus({preventScroll:true})});
 };

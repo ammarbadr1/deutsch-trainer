@@ -13,7 +13,7 @@ const PARTS={
   content:['dt_lessons_v1','dt_stories_v1','dt_graph_v1','dt_bridge_v1']
 };
 /* stays on the device: secrets, sign-ins, caches, the place on a screen, and lists whose texts are only in this device's IndexedDB (dt_reads_v1) */
-const LOCAL=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|backup_\w+|lang_chosen|onb_native|namefix_skip|dev_v1|fb_queue_v1|fb_sent_v1|links_v1|share_pending_v1|shared_\w+|think_v1|exchk_v1|wforms_v1|cloze_v1|draft_\w*|cardpos_v1|readpos_v1|session_v1|plan_snooze|reads_v1|resume_v1|ytpos_v1|sync_\w+)$/;
+const LOCAL=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|backup_\w+|lang_chosen|onb_native|namefix_skip|dev_v1|fb_queue_v1|fb_sent_v1|links_v1|share_pending_v1|shared_\w+|think_v1|exchk_v1|wforms_v1|cloze_v1|draft_\w*|cardpos_v1|readpos_v1|session_v1|plan_snooze|reads_v1|resume_v1|ytpos_v1|sync_\w+|trk_v1|trk_q_v1)$/;
 /* settings of one device inside dt_prefs_v1 */
 const DEVICE_PREFS=['voice','fb','koBase','dictUrl','lang','ytOk','shareMine']; // the last two are consents: given on this device, never carried to another
 

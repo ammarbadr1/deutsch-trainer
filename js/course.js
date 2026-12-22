@@ -33,7 +33,7 @@ D.lessonClips=L=>{
 function courseView(area,L,{level,title='',onDone,back}={}){
   let n=0;const done={};const key='course_'+L.id;
   const sec=(k,t,body,open)=>h('details',{class:'lsec','data-k':k,open:open?'':null},h('summary',{},h('span',{},h('span',{text:num(++n)}),h('span',{text:t}))),body);
-  D.activityStart&&D.activityStart('path','درس: '+L.title_ar);
+  D.activityStart&&D.activityStart('path','درس: '+L.title_ar);D.trk('lesson_start',{id:L.id});
 
   /* text: listen first, then read */
   const clips=D.lessonClips(L),sayP=t=>D.sayBtn(t,undefined,clips.phrases.find(p=>p.lines[0].de===t));
@@ -58,10 +58,10 @@ function courseView(area,L,{level,title='',onDone,back}={}){
 
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
-  const test=D.exercisesBlock(clone(L.test),(sc)=>{
+  const test=D.exercisesBlock(clone(L.test),(sc,_ok,_n,rev)=>{if(!rev)D.trk('lesson_done',{id:L.id,score:sc});
     testBox.replaceChildren(result(sc,h('div',{class:'acts'},back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):null)));
     cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
-  },{level,rule:(g.rules_ar||[])[0]||''});
+  },{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.test'});
 
   /* each expression has its own «+» to add it to her words (Ammar, 2026-12-21); already saved → ✓ */
   const known=x=>D.S.words.has('w'+D.hid(D.norm(x.de)));
@@ -81,13 +81,13 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       latin&&LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
-    sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level}))),
+    sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level,set:L.id+'.questions'}))),
     sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),h('div',{class:'exm-acts'},sayP(x.de),addOne(x))))),
       chunks.length>1?h('p',{class:'lh-more'},h('button',{class:'linkbtn',type:'button',text:'أضيفي كلها',onclick:e=>{for(const b of e.currentTarget.closest('details').querySelectorAll('.addone:not([disabled])'))b.click();e.currentTarget.disabled=true}})):null)),
     sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
-    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||''})),
+    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},

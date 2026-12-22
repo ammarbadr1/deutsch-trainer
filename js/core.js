@@ -230,7 +230,7 @@ const askLive={n:0,stage:'',attempt:0,video:false,since:0};
 const askStage=(stage,x={})=>{Object.assign(askLive,{stage},x);try{window.dispatchEvent(new CustomEvent('dt-ask',{detail:{...askLive}}))}catch{}};
 async function ask(prompt,o={}){
   askLive.n++;const video=!!(o.parts&&o.parts.some(p=>p&&p.fileData));askStage('send',{attempt:0,video,since:Date.now()});
-  try{return await askRun(prompt,o)}finally{askLive.n=Math.max(0,askLive.n-1);if(!askLive.n)askStage('')}
+  try{const r=await askRun(prompt,o);window.DT.trk('ai_ok');return r}finally{askLive.n=Math.max(0,askLive.n-1);if(!askLive.n)askStage('')}
 }
 async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
   if(!S.key)throw{code:'no_key'};
@@ -278,7 +278,7 @@ const textRules=(lvl,{plan=true}={})=>LANG.P.textRules({plan,lvl});
 const targetRule=w=>w&&w.length?LANG.P.targetWords({w}):'';
 const redoNote=prev=>prev?LANG.P.redoNote({prev}):'';
 function failMsg(e){
-  const c=e&&e.code;
+  const c=e&&e.code;if(c!=='no_key')window.DT.track?.fail(e);
   if(c==='no_key'){if(window.DT&&window.DT.needKey)setTimeout(()=>window.DT.needKey(),0);return'هذه الميزة تحتاج مفتاح Gemini المجاني.'}
   if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
   if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
@@ -473,7 +473,7 @@ const CORR_SCHEMA=LANG.CORR_SCHEMA;
 const BETTER_RULE=LANG.BETTER_RULE;
 
 /* ---------- backup ---------- */
-const BACKUP_SKIP=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_)/;
+const BACKUP_SKIP=/^dt_(key|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|mistakes_v1|words_v1|days_v1|scores_v1|xp_v1|profile_v1|prefs_v1|backup_|trk_)/;
 function exportAll(){
   /* «extra»: every other saved state (path, units, lessons from content, stories, dictionary cards …), so a new device gets the whole progress back.
      Secrets and device-only values stay out: the Gemini key, the GitHub token, the library login, chosen models, the last screen. */
@@ -501,6 +501,7 @@ function importAll(obj){
 }
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
+  trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};

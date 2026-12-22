@@ -104,7 +104,7 @@ async function history(a){
    At the end every question shows again, for a look back. */
 function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area qflow'});const sel=qs.map(()=>null);let cur=0;
-  const pos=h('p',{class:'why qpos','aria-live':'polite'});
+  const pos=h('p',{class:'why qpos','aria-live':'polite'}),trk=D.track?.set(opts.set,qs.length);
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer===LANG.tf[0]||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
@@ -116,13 +116,13 @@ function questions(qs,onDone,opts={}){
     else{q._st='void';q._box.classList.add('void')}
     if(wrap.dataset.done){res=tally();onDone(res.sc,res.ok,{n:res.n,prev})}
   },{sharedId:opts.sharedId});
-  const showQ=()=>{qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
+  const showQ=()=>{trk?.shown();qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
   const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';pos.remove();
     qs.forEach((q,i)=>{q._box.hidden=false;if(q._st)return;q._st='wrong';const ans=ansOf(q);[...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right')});
       if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
-    res=tally();onDone(res.sc,res.ok,{n:res.n})};
+    res=tally();trk?.done(res.sc);onDone(res.sc,res.ok,{n:res.n})};
   const next=()=>{if(wrap.dataset.done)return;if(cur<qs.length-1){cur++;showQ();const f=qs[cur]._ob.querySelector('.opt');f&&f.focus({preventScroll:true})}else end()};
-  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';
+  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';trk?.answer(i,q.type==='tf'?'tf':'mc',right);
     const kids=[...q._ob.children];kids.forEach((c,k)=>{c.classList.toggle('sel',k===j);if(k===j)c.classList.add(right?'right':'wrong')});
     const ex=q.explain_ar?h('p',{class:'ex',text:q.explain_ar}):null;
     if(right){kids.forEach(c=>c.disabled=true);if(ex)q._box.append(ex);D.autoNext(q._box,next,{delay:ex?2200:900,label:i+1<qs.length?'التالي':'النتيجة'});return}

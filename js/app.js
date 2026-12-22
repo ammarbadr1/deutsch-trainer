@@ -41,6 +41,7 @@ function show(v,sub,opt={}){
   }
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
   curView=v;document.body.dataset.view=v;
+  D.track?.screen(v,sub,opt.user?'tab':opt.restore?'back':'link');
   if(v==='book')bookSub=sub||bookSub||'mistakes';
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',(b.dataset.v===v&&(!b.dataset.sub||b.dataset.sub===bookSub))||(b.dataset.also||'').split(' ').includes(v));
   revealTab();
@@ -234,15 +235,16 @@ const onb={step:0,pos:0,seq:[0],mode:'new',data:null};
    are asked later on «اليوم» («خصّصي خطتكِ», mode 'plan'); «تعديل الاسم والأهداف» in the settings shows them all. */
 function openOnboarding(mode){
   mode=typeof mode==='string'?mode:(S.profile?'edit':'new');
-  onb.mode=mode;onb.seq=mode==='plan'?[1,2,5]:mode==='edit'?[0,1,2,3,5]:[...(!store.get('dt_lang_chosen',false)?[-1]:[]),0,3];
+  onb.mode=mode;onb.seen='';onb.seq=mode==='plan'?[1,2,5]:mode==='edit'?[0,1,2,3,5]:[...(!store.get('dt_lang_chosen',false)?[-1]:[]),0,3];
   onb.pos=0;onb.step=onb.seq[0];onb.data={name:'',nameLat:'',goals:[],other:'',prof:'',level:'A2',goalMin:10,...(S.profile||{})};
   const x=onb.data;if(x.name&&!D.isArabicName(x.name)){if(!x.nameLat)x.nameLat=x.name;x.name=''} // an old Latin-only name goes to its own field
   $('#onb').hidden=false;renderOnb()}
 const onbName=x=>(D.lang()==='ar'?x.name||x.nameLat:x.nameLat||x.name)||'';
 const NAME_MSG={ar:'اكتبي اسمكِ بالحروف العربية',get lat(){return'اكتبي اسمكِ بالأحرف اللاتينية، مثل '+(D.isMale&&D.isMale()?'Samer':'Salma')}};
 D.openOnboarding=openOnboarding;
+D.onbTrk=()=>{if($('#onb').hidden)return;onb.seen=onb.mode+onb.step;D.trk('onb_step',{step:onb.step,mode:onb.mode})};
 function renderOnb(){
-  onb.step=onb.seq[onb.pos];
+  onb.step=onb.seq[onb.pos];if(onb.seen!==onb.mode+onb.step)D.onbTrk(); // drawn again after every choice
   const x=onb.data,body=$('#onb-body');body.replaceChildren();
   $('#onb-dots').hidden=$('#onb .onb-nav').hidden=onb.step===-1;
   if(onb.step===-1){
@@ -310,7 +312,7 @@ function renderOnb(){
 }
 $('#onb-back').addEventListener('click',()=>{onb.pos=Math.max(0,onb.pos-1);renderOnb()});
 /* a problem in the step is shown in the step, next to the button, and goes away once she fixes it */
-const onbErr=t=>{let e=$('#onb-err');if(!e){e=h('p',{id:'onb-err',class:'onb-err',role:'alert'});$('#onb .onb-nav').before(e)}e.textContent=t;e.hidden=!t;D.applyGender&&D.applyGender()};
+const onbErr=t=>{let e=$('#onb-err');if(!e){e=h('p',{id:'onb-err',class:'onb-err',role:'alert'});$('#onb .onb-nav').before(e)}e.textContent=t;e.hidden=!t;if(t)D.trk('onb_error',{step:onb.step,why:onb.data.gender||!D.needsGender()?'name':'gender'});D.applyGender&&D.applyGender()};
 $('#onb').addEventListener('click',e=>{if(e.target.closest('.gopt'))onbErr('')});
 $('#onb').addEventListener('input',()=>onbErr(''));
 $('#onb-next').addEventListener('click',async()=>{
@@ -324,6 +326,7 @@ $('#onb-next').addEventListener('click',async()=>{
   }
   onbErr('');
   if(onb.pos<onb.seq.length-1){onb.pos++;renderOnb();return}
+  D.trk('onb_done',{mode:onb.mode,test:!!x.place});
   if(onb.mode==='plan'){D.saveProfile({...S.profile,goals:x.goals,other:x.other,prof:x.prof,needs:x.needs||[],goalMin:+x.goalMin||10,planSet:true});$('#onb').hidden=true;applyProfile();renderToday();toast('حُفظت خطتكِ ✓');return}
   const place=!!x.place;delete x.place;
   if(!x.name)x.name=x.nameLat; // no Arabic name: the Latin one everywhere
@@ -1069,9 +1072,10 @@ async function refreshModels(quiet){
   }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err));return{ok:false,err}}
 }
 /* one way to save a key, used by the key sheet (js/ux.js): a key Google refuses is not kept; a network problem keeps it */
-D.setKey=async k=>{const prev=S.key;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);const r=await refreshModels(true);
+D.setKey=async k=>{const prev=S.key;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);const r=await refreshModels(true);keyTrk(r);
   if(!r.ok&&r.err&&r.err.code==='bad_key'){S.key=prev;store.set('dt_key',prev||'');if(prev)refreshModels(true);else status('',true);return r}
   D.emit();return r};
+const keyTrk=r=>{if(r){if(!r.ok&&r.err&&r.err.code==='bad_key')D.trk('key_error',{why:'refused'});else D.trk('key_saved',{ok:r.ok})}};
 /* Gemini key: «احصلي على المفتاح» opens AI Studio; back in the app, «الصقي المفتاح» pulses and reads the clipboard.
    A pasted key is checked and saved at once, so there is no field to find and no «حفظ» to press. */
 /* a first, offline look at the format only; whether the key works is checked by asking Google for the models list.
@@ -1083,7 +1087,7 @@ const keyBack=()=>{if(!keyAway||document.visibilityState!=='visible')return;keyA
   const b=[...document.querySelectorAll('.keypaste')].find(x=>x.offsetParent);if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');b.focus()}};
 document.addEventListener('visibilitychange',keyBack);window.addEventListener('focus',keyBack);
 function keyTools(input,save,say){
-  const take=v=>{v=(v||'').trim().replace(/\s+/g,'');if(!v)return;input.value=v;if(KEY_RE.test(v))save(v);else say(KEY_BAD,false)};
+  const take=v=>{v=(v||'').trim().replace(/\s+/g,'');if(!v)return;input.value=v;if(KEY_RE.test(v))save(v);else{D.trk('key_error',{why:'format'});say(KEY_BAD,false)}};
   const paste=h('button',{class:'btn keypaste',type:'button',text:'الصقي المفتاح'});
   paste.addEventListener('click',async()=>{paste.classList.remove('nudge');let v='';try{v=await navigator.clipboard.readText()}catch{}
     if(v)take(v);else{input.focus();say('لم أستطع قراءة الحافظة: اضغطي مطوّلاً على الحقل واختاري «لصق».',false)}});
@@ -1092,10 +1096,10 @@ function keyTools(input,save,say){
   return h('div',{class:'keyacts'},get,paste);
 }
 const keyMsg=(t,ok)=>{const m=$('#keyMsg');m.textContent=t;m.className='hint keymsg '+(ok?'ok':'no')};
-const saveKey=k=>{S.key=k;store.set('dt_key',k);keyMsg('',true);status('يتحقّق …',true);refreshModels(false)};
+const saveKey=k=>{S.key=k;store.set('dt_key',k);keyMsg('',true);status('يتحقّق …',true);refreshModels(false).then(keyTrk)};
 $('#keyActs').replaceWith(keyTools($('#key'),saveKey,keyMsg));
 D.keyTools=keyTools;D.KEY_RE=KEY_RE;D.KEY_BAD=KEY_BAD;
-$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){keyMsg(KEY_BAD,false);return}saveKey(k)});
+$('#keyForm').addEventListener('submit',e=>{e.preventDefault();const k=$('#key').value.trim().replace(/\s+/g,'');if(!k)return;if(!KEY_RE.test(k)){D.trk('key_error',{why:'format'});keyMsg(KEY_BAD,false);return}saveKey(k)});
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
 $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goalMin:+$('#goal').value})});
@@ -1135,7 +1139,7 @@ function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goalMin||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
-  langCard();trFixCard();
+  langCard();trFixCard();D.track?.settings();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'';$('#genderSet').hidden=$('#genderSet').previousElementSibling.hidden=!D.needsGender();$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if(D.P().gender===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
@@ -1160,4 +1164,5 @@ show(VIEWS.includes(start)?start:'today');
 /* a link straight to a screen whose script loads after this one (#path, #progress …): render it again once every script is in */
 if(VIEWS.includes(start)&&start!=='today')document.addEventListener('DOMContentLoaded',()=>{if(curView===start)show(start)},{once:true});
 if(!S.profile)openOnboarding();
+D.track?.testerAsk();
 })();
