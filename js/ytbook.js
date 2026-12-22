@@ -378,29 +378,33 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     h('button',{class:'rb',type:'button','aria-label':'تقديم 10 ثوانٍ',title:'تقديم 10 ثوانٍ',onclick:()=>skip(10)},ic('fwd')),spd);
 
   /* YouTube's error codes: 101/150 = the owner forbids playing outside YouTube, 100 = removed or private; the number of
-     any other is shown, so a report tells what happened */
+     the error is always shown, so a report tells what happened. Any other error gets one more try with a new player */
   const clockUI=()=>{const timed=S.length&&S[0].t!=null;ctl.hidden=!timed;spd.hidden=true;const p=holder.querySelector('.ytb-how2');if(p)p.hidden=!timed;if(timed)hint.hidden=true};
   function blocked(code){
     try{player&&player.destroy&&player.destroy()}catch{}
     const st=n=>{D.mediaBusy=n===1;ppUI(n)};
     player=stopwatch(st,()=>S.length&&S[S.length-1].t!=null?endOf(S.length-1)+5:0);st(2);
     holder.classList.add('off');
-    holder.replaceChildren(h('p',{class:'why'},h('span',{text:code===101||code===150?'صاحب الفيديو لا يسمح بعرضه خارج YouTube.':code===100?'هذا الفيديو محذوف أو خاص.':'تعذّر تشغيل الفيديو هنا.'}),code===101||code===150||code===100?null:h('bdi',{dir:'ltr',text:` (${code})`})),
+    holder.replaceChildren(h('p',{class:'why'},h('span',{text:code===101||code===150?'صاحب الفيديو لا يسمح بعرضه خارج YouTube.':code===100?'هذا الفيديو محذوف أو خاص.':'تعذّر تشغيل الفيديو هنا.'}),h('bdi',{dir:'ltr',text:` (${code})`})),
       h('p',{class:'why ytb-how2',hidden:true,text:'شغّليه في YouTube أو في أي مكان آخر، وحين تسمعين سطراً اضغطي النقطة بجانبه: يمشي النص معه من هناك.'}),
       h('div',{class:'acts'},song&&other?h('button',{class:'btn',type:'button',text:'ابحثي عن نسخة أخرى',onclick:()=>other((meta.title!=='YouTube'&&meta.title)||songName||'')}):null,
         h('a',{class:'mini',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'})));
     clockUI();
     fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(url)).then(r=>r.ok?r.json():null).then(j=>{if(j&&txt.isConnected)useTitle(j.title)}).catch(()=>{});
   }
-  loadAPI().then(YT=>{
+  let tries=0;
+  const start=YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
     /* resume where she stopped, 10 s earlier to find the thread again (Ammar, 2026-12-21) */
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
-    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
+    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,origin:location.origin,rel:0,modestbranding:1,...(from?{start:from}:{})},
       events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true,lrc:raw.lrc})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
-        onError:e=>blocked(e&&e.data)}});
-  });
+        onError:e=>{const code=e&&e.data;console.warn('YouTube error',code,vid);
+          if(![100,101,150].includes(code)&&!tries++){try{player.destroy()}catch{}player=null;holder.replaceChildren(h('div',{id:pid}));setTimeout(()=>start(YT),800);return}
+          blocked(code)}}});
+  };
+  loadAPI().then(start);
 };
 })();
