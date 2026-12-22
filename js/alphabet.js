@@ -9,7 +9,7 @@ const D=window.DT,{h,de,store,toast,S}=D;
 const K='dt_abc_v1';
 const arUI=()=>D.lang()==='ar';
 /* how a word sounds, in Latin letters, for a language with another script (LANG.latin) */
-const lat=t=>LANG.latin?h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
+const lat=t=>LANG.latin?h('small',{class:'lat',dir:LANG.latinDir||'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
 /* letter, German name (Duden), what the voice says, Arabic sound, example, Arabic, English, note for Arabic speakers */
 const clipOf=(id,de,say,ipa)=>({id,lines:[{speaker:'Alphabet',gender:'f',de}],say,ipa});
 const ABC=LANG.ABC_ROWS.map(([l,name,say,ar,ex,exAr,exEn,note])=>({l,name,say,ar,ex,exAr,exEn,note}));

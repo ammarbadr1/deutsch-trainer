@@ -778,6 +778,7 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .saycell{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lat{display:block;direction:ltr;text-align:start;font-size:14px;line-height:1.5;opacity:.75}
 .abc-l .lat,.abc-c .lat{display:inline-block}
+.lat[dir=rtl]{direction:rtl}
 .lat-text>div{margin:0 0 10px}
 .lat-text p{margin:0}
 /* the signs above and below the letters, on the alphabet page */

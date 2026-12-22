@@ -19,7 +19,7 @@ const unmark=s=>String(s||'').replace(/\[\[|\]\]/g,'');
 const isStart=L=>Object.values(D.COURSE_START||{}).some(a=>a.some(x=>x.id===L.id));
 const tablePhrases=L=>{const g=L.grammar_box||{};return isStart(L)?(g.rows||[]).map(r=>unmark(r[g.firstAr?1:0])):[]};
 /* the sound of a text of the language taught, in small Latin letters below it */
-const lat=t=>h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)});
+const lat=t=>h('small',{class:'lat',dir:LANG.latinDir||'ltr','data-noi18n':'',text:LANG.latin(t)});
 
 /* the recordings of a lesson (made in «استوديو الأصوات»): the text in stretches of at most two speakers, because one Gemini
    recording holds two voices, and one clip for each expression and example. Without them the device voice reads */

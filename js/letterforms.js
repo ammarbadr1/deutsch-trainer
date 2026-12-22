@@ -17,7 +17,7 @@ const letters=w=>{const out=[];for(const c of w)if(BASE.test(c))out.push({l:c,t:
 const shapeOf=(ls,i)=>{const p=i>0&&ls[i].l!=='ء'&&!NOJOIN.has(ls[i-1].l),n=i<ls.length-1&&ls[i+1].l!=='ء'&&!NOJOIN.has(ls[i].l);return p?n?'mid':'end':n?'start':'alone'};
 const shapes=l=>NOJOIN.has(l)?{alone:l,start:l,mid:'ـ'+l,end:'ـ'+l}:{alone:l,start:l+'ـ',mid:'ـ'+l+'ـ',end:'ـ'+l};
 const POS=['alone','start','mid','end'];
-const lat=t=>LANG.latin?h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
+const lat=t=>LANG.latin?h('small',{class:'lat',dir:LANG.latinDir||'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
 /* the word with letter i in colour; the letters stay joined */
 const mark=(w,i)=>{const ls=letters(w),j=k=>ls.slice(...k).map(x=>x.t).join('');return h('span',{class:'de lf-word',lang:'de',dir:'ltr'},j([0,i]),h('b',{class:'abc-hl',text:ls[i].t}),j([i+1]))};
 const plain=w=>letters(w).map(x=>x.l).join('');
