@@ -8,6 +8,12 @@ Full document (Arabic, with the audit): https://claude.ai/artifact/FHgPk5DN8huKR
 **Not now.** Likes, comments, messages, push, Apple sign-in, public leaderboard.
 **Must never happen.** Learning blocked by a missing account; progress lost silently; private numbers readable through the API; anything published without a tap.
 
+## Principles (Ammar, 2026-12-22)
+1. **Guest mode.** Never ask for an account when the app opens. The learner learns first; an account is offered later, to keep and sync the progress. Offer: after the first finished unit or three days of practice, once, with «later» (asked again after 14 days at the earliest).
+2. **Progress migration.** Progress on the device moves into the account only after the learner agrees, without loss and without duplicates.
+3. **No social pressure.** Following, likes and competition are never a condition for learning. The app stays excellent for somebody who wants none of it.
+4. **Privacy by design.** The database refuses unauthorised access; hiding something on the screen is never enough.
+
 ## Approaches
 1. **Firebase rules only, REST, free plan (chosen).** No card, no new dependency. No trustworthy audit log, no push.
 2. Firebase with Cloud Functions. Trusted server code, but needs a card. The data layout below allows adding it later.
