@@ -532,6 +532,8 @@ body:has(#backpill:not([hidden])) #selchip{bottom:calc(76px + env(safe-area-inse
 .gt-row[hidden]{display:none}
 .gt-row>div{flex:1;min-width:0}
 .gt-row .gt-ar{display:block;color:var(--mut);font-size:14px}
+/* longer words in the Latin interface languages: on a phone the title gets the whole width, status and button stand below it */
+@media (max-width:520px){html:is([lang=en],[lang=de]) .gt-row{flex-wrap:wrap}html:is([lang=en],[lang=de]) .gt-row>div{flex:1 1 100%}}
 .gt-weak{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:6px}
 
 /* noun gender colours: der blue, die red, das green (article stays written) */

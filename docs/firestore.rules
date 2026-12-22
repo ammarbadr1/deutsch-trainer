@@ -2,7 +2,7 @@ rules_version = '2';
 // Deutsch-Trainer «مكتبة المجتمع»: anyone may read, signed-in (anonymous) users may only ADD new documents.
 // Nothing can be changed or deleted from the app; the owner moderates in the Firebase console
 // (set a field hidden: true to hide a document).
-// The English app (LANG.app.col 'en_' in its pack) the Arabic app ('ar_') and the Hebrew app ('he_') have the same collections with their prefix,
+// The English app (LANG.app.col 'en_' in its pack), the Arabic app ('ar_') and the Hebrew app ('he_') have the same collections with their prefix,
 // under the same rules.
 service cloud.firestore {
   match /databases/{database}/documents {
