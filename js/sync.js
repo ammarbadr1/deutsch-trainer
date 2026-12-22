@@ -139,7 +139,7 @@ const detach=async()=>{await forget();localStorage.removeItem('acct_devreg');sto
 async function exportAccount(){
   const u=A.user(),a=await A.get('accounts/'+u.uid),state={};
   for(const d of await A.list(`accounts/${u.uid}/state`))state[d.id]=await unpack(d.data.data);
-  return{exported:new Date().toISOString(),email:u.email,account:a&&a.data,profile:await A.profile(),devices:await devices(),progress:state};
+  return{exported:new Date().toISOString(),email:u.email,account:a&&a.data,profile:await A.profile(),shown:D.social?await D.social.exported():undefined,devices:await devices(),progress:state};
 }
 
 /* ---------- when ---------- */

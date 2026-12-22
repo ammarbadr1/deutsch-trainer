@@ -83,6 +83,10 @@ async function db(url,body){
 }
 const get=async path=>{const j=await db(`${STORE}${ROOT}/${path}`);return j&&j.name?out(j):null};
 const list=async path=>{const all=[];let p='';do{const j=await db(`${STORE}${ROOT}/${path}?pageSize=100${p?'&pageToken='+encodeURIComponent(p):''}`);all.push(...((j&&j.documents)||[]).map(out));p=j&&j.nextPageToken||''}while(p);return all};
+/* where: [[field,'EQUAL'|'IN',value]]; the rules answer only when every result may be read */
+const query=async(coll,where,{parent='',max=200}={})=>{const w=where.map(([f,op,v])=>({fieldFilter:{field:{fieldPath:f},op,value:enc(v)}}));
+  const j=await db(`${STORE}${ROOT}${parent&&'/'+parent}:runQuery`,{structuredQuery:{from:[{collectionId:coll}],where:w.length>1?{compositeFilter:{op:'AND',filters:w}}:w[0],limit:max}});
+  return(Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>out(x.document))};
 const commit=writes=>db(`${STORE}${ROOT}:commit`,{writes});
 
 /* ---------- the account ---------- */
@@ -119,24 +123,31 @@ async function remove(password){
   await confirm(password);const a='accounts/'+ses.uid;await ensure();
   await commit([set(a,{status:'deleting'},{only:true})]);
   for(const c of['state','devices'])for(const d of await list(`${a}/${c}`))await commit([del(`${a}/${c}/${d.id}`)]);
+  for(const w of await links())await commit([del(w)]);
+  for(const d of await list('profiles/'+ses.uid+'/sections'))await commit([del(`profiles/${ses.uid}/sections/${d.id}`)]);
   const p=await get('profiles/'+ses.uid);if(p)await commit([del('usernames/'+p.data.username),del('profiles/'+ses.uid)]);
-  await commit([del(a)]);
+  await commit([del(a+'/limits/social'),del(a)]);
   await auth('delete',{idToken:ses.id});keep(null);
 }
 
-/* ---------- the username (what others may see of a profile comes with the privacy settings) ---------- */
+/* follows and requests in both directions, and the people this account blocked: the paths of all documents */
+async function links(){const u=ses.uid,all=[];for(const[c,f]of[['follows','from'],['follows','to'],['requests','from'],['requests','to'],['blocks','from']])all.push(...(await query(c,[[f,'EQUAL',u]],{max:5000})).map(d=>c+'/'+d.id));return all}
+/* paused: the rules hide the profile from everybody; learning and syncing go on */
+async function setStatus(status){await commit([set('accounts/'+ses.uid,{status},{only:true})]);keep({...ses,status})}
+
+/* ---------- the username, the shown name, and who may find the profile (js/social.js has the rest) ---------- */
 const NAME_RE=/^[a-z][a-z0-9_]{2,19}$/;
 const profile=async()=>{const p=await get('profiles/'+ses.uid);return p&&p.data};
-async function setProfile(username,name){
+async function setProfile(username,name,more={}){ // more: {find,open}
   if(!NAME_RE.test(username))throw fail('name');if(!ses||!ses.verified)throw fail('unverified');
   const old=await profile(),u=ses.uid,W=[];
   if(!old||old.username!==username){if(await get('usernames/'+username))throw fail('taken');
     W.push(set('usernames/'+username,{uid:u,created:NOW},{when:{exists:false}}));if(old)W.push(del('usernames/'+old.username))}
-  W.push(set('profiles/'+u,{username,name:String(name||'').trim().slice(0,40),created:old?old.created:NOW}));
+  W.push(set('profiles/'+u,{username,name:String(name||'').trim().slice(0,40),find:false,open:false,...(old?{find:!!old.find,open:!!old.open}:{}),...more,created:old?old.created:NOW}));
   try{await commit(W)}catch(e){throw e.code==='conflict'?fail('taken'):e.code==='denied'?fail('name'):e}
 }
 
 D.acct={user:()=>ses&&{uid:ses.uid,email:ses.email,verified:ses.verified,expired:!!ses.dead,status:ses.status||'active'},on:f=>subs.push(f),
   signUp,signIn,signOut,sendVerify,resetPw,refreshUser,signOutAll,changePw,remove,profile,setProfile,NAME_RE,
-  get,list,commit,set,del,NOW,Bytes,fail};
+  setStatus,links,get,list,query,commit,set,del,NOW,Bytes,fail};
 })();

@@ -1079,4 +1079,22 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .acwarn p{margin-top:0}
 .acmenu{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .btn.acdanger{background:var(--red);border-color:var(--red);color:#fff}
-#acctsheet .fld input{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+#acctsheet .fld input,#social .fld input{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+/* profile and following (js/social.js) */
+.sowho{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.soname{font-weight:700;overflow-wrap:anywhere}
+.sohandle{font-size:14px;opacity:.75}
+.sobio{margin:8px 0;overflow-wrap:anywhere}
+.sodl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0}
+.sodl dd{margin:0;font-weight:600}
+.sorow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.sorow p{margin:0}
+.sorow select{min-height:44px;max-width:50%}
+.soopen{background:none;border:0;padding:6px 0;min-height:44px;text-align:start;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.aclist .acts{margin:0}
+.solist{border-top:1px solid var(--line);margin-top:10px}
+.solist summary{padding:12px 0;cursor:pointer;font-weight:600}
+#acctsheet textarea,#acctsheet select{width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:16px}
+#acctsheet .sorow select{width:auto}
+#acctsheet h4{margin:16px 0 4px}
+[data-g="friends"][data-count]::after{content:attr(data-count);display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 4px;border-radius:9px;background:var(--red,#c8102e);color:#fff;font-size:12px;line-height:18px;text-align:center}

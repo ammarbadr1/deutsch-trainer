@@ -11,6 +11,7 @@ Status: built, hidden behind `?dev` (`shown()` in `js/accountui.js`). Design and
 | `js/account.js` | Sign-in and database over REST (`D.acct`). |
 | `js/sync.js` | Moves progress between the device and the account (`D.sync`). |
 | `js/accountui.js` | The card in the settings, the sheet, the offer on «اليوم». |
+| `js/social.js` | Profile, following, blocking, reports (`D.social`), shown in «تقدّمي ← أصدقائي». |
 | `docs/firestore.rules` | Who may read and write what. The only real protection: whatever the screens hide, the rules must refuse. |
 
 ## Data
@@ -21,10 +22,26 @@ Status: built, hidden behind `?dev` (`shown()` in `js/accountui.js`). Design and
 | `accounts/{uid}/state/{app}_{part}` | `data` (gzip of `{v,keys}`), `commits` (last 20 upload ids), `updated` | owner |
 | `accounts/{uid}/devices/{id}` | `name`, `last` | owner |
 | `usernames/{name}` | `uid`, `created` | signed in with a confirmed address, by exact name |
-| `profiles/{uid}` | `username`, `name`, `created` | owner (others: stage 2) |
+| `accounts/{uid}/limits/social` | `start`, `n`, `last`, `at`: follows, requests and reports sent in 24 hours (40 at most) | owner |
+| `profiles/{uid}` | `username`, `name`, `created`, `find`, `open` | owner; followers; those the owner follows or asked; every member if `find` |
+| `profiles/{uid}/sections/{part}` | `vis` (`followers`, `everyone`) and one field per app; `bio`: `text` | by `vis` |
+| `follows/{from}_{to}`, `requests/{from}_{to}` | `from`, `to`, `created` | the two people |
+| `blocks/{from}_{to}` | the same | the one who blocked |
+| `user_reports/{id}` | `from`, `about`, `username`, `reason`, `text`, `created` | nobody through the app; the owner of the project in the console |
 
 `{app}` is `LANG.app.store`. One account serves all apps; every app asks before its progress moves in.
 Never uploaded: Gemini key, GitHub token, transcript key, the community library's sign-in, and texts or audio kept in IndexedDB.
+
+## Profile and following
+
+- Everything starts hidden: `find` and `open` are false, and no part exists. **«Only me» = no document**, so private numbers never leave the account's own progress.
+- The numbers come from the learning engine. `publish()` copies them after a sync, and only into parts that exist, so a part hidden on another device does not come back.
+- «Member» = signed in, address confirmed, not paused or stopped. Guests see nothing; otherwise a blocked person would only have to sign out.
+- Hidden, paused, stopped, blocked and missing profiles are refused in the same way, and the app shows one text for all. Someone who knows the exact username can still learn through the API that the name is taken.
+- A follow without `open` can only be created by the followed person, out of an existing request. Blocking removes follows and requests in both directions in one commit.
+- Every follow, request and report raises the counter in the same commit; the rules refuse one without the other.
+- **A new app** needs its `LANG.app.store` in `apps()` and the checks beside it in the rules, and its name in `APPS` in `js/social.js`.
+- Stopping a person: Firebase console, `accounts/{uid}`, `status` = `suspended`; back: `active`. They keep learning and syncing.
 
 ## Behaviour that is easy to break
 
@@ -53,4 +70,6 @@ Never uploaded: Gemini key, GitHub token, transcript key, the community library'
 
 - No server code: no tamper-proof security log, no server-side session list. Brute force is limited by Firebase itself.
 - Registering with a taken address is answered differently from a new one; Firebase offers no way around it without an email-first flow.
-- Shared daily quota: 50,000 reads and 20,000 writes. A sync reads 6 documents and writes only what changed.
+- The numbers in a profile are calculated in the browser, so their owner can falsify them. Fine for encouragement, not for prizes.
+- After an account is deleted, a block or a report somebody else made still holds its id.
+- Shared daily quota: 50,000 reads and 20,000 writes. Opening a profile costs about 25 reads, because the rules look things up too. A sync reads 6 documents and writes only what changed.

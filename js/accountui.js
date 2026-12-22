@@ -9,7 +9,7 @@ const OFFER='dt_sync_offer';
 const shown=()=>document.body.classList.contains('dev')||!!A.user();
 const MSG={login:'البريد أو كلمة السر غير صحيحة.',weak:'كلمة السر ضعيفة. استخدمي 10 أحرف على الأقل.',email:'عنوان البريد غير صالح.',exists:'تعذّر إنشاء حساب بهذا البريد. إن كان لديكِ حساب، فسجّلي الدخول أو استعيدي كلمة السر.',
   many:'محاولات كثيرة. انتظري بضع دقائق ثم حاولي مرة أخرى.',network:'لا يوجد اتصال بالإنترنت. تقدّمكِ محفوظ على هذا الجهاز.',expired:'انتهت جلستكِ. سجّلي الدخول مرة أخرى.',unverified:'أكّدي بريدكِ أولاً.',taken:'هذا الاسم محجوز. جرّبي اسماً آخر.',
-  name:'الاسم من 3 إلى 20 حرفاً: أحرف إنجليزية صغيرة وأرقام و _ ويبدأ بحرف.',full:'ذاكرة المتصفح ممتلئة، فلم نغيّر شيئاً على هذا الجهاز.',big:'تقدّمكِ أكبر من الحد المسموح للمزامنة. لم يُحذف شيء من جهازكِ.',newer:'حسابكِ محفوظ بنسخة أحدث من التطبيق. أعيدي تحميل الصفحة.',conflict:'جهاز آخر يحفظ الآن. حاولي بعد لحظات.'};
+  name:'الاسم من 3 إلى 20 حرفاً: أحرف إنجليزية صغيرة وأرقام و _ ويبدأ بحرف.',full:'ذاكرة المتصفح ممتلئة، فلم نغيّر شيئاً على هذا الجهاز.',big:'تقدّمكِ أكبر من الحد المسموح للمزامنة. لم يُحذف شيء من جهازكِ.',newer:'حسابكِ محفوظ بنسخة أحدث من التطبيق. أعيدي تحميل الصفحة.',daily:'وصلتِ إلى الحد اليومي للطلبات. حاولي غداً.',denied:'لم يعد هذا ممكناً. أعيدي فتح الصفحة.',conflict:'جهاز آخر يحفظ الآن. حاولي بعد لحظات.'};
 const msg=e=>MSG[e&&e.code||e]||'حدث خطأ. حاولي مرة أخرى.';
 const when=t=>t?new Date(t).toLocaleString(D.locale?D.locale():'ar',{dateStyle:'medium',timeStyle:'short'}):'';
 
@@ -40,7 +40,7 @@ function register(){
   const m=mail(mailNow),p=pass('كلمة السر (10 أحرف على الأقل)','new-password',{minlength:'10'}),ok=h('input',{type:'checkbox',required:true});
   view('إنشاء حساب',why('الحساب اختياري ومجاني. فائدته أن تقدّمكِ لا يضيع، وأنكِ تجدينه على كل أجهزتكِ. كل الدروس تعمل بلا حساب.'),
     form([m,p,h('label',{class:'acts acok'},ok,h('span',{text:'عمري 16 سنة أو أكثر، وأوافق على حفظ بريدي وبيانات التعلّم في حسابي.'})),
-      h('details',{},h('summary',{text:'ماذا نحفظ، وأين؟'}),h('ul',{},...['بريدكِ وكلمة سر مشفّرة، عند خدمة Firebase من Google.','تقدّمكِ: الاسم والأهداف، الكلمات، الأخطاء، الدرجات، وأيام التدريب.','لا نحفظ مفتاح Gemini، ولا يرى أحد غيركِ أي شيء من حسابكِ.','تستطيعين تنزيل بياناتكِ أو حذف الحساب نهائياً في أي وقت.'].map(t=>h('li',{text:t}))))],
+      h('details',{},h('summary',{text:'ماذا نحفظ، وأين؟'}),h('ul',{},...['بريدكِ وكلمة سر مشفّرة، عند خدمة Firebase من Google.','تقدّمكِ: الاسم والأهداف، الكلمات، الأخطاء، الدرجات، وأيام التدريب.','لا نحفظ مفتاح Gemini، ولا يرى أحد غيركِ من حسابكِ إلا ما تختارين إظهاره.','تستطيعين تنزيل بياناتكِ أو حذف الحساب نهائياً في أي وقت.'].map(t=>h('li',{text:t}))))],
       'أنشئي الحساب',async()=>{mailNow=m.input.value.trim();if(p.input.value.length<10)throw{code:'weak'};await A.signUp(mailNow,p.input.value);after()}),
     acts(btn('لديّ حساب',signin,'btn ghost')));
 }
@@ -84,7 +84,7 @@ function done(){store.set(OFFER,{done:true});const u=A.user();
 const again=label=>pass(label||'كلمة السر الحالية','current-password',{'data-first':true});
 function username(p){
   const u=field('اسم المستخدم',{type:'text',autocomplete:'username',minlength:'3',maxlength:'20',value:p?p.username:'','data-first':true}),n=field('الاسم الظاهر (اختياري)',{type:'text',dir:'auto',autocapitalize:'words',maxlength:'40',required:false,value:p?p.name:''});
-  view('اسم المستخدم',why('اسم فريد يميّزكِ. لا يراه أحد الآن، ولن يظهر لغيركِ إلا إذا سمحتِ بذلك.'),form([u,n],'حفظ',async()=>{await A.setProfile(u.input.value.trim().toLowerCase(),n.input.value);prof=undefined;close();toast('تمّ الحفظ');card()}));
+  view('اسم المستخدم',why('اسم فريد يميّزكِ. لا يراه أحد الآن، ولن يظهر لغيركِ إلا إذا سمحتِ بذلك.'),form([u,n],'حفظ',async()=>{await A.setProfile(u.input.value.trim().toLowerCase(),n.input.value);prof=undefined;close();toast('تمّ الحفظ');card();D.social&&D.social.refresh()}));
 }
 function password(){
   const o=again(),p=pass('كلمة السر الجديدة (10 أحرف على الأقل)','new-password',{minlength:'10'});
@@ -131,7 +131,7 @@ function card(){
     c.replaceChildren(T,h('p',{class:'why acmail'},h('bdi',{dir:'ltr',text:u.email})),
       u.verified?null:h('div',{class:'acwarn'},why('بريدكِ غير مؤكّد. اضغطي الرابط في الرسالة التي أرسلناها.'),acts(h('button',{class:'mini',type:'button',text:'أكّدتُه',onclick:async()=>{try{toast(await A.refreshUser()?'تمّ تأكيد بريدكِ ✓':'لم يصلنا التأكيد بعد')}catch(e){toast(msg(e))}}}),h('button',{class:'mini',type:'button',text:'أرسليها مرة أخرى',onclick:async()=>{try{await A.sendVerify();toast('أرسلنا الرسالة')}catch(e){toast(msg(e))}}}))),
       syncLine(s,u),
-      u.verified?h('div',{class:'acrow'},h('span',{text:prof?'اسم المستخدم: ':'لم تختاري اسم مستخدم بعد.'}),prof?h('bdi',{dir:'ltr',text:'@'+prof.username}):null,h('button',{class:'mini',type:'button',text:prof?'تغيير':'اختاري اسماً',onclick:()=>username(prof)})):null,
+      u.verified?h('div',{class:'acrow'},h('span',{text:prof?'اسم المستخدم: ':'لم تختاري اسم مستخدم بعد.'}),prof?h('bdi',{dir:'ltr',text:'@'+prof.username}):null,h('button',{class:'mini',type:'button',text:prof?'تغيير':'اختاري اسماً',onclick:()=>username(prof)}),h('button',{class:'mini',type:'button',text:'ملفي والمتابعة',onclick:()=>{D.show('progress');D.progressShow('friends')}})):null,
       h('div',{class:'acts acmenu'},...[['أجهزتي',devices],['كلمة السر',password],['تنزيل بياناتي',download],['نسخ هذا الجهاز',copies],['تسجيل الخروج',signout],['حذف الحساب',remove]].map(([t,f])=>h('button',{class:'mini'+(f===remove?' del':''),type:'button',text:t,onclick:()=>f()}))));
     if(u.verified)loadProf(u);
   }
@@ -153,5 +153,5 @@ D.todayCard=()=>{const old=$('#acctOffer');if(old)old.remove();
     acts(btn('إنشاء حساب',register),btn('لاحقاً',()=>{store.set(OFFER,{until:Date.now()+14*DAY});c.remove();D.todayCard()},'btn ghost')));
   D.todaySlot(c);D.applyGender&&D.applyGender();return true};
 if($('#v-today')&&!$('#v-today').hidden&&S.profile)D.todayCard();
-D.acctUI={card,register,signin,after};
+D.acctUI={card,register,signin,after,shown,username,view,close,form,field,btn,acts,why,hint,msg};
 })();

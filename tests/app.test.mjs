@@ -68,7 +68,7 @@ test('two devices: minutes add up, a deleted word stays deleted, nothing is coun
   assert.equal(await store(p,'dt_xp_v1'),6);assert.equal(await store(q,'dt_xp_v1'),6);
 });
 test('the upload arrived but its answer was lost: the next sync adds nothing twice',async()=>{
-  const [p,q]=await pair({dt_xp_v1:100});await p.evaluate(()=>DT.gainXP(10));
+  const [p,q]=await pair({dt_xp_v1:100});await p.waitForFunction(()=>performance.now()>4000&&!DT.sync.state().busy);await p.evaluate(()=>DT.gainXP(10)); // after the sync that runs by itself soon after opening: it would repeat the lost upload at once
   await p.route('**/documents:commit*',async r=>{await r.fetch();await r.abort()});assert.equal(await p.evaluate(()=>DT.sync.now()),false);assert.equal(await p.evaluate(()=>DT.sync.state().error),'network');
   await p.unroute('**/documents:commit*');await q.evaluate(()=>DT.gainXP(1));await sync(q);await sync(p);await sync(q);
   assert.equal(await store(p,'dt_xp_v1'),111);assert.equal(await store(q,'dt_xp_v1'),111);
@@ -151,4 +151,63 @@ test('every screen opens without an error, as a guest and signed in; nothing is 
 });
 test('the label of the progress tab stays «تقدّمي» in the masculine form',async()=>{
   const p=await device();assert.match(await p.locator('.bnav').textContent(),/تقدّمي/);assert.equal(await p.evaluate(()=>DT.masc('يمكنكِ أن تقدّمي نفسكِ')),'يمكنك أن تقدّم نفسك');
+});
+
+/* ---------- profiles and following ---------- */
+const member=async(name,{seed={dt_profile_v1:profile},find=true,more={}}={})=>{const p=await device({seed}),m=await reg(p);await verify(p,m);await join(p);await p.evaluate(([n,o])=>DT.acct.setProfile(n,n.toUpperCase(),o),[name,{find,...more}]);p.id=await uid(p);p.mail=m;return p};
+const raw=async(path)=>{const r=await fetch(`http://127.0.0.1:8080/v1/projects/${PROJ}/databases/(default)/documents/${path}`,{headers:{Authorization:'Bearer owner'}});return r.status===404?null:r.json()};
+const tag=()=>'u'+Date.now().toString(36)+(n++);
+const friends=async p=>{await p.evaluate(()=>{DT.show('progress');DT.progressShow('friends')});await p.waitForFunction(()=>document.querySelector('#social .card')&&!document.querySelector('#social .typing'))};
+const heading=(p,re)=>p.waitForFunction(r=>new RegExp(r).test((document.querySelector('#ac-h')||{}).textContent),re);
+const sheet=p=>p.locator('#acctsheet').innerText();
+const search=async(p,name)=>{await p.fill('#social input[type=text]',name);await p.click('#social button[type=submit]');await p.waitForFunction(()=>document.querySelector('#acctsheet')?.hidden===false&&!document.querySelector('#acctsheet .typing'))};
+
+test('following through the screens: search, request, accept, and only the shown parts are visible',async()=>{
+  const an=tag(),bn=tag(),a=await member(an,{seed:{dt_profile_v1:profile,dt_words_v1:[word('haus'),word('baum')],dt_days_v1:{[day(1)]:{mins:125,sent:3}}}}),b=await member(bn,{find:false});
+  await friends(a);await a.locator('#social .btn').first().click();await heading(a,'والخصوصية');await a.locator('[data-part=words]').waitFor();
+  assert.deepEqual(await a.locator('#acctsheet select').evaluateAll(l=>l.map(s=>s.value)),Array(6).fill('me'));
+  await a.selectOption('[data-part=words]','everyone');await a.selectOption('[data-part=time]','followers');await a.waitForFunction(()=>/حُفظ/.test(document.querySelector('#acctsheet [role=status]').textContent));await a.evaluate(()=>DT.social.sections());
+  assert.deepEqual(Object.keys((await raw(`profiles/${a.id}/sections`)).documents.reduce((o,d)=>({...o,[d.name.split('/').pop()]:1}),{})).sort(),['time','words']);
+  await friends(b);await search(b,'@'+an.toUpperCase());let t=await sheet(b);assert.match(t,/2 كلم|كلمتان|كلمتين/);assert.doesNotMatch(t,/وقت التعلّم/);
+  await b.locator('#acctsheet .acts .btn').click();await b.waitForFunction(()=>/ينتظر الموافقة/.test(document.querySelector('#acctsheet').textContent));assert.ok(await raw(`requests/${b.id}_${a.id}`));
+  await a.evaluate(()=>DT.acctUI.close());await friends(a);await a.locator('#soAsk .mini').first().waitFor();assert.equal(await a.locator('[data-g=friends]').getAttribute('data-count'),'1');
+  await a.locator('#soAsk .mini').first().click();await a.waitForFunction(()=>!document.querySelector('#soAsk'));assert.ok(await raw(`follows/${b.id}_${a.id}`));assert.equal(await raw(`requests/${b.id}_${a.id}`),null);
+  await b.evaluate(()=>DT.acctUI.close());await search(b,an);t=await sheet(b);assert.match(t,/وقت التعلّم/);assert.match(t,/إلغاء المتابعة/);
+  await b.evaluate(()=>DT.acctUI.close());await b.locator('[data-list=following] summary').click();await b.locator('[data-list=following] .soopen').waitFor();assert.match(await b.locator('[data-list=following]').innerText(),new RegExp(an));
+  await a.locator('[data-list=followers] summary').click();await a.locator('[data-list=followers] li .acts .mini').click();await a.waitForFunction(()=>!document.querySelector('[data-list=followers] li'));assert.equal(await raw(`follows/${b.id}_${a.id}`),null);
+  assert.deepEqual([...a.errors,...b.errors],[]);
+});
+test('hidden, paused, blocked and missing profiles give one and the same answer',async()=>{
+  const an=tag(),bn=tag(),a=await member(an),b=await member(bn),ask=()=>b.evaluate(n=>DT.social.find(n),an);assert.ok(await ask());
+  await a.evaluate(()=>DT.acct.setStatus('paused'));assert.equal(await ask(),null);await a.evaluate(()=>DT.acct.setStatus('active'));assert.ok(await ask());
+  await b.evaluate(async n=>DT.social.follow(await DT.social.find(n)),an);await a.evaluate(id=>DT.social.block(id),b.id);
+  assert.equal(await ask(),null);assert.equal(await raw(`requests/${b.id}_${a.id}`),null);assert.equal(await b.evaluate(()=>DT.social.find('nobody_here')),null);
+  await friends(a);await a.locator('[data-list=blocks] summary').click();await a.locator('[data-list=blocks] li').waitFor();assert.match(await a.locator('[data-list=blocks]').innerText(),new RegExp(bn));
+  await a.locator('[data-list=blocks] .mini').first().click();await a.waitForFunction(()=>!document.querySelector('[data-list=blocks] li'));assert.ok(await ask());
+  await a.evaluate(async()=>{const p=await DT.acct.profile();await DT.acct.setProfile(p.username,p.name,{find:false})});assert.equal(await ask(),null);
+  await friends(b);await search(b,an);const hidden=await sheet(b);await b.evaluate(()=>DT.acctUI.close());await search(b,'nobody_here');assert.equal(await sheet(b),hidden);
+});
+test('the shown numbers follow the progress after a sync, and a part hidden on another device stays hidden',async()=>{
+  const an=tag(),a=await member(an,{seed:{dt_profile_v1:profile,dt_words_v1:[word('haus')]}}),num=async()=>{const d=await raw(`profiles/${a.id}/sections/words`);return d&&+d.fields.dt.integerValue};
+  await a.evaluate(()=>DT.social.setPart('words','followers'));assert.equal(await num(),1);
+  await a.evaluate(()=>DT.addWord({de:'Tisch',ar:'x'}));await sync(a);for(let i=0;i<20&&await num()!==2;i++)await a.waitForTimeout(100);assert.equal(await num(),2);
+  const q=await device({seed:{}});await enter(q,a.mail);await join(q);await q.evaluate(()=>DT.social.setPart('words','me'));assert.equal(await raw(`profiles/${a.id}/sections/words`),null);
+  await a.evaluate(()=>DT.addWord({de:'Stuhl',ar:'x'}));await sync(a);await a.waitForTimeout(600);assert.equal(await raw(`profiles/${a.id}/sections/words`),null);
+});
+test('changing the username keeps the privacy choices; export and deletion cover profile, follows, requests and blocks',async()=>{
+  const an=tag(),bn=tag(),cn=tag(),a=await member(an),b=await member(bn,{more:{open:true}}),c=await member(cn);
+  await a.evaluate(n=>DT.acct.setProfile(n,'New'),an+'x');assert.equal((await raw(`profiles/${a.id}`)).fields.find.booleanValue,true);
+  await a.evaluate(()=>DT.social.setPart('bio','everyone','<img src=x onerror=alert(1)>'));
+  await a.evaluate(async([b,c])=>{await DT.social.follow(await DT.social.find(b));const p=await DT.social.find(c);await DT.social.report(p,'spam','x');await DT.social.block(p.uid)},[bn,cn]);
+  await b.evaluate(async n=>DT.social.follow(await DT.social.find(n)),an+'x');assert.ok(await raw(`follows/${a.id}_${b.id}`));
+  await b.evaluate(id=>DT.social.open({uid:id}),a.id);await b.waitForFunction(()=>document.querySelector('.sobio'));assert.equal(await b.locator('#acctsheet img').count(),0);assert.match(await b.locator('.sobio').textContent(),/<img/);
+  const e=await a.evaluate(()=>DT.sync.exportAccount());assert.deepEqual([e.shown.following.length,e.shown.requests.length,e.shown.blocks.length,Object.keys(e.shown.parts)],[1,1,1,['bio']]);
+  await a.evaluate(w=>DT.acct.remove(w),PW);
+  for(const x of[`accounts/${a.id}`,`accounts/${a.id}/limits/social`,`profiles/${a.id}`,`profiles/${a.id}/sections/bio`,`usernames/${an}x`,`follows/${a.id}_${b.id}`,`requests/${b.id}_${a.id}`,`blocks/${a.id}_${c.id}`])assert.equal(await raw(x),null,x);
+});
+test('people who want nothing of this: no profile is needed, and a guest sends no request',async()=>{
+  const g=await device(),asked=[];g.on('request',r=>{if(/9099|8080/.test(r.url()))asked.push(r.url())});await friends(g);assert.match(await g.locator('#social').innerText(),/اختياري تماماً/);
+  await g.goto(url+'?u=somebody');await g.waitForFunction(()=>window.DT&&DT.social&&document.querySelector('#acctsheet'));assert.match(await sheet(g),/يلزم حساب/);assert.ok(!g.url().includes('?u='));assert.deepEqual(asked,[]);
+  const pub=await device({dev:false});await pub.goto(url+'?u=somebody');await pub.waitForFunction(()=>window.DT&&DT.social);assert.equal(await pub.locator('#acctsheet').count(),0);
+  await pub.evaluate(()=>{DT.show('progress');DT.progressShow('friends')});assert.equal(await pub.locator('#social').count(),0);
 });

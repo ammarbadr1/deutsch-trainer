@@ -560,6 +560,7 @@ function friendsView(){
   const a=$('#g-area');a.replaceChildren();
   const fr=store.get('dt_friends_v1',{});const wk=weekStart();
   const rows=[{i:uid(),n:(D.nameUI()||'أنا')+' (أنا)',w:weekXP(),s:D.streak(),me:true},...Object.values(fr).map(f=>({...f,w:f.wk===wk?f.w:0,old:f.wk!==wk}))].sort((x,y)=>y.w-x.w);
+  if(D.friendsTop)D.friendsTop(a); // accounts: profile, following (js/social.js)
   a.append(h('h3',{text:'ترتيب هذا الأسبوع (نقاط XP)',style:'margin:0'}),h('div',{class:'board'},rows.map((r,i)=>h('div',{class:'brow'+(r.me?' me':'')},h('span',{class:'pos',text:i+1}),h('div',{},h('b',{text:r.n}),h('div',{class:'why',style:'margin:0;font-size:13px;color:inherit;opacity:.75',text:`سلسلة ${D.n(r.s||0,'yawm')}${r.l?' · '+r.l:''}${r.old?' · لم ترسل كوداً هذا الأسبوع':''}${!r.me&&r.t?' · آخر تحديث '+new Date(r.t).toLocaleDateString(D.locale?D.locale():'ar'):''}`})),h('b',{text:r.w}),
     r.me?h('span'):h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{const f=store.get('dt_friends_v1',{});delete f[r.i];store.set('dt_friends_v1',f);friendsView()}})))));
   const code=myCode();
