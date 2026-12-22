@@ -46,7 +46,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.norm(text)` | How typed answers are compared (Arabic ignores vowel signs). |
 | `LANG.keyboard` | An on-screen keyboard shown under answer fields (`js/keyboard.js`): `ask` is the question put once at the first field («do you have such a keyboard?»), `rows` the keys, `signs` optional vowel signs. |
 | `LANG.ABC_FORMS` | The alphabet cards show the letter at the start, in the middle and at the end of a word. |
-| `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word on a consonant (pausal form), without the last vowel sign or tanwin. |
+| `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word, and the word before every pause in a sentence, on a consonant (pausal form), without the last vowel sign or tanwin. It may change words but not their number. |
 | `LANG.latin(text)` | The sound of a text in Latin letters, shown on the alphabet page and in the pronoun lesson. |
 | `LANG.ABC_SIGNS` | A section on the alphabet page that explains the signs above and below the letters, with words to hear. |
 | `LANG.COMBO_GAP` | Milliseconds between the parts when a card of «letters read together» plays (sound, sound, word). With it the device voice also says the whole sequence when there is no recording. |

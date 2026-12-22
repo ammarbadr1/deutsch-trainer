@@ -361,6 +361,9 @@ function wordPlan(text,rate){
 }
 /* how the voice gets the text: a pack can change it (Arabic: a single word ends without its case vowel) */
 const spoken=t=>LANG.spoken?LANG.spoken(t):t;
+/* the voice reports places in the text it got; back to the place in the text on the screen (same words, other endings) */
+const spokenAt=(said,text)=>{if(said===text)return c=>c;const at=s=>[...s.matchAll(/\S+/g)].map(m=>m.index),a=at(said),b=at(text);
+  return c=>{let k=a.length-1;while(k>0&&a[k]>c)k--;return b[k]==null?c:b[k]+Math.max(0,c-a[k])}};
 function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exactly as written, e.g. a syllable
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
@@ -369,11 +372,11 @@ function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exa
     const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
     const word=onWord||paint;
     const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(raw?text:spoken(text));u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const said=raw?text:spoken(text),at=spokenAt(said,text),u=new SpeechSynthesisUtterance(said);u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(paint){hlOwn=my;paint(null)}
       if(word){
-        u.onboundary=e=>{if(e.name!=='word'||my!==hlRun)return;if(!real){real=true;timers.forEach(clearTimeout);timers=[]}word(e.charIndex,e.charLength||0)};
+        u.onboundary=e=>{if(e.name!=='word'||my!==hlRun)return;if(!real){real=true;timers.forEach(clearTimeout);timers=[]}word(at(e.charIndex),e.charLength||0)};
         u.onstart=()=>{if(real||my!==hlRun)return;for(const[t,c,l]of wordPlan(text,u.rate))timers.push(setTimeout(()=>{if(!real&&my===hlRun)word(c,l)},t+(t?120:0)))};
       }
       u.onend=u.onerror=done;speechSynthesis.speak(u);setTimeout(done,2500+text.length*90)}catch{done()}
