@@ -70,8 +70,8 @@ D.needKey=(where,{quiet=false}={})=>{
   if(S.key)return;
   const sec=where||document.querySelector('main > section:not([hidden])');if(!sec)return;
   let c=sec.querySelector(':scope > .needkey');
-  if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet}); // shown: the card came with the screen, nothing was tapped yet
   const mini=quiet&&keySnoozed();
+  if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet,mini}); // shown: the card came with the screen, nothing was tapped yet; mini: only the one-line reminder
   if(c&&!mini&&c.classList.contains('nk-mini')){c.remove();c=null} // she tapped something that needs the key: the whole card
   if(!c){c=mini?keyMini():keyCard();sec.prepend(c);D.applyGender&&D.applyGender()}
   if(quiet)return;
@@ -81,7 +81,11 @@ D.needKey=(where,{quiet=false}={})=>{
   const b=c.querySelector('.btn');if(b)b.focus({preventScroll:true});
 };
 /* ---------- an empty list says why it is empty and offers one next step ---------- */
-D.emptyBox=(text,label,fn)=>h('div',{class:'empty'},h('p',{text}),label&&fn?h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:label,onclick:fn})):null);
+/* where (js/track.js): empty_seen once per visit of the screen, empty_go when its button is tapped */
+const emptySeen={};
+D.emptyBox=(text,label,fn,where)=>{
+  if(where&&emptySeen[where]!==D.viewSeq){emptySeen[where]=D.viewSeq;D.trk('empty_seen',{where})}
+  return h('div',{class:'empty'},h('p',{text}),label&&fn?h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:label,onclick:()=>{if(where)D.trk('empty_go',{where});fn()}})):null)};
 /* the next lesson of the path, from anywhere (an empty list, «اليوم») */
 D.goNextLesson=()=>{if(D.pathBegin)D.pathBegin();else D.show('path')};
 function keyCardsClear(){for(const c of document.querySelectorAll('.needkey'))c.remove()}

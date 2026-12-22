@@ -44,7 +44,7 @@ function show(v,sub,opt={}){
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
   if(curView&&(curView!==v||!keep))D.quiet();
   D.navEnter(v,opt);
-  curView=v;document.body.dataset.view=v;
+  curView=v;document.body.dataset.view=v;D.viewSeq=(D.viewSeq||0)+1;
   D.track?.screen(v,sub,opt.user?'tab':opt.nav||opt.restore?'back':'link');
   if(v==='book')bookSub=sub||bookSub||'mistakes';
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',(b.dataset.v===v&&(!b.dataset.sub||b.dataset.sub===bookSub))||(b.dataset.also||'').split(' ').includes(v));
@@ -584,7 +584,7 @@ const RC={q:null};
 function cardsIntro(){
   const box=$('#r-cards');box.replaceChildren();const due=dueCards();
   const total=S.words.size+[...S.mistakes.values()].filter(m=>!m.mastered).length;
-  if(!total){box.append(D.emptyBox('لا بطاقات بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات تصبح بطاقة تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson()));return}
+  if(!total){box.append(D.emptyBox('لا بطاقات بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات تصبح بطاقة تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'cards'));return}
   if(!due.length){box.append(h('div',{class:'empty',text:`لا بطاقات مستحقّة اليوم 🎉 لديكِ ${D.n(total,'bitaqa')}، وستعود كل واحدة في موعدها.`}));return}
   box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`${D.n(due.length,'bitaqa')} مستحقّة اليوم`}),
     h('p',{class:'why',text:'البطاقة التي تتذكّرينها تعود بعد مدة أطول (1، 2، 4، 8… أيام)، والتي تنسينها تعود غداً.'}),
@@ -674,7 +674,7 @@ function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.maste
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);
-  if(!list.length){box.append(S.mistakes.size?h('div',{class:'empty',text:'لا شيء في هذا القسم.'}):D.emptyBox('لا أخطاء بعد. أخطاؤكِ في المحادثة والتعابير تظهر هنا تلقائياً، مع تمرين على كل خطأ.','ابدئي محادثة',()=>show('chat')));return}
+  if(!list.length){box.append(S.mistakes.size?h('div',{class:'empty',text:'لا شيء في هذا القسم.'}):D.emptyBox('لا أخطاء بعد. أخطاؤكِ في المحادثة والتعابير تظهر هنا تلقائياً، مع تمرين على كل خطأ.','ابدئي محادثة',()=>show('chat'),'mistakes'));return}
   const groups={};for(const m of list)(groups[m.cat]||(groups[m.cat]=[])).push(m);
   for(const cat of Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length)){
     const sec=h('div',{class:'cat'},h('h3',{},CATS[cat]||cat,h('small',{text:'('+groups[cat].length+')'})));

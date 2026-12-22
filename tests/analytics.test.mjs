@@ -88,6 +88,32 @@ test('journey 3, the Gemini key: blocked, opened, wrong format, refused, saved, 
   assert.deepEqual(names(ev).filter(x=>/^(blocked|key_|ai_)/.test(x)),['blocked','blocked','key_open','key_error','key_error','key_saved','ai_ok']);
   assert.deepEqual(ev.filter(e=>e.n==='blocked').map(e=>[e.s,e.p.shown]),[['chat',1],['chat',0]]);assert.deepEqual(ev.filter(e=>e.n==='key_error').map(e=>e.p.why),['format','refused']);assert.doesNotMatch(JSON.stringify(ev),/AIza|hallo/);quiet(p);
 });
+test('«لاحقاً» on the key card: kept on the device; the one-line reminder is told apart from the card',async()=>{
+  const p=await consenting();await p.evaluate(()=>DT.show('chat'));await p.locator('#v-chat > .needkey .btn.ghost').click();
+  await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI);await p.evaluate(()=>DT.show('chat'));await p.locator('#v-chat > .needkey.nk-mini').waitFor();await flush(p);const ev=await events(p.aid);
+  assert.ok(names(ev).includes('key_later'));assert.deepEqual(ev.filter(e=>e.n==='blocked').map(e=>[e.p.shown,e.p.mini]),[[1,0],[1,1]]);
+  assert.ok(await store(p,'dt_key_snooze')>Date.now()+6*864e5);quiet(p);
+});
+test('empty states: seen once per visit of the screen, the tap on their button recorded',async()=>{
+  const p=await consenting();await p.evaluate(()=>DT.show('review'));await p.locator('#v-review .empty button').waitFor();
+  await p.evaluate(()=>{DT.emptyBox('x','y',()=>{},'review');DT.emptyBox('x','y',()=>{},'review')}); // a redraw in the same visit
+  await p.locator('#v-review .empty button').first().click();await p.evaluate(()=>{DT.show('book','mistakes')});await p.locator('#v-book .empty button').waitFor();await flush(p);
+  const ev=(await events(p.aid)).filter(e=>/^empty_/.test(e.n)).map(e=>e.n+':'+e.p.where);
+  assert.deepEqual(ev,['empty_seen:review','empty_go:review','empty_seen:mistakes']);quiet(p);
+});
+test('tours and the help menu: how a tour ended, whether it started by itself, what was picked',async()=>{
+  const p=await consenting({seed:{dt_tours_v1:{}}});await p.locator('.tour-tip').waitFor();await p.locator('.tour-tip .btn.ghost').click();
+  await p.click('.band .tourq');await p.locator('.helpmenu button').first().click();await p.locator('.tour-tip').waitFor();
+  while(await p.locator('.tour-tip').count())await p.locator('.tour-tip .btn:not(.ghost)').click();
+  await p.click('.band .tourq');await p.locator('.helpmenu button').last().click();await p.keyboard.press('Escape');await flush(p);const ev=await events(p.aid);
+  assert.deepEqual(ev.filter(e=>e.n==='tour').map(e=>[e.p.id,e.p.auto,e.p.done]),[['today',1,0],['today',0,1]]);
+  assert.deepEqual(ev.filter(e=>e.n==='help').map(e=>e.p.pick),['tour','report']);quiet(p);
+});
+test('«جلسة اليوم» finished: how many steps and the minutes in use, once',async()=>{
+  const p=await consenting();
+  await p.evaluate(()=>{DT.store.set('dt_session_v1',{day:DT.today(),done:{review:true,path:true},started:true,m0:2});DT.S.days[DT.today()]={...(DT.S.days[DT.today()]||{}),mins:7};DT.sessionStart();DT.sessionStart()});
+  await flush(p);assert.deepEqual((await events(p.aid)).filter(e=>e.n==='session_done').map(e=>e.p),[{steps:2,mins:5}]);quiet(p);
+});
 test('offline: events wait on the device, survive a reload and arrive once; a lost answer makes no duplicate',async()=>{
   const p=await consenting();await flush(p);const before=(await events(p.aid)).length;
   await p.context().route('**/documents:commit*',r=>r.abort());await p.evaluate(()=>{DT.show('grammar');DT.show('path')});await flush(p);assert.equal((await events(p.aid)).length,before);

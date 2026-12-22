@@ -28,6 +28,11 @@ The names and fields are the table `EV` in `js/track.js`. What needs an explanat
 - `lesson_start.id` is `ai` for a lesson written by Gemini.
 - `blocked.shown` 1: the key card came with the screen; 0: something was tapped that needs a key.
 - `key_later`: «لاحقاً» on the key card. For 7 days a screen then shows a one-line reminder instead of the card (`dt_key_snooze`); tapping something that needs the key still shows the whole card.
+- `blocked.mini` 1: only the one-line reminder was shown, because «لاحقاً» was tapped in the last 7 days.
+- `session_done`: «جلسة اليوم» ended, once per day. `steps` = parts done (review, path step), `mins` = time in use since it started, not clock time.
+- `empty_seen` / `empty_go`: an empty list with its one next step (`D.emptyBox`); seen once per visit of the screen, not per redraw. `where` names the list.
+- `tour`: sent once when a tour ends by a tap. `auto` 1 = it started by itself (one per visit, see `js/tour.js`), `done` 1 = every step seen, 0 = «تخطّي» or Escape. A tour that vanished because its screen was redrawn sends nothing.
+- `help`: what was picked in the header «؟» menu.
 - `ai_ok`: Gemini answered, at most once per visit of a screen. Live calls are not covered.
 - `rage_click`: 3 taps on one element within a second; listening, speed, next/previous and keyboard buttons are left out (`REPEAT`). `dead_click`: nothing changed within a second. Both are hints to look, not proof.
 

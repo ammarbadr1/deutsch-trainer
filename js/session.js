@@ -23,8 +23,9 @@ function between(doneT){
   const p=D.sessionPlan(),nx=p.steps.find(x=>!x.done);
   D.flowBar&&D.flowBar({title:`جلسة اليوم · ✓ ${doneT}`,steps:dots(),nextT:nx?nx.t:'ملخّص الجلسة',go:next,secs:5});
 }
+const minsNow=()=>(S.days[today()]||{}).mins||0; // time in use (core.js), not the clock
 function next(){
-  const st=load()||{day:today(),done:{}};st.started=true;save(st);
+  const st=load()||{day:today(),done:{}};if(!st.started)st.m0=minsNow();st.started=true;save(st);
   const p=D.sessionPlan(),nx=p.steps.find(x=>!x.done);
   if(!nx)return summary();
   if(nx.id==='review'){
@@ -46,7 +47,9 @@ D.sessionStepDone=stepAr=>{
   setTimeout(()=>between(stepAr),600);return true;
 };
 function summary(){
-  const st=load()||{day:today(),done:{}};st.finished=true;st.active='';save(st);
+  const st=load()||{day:today(),done:{}};
+  if(!st.finished)D.trk('session_done',{steps:Object.values(st.done||{}).filter(Boolean).length,mins:minsNow()-(st.m0||0)});
+  st.finished=true;st.active='';save(st);
   D.flowBarClose&&D.flowBarClose();D.show('today');window.scrollTo({top:0});
 }
 /* the card on «اليوم» once the session is over */

@@ -60,7 +60,8 @@ const ctxNow=()=>{const sh=[...document.querySelectorAll('.sheet:not([hidden])')
 let T=null;
 function end(done=true){
   if(!T)return;const t=T;T=null;
-  if(done)mark(t.id);
+  if(done){mark(t.id);D.trk('tour',{id:t.id,auto:t.auto,done:!t.skip&&t.i>=t.steps.length-1})} // done: every step seen; «تخطّي» or Escape = not done
+  else if(t.auto)try{sessionStorage.removeItem(ONCE)}catch{} // the screen was redrawn under it: it did not use up this visit's tour
   t.ring.remove();t.tip.remove();window.removeEventListener('resize',t.place);window.removeEventListener('scroll',t.place,true);
   if(t.back&&t.back.isConnected)try{t.back.focus({preventScroll:true})}catch{}
 }
@@ -73,7 +74,7 @@ function start(id,force){
   const next=h('button',{class:'btn',type:'button'}),skip=h('button',{class:'btn ghost',type:'button',text:'تخطّي الجولة'});
   const tip=h('div',{class:'tour-tip',role:'dialog','aria-modal':'false','aria-labelledby':'tour-t'},cnt,txt,h('div',{class:'acts'},next,skip));
   document.body.append(ring,tip);
-  T={id,steps,i:0,ring,tip,back:document.activeElement,place:null};
+  T={id,steps,i:0,ring,tip,back:document.activeElement,place:null,auto:!force};
   const place=()=>{if(!T)return;const el=T.steps[T.i].el;if(!el.isConnected){end(false);return}
     const r=el.getBoundingClientRect(),pad=6;
     Object.assign(ring.style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
@@ -90,12 +91,12 @@ function start(id,force){
     const r=s.el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-140)s.el.scrollIntoView({block:'center',behavior:'auto'});
     requestAnimationFrame(()=>{place();next.focus({preventScroll:true})})};
   next.onclick=()=>{if(T.i<T.steps.length-1){T.i++;show()}else end(true)};
-  skip.onclick=()=>end(true);
+  skip.onclick=()=>{T.skip=true;end(true)};
   window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
   show();return true;
 }
 /* Escape ends the tour before anything else (the sheet behind it stays open) */
-document.addEventListener('keydown',e=>{if(T&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();end(true)}},true);
+document.addEventListener('keydown',e=>{if(T&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();T.skip=true;end(true)}},true);
 D.tour=start;D.tourEnd=end;
 
 /* ---------- when to start: the first time a screen is in use ---------- */
@@ -131,8 +132,8 @@ hq.onclick=e=>{
   e.stopPropagation();if(!hm.hidden){hmClose();return}
   const c=ctxNow(),tour=c&&TOURS[c]&&!c.startsWith('#')?c:null;
   const items=[];
-  if(tour)items.push(h('button',{type:'button',role:'menuitem',text:'جولة في هذه الشاشة',onclick:()=>{hmClose();if(T)end(false);start(tour,true)}}));
-  if(canReport())items.push(h('button',{type:'button',role:'menuitem',text:'أبلغي عن مشكلة هنا',onclick:()=>{hmClose();D.feedback.open()}}));
+  if(tour)items.push(h('button',{type:'button',role:'menuitem',text:'جولة في هذه الشاشة',onclick:()=>{hmClose();D.trk('help',{pick:'tour'});if(T)end(false);start(tour,true)}}));
+  if(canReport())items.push(h('button',{type:'button',role:'menuitem',text:'أبلغي عن مشكلة هنا',onclick:()=>{hmClose();D.trk('help',{pick:'report'});D.feedback.open()}}));
   if(items.length===1&&tour){items[0].click();return}
   if(!items.length)return;
   hm.replaceChildren(...items);D.applyGender&&D.applyGender();

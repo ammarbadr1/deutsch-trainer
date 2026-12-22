@@ -137,7 +137,7 @@ TYPE_SVG.epub=TYPE_SVG.pdf;
 function typeIcon(t){const lab=TYPE_AR[t]||t||'';const s=h('span',{class:'wk-ic',role:'img','aria-label':lab,title:lab});
   s.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_SVG[t]||TYPE_SVG.text}</svg>`;return s}
 function libraryList(){
-  const ls=lessons().slice().reverse();if(!ls.length)return D.emptyBox('لا دروس بعد. جرّبي فيديو تحبّينه أو مقالة عن موضوع يهمّكِ.','الصقي رابطاً أو نصاً',()=>{const t=document.querySelector('#ln-area textarea');if(t){t.scrollIntoView({block:'center'});t.focus()}});
+  const ls=lessons().slice().reverse();if(!ls.length)return D.emptyBox('لا دروس بعد. جرّبي فيديو تحبّينه أو مقالة عن موضوع يهمّكِ.','الصقي رابطاً أو نصاً',()=>{const t=document.querySelector('#ln-area textarea');if(t){t.scrollIntoView({block:'center'});t.focus()}},'learn');
   return h('div',{class:'weak'},ls.map(l=>{const done=Object.keys(l.done||{}).length,tot=6;return h('div',{class:'wk'},h('div',{class:'wk-top'},typeIcon(l.type),h('b',{text:l.lesson.title_ar||l.lesson.title_de||l.title})),
     h('p',{class:'why',style:'margin:4px 0'},de('span',l.lesson.title_de||''),` · ${l.level}${l.partCount>1?` · الجزء ${l.part+1} من ${l.partCount}`:''}`),
     h('div',{class:'bar',style:'height:8px'},h('i',{style:`width:${Math.round(done/tot*100)}%`})),

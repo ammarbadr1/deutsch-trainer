@@ -66,8 +66,8 @@ const EDGE_STYLE={syn:['var(--ok)',''],ant:['var(--red)','5 4'],fam:['var(--mut)
 function drawMap(box,focus){
   const{nodes,edges}=neighborhood(focus);box.replaceChildren();
   if(!nodes.length){{const link=[...document.querySelectorAll('#v-graph button')].find(b=>/اربط/.test(b.textContent));
-    box.append(S.words.size&&link?D.emptyBox('الخريطة فارغة بعد. اربطي كلماتكِ المحفوظة لتظهر معانيها وعائلاتها.','اربطي كلماتي',()=>link.click())
-      :D.emptyBox('الخريطة فارغة بعد. احفظي كلمات من المعجم، وتظهر هنا مع الكلمات المرتبطة بها.','افتحي المعجم',()=>D.dictSearch()));return};return}
+    box.append(S.words.size&&link?D.emptyBox('الخريطة فارغة بعد. اربطي كلماتكِ المحفوظة لتظهر معانيها وعائلاتها.','اربطي كلماتي',()=>link.click(),'graph')
+      :D.emptyBox('الخريطة فارغة بعد. احفظي كلمات من المعجم، وتظهر هنا مع الكلمات المرتبطة بها.','افتحي المعجم',()=>D.dictSearch(),'graph'));return};return}
   const W=Math.max(320,box.clientWidth||360),H=Math.min(520,Math.max(320,W*.8));
   layout(nodes,edges,W,H);
   const idx=new Map(nodes.map(n=>[n.id,n]));
