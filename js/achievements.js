@@ -117,7 +117,7 @@ function cards(){
 const shownBy=async(x,follower)=>(await quiet(A.query('posts',follower?[['by','EQUAL',x]]:[['by','EQUAL',x],['vis','EQUAL','everyone']]))||[]).map(d=>d.data).filter(p=>title(p.type)).sort((a,b)=>b.created-a.created);
 
 /* ---------- a public link: ?a=token. No account needed, and nothing is asked before the lesson page can be used ---------- */
-{const q=new URLSearchParams(location.search),t=q.get('a');if(t){q.delete('a');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash);
+{const q=new URLSearchParams(location.search),t=q.get('a');if(t){q.delete('a');const r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:'')+location.hash);
   if(/^[A-Za-z0-9]{24}$/.test(t))A.open('shares/'+t).then(d=>{const p=d&&d.data;if(!p||!title(p.type))view('إنجاز',why('هذا الرابط لم يعد يعمل. ربما أوقفه صاحبه.'),acts(btn('تابعي التعلّم',close)));
     else view('إنجاز',cardBox(p.type,p.app,String(p.name||'')),why('شاركه معكِ شخص يتعلّم بهذا التطبيق.'),acts(btn('تابعي التعلّم',close)))}).catch(()=>toast('تعذّر فتح الرابط'))}}
 

@@ -113,13 +113,15 @@ D.pronLabShow=(sub,text)=>{if(sub)tab=sub;if(text)target=text;for(const b of doc
 for(const b of document.querySelectorAll('[data-pl]'))b.addEventListener('click',()=>D.pronLabShow(b.dataset.pl));
 D.pronLab=text=>{D.show('pron');D.pronLabShow('analyze',text)};
 const area=()=>$('#pl-area');
+let up=null; // back.js: how to leave the open sound or game
+D.inner.pron=()=>up;
 
 function suggestions(){
   const out=[];const ws=weakSounds().slice(0,3);for(const s of ws)out.push(s.s);
   const m=[...S.mistakes.values()].sort((a,b)=>b.last-a.last).slice(0,2);for(const x of m)if(x.right.split(' ').length>2)out.push(x.right);
   return[...new Set(out)].slice(0,5);
 }
-function analyzeView(){
+function analyzeView(){up=null;
   const a=area();a.replaceChildren();
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'الجملة المستهدفة',placeholder:LANG.P.pronPlaceholder});ta.value=target||suggestions()[0]||LANG.P.pronExample;
   ta.addEventListener('input',()=>target=ta.value.trim());target=ta.value;
@@ -200,7 +202,7 @@ function render(res,L){
 }
 
 /* sounds: weak-sound library + drills */
-function soundsView(){
+function soundsView(){up=null;
   const a=area();a.replaceChildren(h('p',{class:'why',text:'الأصوات مرتّبة حسب أخطائكِ: الأعلى هي الأضعف عندكِ. كل تحليل نطق يحدّث هذا الترتيب.'}));
   const list=h('div',{class:'weak'});
   for(const s of weakSounds()){const tot=s.err+s.ok;
@@ -208,14 +210,13 @@ function soundsView(){
       h('div',{class:'bar',style:'height:8px;margin-top:6px'},h('i',{style:`width:${tot?Math.round(s.ok/tot*100):0}%`})),h('span',{class:'why',style:'margin:0;font-size:13px',text:tot?`صحيح ${s.ok} · أخطاء ${s.err}`:'لم يُقيَّم بعد'})))}
   a.append(list);
 }
-function openSound(id){
+function openSound(id){up={fn:soundsView};
   const s=SBYID[id];const a=area();a.replaceChildren();
-  a.append(h('button',{class:'mini',type:'button',text:'← كل الأصوات',onclick:soundsView}),
-    h('div',{class:'task-card'},h('h3',{text:s.t+'  '},h('span',{class:'de why',text:'/'+s.ipa+'/'})),h('p',{text:s.tip}),
+  a.append(h('div',{class:'task-card'},h('h3',{text:s.t+'  '},h('span',{class:'de why',text:'/'+s.ipa+'/'})),h('p',{text:s.tip}),
       h('div',{class:'words'},s.ex.map(w=>h('button',{class:'mini de spk',type:'button',text:w,onclick:()=>D.speak(w,{rate:.75})})))),
     s.pairs.length?h('div',{class:'q'},h('b',{text:'أزواج متقاربة (كلمتان تختلفان بهذا الصوت فقط)'}),h('div',{class:'examples',style:'margin-top:6px'},s.pairs.map(([x,y])=>h('div',{class:'exm'},h('div',{class:'de'},h('b',{text:x}),'  ↔  ',h('b',{text:y})),h('div',{class:'acts',style:'margin:0'},D.sayBtn(x,x),D.sayBtn(y,y)))))):null,
     h('div',{class:'acts'},
-      s.pairs.length?h('button',{class:'btn',type:'button',text:'لعبة التمييز السمعي',onclick:()=>earGame([s])}):null,
+      s.pairs.length?h('button',{class:'btn',type:'button',text:'لعبة التمييز السمعي',onclick:()=>earGame([s],s.id)}):null,
       s.pairs.length&&D.SR?h('button',{class:'btn ghost',type:'button',text:'اختبار النطق بالأزواج',onclick:()=>pairSpeak(s)}):null,
       h('button',{class:'btn ghost',type:'button',text:'حلّلي جملة تدريبية',onclick:()=>D.pronLabShow('analyze',s.s)}),
       h('button',{class:'btn ghost',type:'button',text:'جمل جديدة لهذا الصوت',onclick:e=>moreSentences(s,e.currentTarget)})));
@@ -231,23 +232,23 @@ function moreSentences(s,btn){
   btn.parentNode.after(h('div',{class:'examples pron-more'},[...ss,...tw].map((t,k)=>h('div',{class:'exm'},k===ss.length?h('div',{class:'why',style:'margin:0',text:'جملة صعبة النطق:'}):null,de('div',t),h('div',{class:'acts',style:'margin:0'},D.sayBtn(t),h('button',{class:'mini',type:'button',text:'حلّلي',onclick:()=>D.pronLabShow('analyze',t)}))))));
 }
 /* production with minimal pairs via speech recognition */
-function pairSpeak(s){
+function pairSpeak(s){up={n:2,fn:()=>{L.active&&L.stop();i=items.length;openSound(s.id)}};
   const a=area();const items=D.shuffle(s.pairs.flat()).slice(0,6);let i=0,ok=0;
-  const box=h('div',{class:'quiz'});a.replaceChildren(h('button',{class:'mini',type:'button',text:'← رجوع',onclick:()=>openSound(s.id)}),box);
+  const box=h('div',{class:'quiz'});a.replaceChildren(box);
   let heard='';const L=D.makeListener({onText:t=>{heard=t;out.textContent='سمعتُ: '+t},onInterim:t=>{if(t)out.textContent='… '+t},onState:on=>{btn.textContent=on?'انتهيت':'قوليها الآن'}});L.current=()=>'';
   const word=h('div',{class:'back de'}),out=h('p',{class:'heard de'}),btn=h('button',{class:'btn',type:'button',text:'قوليها الآن'});
   btn.addEventListener('click',async()=>{if(L.active){await L.stop();const target=items[i];const good=norm(heard).split(' ').includes(norm(target));if(good)ok++;bump(s.id,good);
-    out.textContent=(good?'✓ ':'✗ ')+(heard?'سمعتُ «'+heard+'»':'لم أسمع شيئاً')+(good?'':' — المطلوب «'+target+'»');i++;setTimeout(next,1300);return}heard='';out.textContent='';L.start('')});
+    out.textContent=(good?'✓ ':'✗ ')+(heard?'سمعتُ «'+heard+'»':'لم أسمع شيئاً')+(good?'':' — المطلوب «'+target+'»');i++;setTimeout(()=>box.isConnected&&next(),1300);return}heard='';out.textContent='';L.start('')});
   function next(){if(i>=items.length){box.replaceChildren(h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'why',text:'التعرّف على الكلام يخلط أحياناً، لكن الخلط المتكرّر مع الكلمة الأخرى من الزوج علامة على صوت يحتاج تدريباً.'}),h('button',{class:'btn',type:'button',text:'مرة أخرى',onclick:()=>pairSpeak(s)}));D.act('pron');return}
     word.textContent=items[i];box.replaceChildren(h('p',{class:'why',text:`كلمة ${i+1} من ${items.length}: اقرئيها بوضوح`}),word,h('div',{class:'acts',style:'justify-content:center'},btn,D.sayBtn(items[i])),out)}
   next();
 }
 /* perception game */
-function earView(){
+function earView(){up=null;
   const a=area();a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'لعبة التمييز السمعي'}),h('p',{text:'تسمعين كلمة واحدة من زوج متقارب، واختاري ما سمعتِه. تدريب الأذن يسبق تحسين النطق: ما لا نسمعه لا نستطيع نطقه.',style:'margin:0'}),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي بأصواتي الأضعف',onclick:()=>earGame(weakSounds().filter(s=>s.pairs.length).slice(0,4))}),h('button',{class:'btn ghost',type:'button',text:'كل الأصوات',onclick:()=>earGame(SOUNDS.filter(s=>s.pairs.length))}))));
 }
-function earGame(sounds){
+function earGame(sounds,from){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
   const rounds=[...Array(10)].map(()=>{const s=D.pick(sounds);const p=D.pick(s.pairs);return{s,p,ans:Math.random()<.5?0:1}});let i=0,ok=0;
   const a=area();const box=h('div',{class:'quiz'});a.replaceChildren(box);
   function round(){
@@ -255,7 +256,7 @@ function earGame(sounds){
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
     box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
-    setTimeout(()=>D.speak(word,{rate:.8}),250);
+    setTimeout(()=>box.isConnected&&D.speak(word,{rate:.8}),250);
   }
   round();
 }

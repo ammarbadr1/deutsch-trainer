@@ -202,8 +202,10 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     queueMicrotask(()=>more.addEventListener('toggle',()=>{if(more.open)sel.value=String(D.drumK())}));
     return h('label',{class:'ytb-drk'},h('span',{text:'كمية النص'}),sel)}
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
-  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:song?'← أغانيّ':'← من محتواك',onclick:back}):null,
-    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),
+  /* its own back button only where the app's bar is hidden: the phone held sideways */
+  const bk=back?h('button',{class:'ytb-back',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>D.back()},document.querySelector('#backbtn svg').cloneNode(true)):null;
+  area.replaceChildren(
+    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},bk,title,more),
       libBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,drum,status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 

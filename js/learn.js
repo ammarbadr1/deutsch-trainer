@@ -92,6 +92,13 @@ D.learnShow=()=>{view==='yt'?ytHome():view==='song'?songHome():view==='lesson'&&
 D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:view==='reader'&&curRead?{title:'قراءة: '+curRead.title,ref:{t:'read',id:curRead.id}}:null);
 D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
+/* back.js: one level up from the open screen. «كتاب يوتيوب» and «تعلّمي مع أغنية» are first screens of their own, opened from «أتعلّم» */
+let docUp=null;
+const up=()=>view==='reader'?(curRead&&curRead.yt&&curRead.ytHome?curRead.ytHome==='song'?songHome:ytHome:home):view==='doc'?docUp:['lesson','busy','blocked','community'].includes(view)?home:null;
+D.inner.learn=()=>{const f=up();return f?{n:f===community?2:1,fn:()=>{D.activityDone&&D.activityDone('learn');f()}}:null};
+D.learnTop=()=>{if(view==='yt'||view==='song')view='home'};
+/* she went back while something was being prepared: it does not open over what she does now */
+const left=()=>view!=='busy';
 function home(){
   view='home';const a=area();a.replaceChildren();
   /* one way in: a link, a pasted text or a file; then the learner chooses to read it as it is or to turn it into a lesson */
@@ -139,14 +146,14 @@ function libraryList(){
       h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveLessons(lessons().filter(x=>x.id!==l.id));idb.del(l.srcKey);home()}})))}))
 }
 function busy(t){view='busy';area().replaceChildren(h('div',{class:'typing',text:t}));area().scrollIntoView({block:'start'})}
-function fail(e){if(e&&e.code==='no_key'){home();D.needKey();return}area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)+(e&&e.message&&!/ \(/.test(D.failMsg(e))?' ('+e.message+')':'')}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'رجوع',onclick:home})))}
+function fail(e){if(left())return;if(e&&e.code==='no_key'){home();D.needKey();return}area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)+(e&&e.message&&!/ \(/.test(D.failMsg(e))?' ('+e.message+')':'')}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'رجوع',onclick:home})))}
 
 async function fromLink(u,seg){
   if(!S.key){D.needKey();return}
   const yt=ytNorm(u);
-  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,D.P().level||'A2');if(hit){openShared(hit);return}}catch{}}
+  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,D.P().level||'A2');if(left())return;if(hit){openShared(hit);return}}catch{}}
   busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
-  try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(failedExtract(x)){if(!yt)return readerBlocked(u);throw{code:'empty',message:'لم أجد محتوى كافياً'}}
+  try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(left())return;if(failedExtract(x)){if(!yt)return readerBlocked(u);throw{code:'empty',message:'لم أجد محتوى كافياً'}}
     await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
   catch(e){fail(e)}
 }
@@ -183,22 +190,23 @@ async function fromText(src){
   const pub0=isPublic(src);
   if(parts.length>1||!pub0)await idb.put(srcKey,{...src,parts});
   /* a pasted text or a file: someone may already have shared a lesson for exactly this text */
-  if(!pub0&&D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const fp=await textKey(parts[0],0);const hit=await D.shared.get('learn',fp,D.P().level||'A2');if(hit){openShared(hit,{srcKey,partCount:parts.length,title:src.title});return}}catch{}}
+  if(!pub0&&D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const fp=await textKey(parts[0],0);const hit=await D.shared.get('learn',fp,D.P().level||'A2');if(left())return;if(hit){openShared(hit,{srcKey,partCount:parts.length,title:src.title});return}}catch{}}
   busy(parts.length>1?`المحتوى طويل، قسّمته إلى ${parts.length} أجزاء. أجهّز درس الجزء الأول…`:'أجهّز الدرس بمستواكِ…');
   const pub=isPublic(src);
   try{const lesson=await makeLesson({...src,text:parts[0]},pub);
     const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:D.P().level||'A2',part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
     if(pub)shareLesson(l);
-    saveLessons([...lessons(),l]);cur=l;D.act('read');D.gainXP(5);renderLesson(l);
+    saveLessons([...lessons(),l]);if(left()){ready();return}cur=l;D.act('read');D.gainXP(5);renderLesson(l);
   }catch(e){fail(e)}
 }
+const ready=()=>{toast('الدرس جاهز: تجدينه في «من محتواك»');if(view==='home')home()};
 async function nextPart(l){
   const p=l.part+1;
   if(l.url&&D.shared&&D.shared.enabled()){try{const hit=await D.shared.get('learn',`${l.url}|${l.seg||''}|${p}${LK()}`,l.level);if(hit){openShared(hit);return}}catch{}}
   const src=await idb.get(l.srcKey);if(!src||!src.parts){toast('المصدر الأصلي غير محفوظ على هذا الجهاز. أدخليه مرة أخرى.');return}
   if(!l.url&&D.shared&&D.shared.enabled()){try{const hit=await D.shared.get('learn',await textKey(src.parts[p],p),l.level);if(hit){openShared(hit,{srcKey:l.srcKey,partCount:src.parts.length,title:l.title});return}}catch{}}
   busy(`أجهّز درس الجزء ${p+1} من ${src.parts.length}…`);const pub=isPublic(src);
-  try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);cur=nl;renderLesson(nl)}catch(e){fail(e)}
+  try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);if(left()){ready();return}cur=nl;renderLesson(nl)}catch(e){fail(e)}
 }
 /* ---------------- reader: a text or an article exactly as it is, every word tappable ---------------- */
 const RKEY='dt_reads_v1',reads=()=>store.get(RKEY,[]),saveReads=a=>store.set(RKEY,a.slice(-30));
@@ -209,7 +217,7 @@ async function readerStart(input,title=''){
     const url=m[0].replace(/[),.;]+$/,'');const yv=url.match(YT);if(yv&&D.ytBook)return ytStart(yv[5],title); // «كتاب يوتيوب», no Gemini
     if(!S.key){D.needKey();return}
     busy('أقرأ الصفحة…');
-    try{const x=await fromUrl(url,'');if(failedExtract(x))return readerBlocked(url);
+    try{const x=await fromUrl(url,'');if(left())return;if(failedExtract(x))return readerBlocked(url);
       await readerSave({title:x.title||title||url,url,text:x.text,more:!!x.more})}catch(e){fail(e)}
     return;
   }
@@ -217,8 +225,7 @@ async function readerStart(input,title=''){
   await readerSave({title:title||s.split('\n')[0].slice(0,70),text:s});
 }
 function readerBlocked(url){
-  view='home';area().replaceChildren(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),
-    h('div',{class:'task-card'},h('h3',{text:'تعذّرت قراءة هذه الصفحة'}),
+  view='blocked';area().replaceChildren(h('div',{class:'task-card'},h('h3',{text:'تعذّرت قراءة هذه الصفحة'}),
       h('p',{style:'margin:0 0 6px',text:'الموقع لا يسمح بقراءة صفحاته آلياً، أو يحتاج اشتراكاً. افتحي الصفحة في المتصفح، وحدّدي نص المقال، ثم شاركيه مع التطبيق أو انسخيه والصقيه في «القارئ».'}),
       h('div',{class:'acts'},h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:'افتحي الصفحة'}),h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:home}))));
 }
@@ -237,8 +244,7 @@ function ytHome(){
   const go=()=>{const m=inp.value.trim().match(YT);if(!m){toast('الصقي رابط فيديو من يوتيوب');inp.focus();return}ytStart(m[5],'',true)};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   const mine=reads().filter(r=>r.yt).reverse(),lib=h('div',{});
-  a.replaceChildren(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),
-    h('div',{class:'task-card'},h('h3',{text:'كتاب يوتيوب'}),
+  a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'كتاب يوتيوب'}),
       h('p',{class:'why',style:'margin:0 0 6px',text:'شاهدي فيديو ألمانياً ونصّه تحته: الجملة التي تُقال تُميَّز وتتبعها الصفحة، واضغطي على أي كلمة لترين معناها. بلا مفتاح Gemini.'}),
       inp,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي الفيديو',onclick:go}))),
     lib,
@@ -287,7 +293,7 @@ async function readerSave(r){
 }
 async function readerMore(meta,text){
   if(!S.key){D.needKey();return}busy('أقرأ الجزء التالي…');
-  try{const x=await fromUrl(meta.url,LANG.P.readerMore({text}));if(!x||!x.text)throw{code:'empty'};
+  try{const x=await fromUrl(meta.url,LANG.P.readerMore({text}));if(left())return;if(!x||!x.text)throw{code:'empty'};
     const t2=text+'\n\n'+x.text;const m2={...meta,more:!!x.more,words:t2.split(/\s+/).length};
     await idb.put('read_'+meta.id,{text:t2});saveReads(reads().map(r=>r.id===meta.id?m2:r));renderReader(m2,t2)}catch(e){fail(e)}
 }
@@ -306,8 +312,7 @@ function renderReader(meta,text){
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
     D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');
-  a.replaceChildren(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),
-    h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
+  a.replaceChildren(h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
       meta.url?h('a',{href:meta.url,target:'_blank',rel:'noopener',class:'why',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null,
       h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){D.needKey();return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url})}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'}),
@@ -320,7 +325,7 @@ D.readerOpen=async id=>{const meta=reads().find(x=>x.id===id);const r=meta&&awai
   if(!meta||!r){toast('هذا النص لم يعد محفوظاً');return}curRead=meta;curText=r.text;view='reader';D.show('learn')};
 /* shared to the installed app (Android share sheet): ?title=&text=&url= */
 {const q=new URLSearchParams(location.search);const t=q.get('text')||'',u=q.get('url')||'',ti=q.get('title')||'';
-  if(t||u){try{history.replaceState(null,'',location.pathname+'#learn')}catch{}setTimeout(()=>{D.show('learn');readerStart(u||t,ti)},60)}}
+  if(t||u){try{history.replaceState(history.state,'',location.pathname+'#learn')}catch{}setTimeout(()=>{D.show('learn');readerStart(u||t,ti)},60)}}
 
 /* ---------------- community library ---------------- */
 const LK=()=>D.lang&&D.lang()!=='ar'?'@'+D.lang():'';
@@ -371,11 +376,11 @@ function shareLesson(l){D.shared&&D.shared.enabled()&&D.shared.put('learn',`${l.
 function openShared(x,extra={}){const d=x.data;const ex=lessons().find(y=>d.fp?y.fp===d.fp:(y.url===d.url&&y.part===d.part&&(y.seg||'')===(d.seg||'')));if(ex){cur=ex;renderLesson(ex);return}
   const l={id:'l'+Date.now().toString(36),srcKey:'',type:d.type,title:d.title,url:d.url||'',seg:d.seg||'',level:x.level,part:d.part||0,partCount:d.partCount||1,excerpt:'',lang:d.lang||'de',lesson:d.lesson,done:{},created:Date.now(),shared:x.id||null,fp:d.fp||'',...extra};
   saveLessons([...lessons(),l]);cur=l;D.act('read');renderLesson(l);toast(extra.fromLink?'الدرس الذي وصلكِ جاهز':'من مكتبة المجتمع: جاهز فوراً')}
-function community(){view='community';const a=area();const box=h('div');a.replaceChildren(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),box);
+function community(){view='community';const a=area();const box=h('div');a.replaceChildren(box);
   D.communityView(box,{onOpen:x=>openDoc(x)})}
 /* a community library document; fromLink: it came with a shared link (js/share.js) */
 function openDoc(x,fromLink){if(fromLink&&x.kind!=='video'&&!['read','listen','diktat'].includes(x.kind))D.show('learn');const a=area();
-  if(x.kind==='video'){ytStart(String(x.key||'').split('|')[0]);return}if(['read','listen','diktat'].includes(x.kind)&&D.skillsOpenShared){D.skillsOpenShared(x);return}if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){a.replaceChildren(h('button',{class:'mini',type:'button',text:fromLink?'← من محتواك':'← مكتبة المجتمع',onclick:fromLink?home:community}),h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:fromLink?'درس وصلكِ':'من مكتبة المجتمع',preset:x.data})}
+  if(x.kind==='video'){ytStart(String(x.key||'').split('|')[0]);return}if(['read','listen','diktat'].includes(x.kind)&&D.skillsOpenShared){D.skillsOpenShared(x);return}if(x.kind==='learn')openShared(x);else if(x.kind==='lesson'){view='doc';docUp=fromLink?home:community;a.replaceChildren(h('div',{id:'ln-lesson'}));const [g,t]=String(x.key).split('#')[0].split('|');D.lessonView($('#ln-lesson'),{grammar:g,level:x.level,topic:t||'',title:fromLink?'درس وصلكِ':'من مكتبة المجتمع',preset:x.data})}
     else if(x.kind==='bridge'&&D.bridgeShowShared)D.bridgeShowShared(x);else if(x.kind==='graph'&&D.graphOpen)D.graphOpen(x.data.lemma||x.key)}
 D.openCommunityDoc=x=>openDoc(x,true);
 D.learnOpenLink=x=>{D.show('learn');openShared({id:null,level:x.level,data:x.data},{fromLink:true})};

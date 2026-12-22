@@ -18,6 +18,10 @@ This repository is the German app **and** the home of the engine. Another langua
 - `LANG.app.store` (prefix of everything saved on the device) and `LANG.app.col` (prefix of the database collections) must never change once an app is published. Write storage keys as `dt_…` in the code; `D.SK()` turns them into the app's own.
 - Interface text stays written for German. `LANG.uiText` puts another language's name in at display time.
 
+## The way back
+
+`js/back.js` owns «رجوع»: the button at the top of every screen and the phone's back button do the same. Do not add back buttons inside a screen. A module whose screen opens something inside itself (an exercise, a story) registers how to leave it: `D.inner.<view> = () => null | {fn, n}`. Sheets need nothing. Anything prepared with a wait must check that she has not gone back before it draws. Use `history.replaceState(history.state, …)`, never `null`.
+
 ## Before a release
 
 ```

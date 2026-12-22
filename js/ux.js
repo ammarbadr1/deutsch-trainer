@@ -146,7 +146,8 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const secs=()=>[...area.querySelectorAll('details.lsec')];
   const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
-  const x=h('button',{class:'fh-x',type:'button','aria-label':'إغلاق الدرس',title:'إغلاق الدرس',text:'✕',onclick:()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})}});
+  const x=h('button',{class:'fh-x',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>{if(!D.back())leave()}},$('#backbtn svg').cloneNode(true));
+  const leave=()=>{off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
   const head=h('div',{class:'focus-head'},x,t,share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,cnt,bar);
   area.prepend(head);
   let cur=0,nav=null,prev=null,next=null;
@@ -157,7 +158,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
     if(saved&&saved.i>0&&saved.i<S0.length){cur=saved.i;setTimeout(()=>toast('تابعتِ من حيث توقّفتِ'),300)}
     S0.forEach(d=>{const sm=d.querySelector(':scope > summary');if(sm){sm.tabIndex=-1;sm.addEventListener('click',e=>{if(area.classList.contains('cards'))e.preventDefault()})}});
     prev=h('button',{class:'btn ghost',type:'button',text:'السابقة',onclick:()=>go(cur-1)});
-    next=h('button',{class:'btn',type:'button',text:'التالية',onclick:()=>{if(cur<secs().length-1)go(cur+1);else x.click()}});
+    next=h('button',{class:'btn',type:'button',text:'التالية',onclick:()=>{if(cur<secs().length-1)go(cur+1);else leave()}});
     nav=h('div',{class:'fc-nav'},prev,next);area.append(nav);
     /* swipe: in Arabic the next card lies to the left, so the finger moves to the right */
     let sx=0,sy=0,ok=false;
@@ -202,7 +203,7 @@ for(const s of document.querySelectorAll('.sheet'))track(s);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('sheet')){track(n);if(!n.hidden){const a=document.activeElement;if(a&&!n.contains(a))opener.set(n,a)}}}).observe(document.body,{childList:true});
 document.addEventListener('keydown',e=>{
   const s=openSheet();if(!s)return;
-  if(e.key==='Escape'){e.preventDefault();const x=s.querySelector('.sheet-top button:not(.tourq)')||[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='إغلاق');if(x)x.click();else s.hidden=true;return}
+  if(e.key==='Escape'){e.preventDefault();D.closeSheet(s);return}
   if(e.key==='Tab'){const f=[...s.querySelectorAll(FOC)].filter(el=>el.offsetParent!==null);if(!f.length)return;
     const first=f[0],last=f[f.length-1],a=document.activeElement;
     if(!s.contains(a)){e.preventDefault();first.focus();return}

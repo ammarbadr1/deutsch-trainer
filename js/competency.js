@@ -51,7 +51,9 @@ const thetaFrom=(level,sub)=>{const i=Math.max(0,LV.indexOf(String(level).slice(
 /* =================== views =================== */
 let box=null;
 D.compShow=el=>{box=el||box;if(box)overview()};
-function overview(){
+let up=null; // back.js: how to leave the open check
+D.inner.progress=()=>up&&box&&box.querySelector('.cp-in')?up:null;
+function overview(){up=null;
   const c=load();box.replaceChildren();
   const overall=(()=>{const ts=DIMS.map(x=>c.dims[x.id].theta).sort((a,b)=>a-b);return ts[Math.floor(ts.length/2)]})();
   const known=d=>!d.seed||d.checks.length>0,any=DIMS.some(x=>known(c.dims[x.id]));
@@ -92,7 +94,9 @@ function history(c){
 /* =================== performance checks =================== */
 const area=()=>box;
 const head=(t,d)=>h('div',{class:'task-card'},h('h3',{text:t}),h('p',{style:'margin:0',text:d}));
-const back=()=>h('button',{class:'mini',type:'button',text:'← خريطة الكفاءة',onclick:overview});
+const back=()=>{up={fn:()=>{clearInterval(speakT);if(D.rec&&D.rec.state.on)D.rec.stop();D.activityDone&&D.activityDone('progress');overview()}};return h('span',{class:'cp-in',hidden:true})};
+let speakT=0;
+const gone=()=>!box.querySelector('.cp-in'); // she went back while the task was being prepared
 const curTheta=dim=>load().dims[dim].theta;
 const curLv=dim=>LV[Math.max(0,Math.min(5,Math.floor(curTheta(dim))))];
 function resultView(dim,theta,lines){
@@ -107,7 +111,7 @@ const need=()=>{if(!S.key){D.needKey();return false}return true};
 async function speakCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار التحدّث');if(!D.rec){toast('افتحي تبويب النطق مرة واحدة أولاً');return}
   const lv=curLv('speak');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موضوعاً…'}));
-  let task;try{task=await D.ask(LANG.P.compSpeakTask({D,lv}),{temp:.9})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let task;try{task=await D.ask(LANG.P.compSpeakTask({D,lv}),{temp:.9})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const time=h('span',{class:'calltime de',text:'0 s'}),status=h('p',{class:'callstate',text:'خذي 20 ثانية للتفكير، ثم اضغطي وتكلّمي دون توقّف طويل'});
   const rec=h('button',{class:'callbtn rec',type:'button','aria-label':'ابدئي التسجيل'},h('span',{class:'dot'}));
   a.replaceChildren(back(),head('اختبار التحدّث بطلاقة','تتكلّمين 60–90 ثانية بشكل عفوي. لا قراءة ولا كتابة مسبقة: نقيس الطلاقة والدقّة والمدى اللغوي والترابط.'),
@@ -128,7 +132,7 @@ async function speakCheck(){
       }catch(e){status.textContent=D.failMsg(e)}
       return}
     try{await D.rec.start()}catch{status.textContent='الميكروفون غير مسموح.';return}
-    rec.classList.add('on');status.textContent='أسجّل… تكلّمي، ثم اضغطي للإنهاء (حتى 90 ثانية)';const t0=Date.now();timer=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);time.textContent=s+' s';if(s>=90)rec.click()},500);
+    rec.classList.add('on');status.textContent='أسجّل… تكلّمي، ثم اضغطي للإنهاء (حتى 90 ثانية)';const t0=Date.now();timer=speakT=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);time.textContent=s+' s';if(s>=90)rec.click()},500);
   });
 }
 
@@ -182,7 +186,7 @@ async function staged(dim){
 /* writing: level-targeted task, CEFR rubric */
 async function writeCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكتابة');const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));
-  let t;try{t=await D.ask(LANG.P.compWriteTask({D,lv,nx}),{temp:.8})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let t;try{t=await D.ask(LANG.P.compWriteTask({D,lv,nx}),{temp:.8})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',rows:'9','aria-label':'نصّكِ'});const wc=h('div',{class:'wc'});ta.addEventListener('input',()=>wc.textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+' كلمة');
   const btn=h('button',{class:'btn',type:'button',text:'قيّمي مستواي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<25){toast('اكتبي 25 كلمة على الأقل');return}btn.disabled=true;btn.textContent='…';
     try{const r=await D.ask(LANG.P.compWriteRate({t,txt}),{temp:.1});
@@ -196,7 +200,7 @@ async function writeCheck(){
 async function adaptCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار المواقف الجديدة');const lv=curLv('adapt');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موقفاً جديداً…'}));
   const practiced=[...new Set(S.scores.map(s=>s.topic).filter(Boolean))].join(', ');
-  let sc;try{sc=await D.ask(LANG.P.compAdaptTask({D,practiced,lv}),{temp:1})}catch(e){a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}
+  let sc;try{sc=await D.ask(LANG.P.compAdaptTask({D,practiced,lv}),{temp:1})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const turns=[{r:'o',t:sc.opening_de}];const log=h('div',{class:'log'});const inp=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'ردّكِ'});
   const send=h('button',{class:'btn',type:'button',text:'أرسلي'});
   const say=(r,t)=>{log.append(h('div',{class:'msg '+(r==='o'?'coach':'me')},de('div',t)));if(r==='o')D.speak(t,{rate:1})};

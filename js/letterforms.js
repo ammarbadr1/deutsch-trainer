@@ -109,7 +109,6 @@ const handPage=(area,back)=>{
   const s=st(),box=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,hx1,hx2,hx3,hx4][n](box)});
   area.replaceChildren(h('div',{class:'abc lesson'},
-    back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: أشكال الحروف'}),h('p',{text:F.intro}),
     h('h3',{text:F.t.finals}),
     h('div',{class:'examples'},F.finals.map(([a,z,w,m])=>h('div',{class:'exm'},h('div',{},h('p',{class:'lf-big de',lang:'de',dir:'ltr',style:'margin:0',text:a+' ← '+z}),h('p',{style:'margin:0'},de('b',w),' ',lat(w)),h('div',{class:'why',style:'margin:0',text:m})),D.sayBtn(w)))),
@@ -130,7 +129,6 @@ D.formsOpen=(area,{back}={})=>{
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3,ex4][n](box)});
   const cell=(l,t)=>h('td',{class:'lf-td'},h('button',{type:'button',class:'lf-cell de',lang:'de',dir:'ltr','aria-label':t,text:t,onclick:()=>sayLetter(l)}));
   area.replaceChildren(h('div',{class:'abc lesson'},
-    back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: أشكال الحروف'}),h('p',{text:F.intro}),
     h('h3',{text:F.t.when}),
     h('div',{class:'examples'},F.show.map(([w,m,i])=>{const p=shapeOf(letters(w),i);return row([w,m],i,h('p',{class:'lf-pos'},h('b',{text:F.pos[p][0]+': '}),h('span',{text:F.pos[p][1]})))})),

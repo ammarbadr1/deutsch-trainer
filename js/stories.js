@@ -29,6 +29,8 @@ async function playScene(sc,th,btn){
 /* =================== home =================== */
 let area=null;
 let curStory=null;
+D.inner.stories=()=>area&&area.firstChild&&!area.querySelector('.worlds')?{fn:()=>{waiting=null;home()}}:null;
+let waiting=null; // the story whose next scene is being written; she may go back meanwhile
 D.storiesShow=()=>{area=$('#st-area');home()};
 D.srcRef&&(D.srcRef.stories=()=>{const s=curStory&&all().find(x=>x.id===curStory);return s?{title:'قصة: '+(s.title_de||s.worldDe),ref:{t:'story',id:s.id}}:null});
 D.storyOpen=id=>{D.show('stories');openStory(id)};
@@ -58,8 +60,7 @@ function setup(w){
     const s={id:'s'+Date.now().toString(36),world:w?w.id:'custom',worldT:w?w.t:'عالم من خيالي',worldDe:w?w.de:LANG.P.myWorld,premise,created:Date.now(),th0:th,th,total:+len.value,mode:mode.querySelector('[aria-pressed=true]').dataset.m,scenes:[],summary:'',facts:[],stats:{choices:0,traps:0,help:0,free:0,freeOK:0},done:false,name:D.nameLat()||p.name||''};
     upd(s);cast=D.voiceCast();await nextScene(s);
   }});
-  area.replaceChildren(h('button',{class:'mini',type:'button',text:'← القصص',onclick:home}),
-    w?h('div',{class:'world big',style:`--w1:${w.c[0]};--w2:${w.c[1]}`},h('span',{class:'cover de',text:w.de}),h('b',{text:w.t}),h('span',{class:'why',style:'margin:0',text:w.d})):h('h3',{text:'عالم من خيالكِ'}),
+  area.replaceChildren(w?h('div',{class:'world big',style:`--w1:${w.c[0]};--w2:${w.c[1]}`},h('span',{class:'cover de',text:w.de}),h('b',{text:w.t}),h('span',{class:'why',style:'margin:0',text:w.d})):h('h3',{text:'عالم من خيالكِ'}),
     prem,h('label',{class:'fld'},h('span',{text:'طول القصة'}),len),h('label',{class:'fld'},h('span',{text:'مستوى اللغة في البداية'}),lvSel),h('p',{class:'why',text:'طريقة القصة'}),mode,h('div',{class:'acts'},go));
 }
 
@@ -70,7 +71,7 @@ async function nextScene(s,opt={}){
   const redo=opt.redo;
   if(redo&&s.scenes[s.scenes.length-1]===redo){s.scenes.pop();if(redo.before){s.summary=redo.before.summary;s.facts=redo.before.facts}} // rewrite the current scene
   const n=s.scenes.length+1;const type=typeOf(n,s.total);const last=s.scenes[s.scenes.length-1];const L=lvOf(s.th);
-  showLoading(s,n);
+  showLoading(s,n);waiting=s.id;
   let dec='';
   if(last&&last.type==='choice'&&last.picked!=null){const c=last.decision.choices[last.picked];dec=c.understood!==false?LANG.P.storyDecision({c}):LANG.P.storyDecisionTrap({c})}
   const freeEval=last&&last.type==='free'&&last.free&&!last.eval; // already graded (scene rewritten): never grade twice
@@ -93,18 +94,17 @@ async function nextScene(s,opt={}){
     if(dc&&dc.type==='choice'){dc.choices=shuffle((dc.choices||[]).filter(c=>c&&c.de)).slice(0,3)}
     const sc={before:{summary:s.summary||'',facts:s.facts||[]},n,type:dc?dc.type:'end',title_de:r.title_de||'',narration_de:r.narration_de||'',dialogue:(r.dialogue||[]).filter(l=>l&&l.de).slice(0,6),decision:dc,new_words:(r.new_words||[]).slice(0,4),translation_ar:r.translation_ar||'',epilogue_ar:r.epilogue_ar||'',picked:null,free:null,help:false,lvl:fmt(s.th)};
     s.summary=r.summary_de||s.summary;s.facts=(r.facts||s.facts).slice(0,8);if(n===1)s.title_de=r.story_title_de||r.title_de||s.worldDe;
-    s.scenes.push(sc);if(sc.type==='end')s.done=true;upd(s);render(s,true);
-  }catch(e){showError(s,e,()=>nextScene(s,opt))}
+    s.scenes.push(sc);if(sc.type==='end')s.done=true;upd(s);if(waiting===s.id)render(s,true);
+  }catch(e){if(waiting===s.id)showError(s,e,()=>nextScene(s,opt))}
 }
 const clampTh=(s,t)=>Math.max(Math.max(0,s.th0-.7),Math.min(6,Math.min(s.th0+2,t)));
 function showLoading(s,n){area.replaceChildren(storyHead(s),h('div',{class:'typing',text:n===1?'أكتب بداية قصتكِ…':'تتابع القصة…'}))}
-function showError(s,e,retry){area.replaceChildren(storyHead(s),h('div',{class:'empty',text:D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حاولي مرة أخرى',onclick:retry||(()=>nextScene(s))}),h('button',{class:'mini',type:'button',text:'← القصص',onclick:home})))}
-function openStory(id){const s=all().find(x=>x.id===id);if(!s)return home();cast=D.voiceCast();if(!s.scenes.length)return nextScene(s);render(s,false)}
+function showError(s,e,retry){area.replaceChildren(storyHead(s),h('div',{class:'empty',text:D.failMsg(e)}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'حاولي مرة أخرى',onclick:retry||(()=>nextScene(s))})))}
+function openStory(id){waiting=null;const s=all().find(x=>x.id===id);if(!s)return home();cast=D.voiceCast();if(!s.scenes.length)return nextScene(s);render(s,false)}
 
 function storyHead(s){
   const d=s.th-s.th0;const trend=Math.abs(d)<.05?'':d>0?' ↑':' ↓';
-  return h('div',{class:'sthead'},h('button',{class:'mini',type:'button',text:'← القصص',onclick:home}),
-    h('div',{class:'acts',style:'margin:6px 0 0;justify-content:space-between;align-items:baseline'},de('b',s.title_de||s.worldDe),h('span',{class:'badge',title:'مستوى لغة القصة الآن'},h('span',{text:'مستوى القصة '}),h('span',{class:'de',text:fmt(s.th)+trend}))),
+  return h('div',{class:'sthead'},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},de('b',s.title_de||s.worldDe),h('span',{class:'badge',title:'مستوى لغة القصة الآن'},h('span',{text:'مستوى القصة '}),h('span',{class:'de',text:fmt(s.th)+trend}))),
     h('div',{class:'bar',style:'margin-top:6px'},h('i',{style:`width:${Math.min(100,s.scenes.length/s.total*100)}%`})));
 }
 function render(s,fresh){

@@ -22,7 +22,7 @@ function view(title,...kids){
   s.hidden=false;D.applyGender&&D.applyGender();setTimeout(()=>{const f=s.querySelector('[data-first]')||$('#ac-h');if(f)f.focus()},50);
 }
 const why=t=>h('p',{class:'why',text:t}),hint=t=>h('p',{class:'hint',text:t});
-const btn=(text,onclick,cls='btn')=>h('button',{class:cls,type:'button',text,onclick});
+const btn=(text,onclick,cls='btn')=>h('button',{class:cls,type:'button',text,onclick,'data-back':text==='رجوع'?'':null}); // data-back: the phone's back button takes it (back.js)
 const acts=(...b)=>h('div',{class:'acts'},...b);
 const field=(label,attrs)=>{const i=h('input',{dir:'ltr',autocapitalize:'none',spellcheck:'false',required:true,...attrs});return Object.assign(h('label',{class:'fld'},h('span',{text:label}),i),{input:i})};
 const mail=v=>field('البريد الإلكتروني',{type:'email',autocomplete:'email',maxlength:'200',value:v||'','data-first':true});

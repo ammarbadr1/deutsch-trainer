@@ -202,7 +202,6 @@ D.alphabetOpen=(area,{back}={})=>{
     h('div',{class:'abc-grid'},ABC.map(card)));
   all();
   area.replaceChildren(h('div',{class:'abc lesson'},
-    back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
     h('p',{class:'why',text:LANG.ABC_INTRO}),LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,
     (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),

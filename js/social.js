@@ -202,7 +202,7 @@ async function refresh(){
 D.friendsTop=a=>{if(!U.shown())return;slot=h('div',{id:'social'});a.append(slot);refresh()};
 let last=uid();A.on(()=>{if(uid()!==last){last=uid();if(slot)slot.replaceChildren()}refresh()});
 /* a link to a profile: ?u=name */
-{const q=new URLSearchParams(location.search),n=q.get('u');if(n){q.delete('u');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash);
+{const q=new URLSearchParams(location.search),n=q.get('u');if(n){q.delete('u');const r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:'')+location.hash);
   if(U.shown()&&A.NAME_RE.test(n)){const u=A.user();if(u&&u.verified&&!u.expired){wait('الملف التعليمي');find(n).then(p=>p?open(p):gone()).catch(e=>view('الملف التعليمي',why(msg(e))))}
     else view('الملف التعليمي',why('لرؤية هذا الملف يلزم حساب ببريد مؤكّد. كل الدروس تعمل بلا حساب.'),u?null:acts(btn('إنشاء حساب',U.register),btn('لديّ حساب',U.signin,'btn ghost')))}}}
 

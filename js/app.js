@@ -5,25 +5,22 @@ const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CAT
 
 /* =================== navigation =================== */
 const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','genus','stories','bridge','graph','exam','review','book','progress','settings'];
-/* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
-const ACT={};let back=null,curView='',pillT=0;
+/* ---- return to an interrupted activity (e.g. a lesson → another section → the same lesson); the way back is in back.js ---- */
+const ACT={};let curView='',pillT=0;
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
 D.activityStart=(view,label,resume)=>{ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
-D.activityDone=view=>{delete ACT[view];if(back&&back.v===view)back=null;pill()};
+D.activityDone=view=>{delete ACT[view];pill()};
 D.activityLabel=view=>ACT[view]&&ACT[view].label;
 function pill(){
-  let el=$('#backpill');const cur=curView;
-  let target=back&&back.v!==cur?back.v:null;
-  if(!target){const o=Object.keys(ACT).filter(v=>v!==cur).sort((a,b)=>ACT[b].t-ACT[a].t)[0];if(o)target=o}
+  let el=$('#backpill');
+  const target=Object.keys(ACT).filter(v=>v!==curView).sort((a,b)=>ACT[b].t-ACT[a].t)[0];
   if(!target){if(el)el.hidden=true;return}
-  const label=(ACT[target]&&ACT[target].label)||viewName(target);
   if(!el){el=h('div',{id:'backpill',role:'region','aria-label':'رجوع'});document.body.append(el)}
-  el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>goBack(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:(ACT[target]?'أكملي: ':'ارجعي إلى: ')+label})),
-    h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];if(back&&back.v===target)back=null;pill()}}));
+  el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>resume(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:'أكملي: '+ACT[target].label})),
+    h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];pill()}}));
   el.hidden=false;clearTimeout(pillT);pillT=setTimeout(()=>{el.hidden=true},6000);
 }
-function goBack(v){const y=back&&back.v===v?back.y:(ACT[v]&&ACT[v].y)||0;back=null;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
-D.goBack=goBack;
+function resume(v){const y=(ACT[v]&&ACT[v].y)||0;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 /* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
 /* parts a language does not use (LANG.has in pack/lang.js) disappear from the menus */
 const VIEW_PART={exam:'exam',bridge:'bridge',pron:'pronlab',stories:'stories'};
@@ -36,10 +33,10 @@ function show(v,sub,opt={}){
   if(!hasView(v))v='learnhub';
   if(curView&&curView!==v){
     if(opt.user&&D.flowBarClose)D.flowBarClose(); // she went elsewhere: no step starts behind her back
-    if(opt.user||hubOf(curView)===hubOf(v))back=null;else if(!opt.restore)back={v:curView,y:window.scrollY};
     if(ACT[curView])ACT[curView].y=window.scrollY;
   }
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
+  D.navEnter(v,opt);
   curView=v;document.body.dataset.view=v;
   if(v==='book')bookSub=sub||bookSub||'mistakes';
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',(b.dataset.v===v&&(!b.dataset.sub||b.dataset.sub===bookSub))||(b.dataset.also||'').split(' ').includes(v));
@@ -49,7 +46,7 @@ function show(v,sub,opt={}){
    if(hub){const last=store.get('dt_hublast_v1',{});last[hub]=v;store.set('dt_hublast_v1',last)}}
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
-  if(keep){try{history.replaceState(null,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
+  if(keep){try{history.replaceState(history.state,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
   if(!S.key&&['chat','live','exam'].includes(v)&&D.needKey)D.needKey($('#v-'+v),{quiet:true});
   if(v==='today')renderToday();
   if(v==='learnhub')learnHub();
@@ -66,7 +63,7 @@ function show(v,sub,opt={}){
   if(v==='bridge'&&D.bridgeShow)D.bridgeShow(sub);
   if(v==='learn'&&D.learnShow)D.learnShow();
   if(v==='progress'&&D.progressShow)D.progressShow(sub);
-  try{history.replaceState(null,'','#'+v)}catch{}
+  try{history.replaceState(history.state,'','#'+v)}catch{}
   window.scrollTo({top:0});
 }
 D.show=show;
@@ -89,7 +86,7 @@ const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء ال�
   work:['chat','مقابلة عمل','حوار مع المدرّب عن العمل',1],prof:['chat','لغة مهنتكِ','حوار مع المدرّب عن تخصّصكِ',1],study:['skills-write','كتابة','رسائل ونصوص قصيرة'],
   kids:['skills-read','رسائل المدرسة','اقرئي رسالة أو إعلاناً من الحياة اليومية'],office:['skills-read','رسائل رسمية','اقرئي رسالة من دائرة رسمية'],health:['chat','عند الطبيب','حوار عن المواعيد والأعراض',1],
   daily:['skills-listen','استماع يومي','حوار قصير من الحياة اليومية'],social:['live','مكالمة صوتية','تكلّمي بلا خوف مع المدرّب',1],speak:['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']};
-const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();if(v==='song'&&D.songHome)return D.songHome();const[a,b]=v.split('-');show(a,b)};
+const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();if(v==='song'&&D.songHome)return D.songHome();if(v==='learn'&&D.learnTop)D.learnTop();const[a,b]=v.split('-');show(a,b)};
 function learnHub(){
   const n=D.pathNext&&D.pathNext();
   const card=(v,t,d,k)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null);
@@ -257,7 +254,7 @@ function renderOnb(){
   }
   const vis=onb.seq.filter(v=>v!==-1),vi=vis.indexOf(onb.step),last=onb.pos===onb.seq.length-1;
   $('#onb-dots').replaceChildren(...vis.map((_,i)=>h('i',{class:i<=vi?'on':''})));
-  $('#onb-back').hidden=onb.pos===0;
+  $('#onb-back').hidden=!onbDepth();
   $('#onb-next').textContent=!last?'التالي':onb.mode!=='new'?'حفظ':(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب');
   if(onb.step===0){
     if(!x.native)x.native=store.get('dt_onb_native',null)||nativeOf(D.lang());
@@ -308,7 +305,11 @@ function renderOnb(){
     body.append(row,h('p',{class:'why',text:'حتى 10 دقائق يومياً تصنع فرقاً كبيراً إذا كانت كل يوم.',style:'margin-top:8px'}));
   }
 }
-$('#onb-back').addEventListener('click',()=>{onb.pos=Math.max(0,onb.pos-1);renderOnb()});
+/* how many steps lie behind this one: the first launch has to be finished, the edit from the settings can be left */
+const onbDepth=()=>$('#onb').hidden?0:onb.pos+(onb.mode==='new'?0:1);D.onbDepth=onbDepth;
+D.onbBack=()=>{onbErr('');if(onb.pos>0){onb.pos--;renderOnb();return}
+  $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender()};
+$('#onb-back').addEventListener('click',()=>D.back());
 /* a problem in the step is shown in the step, next to the button, and goes away once she fixes it */
 const onbErr=t=>{let e=$('#onb-err');if(!e){e=h('p',{id:'onb-err',class:'onb-err',role:'alert'});$('#onb .onb-nav').before(e)}e.textContent=t;e.hidden=!t;D.applyGender&&D.applyGender()};
 $('#onb').addEventListener('click',e=>{if(e.target.closest('.gopt'))onbErr('')});
@@ -647,6 +648,7 @@ function renderQ(){
 
 /* =================== notebook =================== */
 let bfilter='open';
+D.inner.book=()=>$('#b-weak [data-lesson]')?{fn:()=>{D.activityDone('book');weakTop()}}:Q.q&&!$('#b-mistakes').hidden?{fn:()=>{Q.q=null;quizIntro()}}:null;
 function bookTab(b){
   bookSub=b;for(const x of document.querySelectorAll('.tabs button[data-sub]'))x.setAttribute('aria-selected',curView==='book'&&x.dataset.sub===b);
   for(const x of document.querySelectorAll('[data-b]'))x.setAttribute('aria-pressed',x.dataset.b===b);
