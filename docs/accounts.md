@@ -60,7 +60,7 @@ Never uploaded: Gemini key, GitHub token, transcript key, the community library'
 1. Firebase console, Authentication, Sign-in method: enable **Email/Password** (not the email link).
 2. Authentication, Settings: turn on **email enumeration protection**; password policy: require, at least 10 characters.
 3. Authentication, Templates: sender name and texts in the app's languages.
-4. Firestore, Rules: publish `docs/firestore.rules`.
+4. Firestore, Rules: nothing to do by hand. `.github/workflows/rules.yml` publishes `docs/firestore.rules` from `main` with the repository secret `FIREBASE_RULES_KEY` (service account with the role Firebase Rules Admin only).
 5. Google Cloud, Credentials: the web key restricted to the sites' addresses and to Identity Toolkit, Token Service and Firestore.
 6. Privacy policy and publisher details on the site, linked from the registration screen. Legal review: age limit (16 is set), data processing terms with Google, storage region, retention.
 7. Fonts served from the site instead of Google Fonts.
