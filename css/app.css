@@ -775,6 +775,12 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .gtable th,.gtable td{border:1px solid light-dark(#e5e1d8,#3a3a3a);padding:6px 10px;text-align:left}
 .gtable th{background:light-dark(#f4f1ea,#262626);font-weight:700}
 .gtable td.ar{text-align:right;font-size:14px}
+.saycell{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lat{display:block;direction:ltr;text-align:start;font-size:14px;line-height:1.5;opacity:.75}
+.abc-l .lat,.abc-c .lat{display:inline-block}
+.lat-text>div{margin:0 0 10px}
+.lat-text p{margin:0}
+.tl-rtl .lat-text .lat{text-align:right;font-size:14px;margin-top:-2px}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
 .studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
