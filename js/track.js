@@ -66,13 +66,13 @@ function clean(name,p){
 }
 /* screen: the open one; the level and the rest that is the same for a whole batch is added when it is sent */
 let aiFor=null; // «ai_ok» once per visit of a screen
-function add(name,p){
+function add(name,p,screen){
   if(!on())return;if(name==='ai_ok'){if(aiFor===cur)return;aiFor=cur}if(name==='lesson_card')markAt=Date.now();const props=clean(name,p),t=Date.now(),s=st();
   if(!s.sid||t-(s.last||0)>IDLE||t<s.last-IDLE){persist();cut();setSt({sid:hex(8),seq:0,nb:0,last:t});if(name!=='session_start')push('session_start',{},t)}
-  push(name,props,t);
+  push(name,props,t,screen);
 }
-function push(name,p,t){const s=st(),seq=(s.seq||0)+1;setSt({seq,last:t});
-  buf.push({n:name,t,q:seq,s:document.body.dataset.view||'',...(Object.keys(p).length?{p}:{})});
+function push(name,p,t,screen){const s=st(),seq=(s.seq||0)+1;setSt({seq,last:t});
+  buf.push({n:name,t,q:seq,s:screen||document.body.dataset.view||'',...(Object.keys(p).length?{p}:{})});
   clearTimeout(timer);timer=setTimeout(()=>later(()=>{persist();if(queue().ev.length>=MAX)flush()}),400)}
 function persist(){if(!buf.length)return;const q=queue();q.ev=q.ev.concat(buf);buf=[];
   const over=q.ev.length+q.out.reduce((a,b)=>a+b.ev.length,0)-KEEP;if(over>0){if(q.out.length)q.out.shift();else q.ev=q.ev.slice(over)} // months offline: the oldest go
@@ -132,7 +132,7 @@ const stopTime=()=>{used=0;lastAt=Date.now()};
 let markAt=Date.now(); // when the present card or screen came up: an answer cannot have started earlier
 function screenView(v,_sub,how){
   if(!on()||cur===v)return;tick();const from=cur;
-  if(from)add('screen_leave',{ms:used});
+  if(from)add('screen_leave',{ms:used},from);
   used=0;markAt=Date.now();cur=v;aiFor=null;add('screen_view',{from:from||undefined,how});
 }
 for(const e of['pointerdown','keydown','scroll'])addEventListener(e,quiet(()=>{if(on())tick()}),{passive:true,capture:true});

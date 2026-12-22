@@ -117,7 +117,7 @@ test('only known events and tokens pass',async()=>{
 });
 test('a new session after half an hour; the time in front of a screen counts only while it is used',async()=>{
   const a=id(),p=await device({seed:{dt_profile_v1:profile,dt_trk_v1:{...yes,id:a,sid:'00000000000000ab',seq:7,nb:2,last:Date.now()-31*60e3}}});await p.waitForTimeout(700);await p.evaluate(()=>DT.show('path'));await flush(p);const ev=await events(a);
-  assert.equal(ev[0].n,'session_start');assert.notEqual((await batches(a))[0].sid,'00000000000000ab');const l=ev.find(e=>e.n==='screen_leave').p.ms;assert.ok(l>500&&l<30000,String(l));quiet(p);
+  assert.equal(ev[0].n,'session_start');assert.notEqual((await batches(a))[0].sid,'00000000000000ab');const le=ev.find(e=>e.n==='screen_leave');assert.equal(le.s,'today');const l=le.p.ms;assert.ok(l>500&&l<30000,String(l));quiet(p);
 });
 test('the tracker missing or broken, or its storage full: the app works as before',async()=>{
   const works=async p=>{await p.evaluate(()=>{DT.buildPath(true);DT.show('path');DT.pathNext().go()});await p.locator('.fc-nav .btn').last().click();await p.locator('.fh-x').click();await p.evaluate(()=>{DT.show('settings');DT.failMsg({code:'busy'});DT.needKey(document.querySelector('#v-chat'));DT.show('today')});assert.deepEqual(p.errors,[])};
