@@ -919,6 +919,7 @@ function koView(res,context,close){
     senses.forEach((s,i)=>{const mean=nat?s.ar:(s.de||s.ar);const li=h('li',{class:i>=4?'more':''},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},nat?h('span',{class:'kar',text:s.ar||'—'}):de('span',s.de||'—','kar kdef'),mean?addBtn(head,mean):null),
       s.label?h('span',{class:'chip de',text:s.label}):null,nat&&s.de?h('div',{class:'why',dir:'ltr',style:'text-align:left'},de('span',s.de,'kdef')):null,s.ex?de('div','„'+s.ex+'“','kex'):null);
       allSenses.push({li,s,head});list.append(li)});
+    const gh=p.pos==='Substantiv'&&D.genusHint?D.genusHint(head):null;if(gh)ph.append(gh); // why der, die or das (js/genuslesson.js)
     ph.append(list);
     if(senses.length>4)ph.append(h('button',{class:'mini',type:'button',text:`كل المعاني (${senses.length})`,onclick:ev=>{list.classList.add('all');ev.currentTarget.remove()}}));
     box.append(ph);

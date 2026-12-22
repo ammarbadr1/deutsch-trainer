@@ -18,7 +18,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const st=()=>store.get(K,{});
 /* a mistake sets it to -2: the word stands in the list of mistakes until it was right twice in a row (0: a mistake noted before that list) */
 const note=(w,right)=>{const s=st(),n=s[w];if(!right)delete s[w];s[w]=!right?-2:n===undefined?1:n===0||n===-2?-1:n===-1?1:Math.min(n+1,9);store.set(K,s)};
+/* how sure the rule is that explains a word, when the pack knows (G.hint) */
+const sureOf=(w,g,why)=>{const x=G.hint&&G.hint(w,g);return x&&x.t===why?x.sure:0};
 const isWrong=n=>typeof n==='number'&&n<=0;
+D.genusNote=(w,right)=>{note(w,right);wrongList()};
 const rank=w=>{const n=st()[w];return isWrong(n)?n-1:n||0};
 /* her saved words whose gender is certain, as [word, gender, meaning, why]; what was found out is kept until the page closes */
 const known=new Map(),WAIT=1200;
@@ -51,7 +54,7 @@ function pick(lvl){
 let shown=10;
 function mistakes(){
   const s=st(),bad=Object.keys(s).filter(w=>isWrong(s[w])).reverse();if(!bad.length)return[];
-  const all=new Map(Object.values(G.words).flat().map(x=>[x[0],x]));
+  const all=new Map([...(G.extra||[]),...Object.values(G.words).flat()].map(x=>[x[0],x]));
   for(const w of D.S.words.values()){if(w.kind==='p'||!w.de||!w.ar)continue;const r=gender(w);if(r&&isWrong(s[r[0]]))all.set(r[0],[r[0],r[1],w.ar,r[2],true])}
   return bad.map(w=>all.get(w)).filter(Boolean);
 }
@@ -96,7 +99,7 @@ function round(list){
     const answer=(k,b)=>{if(answered||my!==run)return;answered=true;const right=k===g;
       card.classList.add('gn-'+g);word.textContent=G.show(w,g);
       const rule=why||(!right&&G.none);
-      extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,D.sayBtn(G.show(w,g))].filter(Boolean));
+      extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,why&&D.genusSure?D.genusSure(sureOf(w,g,why)):null,D.sayBtn(G.show(w,g))].filter(Boolean));
       b.classList.add(right?'right':'wrong');
       if(!again){note(w,right);wrongList()}
       const lock=()=>[...opts.children].forEach(o=>o.disabled=true);
@@ -120,5 +123,5 @@ function round(list){
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
 sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});
-D.genusShow=()=>{const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
+D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
 })();

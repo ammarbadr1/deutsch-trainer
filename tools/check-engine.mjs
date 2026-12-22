@@ -11,7 +11,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 /* runs pack/lang.js and pack/prompts.js without a browser and returns LANG */
 export function loadPack(dir){
   const win={};const ctx=vm.createContext({window:win,console});
-  for(const f of['lang.js','prompts.js','genus-bank.js'])if(f!=='genus-bank.js'||fs.existsSync(path.join(dir,'pack',f)))vm.runInContext(fs.readFileSync(path.join(dir,'pack',f),'utf8'),ctx,{filename:'pack/'+f});
+  for(const f of['lang.js','prompts.js','genus-bank.js','genus-lesson.js'])if(!f.startsWith('genus-')||fs.existsSync(path.join(dir,'pack',f)))vm.runInContext(fs.readFileSync(path.join(dir,'pack',f),'utf8'),ctx,{filename:'pack/'+f});
   return win.LANG;
 }
 
@@ -61,6 +61,18 @@ function main(){
     /* the words of the gender exercise: a known gender, a meaning, none twice */
     if(L.GENUS){const seen=new Set(),gs=L.GENUS.cats.map(c=>c.g);for(const[lv,ws]of Object.entries(L.GENUS.words)){for(const[w,g,m]of ws){if(!w||!m||!gs.includes(g))err(`${dir}: genus-bank ${lv}: «${w}» lacks a gender or a meaning`);if(/[*+=;]/.test(w))err(`${dir}: genus-bank ${lv}: stray sign in «${w}»`);if(seen.has(w))err(`${dir}: genus-bank ${lv}: «${w}» is there twice`);seen.add(w)}
       for(const g of gs)if(ws.filter(x=>x[1]===g).length<6)err(`${dir}: genus-bank ${lv}: fewer than 6 words of gender ${g}`)}}
+    /* the lessons with the advanced rules: nothing half finished, one right answer each */
+    for(const c of L.GENUS&&L.GENUS.course||[]){const gs=L.GENUS.cats.map(x=>x.g);if(!c.id||!c.lv||!c.t||!c.steps.length)err(`${dir}: genus-lesson «${c.id}» lacks a level, a title or steps`);
+      c.steps.forEach((s,i)=>{const at=`${dir}: genus-lesson ${c.id} step ${i+1} (${s.k})`,ok=(x,m)=>{if(!x)err(`${at}: ${m}`)},noun=x=>x&&x[0]&&gs.includes(x[1])&&x[2];
+        if(s.k==='rule'){ok([1,2,3,4].includes(s.sure),'sure must be 1 to 4');ok(s.t&&s.txt&&s.why&&s.src,'title, text, reason or source missing');ok(s.ex.length>=5&&s.ex.every(noun),'needs five examples or more, each with gender and meaning');ok(s.no.every(x=>x[0]&&x[1]),'an exception without a reason');return}
+        ok(s.why&&s.more&&s.more[0]&&s.more[1],'reason or further example missing');
+        if(s.k==='w')ok(noun(s.w),'word, gender or meaning missing');
+        else if(s.k==='sort')ok(s.ws.length>=4&&s.ws.every(noun)&&new Set(s.ws.map(x=>x[1])).size>1,'needs four words of at least two genders');
+        else if(s.k==='odd')ok(s.ws.length===4&&s.ws.every(noun)&&!s.ws.slice(0,-1).some(x=>x[1]===s.ws.at(-1)[1]),'the last word must be the only one of its gender');
+        else if(s.k==='q')ok(s.opts.filter(o=>o.ok).length===1&&s.opts.every(o=>o.t&&o.r),'one right answer, a reason for each');
+        else if(s.k==='gap')ok(s.s.split('___').length===2&&s.opts.filter(o=>o[0]==='+').length===1,'one gap and one right answer');
+        else if(s.k==='fix'){const m=s.s.match(/\[([^\]]+)\]/);ok(m&&new Set(m[1].split('|')).size===3,'needs [wrong|right|other]')}
+        else err(`${at}: unknown kind`)})}
     if(L.code!=='de'){if(L.app.store==='dt')err(`${dir}: LANG.app.store 'dt' belongs to the German app; its saved data would mix`);if(!L.app.col)err(`${dir}: LANG.app.col is empty; shared lessons would mix with the German app's`)}
     console.log(`${L.app.id}: ${used.size} settings and ${usedP.size} texts checked`);
   }

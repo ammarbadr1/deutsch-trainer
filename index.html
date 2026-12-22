@@ -239,10 +239,17 @@
 
 <!-- ================= GENDER OF NOUNS ================= -->
 <section id="v-genus" hidden>
+  <div class="subtabs" id="gn-tabs" role="group" aria-label="جنس الكلمة" hidden>
+    <button class="mini" type="button" data-gn="play" aria-pressed="true">تمرين الكلمات</button>
+    <button class="mini" type="button" data-gn="course" aria-pressed="false">القواعد المتقدّمة</button>
+  </div>
+  <div id="gn-play">
   <div class="gn-head"><h2 class="h2">ما جنس هذه الكلمة؟</h2><label class="f">المستوى<select id="gn-level"></select></label></div>
   <div id="gn-area"></div>
   <div id="gn-wrong"></div>
   <div id="gn-rules" class="gn-guide"></div>
+  </div>
+  <div id="gn-course" hidden></div>
 </section>
 
 <!-- ================= KNOWLEDGE GRAPH ================= -->
@@ -416,6 +423,7 @@
 <script src="pack/lang.js"></script>
 <script src="pack/prompts.js"></script>
 <script src="pack/genus-bank.js"></script>
+<script src="pack/genus-lesson.js"></script>
 <script src="js/core.js"></script>
 <script src="js/flow.js"></script>
 <script src="js/i18n.js"></script>
@@ -451,6 +459,7 @@
 <script src="js/letterforms.js"></script>
 <script src="js/pronlab.js"></script>
 <script src="js/genus.js"></script>
+<script src="js/genuslesson.js"></script>
 <script src="pack/pron-bank.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/memory.js"></script>

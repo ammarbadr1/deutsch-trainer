@@ -4,23 +4,40 @@
 (()=>{
 'use strict';
 const LANG=window.LANG;
-/* endings that tell the gender: shown after the answer when they fit the word */
+/* endings that tell the gender: shown after the answer and in the dictionary when they fit the word. The last value says how sure the ending is
+   (4 nearly certain, 3 strong, 2 limited), counted in the dictionary's nouns (tools/genus-stats.mjs) and compared with Durrell and grammis.
+   The first that fits decides, so a longer ending stands before a shorter one */
 const ENDINGS=[
-  [/(ung|heit|keit|schaft|ion|tät)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة دائماً تقريباً.`],
-  [/(chen|lein)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ (للتصغير) محايدة دائماً.`],
-  [/(ment|um)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ محايدة غالباً.`],
-  [/(ismus|ling|or)$/,'m',e=>`الكلمات المنتهية بـ ‎-${e}‎ مذكّرة.`],
-  [/(ei|ik|ie|ur|enz|anz)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة غالباً.`],
-  [/[a-z](in)$/,'f',()=>'المهن والأشخاص بالنهاية ‎-in‎ مؤنّثة.'],
-  [/[a-zß](e)$/,'f',()=>'معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة.'],
-  [/(er)$/,'m',()=>'كثير من الكلمات المنتهية بـ ‎-er‎ مذكّرة.']];
+  [/(ung|heit|keit|schaft|ion|tät)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة دائماً تقريباً.`,4],
+  [/(chen|lein)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ (للتصغير) محايدة دائماً.`,4],
+  [/(thek)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة دائماً تقريباً.`,4],
+  [/(gramm|skop|ett)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ محايدة دائماً تقريباً.`,4],
+  [/(tum|ment|um)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ محايدة غالباً.`,3],
+  [/(ismus|iker)$/,'m',e=>`الكلمات المنتهية بـ ‎-${e}‎ مذكّرة.`,4],
+  [/(ling|or)$/,'m',e=>`الكلمات المنتهية بـ ‎-${e}‎ مذكّرة غالباً.`,3],
+  [/(us|ist|ant|ent|eur|är)$/,'m',e=>`الكلمات المنتهية بـ ‎-${e}‎ مذكّرة غالباً.`,3],
+  [/(ade|age|ette|ine|isse|ose|itis)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة دائماً تقريباً.`,4],
+  [/(ei|ik|ie|enz)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة غالباً.`,3],
+  [/(ur|anz)$/,'f',e=>`الكلمات المنتهية بـ ‎-${e}‎ مؤنّثة غالباً.`,2],
+  [/(ig)$/,'m',e=>`الكلمات المنتهية بـ ‎-${e}‎ مذكّرة غالباً.`,2],
+  [/(nis)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ محايدة غالباً.`,2],
+  [/(ma)$/,'n',e=>`الكلمات المنتهية بـ ‎-${e}‎ محايدة غالباً.`,2],
+  [/[a-z](in)$/,'f',()=>'المهن والأشخاص بالنهاية ‎-in‎ مؤنّثة.',4],
+  [/[a-zß](e)$/,'f',()=>'معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة.',3],
+  [/(er)$/,'m',()=>'كثير من الكلمات المنتهية بـ ‎-er‎ مذكّرة.',2]];
+/* the letters are there but not the ending: Zeichen and Versprechen are no diminutives, Baum has no -um, Medizin is no woman */
+const NOT=/(?:zei|kno|dra|ra|ku|spre|bre|ma|la|ko|su|brau|wa|krie|rau|tau|rei|strei|wei|ste)chen$|aum$|(?:medizin|disziplin|doktrin)$|aus$/i;
 const ART={m:'der',f:'die',n:'das'};
-const why=(raw,g)=>{
-  if(raw.includes('+')){const p=raw.split('+').pop();return`في الكلمة المركّبة يحدّد الجزء الأخير الجنس: ‎${ART[g]} ${p[0].toUpperCase()+p.slice(1)}‎.`}
-  for(const[re,x,t]of ENDINGS){const m=raw.match(re);if(m&&x===g)return t(m[1])}
-  if(/^Ge(?!ld)/.test(raw)&&g==='n')return'كثير من الكلمات التي تبدأ بـ ‎Ge-‎ محايدة.';
-  if(/[^e]e$/.test(raw))return'استثناء: معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة، أما هذه فلا.';
-  return''};
+/* raw: the word, «+» before the last part of a compound → {t: the rule, sure} or null */
+const hint=(raw,g)=>{
+  if(raw.includes('+')){const p=raw.split('+').pop();return{t:`في الكلمة المركّبة يحدّد الجزء الأخير الجنس: ‎${ART[g]} ${p[0].toUpperCase()+p.slice(1)}‎.`,sure:4}}
+  if(!NOT.test(raw))for(const[re,x,t,sure]of ENDINGS){const m=raw.match(re);if(m&&x===g)return{t:t(m[1]),sure}}
+  if(/^Ge(?!ld)/.test(raw)&&g==='n')return{t:'كثير من الكلمات التي تبدأ بـ ‎Ge-‎ محايدة.',sure:2};
+  /* a strong ending, but another gender: das Stadion, das Labor, der Zement */
+  if(!NOT.test(raw))for(const[re,x,,sure]of ENDINGS){const m=raw.match(re);if(m&&m[1]!=='e'&&m[1]!=='in'&&!/chen|lein/.test(m[1])&&x!==g&&sure>=3&&raw.length>=m[1].length+3)return{t:`استثناء: الكلمات المنتهية بـ ‎-${m[1]}‎ ${{m:'مذكّرة',f:'مؤنّثة',n:'محايدة'}[x]} عادةً، أما هذه فلا.`,sure:0}}
+  if(/[^e]e$/.test(raw))return{t:'استثناء: معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة، أما هذه فلا.',sure:0};
+  return null};
+const why=(raw,g)=>{const x=hint(raw,g);return x?x.t:''};
 /* 'Wort=المعنى;…' for each gender */
 const W=(m,f,n)=>[[m,'m'],[f,'f'],[n,'n']].flatMap(([s,g])=>s.split(';').map(x=>{const[w,ar]=x.trim().split('=');return[w.replace('+',''),g,ar,why(w,g)]}));
 /* ---------- the learner's own words ---------- */
@@ -47,7 +64,7 @@ const of=de=>{
   if(nouns)for(let i=2;i<=w.length-3;i++){const p=w[i].toUpperCase()+w.slice(i+1),has=nouns.get(p);if(g==='f'&&!has&&p.length>3&&plural(p))return null;
     if((has||'').includes(g))return[w,g,why(w.slice(0,i)+'+'+w.slice(i),g)]}
   return g==='f'&&!FEM.test(w)?null:[w,g,why(w,g)]}; // «die» may be a plural
-LANG.GENUS={of,ready,
+LANG.GENUS={of,ready,hint,
   tip:'احفظ كل اسم مع أداته ولونه: لا تقل Tisch بل der Tisch. وجنس الكلمة في الألمانية لا علاقة له بجنسها في العربية: الشمس die Sonne لكن القمر der Mond.',
   none:'لا توجد قاعدة تكشف جنس هذه الكلمة: احفظها مع أداتها.',
   rules:[
@@ -55,10 +72,15 @@ LANG.GENUS={of,ready,
     ['f','المهن والأشخاص بالنهاية ‎-in‎ مؤنّثة.',['die Lehrerin','die Ärztin']],
     ['f','معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة.',['die Lampe','die Schule','die Straße']],
     ['f','النهايات ‎-ei, -ik, -ie, -ur, -enz, -anz‎ مؤنّثة غالباً.',[['-ei','die Bäckerei','die Polizei'],['-ik','die Musik','die Technik'],['-ie','die Energie','die Biologie'],['-ur','die Natur','die Kultur'],['-enz','die Konferenz','die Intelligenz'],['-anz','die Toleranz','die Distanz']]],
+    ['f','النهايات ‎-age, -ade, -ette, -ine, -isse, -ose, -itis‎ مؤنّثة دائماً تقريباً.',[['-age','die Garage','die Etage'],['-ade','die Marmelade','die Schokolade'],['-ette','die Toilette','die Tablette'],['-ine','die Maschine','die Margarine'],['-isse','die Narzisse','die Kulisse'],['-ose','die Diagnose','die Hose'],['-itis','die Bronchitis','die Arthritis']]],
+    ['f','أسماء الأشجار ومعظم الزهور والفواكه مؤنّثة.',[['الأشجار','die Eiche','die Palme'],['الزهور','die Rose','die Tulpe'],['الفواكه','die Banane','die Orange'],['استثناء','der Apfel','der Pfirsich']]],
     ['m','الأيام والشهور والفصول ومعظم كلمات الطقس مذكّرة.',[['الأيام','der Montag','der Sonntag'],['الشهور','der Mai','der Juli'],['الفصول','der Sommer','der Winter'],['الطقس','der Regen','der Schnee']]],
     ['m','النهايات ‎-ling, -ismus, -or‎ مذكّرة، وكذلك كثير من الكلمات المنتهية بـ ‎-er‎.',[['-ling','der Lehrling','der Frühling'],['-ismus','der Tourismus','der Optimismus'],['-or','der Motor','der Doktor'],['-er','der Koffer','der Computer']]],
+    ['m','الاتجاهات مذكّرة، وكذلك غالباً النهايات ‎-ig, -ist, -ant, -ent, -eur, -är, -us, -iker‎.',[['الاتجاهات','der Norden','der Süden'],['-ig','der Honig','der König'],['-ist','der Polizist','der Tourist'],['-ant','der Elefant','der Praktikant'],['-ent','der Student','der Patient'],['-eur','der Friseur','der Ingenieur'],['-är','der Sekretär','der Millionär'],['-us','der Zirkus','der Rhythmus'],['-iker','der Techniker','der Musiker']]],
     ['n','النهايتان ‎-chen‎ و‎-lein‎ (للتصغير) محايدتان دائماً.',[['-chen','das Mädchen','das Brötchen'],['-lein','das Büchlein','das Tischlein']]],
     ['n','النهايتان ‎-ment‎ و‎-um‎ محايدتان غالباً، وكذلك كثير من الكلمات التي تبدأ بـ ‎Ge-‎.',[['-ment','das Medikament','das Dokument'],['-um','das Museum','das Zentrum'],['Ge-','das Gemüse','das Geschenk']]],
+    ['n','النهايتان ‎-ma‎ و‎-tum‎ محايدتان غالباً، و‎-nis‎ و‎-sal‎ محايدتان أو مؤنّثتان.',[['-ma','das Thema','das Klima'],['-tum','das Eigentum','das Wachstum'],['-nis','das Ergebnis','die Erlaubnis'],['-sal','das Schicksal','die Mühsal'],['استثناء','der Reichtum','der Irrtum']]],
+    ['n','أسماء اللغات ومعظم المعادن محايدة.',[['اللغات','das Deutsche','das Arabische'],['المعادن','das Gold','das Eisen'],['استثناء','der Stahl','die Bronze']]],
     ['n','الأفعال المستعملة كأسماء محايدة دائماً.',['das Essen','das Schwimmen']],
     ['','في الكلمة المركّبة يحدّد الجزء الأخير الجنس.',['das Haus','die Haustür','der Hausschlüssel']]],
   cats:[{g:'m',de:'der',ar:'مذكّر'},{g:'f',de:'die',ar:'مؤنّث'},{g:'n',de:'das',ar:'محايد'}],

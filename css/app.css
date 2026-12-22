@@ -1212,6 +1212,36 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #gn-wrong{margin-top:28px}#gn-wrong summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}
 #gn-wrong summary::after{content:'▾';margin-inline-start:auto}#gn-wrong [open]>summary::after{content:'▴'}#gn-wrong summary::-webkit-details-marker{display:none}
 
+/* the advanced rules (js/genuslesson.js) */
+.gn-sure{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0;font-size:15px;color:var(--mut)}.gn-sure b{color:var(--ink)}
+.gn-dots{display:inline-flex;gap:3px}.gn-dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink)}.gn-dots i.on{background:var(--ink)}
+.gn-lessons{display:grid;gap:10px;margin-top:12px}
+.gn-lesson{display:grid;justify-items:start;gap:2px;min-height:44px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.gn-lesson.next{border-color:var(--gold)}.gn-lesson>b{font-size:18px}.gn-lesson .gn-ld,.gn-lesson small{color:var(--mut)}.gn-lesson small{font-size:14px}.gn-lesson .badge{background:var(--bg)}
+.gn-ref{margin-top:28px}.gn-ref summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}
+.gn-rule{margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.gn-rule h3{margin:0;font-size:21px}.gn-rule h4{margin:14px 0 4px;font-size:17px}.gn-rule p{margin:6px 0}
+.gn-no{margin:0;padding:0;list-style:none;display:grid;gap:8px}.gn-no li{padding-inline-start:10px;border-inline-start:4px solid var(--gc,var(--line))}.gn-no span{margin-inline-start:8px}
+.gn-note{font-size:16px}.gn-src{font-size:14px;color:var(--mut)}
+.gn-task>h3{margin:0 0 8px}.gn-shown{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;direction:ltr}.gn-shown b{padding:6px 12px;border-radius:10px;background:var(--card);font-size:18px}
+.gn-choices{display:grid;gap:8px;margin:10px 0}.gn-choices.ltr{direction:ltr}
+.gn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.gn-chip{display:grid;justify-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.gn-chip[hidden]{display:none}
+.gn-chip b{font-size:19px}.gn-chip small{font-size:14px;color:var(--mut)}.gn-chip[aria-pressed=true]{border-color:var(--ink);background:var(--hl)}
+.gn-bins{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.gn-bin{display:grid;align-content:start;gap:6px;border-radius:16px;background:var(--gt);padding-bottom:8px}.gn-bin .gn-opt:disabled{opacity:1}
+.gn-got{display:grid;gap:4px;padding:0 6px;text-align:center}.gn-got b{overflow-wrap:anywhere;hyphens:auto;font-size:16px;text-align:center}
+.gn-sent{margin:10px 0;font-size:21px;line-height:2}
+.gn-tok{min-height:44px;padding:2px 6px;border:0;border-bottom:2px dashed var(--mut);background:none;color:inherit;font:inherit;cursor:pointer}.gn-tok:disabled{cursor:default;border-bottom-color:transparent}
+.gn-tok.off{border-bottom:3px solid var(--red);text-decoration:line-through}.gn-tok.right,.gn-gap.right{border-bottom:3px solid var(--ok);font-weight:700}
+.gn-gap{display:inline-block;min-width:3em;border-bottom:2px solid var(--ink);text-align:center}
+.gn-fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--okbg)}.gn-fb.no{background:var(--card);border:1px solid var(--line)}.gn-fb p{margin:4px 0}
+.gn-more{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.gn-more small{font-size:14px;color:var(--mut)}.gn-ms{display:flex;align-items:center;gap:8px;direction:ltr}
+.gn-sum{margin:0;padding-inline-start:20px}.gn-sum li{margin:8px 0}.gn-sum .gn-sure{display:flex}
+.gn-hint{margin:6px 0;padding:8px 12px;border-radius:12px;border-inline-start:5px solid var(--gc);background:var(--gt)}.gn-hint p{margin:2px 0}
+.gn-row span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.gn-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.gn-row .de{grid-area:1/1;justify-self:start}.gn-row span{grid-area:2/1}.gn-row .sayico{grid-area:1/2/3/3}}
+
 /* ---- ux-evolution A1/A2 (2026-12-22) ---- */
 .needkey.nk-mini{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 12px;border-width:1px;border-color:var(--line);background:var(--card);font-size:14px;color:var(--mut)}
 .needkey.nk-mini .linkbtn{min-height:44px}
