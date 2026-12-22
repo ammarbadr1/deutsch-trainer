@@ -2817,5 +2817,11 @@
   "افتحي الأغنية": ["Open the song", "Lied öffnen"],
   "← أغانيّ": ["← My songs", "← Meine Lieder"],
   "اختاري أغنية من يوتيوب: كلماتها تظهر تحتها وتتبع الغناء سطراً سطراً، واضغطي على أي كلمة لترين معناها.": ["Choose a song on YouTube: its lyrics appear below and follow the singing line by line. Tap any word to see its meaning.", "Wähle ein Lied auf YouTube: Der Text erscheint darunter und läuft Zeile für Zeile mit. Tippe auf ein Wort, um die Bedeutung zu sehen."],
-  "أغانيّ": ["My songs", "Meine Lieder"]
+  "أغانيّ": ["My songs", "Meine Lieder"],
+  "صاحب الفيديو لا يسمح بعرضه خارج YouTube.": ["The video's owner does not allow it to play outside YouTube.", "Der Besitzer erlaubt das Video nur auf YouTube."],
+  "هذا الفيديو محذوف أو خاص.": ["This video was deleted or is private.", "Dieses Video wurde gelöscht oder ist privat."],
+  "تعذّر تشغيل الفيديو هنا.": ["The video could not be played here.", "Das Video konnte hier nicht abgespielt werden."],
+  "شغّليه في YouTube أو في أي مكان آخر، وحين تسمعين سطراً اضغطي النقطة بجانبه: يمشي النص معه من هناك.": ["Play it on YouTube or anywhere else. When you hear a line, tap the dot beside it: the text runs along from there.", "Spiele es auf YouTube oder anderswo ab. Wenn du eine Zeile hörst, tippe auf den Punkt daneben: Der Text läuft von dort mit."],
+  "ابحثي عن نسخة أخرى": ["Find another version", "Andere Version suchen"],
+  "جرّبي نسخة فيها كلمة «Lyrics» أو من قناة أخرى، فكثير منها مسموح هنا. ثم انسخي رابطها والصقيه.": ["Try a version with “Lyrics” in its title or from another channel, many of them are allowed here. Then copy its link and paste it.", "Probiere eine Version mit „Lyrics“ im Titel oder von einem anderen Kanal, viele davon sind hier erlaubt. Kopiere dann den Link und füge ihn ein."]
 }

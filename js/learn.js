@@ -254,14 +254,16 @@ function ytHome(){
 D.ytHome=()=>{D.show('learn');ytHome()};
 /* «تعلّمي مع أغنية» (Ammar, 2026-12-22): a song's name → YouTube's search in a new tab, its link → the video with the
    words following the singing (lyrics.js); below, the songs she opened before */
-function songHome(){
+let songQ='';
+const songSearch=q=>window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+function songHome(again){
   view='song';const a=area();
   const inp=h('input',{type:'text',dir:'auto',placeholder:'اسم الأغنية أو رابطها','aria-label':'اسم الأغنية أو رابطها من يوتيوب',oninput:()=>label(),onkeydown:e=>{if(e.key==='Enter')go()}});
-  const tip=h('p',{class:'why',role:'status',hidden:true,text:'اختاري الأغنية في يوتيوب، ثم انسخي رابطها («مشاركة» ← «نسخ الرابط») والصقيه هنا.'});
+  const tip=h('p',{class:'why',role:'status',hidden:!again,text:again?'جرّبي نسخة فيها كلمة «Lyrics» أو من قناة أخرى، فكثير منها مسموح هنا. ثم انسخي رابطها والصقيه.':'اختاري الأغنية في يوتيوب، ثم انسخي رابطها («مشاركة» ← «نسخ الرابط») والصقيه هنا.'});
   const btn=h('button',{class:'btn',type:'button',text:'ابحثي في يوتيوب',onclick:()=>go()});
   const label=()=>{btn.textContent=YT.test(inp.value)?'افتحي الأغنية':'ابحثي في يوتيوب';D.applyGender&&D.applyGender()};
   const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}const m=v.match(YT);if(m){ytStart(m[5],'','song');return}
-    window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(v),'_blank','noopener');tip.hidden=false;inp.value=''};
+    songQ=v;songSearch(v);tip.hidden=false;inp.value=''};
   const mine=reads().filter(r=>r.yt&&r.song).reverse();
   a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'تعلّمي مع أغنية'}),
       h('p',{class:'why',style:'margin:0 0 6px',text:'اختاري أغنية من يوتيوب: كلماتها تظهر تحتها وتتبع الغناء سطراً سطراً، واضغطي على أي كلمة لترين معناها.'}),
@@ -270,7 +272,7 @@ function songHome(){
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>{r.ytHome='song';renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);songHome()}})))))):null);
   D.applyGender&&D.applyGender();a.scrollIntoView({block:'start'});
 }
-D.songHome=()=>{D.show('learn');songHome()};
+D.songHome=()=>{songQ='';D.show('learn');songHome()};
 async function readerSave(r){
   const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
   await idb.put('read_'+id,{text:r.text});const old=reads();for(const x of old.slice(0,Math.max(0,old.length+1-30)))idb.del('read_'+x.id);
@@ -291,7 +293,7 @@ D.resumeItems=()=>{const r=store.get(RESUME,{}),all=reads(),pos=store.get('dt_yt
 function renderReader(meta,text){
   markResume(meta);
   if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
-    D.ytBook(a,meta,{back:meta.ytHome==='song'?songHome:meta.ytHome?ytHome:home,song:meta.ytHome==='song',loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
+    D.ytBook(a,meta,{back:meta.ytHome==='song'?songHome:meta.ytHome?ytHome:home,song:meta.ytHome==='song',songName:songQ,other:q=>{if(q)songSearch(q+' lyrics');songHome(true)},loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
       /* list: the sentences when tx itself has none (a song's words are not kept, only counted) */
       saveTx:(tx,list=tx.S)=>{idb.put('read_'+meta.id,{text:'',yt:tx});if(list)saveReads(reads().map(r=>r.id===meta.id?{...r,song:!!tx.lrc,words:list.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});

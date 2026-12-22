@@ -639,6 +639,11 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-player .why{color:#eee;padding:16px;margin:0}
 .ytbook .ytb-top{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:4px}
 .ytbook .ytb-player{margin:10px 0 6px}
+.ytb-player.off{aspect-ratio:auto;padding:12px 16px;box-sizing:border-box}
+.ytb-player.off .why{padding:0;margin:0 0 8px}
+.ytb-player.off .acts{margin:0}
+.ytb-player.off .btn{background:var(--gold);color:var(--gink)}
+.ytb-player.off a.mini{color:#fff;border-color:#888;background:none;text-decoration:none}
 .ytb-ctl{display:flex;width:max-content;margin:0 auto}
 .ytb-drum.live .ytb-text,.ytb-drum.live .yts{transition:none}
 .ytb-how{margin:0 0 8px;padding-inline-start:20px}
