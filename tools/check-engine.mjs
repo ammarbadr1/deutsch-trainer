@@ -51,7 +51,7 @@ function main(){
   const html=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   if(/<script(?![^>]*\ssrc=)|\son[a-z]+="/i.test(fs.readFileSync(path.join(root,'index.html'),'utf8')))err('index.html: inline script or handler; the content policy blocks it');
   for(const f of html){if(!sw.includes(`'${f}'`))err(`${f} is missing from SHELL in sw.js`);if(!fs.existsSync(path.join(root,f)))err(`${f} is in index.html but not in the repository`)}
-  for(const f of fs.readdirSync(path.join(root,'pack')))if(!html.includes('pack/'+f))err(`pack/${f} is not loaded in index.html`);
+  for(const f of fs.readdirSync(path.join(root,'pack')))if(/\.js$/.test(f)&&!html.includes('pack/'+f))err(`pack/${f} is not loaded in index.html`);
   for(const dir of(process.argv.slice(2).length?process.argv.slice(2):[root])){
     let L;try{L=loadPack(path.resolve(dir))}catch(e){err(`${dir}: pack does not load: ${e.message}`);continue}
     /* pages a language does not have are not asked for */

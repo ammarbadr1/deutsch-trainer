@@ -9,4 +9,5 @@ find dict -mindepth 1 ! -name README.md -delete
 cp -r "$TMP/dict-src/data/web/." dict/
 cp "$TMP/dict-src/LICENSE" dict/LICENSE
 sed -i -E "s/الإصدار \`[0-9a-f]+\`/الإصدار \`$rev\`/" dict/README.md
+node tools/genus-nouns.mjs
 echo "dict/ updated to $rev — commit and push to publish."
