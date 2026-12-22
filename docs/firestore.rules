@@ -158,7 +158,10 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid && freshFor(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['validAfter','status','consent'])
         && (request.resource.data.validAfter == resource.data.validAfter || request.resource.data.validAfter == request.time)
-        && request.resource.data.status in ['active','deleting']
+        // paused: the profile is hidden from everybody until the owner comes back. suspended: set by hand in the console. A started deletion is final
+        && (request.resource.data.status == resource.data.status
+          || (resource.data.status in ['active','paused'] && request.resource.data.status in ['active','paused','deleting'])
+          || (resource.data.status == 'suspended' && request.resource.data.status == 'deleting'))
         && request.resource.data.consent is string && request.resource.data.consent.size() <= 20;
       allow delete: if signedIn() && request.auth.uid == uid && freshFor(resource.data);
 
@@ -171,6 +174,15 @@ service cloud.firestore {
           && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000
           && request.resource.data.commits is list && request.resource.data.commits.size() <= 20
           && request.resource.data.updated == request.time;
+      }
+      // how many follows, requests and reports were sent since `start`: at most 40 in 24 hours. `last` names the one document it was raised for
+      match /limits/{id} {
+        allow get: if owner(uid);
+        allow create: if owner(uid) && id == 'social' && limit() && request.resource.data.n == 1 && request.resource.data.start == request.time;
+        allow update: if owner(uid) && limit()
+          && ((request.resource.data.start == resource.data.start && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 40)
+            || (request.time > resource.data.start + duration.value(24,'h') && request.resource.data.start == request.time && request.resource.data.n == 1));
+        allow delete: if owner(uid) && !existsAfter(/databases/$(database)/documents/accounts/$(uid));
       }
       match /devices/{id} {
         allow read, delete: if owner(uid);
@@ -198,18 +210,120 @@ service cloud.firestore {
         && (!existsAfter(/databases/$(database)/documents/profiles/$(request.auth.uid))
           || getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username != name);
     }
-    // Only its owner reads it for now; what others may see comes with the privacy settings (phase 3).
+    function limit() {
+      return request.resource.data.keys().hasOnly(['start','n','last','at']) && request.resource.data.n is int
+        && request.resource.data.last is string && request.resource.data.last.size() <= 80 && request.resource.data.at == request.time;
+    }
+    // the write in question was counted in the same commit
+    function counted(id) {
+      let l = getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)/limits/social).data;
+      return l.at == request.time && l.last == id;
+    }
+
+    // ---------- profiles, following, blocking (js/social.js) ----------
+    // ids of pairs are {from}_{to}; a Firebase uid holds letters and digits only
+    function pair(a, b) { return a + '_' + b; }
+    function follows(a, b) { return exists(/databases/$(database)/documents/follows/$(pair(a, b))); }
+    function asked(a, b) { return exists(/databases/$(database)/documents/requests/$(pair(a, b))); }
+    function blocked(a, b) {
+      return exists(/databases/$(database)/documents/blocks/$(pair(a, b))) || exists(/databases/$(database)/documents/blocks/$(pair(b, a)));
+    }
+    // a signed-in person with a verified address who is not stopped
+    function member() {
+      return signedIn() && verified() && freshFor(account(request.auth.uid)) && account(request.auth.uid).status == 'active';
+    }
+    // May the reader know this profile at all? Paused, stopped, blocked and hidden all look the same: refused.
+    // Hidden profiles are open to those the owner follows or asked, and to accepted followers.
+    function reaches(uid, find) {
+      return member() && account(uid).status == 'active' && !blocked(request.auth.uid, uid)
+        && (find || follows(request.auth.uid, uid) || follows(uid, request.auth.uid) || asked(uid, request.auth.uid));
+    }
+    function profileOf(uid) { return get(/databases/$(database)/documents/profiles/$(uid)).data; }
+
+    // username and shown name. find: others may open it by its username. open: following needs no approval. Both false unless chosen
     match /profiles/{uid} {
-      allow get: if owner(uid);
+      allow get: if owner(uid) || reaches(uid, resource.data.get('find', false));
       allow list: if false;
       allow create, update: if owner(uid) && verified()
-        && request.resource.data.keys().hasOnly(['username','name','created'])
+        && request.resource.data.keys().hasOnly(['username','name','created','find','open'])
+        && request.resource.data.get('find', false) is bool && request.resource.data.get('open', false) is bool
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.username is string
         && request.resource.data.created == (resource == null ? request.time : resource.data.created)
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
       allow delete: if owner(uid)
         && !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.username));
+
+      // One document per part, because the rules open or refuse whole documents. A part that is «only me» has no document at all.
+      // One field per app (its LANG.app.store): a new app must be added here.
+      match /sections/{part} {
+        function apps(d) { return ['dt','en','ar','he']; }
+        function num(d, k) { return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= 10000000); }
+        function lvl(d, k) { return !(k in d) || d[k] in ['A1','A2','B1','B2','C1','C2']; }
+        function run(d, k) { return !(k in d) || (d[k] is map && d[k].keys().hasOnly(['n','day']) && d[k].n is int && d[k].n >= 0 && d[k].n <= 100000 && d[k].day is string && d[k].day.size() == 10); }
+        function valid(d) {
+          return d.vis in ['followers','everyone'] && (
+            (part == 'bio' && d.keys().hasOnly(['vis','text']) && d.text is string && d.text.size() <= 160)
+            || (part == 'level' && d.keys().hasOnly(apps(d).concat(['vis'])) && lvl(d,'dt') && lvl(d,'en') && lvl(d,'ar') && lvl(d,'he'))
+            || (part == 'streak' && d.keys().hasOnly(apps(d).concat(['vis'])) && run(d,'dt') && run(d,'en') && run(d,'ar') && run(d,'he'))
+            || (part in ['time','words','units'] && d.keys().hasOnly(apps(d).concat(['vis'])) && num(d,'dt') && num(d,'en') && num(d,'ar') && num(d,'he')));
+        }
+        allow read: if owner(uid)
+          || (resource.data.vis == 'everyone' && reaches(uid, profileOf(uid).get('find', false)))
+          || (resource.data.vis == 'followers' && member() && account(uid).status == 'active' && follows(request.auth.uid, uid) && !blocked(request.auth.uid, uid));
+        allow create, update: if owner(uid) && verified() && exists(/databases/$(database)/documents/profiles/$(uid)) && valid(request.resource.data);
+        allow delete: if owner(uid);
+      }
+    }
+
+    function mine(id) { return id.split('_')[0] == request.auth.uid || id.split('_')[1] == request.auth.uid; }
+    function newPair(id) {
+      return request.resource.data.keys().hasOnly(['from','to','created']) && request.resource.data.created == request.time
+        && id == pair(request.resource.data.from, request.resource.data.to) && request.resource.data.from != request.resource.data.to;
+    }
+    // Following: at once when the other profile is open, otherwise only the followed person creates it, out of a request that exists
+    match /follows/{id} {
+      allow get: if owner(request.auth.uid) && mine(id);
+      allow list: if owner(request.auth.uid) && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if member() && newPair(id) && !blocked(request.resource.data.from, request.resource.data.to) && (
+        (request.resource.data.from == request.auth.uid && account(request.resource.data.to).status == 'active'
+          && profileOf(request.resource.data.to).get('open', false) && profileOf(request.resource.data.to).get('find', false) && counted(id))
+        || (request.resource.data.to == request.auth.uid && asked(request.resource.data.from, request.resource.data.to)
+          && !existsAfter(/databases/$(database)/documents/requests/$(id))));
+      allow update: if false;
+      allow delete: if owner(request.auth.uid) && mine(id);
+    }
+    match /requests/{id} {
+      allow get: if owner(request.auth.uid) && mine(id);
+      allow list: if owner(request.auth.uid) && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if newPair(id) && request.resource.data.from == request.auth.uid
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && reaches(request.resource.data.to, profileOf(request.resource.data.to).get('find', false)) && counted(id);
+      allow update: if false;
+      allow delete: if owner(request.auth.uid) && mine(id);
+    }
+    // {who blocked}_{who is blocked}: the blocked person cannot ask for it
+    match /blocks/{id} {
+      allow get: if owner(request.auth.uid) && id.split('_')[0] == request.auth.uid;
+      allow list: if owner(request.auth.uid) && resource.data.from == request.auth.uid;
+      allow create: if owner(request.auth.uid) && newPair(id) && request.resource.data.from == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/follows/$(id)) && !existsAfter(/databases/$(database)/documents/requests/$(id))
+        && !existsAfter(/databases/$(database)/documents/follows/$(pair(request.resource.data.to, request.auth.uid)))
+        && !existsAfter(/databases/$(database)/documents/requests/$(pair(request.resource.data.to, request.auth.uid)));
+      allow update: if false;
+      allow delete: if owner(request.auth.uid) && id.split('_')[0] == request.auth.uid;
+    }
+    // About a person. Nobody reads these through the app, so nobody learns who wrote one; the owner of the app reads them in the console
+    match /user_reports/{id} {
+      allow create: if member() && counted(id)
+        && request.resource.data.keys().hasOnly(['from','about','username','reason','text','created'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.about is string && request.resource.data.about.size() <= 128 && request.resource.data.about != request.auth.uid
+        && request.resource.data.username is string && request.resource.data.username.size() <= 20
+        && request.resource.data.reason in ['name','harass','spam','child','other']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && request.resource.data.created == request.time;
+      allow read, update, delete: if false;
     }
   }
 }
