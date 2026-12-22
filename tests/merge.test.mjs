@@ -77,3 +77,7 @@ test('settings of one device neither leave nor get overwritten',()=>{
 test('hostile keys do not reach the prototype',()=>{
   const r=JSON.parse('{"dt_lookups_v1":{"__proto__":{"polluted":1}}}');mergePart('words',null,{dt_lookups_v1:{a:{n:1}}},r);assert.equal({}.polluted,undefined);
 });
+test('a key that vanished is not a deletion, and keys of a newer version survive',()=>{
+  const b=words(W('a'));assert.deepEqual(wm(b,{},b).map(x=>x.id),['a']);assert.deepEqual(wm(b,b,{}).map(x=>x.id),['a']);
+  assert.deepEqual(mergePart('words',null,{},{dt_future_v9:{x:1}}).dt_future_v9,{x:1});
+});

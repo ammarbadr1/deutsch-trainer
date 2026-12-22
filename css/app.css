@@ -1060,3 +1060,23 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 /* Latin interface languages need more room in the bar: on a phone the dictionary button is only its icon */
 @media (max-width:420px){html:is([lang=en],[lang=de]) .gear.dictbtn .ln{display:none}html:is([lang=en],[lang=de]) .gear.dictbtn{width:40px;padding:0;justify-content:center}}
 .tl-rtl .abc-note{direction:ltr;text-align:left}
+
+/* accountui.js: the optional account */
+.acform{margin-top:8px}
+.acok{align-items:flex-start;flex-wrap:nowrap;margin:12px 0}
+.acok input{flex:none;width:22px;height:22px}
+.acboxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acbox{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.acbox ul{margin:6px 0 0;padding-inline-start:18px}
+.acchoice{display:grid;gap:4px;margin:12px 0}
+.acchoice .hint{margin:0 0 10px}
+.aclist{list-style:none;margin:10px 0;padding:0}
+.aclist li,.acrow,.acsync{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.aclist li{padding:10px 0;border-bottom:1px solid var(--line)}
+.aclist p,.acsync p{margin:0}
+.acrow{justify-content:flex-start;margin-top:10px}
+.acwarn{padding:10px 12px;border:1px solid var(--gold);border-radius:12px;margin:8px 0}
+.acwarn p{margin-top:0}
+.acmenu{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.btn.acdanger{background:var(--red);border-color:var(--red);color:#fff}
+#acctsheet .fld input{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:16px}

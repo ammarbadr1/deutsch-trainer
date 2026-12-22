@@ -102,7 +102,8 @@ function mergePart(part,base,local,remote){
   const keys=PARTS[part];if(!keys)throw new Error('unknown part '+part);
   const b=base||{},l=local||{},r=remote||{},join=!base,out={};
   const put=(k,v)=>{if(v!==undefined&&v!==null)out[k]=copy(v)};
-  for(const k of keys){const B=own(b,k),L=own(l,k),R=own(r,k);
+  for(const k of Object.keys(r))if(!keys.includes(k))put(k,r[k]); // written by a newer version of the app: passed on untouched
+  for(const k of keys){const B=own(b,k),L=own(l,k)??B,R=own(r,k)??B; // a whole key that is gone is damage, not a deletion by the learner
     if(L===undefined&&R===undefined)continue;
     switch(k){
       case'dt_words_v1':put(k,listMerge(B,L,R,x=>x.id,newerWord));break;

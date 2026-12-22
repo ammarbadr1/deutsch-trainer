@@ -14,6 +14,12 @@ Full document (Arabic, with the audit): https://claude.ai/artifact/FHgPk5DN8huKR
 3. **No social pressure.** Following, likes and competition are never a condition for learning. The app stays excellent for somebody who wants none of it.
 4. **Privacy by design.** The database refuses unauthorised access; hiding something on the screen is never enough.
 
+## Order (Ammar, 2026-12-22)
+1. Accounts, identity, saving data, basic privacy.
+2. Learning profile, following, blocking and reporting, follow requests, with the visibility settings of every profile part.
+3. Shared achievements, feed, notifications.
+4. Friend suggestions, study groups, group challenges: only if they prove useful, decided by Ammar first.
+
 ## Approaches
 1. **Firebase rules only, REST, free plan (chosen).** No card, no new dependency. No trustworthy audit log, no push.
 2. Firebase with Cloud Functions. Trusted server code, but needs a card. The data layout below allows adding it later.
