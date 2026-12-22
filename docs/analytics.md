@@ -1,7 +1,7 @@
 # Usage tracking
 
 How the apps are used, where lessons stop and what blocks people. Plan (Arabic, approved by Ammar 2026-12-22): https://claude.ai/artifact/LpFz7mKti9ghJ31ajYVxZo
-Status: stages 1 (recording) and 2 (deletion, totals, owner's page) on branch `analytics`, **not released**. The project `app-usage-6fea9` exists; `.github/workflows/analytics-rules.yml` publishes its rules (secret `ANALYTICS_KEY`).
+Status: stages 1 (recording) and 2 (deletion, totals, owner's page) released 2026-12-22 (`dt-v167`). Own project `app-usage-6fea9`; `.github/workflows/analytics-rules.yml` publishes its rules (secret `ANALYTICS_KEY`).
 
 ## Rules that must hold
 - Nothing is recorded, stored or sent before «أوافق». «لا، شكراً» looks the same and is final; the question is not repeated. The switch in the settings takes effect at once.
