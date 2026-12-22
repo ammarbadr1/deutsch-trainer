@@ -16,7 +16,7 @@ function promote(){
   const s=state();const room=Math.max(0,dose()-s.n);const added=[];
   if(room){
     const have=new Set([...S.words.values()].map(w=>bare(w.de))),skip=new Set(s.skip);
-    const cands=Object.entries(store.get(LK,{})).filter(([,x])=>x&&x.de&&String(x.ar||'').trim()&&!have.has(bare(x.de))&&!skip.has(bare(x.de)))
+    const cands=Object.entries(store.get(LK,{})).filter(([,x])=>x&&x.de&&String(x.ar||'').trim()&&D.glossReal(x)&&!have.has(bare(x.de))&&!skip.has(bare(x.de)))
       .sort((a,b)=>(b[1].n||0)-(a[1].n||0)||(b[1].last||0)-(a[1].last||0));
     for(const[k,x]of cands){
       if(added.length>=room)break;if(have.has(bare(x.de)))continue;
@@ -55,7 +55,7 @@ function enrich(words){
     if(!batch.length)return;
     const lines=batch.map((x,i)=>`${i}: "${x.w.de}" — Satz: "${x.w.src.ctx}" — Bedeutungen: ${x.ss.length?x.ss.slice(0,8).map((s,j)=>`${j}) ${s.de} | ${s.ar}`).join('; '):LANG.P.notInDictionary}`).join('\n');
     let r;
-    try{r=await D.ask(LANG.P.dictMeaning({nat,D,lines}),{temp:0});}
+    try{r=await D.ask(LANG.P.dictMeaning({nat,D,lines}),{temp:0,neutral:true});}
     catch(e){failedAt=Date.now();for(const x of batch)upd(x.w.id,x.patch);return} // keep the fallback, try again later
     for(const it of(r&&r.items)||[]){
       const x=batch[+it.i];if(!x)continue;const s=x.ss[+it.sense]||{};

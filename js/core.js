@@ -89,7 +89,7 @@ const genderOf=(t,genus)=>LANG.genders[String(genus||(String(t||'').match(LANG.r
 const gcls=(t,genus)=>{const g=genderOf(t,genus);return g?' g-'+g:''};
 function addWord(w,kind='w'){
   if(!w||!w.de||!w.ar)return null;const id='w'+hid(norm(w.de));if(S.words.has(id))return null;
-  const x={id,de:String(w.de).trim(),ar:String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};
+  const x={id,de:String(w.de).trim(),ar:(window.DT.glossClean?window.DT.glossClean(w.de,w.ar,kind):'')||String(w.ar).trim(),kind,box:0,due:today(),created:Date.now()};
   if(['m','f','n'].includes(w.genus))x.genus=w.genus; // where a dictionary answer names it (js/genus.js)
   if(Array.isArray(w.forms)){const f=[...new Set(w.forms.map(s=>String(s||'').toLowerCase().trim()).filter(s=>s.length>1&&!/\s/.test(s)))].slice(0,20);if(f.length)x.forms=f} // forms she met (sind → sein) for highlighting
   try{const src='src' in w?w.src:(window.DT&&window.DT.wordSource?window.DT.wordSource(x.de):null);if(src)x.src=src}catch(e){console.warn(e)}
@@ -460,7 +460,7 @@ function betterBox(list){
   const box=h('div',{class:'better'},h('h4',{text:'اقتراح أفضل'}));
   for(const x of b){box.append(de('div',x.suggestion),x.why_ar?h('p',{class:'why',text:x.why_ar,style:'margin:2px 0 4px'}):null,
     h('div',{class:'acts'},sayBtn(x.suggestion),h('button',{class:'mini',type:'button',text:'تدرّبي على نطقها',onclick:()=>DT.pron(x.suggestion)}),
-      h('button',{class:'mini',type:'button',text:'أضيفيها للبطاقات',onclick:e=>{addWord({de:x.suggestion,ar:x.why_ar||x.original},'p');e.currentTarget.disabled=true;e.currentTarget.textContent='أُضيفت ✓'}})))}
+      h('button',{class:'mini',type:'button',text:'أضيفيها للبطاقات',onclick:e=>{addWord({de:x.suggestion,ar:x.ar||x.why_ar||x.original},'p');e.currentTarget.disabled=true;e.currentTarget.textContent='أُضيفت ✓'}})))}
   return box;
 }
 function fixCard(r,{pron=true}={}){

@@ -100,8 +100,12 @@ async function dictCloze(w){
 }
 async function start(list,o={}){
   const q=list.slice(0,15).map(it=>({...it,mode:modeOf(it)}));
+  /* a word saved with something that is no meaning is asked with the right one; nothing is saved here. When only Gemini
+     could tell the right one, the card shows the word with her sentence and offers «صحّحي المعنى». */
   sess={q,i:0,ok:0,log:[],onEnd:o.onEnd};box.replaceChildren(h('div',{class:'typing',text:'أجهّز المراجعة…'}));
   /* gap sentences from the example sentences of the local dictionary first; Gemini writes only those it lacks */
+  await D.glossReady();
+  for(const y of q.filter(y=>y.k==='w'&&D.glossBad(y.x))){const r=await D.glossRight(y.x).catch(()=>null);y.x={...y.x,ar:r?r.ar:'',def:y.x.def||r&&r.def||''};if(!r)y.mode='flash'}
   for(const x of q.filter(x=>x.mode==='cloze'))x.cloze=await dictCloze(x.x).catch(()=>null)||undefined;
   /* then gap sentences someone already has (this device, then the shared library); Gemini writes only the rest, once for everyone */
   await sharedCloze(q.filter(x=>x.mode==='cloze'&&!x.cloze));
@@ -160,6 +164,14 @@ function useAfterMiss(x,next){
     h('p',{class:'why',text:'اكتبي جملة من حياتكِ تستخدمين فيها هذه الكلمة بهذا المعنى.'}),ta,res,acts));
   setTimeout(()=>ta.focus(),50);
 }
+/* the saved meaning is none and the dictionary lacks the word: one request to Gemini, only when she asks for it */
+const NO_AR='المعنى المحفوظ لهذه الكلمة غير سليم.';
+function fixRow(x){
+  const box=h('div',{class:'acts',style:'justify-content:center'}),b=h('button',{class:'mini',type:'button',text:'صحّحي المعنى',onclick:async()=>{
+    if(!S.key){box.append(D.keyCard());b.disabled=true;return}
+    b.disabled=true;b.textContent='…';try{await D.repairTranslations([x.id])}catch(e){console.warn('meaning',e)}
+    const w=S.words.get(x.id);if(w&&!D.glossBad(w)){x.ar=w.ar;box.replaceChildren(h('div',{class:'far',text:w.ar}))}else{b.disabled=false;b.textContent='حاولي مرة أخرى'}}});
+  box.append(h('p',{class:'why',style:'margin:0',text:NO_AR}),b);return box}
 function renderQ(){
   const s=sess;if(!s)return overview();
   if(s.i>=s.q.length){const n=s.q.length;box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${s.ok}/${n}`}),
@@ -193,20 +205,19 @@ function renderQ(){
   const timedGrade=()=>{const sec=(Date.now()-t0)/1000;return sec<8?3:sec<20?2:2};
   if(it.mode==='mc'){
     card.append(de('div',x.de,'front'),h('p',{class:'why',text:'ما معناها؟'}));
-    const pool=D.shuffle([...S.words.values()].filter(w=>w.id!==x.id&&w.ar).map(w=>w.ar)).slice(0,3);
-    const opts=D.shuffle([x.ar,...pool]);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o,onclick:e=>{for(const b of ob.children){b.disabled=true;if(b.textContent===x.ar)b.classList.add('right')}const ok=o===x.ar;if(!ok)e.currentTarget.classList.add('wrong');const rb=[...ob.children].find(b=>b.textContent===x.ar);done(ok,ok?timedGrade():1,null,{fix:then=>D.fixChoice(ob,rb,then)})}})));
+    const opts=D.glossOptions(x);const ob=h('div',{class:'opts2'},opts.map(o=>h('button',{type:'button',class:'opt',text:o.t,onclick:e=>{const rb=ob.children[opts.findIndex(y=>y.ok)];for(const b of ob.children)b.disabled=true;rb.classList.add('right');const ok=o.ok;if(!ok)e.currentTarget.classList.add('wrong');done(ok,ok?timedGrade():1,null,{fix:then=>D.fixChoice(ob,rb,then)})}})));
     card.append(h('div',{class:'q',style:'border:0;padding:0;text-align:start'},ob));
   }
   if(it.mode==='flash'){
     /* dictionary word: self-rating, hint ladder (her sentence → German meaning → Arabic), then confirmation */
     const word=x.de.replace(LANG.re.articleI,''),sent=(x.src&&x.src.ctx)||x.ex||'';
-    const hints=[sent?{t:sent,s:1}:null,x.def?{t:x.def}:null,{t:x.nat||x.ar,ar:1}].filter(v=>v&&v.t);
+    const hints=[sent?{t:sent,s:1}:null,x.def?{t:x.def}:null,{t:x.nat||x.ar||NO_AR,ar:1}].filter(v=>v&&v.t);
     const re=new RegExp('('+word.slice(0,Math.max(4,word.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\p{L}*)','iu');
     const hintEl=v=>v.ar?h('div',{class:'fhint ar',text:v.t}):v.s?h('div',{class:'de fhint',lang:'de',dir:'ltr'},...String(v.t).split(re).map((p,i)=>i%2?h('mark',{class:'fmark',text:p}):p)):de('div',v.t,'fhint');
     const hb=h('div',{class:'fhints'}),acts=h('div',{class:'acts fbtns'});let used=0;
     const btn=(t,f,cls='btn ghost')=>h('button',{class:cls,type:'button',text:t,onclick:f});
     const gc=D.gcls?D.gcls(x.de).trim():'';
-    const answer=()=>h('div',{class:'fans'},de('div',x.de+(x.pl?' · Pl. '+x.pl:''),'back'+(gc?' '+gc:'')),x.def?de('div',x.def,'why'):null,h('div',{class:'far',text:x.ar||''}),x.nat&&x.nat!==x.ar?h('div',{class:'far',text:x.nat}):null);
+    const answer=()=>h('div',{class:'fans'},de('div',x.de+(x.pl?' · Pl. '+x.pl:''),'back'+(gc?' '+gc:'')),x.def?de('div',x.def,'why'):null,x.ar?h('div',{class:'far',text:x.ar}):fixRow(x),x.nat&&x.nat!==x.ar?h('div',{class:'far',text:x.nat}):null);
     const finish=(ok,g)=>{acts.replaceChildren();skipB.remove();done(ok,g,null,{noAdj:true})};
     const reveal=()=>{const g=used?2:4;hb.after(answer());acts.replaceChildren(btn('نعم، هذا ما قصدته',()=>finish(true,g),'btn'),btn('لا، أخطأت',()=>finish(false,1)))};
     const hint=()=>{const v=hints[used++];if(gc)front.classList.add(gc);hb.append(hintEl(v)); /* the gender colour is the first, gentlest hint */if(used>=hints.length){hb.after(answer());finish(false,1);return}acts.replaceChildren(btn('عرفتها',reveal,'btn'),btn('تلميح آخر',hint))};

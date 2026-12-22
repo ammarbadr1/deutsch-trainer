@@ -44,6 +44,10 @@ node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m
 
 The English app is in `ammarbadr1/english-trainer` (private). Its GitHub workflow builds it from `main` of this repository every 3 hours, after the same two checks: `node tools/check-engine.mjs ../english-trainer` and `node tools/check-course.mjs ../english-trainer`. A new `LANG.*` key used by the engine must be added there too, or its site stays on the last good version.
 
+## Meanings of saved words
+
+`js/gloss.js` decides whether a saved text is a meaning at all, finds the right one and picks the wrong options of «ما معناها؟». Never build options from `S.words` directly; use `D.glossOptions`. Requests to Gemini that return the meaning of a word are sent with `neutral:true`: the note on how to address the learner made it write sentences to her instead. A wrong Arabic meaning in the dictionary goes into `tools/dict-fixes.json`, then run `node tools/dict-fix.mjs`; it also writes `dict/fixed.json`, by which cards saved with the wrong meaning are recognised.
+
 ## A language written from right to left (Arabic)
 
 The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the usual settings is optional, so other packs leave these out:
@@ -65,6 +69,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.GENUS` | The exercise «جنس الكلمة» (`js/genus.js`), in its own file `pack/genus-bank.js`: `cats` the genders with their names, `show(word, gender)` the word with its article or «this», `words` per level as `[word, gender, meaning, why]`, `of(saved word, {genus, ar})` a saved word as `[word, gender, why]` or null when the gender is not certain (not async, no request), `ready()` (optional) loads a larger list of nouns for `of`; a round waits for it 1.2 s at most (German: `pack/genus-nouns.txt`, made from `dict/` by `tools/genus-nouns.mjs`), `rules` as `[gender, text, examples]` (examples: words, or one line for each ending or case the rule names, `[case, word, word]`: every case needs one) and `tip` for the guide under the cards, `none` what to say when no rule helps. Rounds use the learner's saved words first. Without the file there is no such exercise (English). Leave out nouns with two genders. `hint(word, gender)` (optional) gives `{t, sure}`: the rule that explains a gender and how sure it is (4 nearly certain, 3 strong, 2 limited, 1 none, 0 an exception); it is shown after an answer and with every noun in the dictionary. |
 | `LANG.GENUS.course` | Optional, in `pack/genus-lesson.js`: the second tab of that exercise, «القواعد المتقدّمة» (`js/genuslesson.js`). Short lessons `{id, lv, t, d, steps}`; a step is a rule (`k:'rule'` with `sure`, five examples or more, exceptions with their reason, `src` the source) or an exercise (`w`, `sort`, `q`, `odd`, `fix`, `gap`, described at the top of the pack file). The progress is saved by lesson `id` and step, so ids must not change. `LANG.GENUS.extra` lists the nouns asked there as single words, for the list of mistakes. Figures in the German rules come from `tools/genus-stats.mjs`. |
 | `LANG.gendered` | The language speaks differently to a man and to a woman, so the app asks for the learner's gender in every interface language. |
+| `LANG.isVerb(word)` | Optional: the word looks like a verb. In the review the wrong options are then meanings of verbs too (`js/gloss.js`). |
 | `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 

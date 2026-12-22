@@ -3630,5 +3630,7 @@
   "الكلمات المنتهية بـ ‎-{0}‎ مذكّرة دائماً تقريباً.": ["Words ending in -{0} are almost always masculine.", "Wörter auf -{0} sind fast immer maskulin."],
   "استثناء: الكلمات المنتهية بـ ‎-{0}‎ مذكّرة عادةً، أما هذه فلا.": ["Exception: words ending in -{0} are usually masculine, but not this one.", "Ausnahme: Wörter auf -{0} sind meist maskulin, dieses nicht."],
   "الكلمات المنتهية بـ ‎-{0}‎ محايدة دائماً تقريباً.": ["Words ending in -{0} are almost always neuter.", "Wörter auf -{0} sind fast immer neutral."],
-  "استثناء: الكلمات المنتهية بـ ‎-{0}‎ محايدة عادةً، أما هذه فلا.": ["Exception: words ending in -{0} are usually neuter, but not this one.", "Ausnahme: Wörter auf -{0} sind meist neutral, dieses nicht."]
+  "استثناء: الكلمات المنتهية بـ ‎-{0}‎ محايدة عادةً، أما هذه فلا.": ["Exception: words ending in -{0} are usually neuter, but not this one.", "Ausnahme: Wörter auf -{0} sind meist neutral, dieses nicht."],
+  "المعنى المحفوظ لهذه الكلمة غير سليم.": ["The meaning saved for this word is not right.", "Die gespeicherte Bedeutung dieses Wortes stimmt nicht."],
+  "صحّحي المعنى": ["Correct the meaning", "Bedeutung korrigieren"]
 }

@@ -30,6 +30,7 @@ const LANG=Object.assign(window.LANG,{
   /* learning needs (onboarding) that move a path step up */
   needOf:{chat:'Sprechen',listen:'Hören',read:'Lesen',write:'Schreiben'},
   /* base forms a regular verb form can belong to: warte → warten */
+  isVerb:w=>/^[a-zäöüß]+(en|ern|eln)$/.test(w), /* looks like an infinitive: options of the same kind in the review (js/gloss.js) */
   infinitiveGuesses:w=>[w+'n',w.replace(/(est|st|et|t|e|en|n)$/,'')+'en']
 });
 

@@ -840,8 +840,10 @@ async function lookup(word,context,at){
   const map=await loadDict();let r=null;
   if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
   const cache=store.get('dt_lookups_v1',{});
-  if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,genus:cache[k].genus,src:'محفوظ'};
-  if(!r){r=await D.ask(LANG.P.dictWord({word,context}),{temp:.2});r.src='Gemini'}
+  if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini'&&!D.glossBad(cache[k]))r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,genus:cache[k].genus,src:'محفوظ'};
+  if(!r){ // neutral: the note on how to address the learner made Gemini write to her instead of giving the meaning; one more try when it still does
+    for(let i=0;i<2;i++){r=await D.ask(LANG.P.dictWord({word,context}),{temp:.2,neutral:true});const c=D.glossClean(r.lemma||word,r.ar);if(c){r.ar=c;break}if(i)r.ar=''}
+    r.src='Gemini'}
   /* Gemini named the dictionary form (sind → sein): show that dictionary entry, so the word is treated like any
      dictionary word (senses, gender, «+ كلماتي» per meaning, all its forms highlighted) */
   if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(LANG.re.articleI,'').trim();
@@ -857,8 +859,8 @@ const tokenIn=(ctx,k)=>{const m=String(ctx||'').match(new RegExp('(^|[^\\p{L}])(
 const lookupWrong=(k,x)=>{const t=tokenIn(x.from&&x.from.ctx,k);const bare=String(x.de||'').replace(LANG.re.articleI,'');return!!t&&/^[a-zäöüß]/.test(t)&&/^[A-ZÄÖÜ]/.test(bare)};
 function trNeeds(){
   const L=store.get('dt_lookups_v1',{});
-  const lks=Object.entries(L).filter(([k,x])=>x&&(!AR_RE.test(x.ar||'')||lookupWrong(k,x)));
-  const ws=[...S.words.values()].filter(w=>!AR_RE.test(w.ar||''));
+  const lks=Object.entries(L).filter(([k,x])=>x&&(!AR_RE.test(x.ar||'')||D.glossBad(x)||lookupWrong(k,x)));
+  const ws=[...S.words.values()].filter(w=>!AR_RE.test(w.ar||'')||D.glossBad(w));
   return{lks,ws,total:lks.length+ws.length};
 }
 async function dictArabic(word,ctx){ // best dictionary entry with an Arabic meaning, or null
@@ -867,19 +869,24 @@ async function dictArabic(word,ctx){ // best dictionary entry with an Arabic mea
   const p=(e.parts||[]).find(p=>(p.senses||[]).some(s=>s.ar))||{};const s=(p.senses||[]).find(s=>s.ar)||{};
   return{de:headOf(e,p),ar:s.ar,def:s.de||''};
 }
-D.repairTranslations=async()=>{
-  const{lks,ws}=trNeeds();const L=store.get('dt_lookups_v1',{});const ask=[];let fixed=0;const done=new Set();
-  for(const[k,x]of lks){const ctx=x.from&&x.from.ctx;const tok=tokenIn(ctx,k)||String(x.de||k).replace(LANG.re.articleI,'');
+D.repairTranslations=async only=>{ // only: ids of saved words, else everything
+  await D.glossReady();
+  let{lks,ws}=trNeeds();if(only){ws=ws.filter(w=>only.includes(w.id));lks=[]}const L=store.get('dt_lookups_v1',{});const ask=[];let fixed=0;const done=new Set();
+  for(const[k,x]of lks){
+    if(AR_RE.test(x.ar||'')&&!lookupWrong(k,x)){const r=await D.glossRight(x);if(r){L[k]={...L[k],ar:r.ar};fixed++;continue}}
+    const ctx=x.from&&x.from.ctx;const tok=tokenIn(ctx,k)||String(x.de||k).replace(LANG.re.articleI,'');
     const r=await dictArabic(tok,ctx).catch(()=>null);
     if(r){L[k]={...L[k],de:r.de,ar:r.ar,def:r.def||L[k].def};done.add(k);fixed++}else ask.push({t:'l',k,word:tok,ctx})}
-  for(const w of ws){if(w.lk&&lks.some(([k])=>k===w.lk))continue;
+  for(const w of ws){if(w.lk&&lks.some(([k])=>k===w.lk)&&!D.glossBad(w))continue;
+    if(D.glossBad(w)){const r=await D.glossRight(w);if(r){D.updateWord({...w,ar:r.ar,def:w.def||r.def,was:w.ar});fixed++}
+      else ask.push({t:'w',w,word:w.de.replace(LANG.re.articleI,''),ctx:w.src&&w.src.ctx});continue}
     const r=await dictArabic(w.de.replace(LANG.re.articleI,''),'').catch(()=>null);
     if(r){D.updateWord({...w,ar:r.ar,def:w.def||(AR_RE.test(w.ar||'')?'':w.ar)||r.def});fixed++}else ask.push({t:'w',w,word:w.de.replace(LANG.re.articleI,'')})}
   if(ask.length&&S.key){
-    try{const r=await D.ask(LANG.P.dictRepair({ask}),{temp:0});
-      for(const it of r.items||[]){const x=ask[+it.i];if(!x||!AR_RE.test(it.ar||''))continue;x.ok=1;fixed++;
+    try{const r=await D.ask(LANG.P.dictRepair({ask}),{temp:0,neutral:true});
+      for(const it of r.items||[]){const x=ask[+it.i];if(!x||!AR_RE.test(it.ar||'')||!D.glossClean(x.word,it.ar))continue;x.ok=1;fixed++;
         if(x.t==='l'){L[x.k]={...L[x.k],de:it.lemma||L[x.k].de,ar:it.ar,def:it.def_de||L[x.k].def,src:'Gemini'};done.add(x.k)}
-        else D.updateWord({...S.words.get(x.w.id)||x.w,ar:it.ar,def:x.w.def||it.def_de||''})}
+        else D.updateWord({...S.words.get(x.w.id)||x.w,ar:it.ar,def:x.w.def||it.def_de||'',...(AR_RE.test(x.w.ar||'')?{was:x.w.ar}:{})})}
     }catch(e){console.warn('repair',e)}}
   store.set('dt_lookups_v1',L);
   /* cards that came from a repaired lookup follow it (new headword → a fresh card) */
@@ -1183,7 +1190,7 @@ function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goalMin||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
-  langCard();trFixCard();D.track?.settings();
+  langCard();trFixCard();D.glossReady().then(()=>trFixCard());D.track?.settings();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'';$('#genderSet').hidden=$('#genderSet').previousElementSibling.hidden=!D.needsGender();$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if(D.P().gender===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
