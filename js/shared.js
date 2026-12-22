@@ -7,7 +7,7 @@
 'use strict';
 const D=window.DT,{$,h,de,store,norm,toast,LV,S}=D;
 /* public web config of the project (not secret). Filled in once the Firebase project exists. */
-const BUILTIN={apiKey:'AIzaSyDFPn2SqJlEG-CtxHsMQ4mjQdvkKHXwwE4',authDomain:'deutsch-trainer-61b8e.firebaseapp.com',projectId:'deutsch-trainer-61b8e',appId:'1:996442025215:web:612feb1c0342c39e19f0ca'};
+const BUILTIN={apiKey:'AIzaSyDFPn2SqJlEG-CtxHsMQ4mjQdvkKHXwwE4',authDomain:'deutsch-trainer-61b8e.firebaseapp.com',projectId:'deutsch-trainer-61b8e',authBack:'https://ammarbadr1.github.io/deutsch-trainer/auth.html',appId:'1:996442025215:web:612feb1c0342c39e19f0ca'};
 const AUTH='dt_fb_auth_v1',SEEN='dt_shared_seen_v1';
 const cfg=()=>{const p=S.prefs.fb;if(p&&p.apiKey&&p.projectId)return p;return BUILTIN};
 const enabled=()=>!!cfg()&&S.prefs.shareOff!==true;

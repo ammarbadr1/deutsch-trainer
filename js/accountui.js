@@ -9,7 +9,8 @@ const OFFER='dt_sync_offer';
 const shown=()=>document.body.classList.contains('dev')||!!A.user();
 const MSG={login:'البريد أو كلمة السر غير صحيحة.',weak:'كلمة السر ضعيفة. استخدمي 10 أحرف على الأقل.',email:'عنوان البريد غير صالح.',exists:'تعذّر إنشاء حساب بهذا البريد. إن كان لديكِ حساب، فسجّلي الدخول أو استعيدي كلمة السر.',
   many:'محاولات كثيرة. انتظري بضع دقائق ثم حاولي مرة أخرى.',network:'لا يوجد اتصال بالإنترنت. تقدّمكِ محفوظ على هذا الجهاز.',expired:'انتهت جلستكِ. سجّلي الدخول مرة أخرى.',unverified:'أكّدي بريدكِ أولاً.',taken:'هذا الاسم محجوز. جرّبي اسماً آخر.',
-  name:'الاسم من 3 إلى 20 حرفاً: أحرف إنجليزية صغيرة وأرقام و _ ويبدأ بحرف.',full:'ذاكرة المتصفح ممتلئة، فلم نغيّر شيئاً على هذا الجهاز.',big:'تقدّمكِ أكبر من الحد المسموح للمزامنة. لم يُحذف شيء من جهازكِ.',newer:'حسابكِ محفوظ بنسخة أحدث من التطبيق. أعيدي تحميل الصفحة.',daily:'وصلتِ إلى الحد اليومي للطلبات. حاولي غداً.',denied:'لم يعد هذا ممكناً. أعيدي فتح الصفحة.',conflict:'جهاز آخر يحفظ الآن. حاولي بعد لحظات.'};
+  name:'الاسم من 3 إلى 20 حرفاً: أحرف إنجليزية صغيرة وأرقام و _ ويبدأ بحرف.',full:'ذاكرة المتصفح ممتلئة، فلم نغيّر شيئاً على هذا الجهاز.',big:'تقدّمكِ أكبر من الحد المسموح للمزامنة. لم يُحذف شيء من جهازكِ.',newer:'حسابكِ محفوظ بنسخة أحدث من التطبيق. أعيدي تحميل الصفحة.',daily:'وصلتِ إلى الحد اليومي للطلبات. حاولي غداً.',off:'الدخول بحساب Google غير متاح الآن. استخدمي البريد وكلمة السر.',link:'لهذا البريد حساب بكلمة سر. ادخلي بها.',other:'هذا حساب Google آخر. اختاري الحساب الذي دخلتِ به.',again:'أكّدي أولاً أن الحساب لكِ.',
+  denied:'لم يعد هذا ممكناً. أعيدي فتح الصفحة.',conflict:'جهاز آخر يحفظ الآن. حاولي بعد لحظات.'};
 const msg=e=>MSG[e&&e.code||e]||'حدث خطأ. حاولي مرة أخرى.';
 const when=t=>t?new Date(t).toLocaleString(D.locale?D.locale():'ar',{dateStyle:'medium',timeStyle:'short'}):'';
 
@@ -36,17 +37,33 @@ function form(kids,label,run,cls='btn'){
 
 /* ---------- register, sign in, forgotten password ---------- */
 let mailNow='';
+const NOTE=['بريدكِ وكلمة سر مشفّرة، عند خدمة Firebase من Google.','تقدّمكِ: الاسم والأهداف، الكلمات، الأخطاء، الدرجات، وأيام التدريب.','لا نحفظ مفتاح Gemini، ولا يرى أحد غيركِ من حسابكِ إلا ما تختارين إظهاره.','تستطيعين تنزيل بياناتكِ أو حذف الحساب نهائياً في أي وقت.'];
+const what=(first=NOTE[0])=>h('details',{},h('summary',{text:'ماذا نحفظ، وأين؟'}),h('ul',{},...[first,...NOTE.slice(1)].map(t=>h('li',{text:t}))));
+const yes=()=>h('label',{class:'acts acok'},h('input',{type:'checkbox',required:true}),h('span',{text:'عمري 16 سنة أو أكثر، وأوافق على حفظ بريدي وبيانات التعلّم في حسابي.'}));
+const google=()=>A.google?h('div',{class:'acgoogle'},form([],'المتابعة بحساب Google',()=>A.goGoogle(),'btn ghost'),h('p',{class:'hint acor',text:'أو بالبريد وكلمة السر'})):null;
+/* a Google account has no password here: Google confirms who it is, and the same screen opens again */
+const proof=(then,text)=>h('div',{},why(text),form([],'التأكيد بحساب Google',()=>A.goGoogle(then)));
+/* first visit with Google: the account is made only after this yes */
+function newGoogle(email){
+  view('إنشاء حساب',why('لا يوجد حساب بهذا البريد بعد. هل ننشئه؟'),h('p',{class:'why'},h('bdi',{dir:'ltr',text:email})),
+    form([yes(),what('بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.')],'أنشئي الحساب',async()=>{await A.agree();after()}),
+    acts(btn('لا، شكراً',()=>{A.refuse().catch(()=>{});close()},'btn ghost')));
+}
+async function returned(){
+  let r;try{r=await A.backFromGoogle()}catch(e){view('الدخول بحساب Google',why(msg(e)),acts(btn('رجوع',()=>A.user()&&!A.user().expired?close():signin())));return}
+  if(!r)return;
+  if(r.cancelled){toast('لم يكتمل الدخول بحساب Google');return}
+  if(r.isNew)newGoogle(r.email);else if(r.then==='remove')remove();else if(r.then==='devices')devices(true);else after();
+}
 function register(){
-  const m=mail(mailNow),p=pass('كلمة السر (10 أحرف على الأقل)','new-password',{minlength:'10'}),ok=h('input',{type:'checkbox',required:true});
-  view('إنشاء حساب',why('الحساب اختياري ومجاني. فائدته أن تقدّمكِ لا يضيع، وأنكِ تجدينه على كل أجهزتكِ. كل الدروس تعمل بلا حساب.'),
-    form([m,p,h('label',{class:'acts acok'},ok,h('span',{text:'عمري 16 سنة أو أكثر، وأوافق على حفظ بريدي وبيانات التعلّم في حسابي.'})),
-      h('details',{},h('summary',{text:'ماذا نحفظ، وأين؟'}),h('ul',{},...['بريدكِ وكلمة سر مشفّرة، عند خدمة Firebase من Google.','تقدّمكِ: الاسم والأهداف، الكلمات، الأخطاء، الدرجات، وأيام التدريب.','لا نحفظ مفتاح Gemini، ولا يرى أحد غيركِ من حسابكِ إلا ما تختارين إظهاره.','تستطيعين تنزيل بياناتكِ أو حذف الحساب نهائياً في أي وقت.'].map(t=>h('li',{text:t}))))],
-      'أنشئي الحساب',async()=>{mailNow=m.input.value.trim();if(p.input.value.length<10)throw{code:'weak'};await A.signUp(mailNow,p.input.value);after()}),
+  const m=mail(mailNow),p=pass('كلمة السر (10 أحرف على الأقل)','new-password',{minlength:'10'});
+  view('إنشاء حساب',why('الحساب اختياري ومجاني. فائدته أن تقدّمكِ لا يضيع، وأنكِ تجدينه على كل أجهزتكِ. كل الدروس تعمل بلا حساب.'),google(),
+    form([m,p,yes(),what()],'أنشئي الحساب',async()=>{mailNow=m.input.value.trim();if(p.input.value.length<10)throw{code:'weak'};await A.signUp(mailNow,p.input.value);after()}),
     acts(btn('لديّ حساب',signin,'btn ghost')));
 }
 function signin(){
   const m=mail(mailNow||(A.user()||{}).email),p=pass('كلمة السر','current-password');
-  view('تسجيل الدخول',form([m,p],'دخول',async()=>{mailNow=m.input.value.trim();await A.signIn(mailNow,p.input.value);after()}),
+  view('تسجيل الدخول',google(),form([m,p],'دخول',async()=>{mailNow=m.input.value.trim();await A.signIn(mailNow,p.input.value);after()}),
     acts(btn('نسيتُ كلمة السر',forgot,'btn ghost'),btn('إنشاء حساب',register,'btn ghost')));
 }
 function forgot(){
@@ -90,12 +107,12 @@ function password(){
   const o=again(),p=pass('كلمة السر الجديدة (10 أحرف على الأقل)','new-password',{minlength:'10'});
   view('تغيير كلمة السر',why('بعد التغيير تخرج كل الأجهزة الأخرى من الحساب.'),form([o,p],'غيّري كلمة السر',async()=>{if(p.input.value.length<10)throw{code:'weak'};await A.changePw(o.input.value,p.input.value);close();toast('تغيّرت كلمة السر')}));
 }
-async function devices(){
+async function devices(open){
   view('أجهزتكِ',h('div',{class:'typing',text:'أحمّل القائمة…'}));
   try{const l=await Y.devices(),p=again();
     view('أجهزتكِ',l.length?h('ul',{class:'aclist'},...l.map(d=>h('li',{},h('div',{},h('b',{dir:'ltr',text:d.name}),h('p',{class:'hint',text:d.me?'هذا الجهاز':'آخر مزامنة: '+when(d.last)})),d.me?null:h('button',{class:'mini',type:'button',text:'أخرجيه',onclick:async()=>{try{await Y.removeDevice(d.id);toast('سيخرج هذا الجهاز عند اتصاله القادم');devices()}catch(e){toast(msg(e))}}})))):why('لا توجد أجهزة بعد.'),
-      h('details',{},h('summary',{text:'أخرجي كل الأجهزة الأخرى فوراً'}),why('إن فقدتِ جهازاً أو شككتِ أن أحداً يستخدم حسابكِ. يبقى هذا الجهاز وحده.'),form([p],'أخرجيها كلها',async()=>{await A.signOutAll(p.input.value);for(const d of l)if(!d.me)await Y.removeDevice(d.id);devices();toast('خرجت كل الأجهزة الأخرى')})))}
-  catch(e){view('أجهزتكِ',why(msg(e)),acts(btn('حاولي مرة أخرى',devices)))}
+      h('details',open===true?{open:true}:{},h('summary',{text:'أخرجي كل الأجهزة الأخرى فوراً'}),why('إن فقدتِ جهازاً أو شككتِ أن أحداً يستخدم حسابكِ. يبقى هذا الجهاز وحده.'),A.mustAsk()?proof('devices','أكّدي أولاً أن الحساب لكِ.'):form(A.user().google?[]:[p],'أخرجيها كلها',async()=>{await A.signOutAll(p.input.value);for(const d of l)if(!d.me)await Y.removeDevice(d.id);devices();toast('خرجت كل الأجهزة الأخرى')})))}
+  catch(e){view('أجهزتكِ',why(msg(e)),acts(btn('حاولي مرة أخرى',()=>devices())))}
 }
 async function download(){
   try{toast('أجهّز بياناتكِ…');const o=await Y.exportAccount();const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})),download:'account-'+D.today()+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('تمّ تنزيل بياناتكِ')}catch(e){toast(msg(e))}
@@ -108,7 +125,7 @@ function remove(resume){
   const p=again(),w=h('input',{type:'checkbox',required:true});
   view('حذف الحساب نهائياً',resume===true?why('بدأ حذف هذا الحساب ولم يكتمل. أدخلي كلمة السر لإكماله.'):why('يُحذف البريد واسم المستخدم وكل التقدّم المحفوظ في الحساب، لكل التطبيقات. لا يمكن التراجع عن ذلك.'),
     why('التقدّم على هذا الجهاز يبقى، وتستطيعين متابعة التعلّم بلا حساب.'),acts(btn('نزّلي بياناتي أولاً',download,'btn ghost')),
-    form([p,h('label',{class:'acts acok'},w,h('span',{text:'أفهم أن الحذف نهائي.'}))],'احذفي الحساب',async()=>{await A.remove(p.input.value);await Y.detach();prof=undefined;close();toast('حُذف الحساب. تقدّمكِ باقٍ على هذا الجهاز')},'btn acdanger'));
+    A.mustAsk()?proof('remove','أكّدي أولاً أن الحساب لكِ. ثم نعود إلى هنا، ولا يُحذف شيء قبل موافقتكِ الأخيرة.'):form([A.user().google?null:p,h('label',{class:'acts acok'},w,h('span',{text:'أفهم أن الحذف نهائي.'}))],'احذفي الحساب',async()=>{await A.remove(p.input.value);await Y.detach();prof=undefined;close();toast('حُذف الحساب. تقدّمكِ باقٍ على هذا الجهاز')},'btn acdanger'));
 }
 async function copies(){
   const l=await Y.copies().catch(()=>[]);
@@ -132,11 +149,12 @@ function card(){
       u.verified?null:h('div',{class:'acwarn'},why('بريدكِ غير مؤكّد. اضغطي الرابط في الرسالة التي أرسلناها.'),acts(h('button',{class:'mini',type:'button',text:'أكّدتُه',onclick:async()=>{try{toast(await A.refreshUser()?'تمّ تأكيد بريدكِ ✓':'لم يصلنا التأكيد بعد')}catch(e){toast(msg(e))}}}),h('button',{class:'mini',type:'button',text:'أرسليها مرة أخرى',onclick:async()=>{try{await A.sendVerify();toast('أرسلنا الرسالة')}catch(e){toast(msg(e))}}}))),
       syncLine(s,u),
       u.verified?h('div',{class:'acrow'},h('span',{text:prof?'اسم المستخدم: ':'لم تختاري اسم مستخدم بعد.'}),prof?h('bdi',{dir:'ltr',text:'@'+prof.username}):null,h('button',{class:'mini',type:'button',text:prof?'تغيير':'اختاري اسماً',onclick:()=>username(prof)}),h('button',{class:'mini',type:'button',text:'ملفي والمتابعة',onclick:()=>{D.show('progress');D.progressShow('friends')}})):null,
-      h('div',{class:'acts acmenu'},...[['أجهزتي',devices],['كلمة السر',password],['تنزيل بياناتي',download],['نسخ هذا الجهاز',copies],['تسجيل الخروج',signout],['حذف الحساب',remove]].map(([t,f])=>h('button',{class:'mini'+(f===remove?' del':''),type:'button',text:t,onclick:()=>f()}))));
+      h('div',{class:'acts acmenu'},...[['أجهزتي',devices],...(u.google?[]:[['كلمة السر',password]]),['تنزيل بياناتي',download],['نسخ هذا الجهاز',copies],['تسجيل الخروج',signout],['حذف الحساب',remove]].map(([t,f])=>h('button',{class:'mini'+(f===remove?' del':''),type:'button',text:t,onclick:()=>f()}))));
     if(u.verified)loadProf(u);
   }
   D.applyGender&&D.applyGender();
 }
+returned();
 A.on(()=>{if(!A.user()){prof=undefined;profFor=''}card()});Y.on(card);card();
 
 /* ---------- the offer on «اليوم»: after learning, never before ---------- */

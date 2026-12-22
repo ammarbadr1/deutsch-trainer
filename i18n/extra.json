@@ -3139,5 +3139,18 @@
   "أو الصقي الترجمة مع التوقيتات": ["Or paste the subtitles with times", "Oder Untertitel mit Zeiten einfügen"],
   "زامني": ["Sync", "Abgleichen"],
   "بمفتاح مجاني من خدمة": ["With a free key from", "Mit einem kostenlosen Schlüssel von"],
-  "زامني من CC": ["Sync from CC", "Nach CC abgleichen"]
+  "زامني من CC": ["Sync from CC", "Nach CC abgleichen"],
+  "الدخول بحساب Google غير متاح الآن. استخدمي البريد وكلمة السر.": ["Sign-in with Google is not available right now. Use your email and password.", "Die Anmeldung mit Google ist gerade nicht möglich. Nutze E-Mail und Passwort."],
+  "لهذا البريد حساب بكلمة سر. ادخلي بها.": ["This address has an account with a password. Sign in with it.", "Zu dieser Adresse gibt es ein Konto mit Passwort. Melde dich damit an."],
+  "هذا حساب Google آخر. اختاري الحساب الذي دخلتِ به.": ["This is a different Google account. Choose the one you signed in with.", "Das ist ein anderes Google-Konto. Wähle das, mit dem du angemeldet bist."],
+  "أكّدي أولاً أن الحساب لكِ.": ["First confirm that this account is yours.", "Bestätige zuerst, dass das Konto dir gehört."],
+  "أكّدي أولاً أن الحساب لكِ. ثم نعود إلى هنا، ولا يُحذف شيء قبل موافقتكِ الأخيرة.": ["First confirm that this account is yours. Then we come back here, and nothing is deleted before your final yes.", "Bestätige zuerst, dass das Konto dir gehört. Danach geht es hier weiter, und nichts wird ohne deine letzte Zustimmung gelöscht."],
+  "المتابعة بحساب Google": ["Continue with Google", "Weiter mit Google"],
+  "أو بالبريد وكلمة السر": ["or with email and password", "oder mit E-Mail und Passwort"],
+  "التأكيد بحساب Google": ["Confirm with Google", "Mit Google bestätigen"],
+  "لا يوجد حساب بهذا البريد بعد. هل ننشئه؟": ["There is no account with this address yet. Shall we create it?", "Zu dieser Adresse gibt es noch kein Konto. Sollen wir es anlegen?"],
+  "بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.": ["Only the email address of your Google account, with Google's Firebase service. We do not take your name or picture.", "Nur die E-Mail-Adresse deines Google-Kontos, beim Google-Dienst Firebase. Name und Bild übernehmen wir nicht."],
+  "لا، شكراً": ["No, thank you", "Nein, danke"],
+  "الدخول بحساب Google": ["Sign in with Google", "Anmelden mit Google"],
+  "لم يكتمل الدخول بحساب Google": ["Sign-in with Google was not completed", "Anmeldung mit Google nicht abgeschlossen"]
 }

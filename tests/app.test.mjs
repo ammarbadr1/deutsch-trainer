@@ -49,7 +49,7 @@ test('a guest learns without being asked for an account and without a request to
 test('register through the screens: nothing is uploaded before the yes, then a second device has it all',async()=>{
   const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('haus')],dt_days_v1:{[day(1)]:{mins:7,xp:3}},dt_xp_v1:3,dt_key:'SECRET-GEMINI',dt_gh_v1:'SECRET-GH',dt_reads_v1:[{id:'r1'}]}});
   await p.evaluate(()=>DT.show('settings'));const mail=address();
-  await p.locator('#acctCard .btn').first().click();await p.fill('#acctsheet input[type=email]',mail);await p.fill('#acctsheet input[type=password]',PW);await p.check('#acctsheet input[type=checkbox]');await p.click('#acctsheet button[type=submit]');
+  await p.locator('#acctCard .btn').first().click();await p.fill('#acctsheet input[type=email]',mail);await p.fill('#acctsheet input[type=password]',PW);await p.check('#acctsheet input[type=checkbox]');await p.click('#acctsheet form:has(input) button[type=submit]');
   await p.waitForFunction(()=>/ننقل/.test(document.querySelector('#ac-h').textContent));const u=await uid(p);
   assert.equal((await docs(u)).length,0);await p.locator('#acctsheet .ghost').click();await p.waitForTimeout(500);assert.equal((await docs(u)).length,0);
   await p.evaluate(()=>DT.acctUI.after());await p.waitForFunction(()=>/ننقل/.test(document.querySelector('#ac-h').textContent));await p.locator('#acctsheet .acts .btn').first().click();
@@ -254,4 +254,42 @@ test('deleting the account also ends achievements, public links and the notes ab
   const a=await member(tag(),{seed:rich}),t=await a.evaluate(async()=>{await DT.achievements.setVis('w100','everyone');await DT.notify.save({off:[]});return DT.achievements.makeLink('w100','S')});
   const e=await a.evaluate(()=>DT.sync.exportAccount());assert.deepEqual([e.shown.achievements.length,e.shown.links.length],[1,1]);
   await a.evaluate(w=>DT.acct.remove(w),PW);for(const x of['posts/'+a.id+'_dt_w100','shares/'+t,`accounts/${a.id}/shares/${t}`,`accounts/${a.id}/inbox/main`,'accounts/'+a.id])assert.equal(await raw(x),null,x);
+});
+
+/* Google's own page is played by the test; the account is made by the emulator, which takes an unsigned id token */
+async function withGoogle(p,who){
+  const g={who,asked:null};
+  await p.route('**/accounts:createAuthUri*',r=>{g.asked=JSON.parse(r.request().postData());return r.fulfill({json:{authUri:'https://accounts.google.com/o/oauth2/auth?x=1'},headers:{'access-control-allow-origin':'*'}})});
+  await p.route('https://accounts.google.com/**',r=>r.fulfill({status:302,headers:{location:g.asked.continueUri+(g.who?'?state=s&code=c1':'?error=access_denied&state=s')}}));
+  await p.route('**/accounts:signInWithIdp*',async r=>{const b=JSON.parse(r.request().postData());g.sent=b;const id=JSON.stringify({sub:'g-'+g.who,email:g.who,email_verified:true});
+    await r.continue({postData:JSON.stringify({requestUri:'http://localhost',returnSecureToken:true,postBody:'providerId=google.com&id_token='+encodeURIComponent(id)})})});
+  return g;
+}
+const headed=(p,re)=>p.waitForFunction(x=>window.DT&&DT.acctUI&&new RegExp(x).test(document.querySelector('#ac-h')?.textContent||''),re);
+const tapGoogle=p=>p.locator('#acctsheet button',{hasText:'Google'}).click();
+test('Google: agree first, then an account; the same person comes back on a second device; no password is asked for',async()=>{
+  const mail=address(),p=await device({seed:{dt_profile_v1:profile,dt_xp_v1:7}}),g=await withGoogle(p,mail);
+  await p.evaluate(()=>DT.acctUI.signin());await tapGoogle(p);await headed(p,'إنشاء حساب');
+  assert.equal(p.url().split('#')[0],url);assert.equal(g.asked.oauthScope,'openid email');assert.equal(g.sent.sessionId,g.asked.sessionId);assert.match(g.sent.requestUri,/auth\.html\?state=s&code=c1$/);
+  assert.equal(await p.evaluate(()=>DT.acct.user()),null);assert.equal(await p.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('acct_')).length),0);
+  await p.check('#acctsheet input[type=checkbox]');await p.click('#acctsheet button[type=submit]');await headed(p,'ننقل');await p.locator('#acctsheet .acts .btn').first().click();await headed(p,'أمان');
+  const u=await p.evaluate(()=>DT.acct.user());assert.deepEqual([u.google,u.verified,u.email],[true,true,mail]);assert.equal(await p.locator('#acctCard .acmenu',{hasText:'كلمة السر'}).count(),0);
+  const q=await device({seed:{}});await withGoogle(q,mail);await q.evaluate(()=>DT.acctUI.signin());await tapGoogle(q);await headed(q,'محفوظ');assert.equal(await uid(q),u.uid);await join(q);assert.equal(await store(q,'dt_xp_v1'),7);
+  // sign out everywhere else: Google confirms, the older session ends, this one stays
+  await p.waitForTimeout(2100);await p.evaluate(()=>{DT.acctUI.close();DT.show('settings')});await p.locator('#acctCard .mini',{hasText:'أجهزتي'}).click();await p.locator('#acctsheet summary').click();await tapGoogle(p);await headed(p,'أجهزتكِ|أجهزتك');
+  await p.locator('#acctsheet button[type=submit]').click();await p.waitForFunction(()=>/خرجت كل/.test(document.body.textContent));await sync(p);
+  assert.equal(await q.evaluate(()=>DT.sync.now()),false);assert.equal(await q.evaluate(()=>DT.acct.user().expired),true);
+  // deleting: another Google account changes nothing, the right one is let through
+  await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI);g.who=address();const del=async()=>{await p.evaluate(()=>DT.show('settings'));await p.locator('#acctCard .mini.del').click();await tapGoogle(p)};
+  assert.equal(await failsWith(p,()=>DT.acct.remove('')),'again');await del();await headed(p,'Google');assert.equal(await uid(p),u.uid);await p.evaluate(()=>DT.acctUI.close());
+  g.who=mail;await del();await headed(p,'حذف');await p.check('#acctsheet input[type=checkbox]');await p.locator('#acctsheet button[type=submit]').click();await p.waitForFunction(()=>!DT.acct.user());
+  assert.equal((await docs(u.uid)).length,0);assert.equal(await store(p,'dt_xp_v1'),7);assert.deepEqual([...p.errors,...q.errors],[]);
+});
+test('Google: cancelled or refused leaves nothing behind, and a stray answer does nothing',async()=>{
+  const p=await device(),g=await withGoogle(p,'');
+  await p.evaluate(()=>DT.acctUI.register());await tapGoogle(p);await p.waitForFunction(()=>window.DT&&DT.acctUI&&/لم يكتمل/.test(document.body.textContent));assert.equal(await p.evaluate(()=>DT.acct.user()),null);
+  g.who=address();await p.evaluate(()=>DT.acctUI.register());await tapGoogle(p);await headed(p,'إنشاء حساب');await p.locator('#acctsheet .btn',{hasText:'شكراً'}).click();await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>DT.acct.user()),null);
+  const left=await(await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:query`,{method:'POST',headers:{Authorization:'Bearer owner','content-type':'application/json'},body:'{}'})).json();assert.ok(!(left.userInfo||[]).some(x=>x.email===g.who));
+  g.sent=null;await p.goto(url+'auth.html?code=evil&state=s');await p.waitForFunction(()=>window.DT&&DT.acctUI);assert.equal(g.sent,null);assert.equal(await p.evaluate(()=>DT.acct.user()),null);
+  await p.evaluate(()=>sessionStorage.setItem('acct_go',JSON.stringify({sid:'x',then:'',t:Date.now(),back:'https://example.com/'})));await p.goto(url+'auth.html?error=x');await p.waitForFunction(()=>window.DT&&DT.acctUI);assert.equal(new URL(p.url()).origin,new URL(url).origin);assert.deepEqual(p.errors,[]);
 });

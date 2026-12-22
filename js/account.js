@@ -2,7 +2,7 @@
    One account for all apps under this address, so its session (acct_v1) has no app prefix. It is a new Firebase user and never
    the anonymous one of the community library (shared.js): that one's id stands in public documents.
    Without an account nothing here sends a request. Errors are {code}: login, weak, email, exists, many, network, expired,
-   unverified, conflict, denied, taken, server. */
+   unverified, conflict, denied, taken, server; with Google also off, link, other, again. */
 (()=>{
 'use strict';
 const D=window.DT;
@@ -25,7 +25,7 @@ addEventListener('storage',e=>{if(e.key===KEY){load();tell()}}); // signed in or
 
 const claims=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch{return{}}};
 const fail=(code,more={})=>Object.assign(new Error(code),{code,...more});
-const CODES=[[/EMAIL_EXISTS/,'exists'],[/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|USER_DISABLED/,'login'],[/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET|MISSING_PASSWORD/,'weak'],[/INVALID_EMAIL|MISSING_EMAIL|INVALID_NEW_EMAIL/,'email'],
+const CODES=[[/EMAIL_EXISTS/,'exists'],[/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|USER_DISABLED/,'login'],[/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET|MISSING_PASSWORD/,'weak'],[/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/,'off'],[/INVALID_EMAIL|MISSING_EMAIL|INVALID_NEW_EMAIL/,'email'],
   [/TOO_MANY|QUOTA|RESOURCE_EXHAUSTED/,'many'],[/TOKEN_EXPIRED|INVALID_ID_TOKEN|USER_NOT_FOUND|CREDENTIAL_TOO_OLD|INVALID_REFRESH/,'expired']];
 async function send(url,body,head={}){
   let r;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30e3);
@@ -38,7 +38,7 @@ async function auth(what,body){
   if(r.ok)return j;const c=CODES.find(([re])=>re.test(m));throw fail(c?c[1]:r.status===429?'many':'server',{status:r.status,message:m});
 }
 const session=(j,old={})=>{const id=j.idToken||j.id_token,c=claims(id);
-  return{p:C.projectId,uid:c.user_id||c.sub||j.localId||old.uid,email:c.email||j.email||old.email||'',verified:!!c.email_verified,at:+c.auth_time||0,...(old.status?{status:old.status}:{}),id,refresh:j.refreshToken||j.refresh_token||old.refresh,exp:Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000}};
+  return{p:C.projectId,uid:c.user_id||c.sub||j.localId||old.uid,email:c.email||j.email||old.email||'',verified:!!c.email_verified,by:(c.firebase||{}).sign_in_provider||old.by||'password',at:+c.auth_time||0,...(old.status?{status:old.status}:{}),id,refresh:j.refreshToken||j.refresh_token||old.refresh,exp:Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000}};
 
 let refreshing=null;
 async function token(force){
@@ -106,16 +106,55 @@ async function signIn(email,password){
   const j=await auth('signInWithPassword',{email,password,returnSecureToken:true});const before=ses;keep(session(j));
   try{const a=await ensure();if(ses)keep({...ses,status:a.status});return a}catch(e){if(e.code!=='network'){keep(before);throw e}return{}}
 }
-const signOut=()=>keep(null);
+const signOut=()=>{fresh=0;keep(null)};
+
+/* ---------- Google: a full-page visit there and back, without Google's script. Firebase holds the secret and checks the answer;
+   the session id in this tab ties the answer to the question. Only the address is asked for, no name and no picture ---------- */
+const BACK=EMU?location.origin+'/auth.html':D.shared.builtin.authBack;
+/* not inside the Android app: Google refuses sign-in in an embedded browser */
+const google=!!BACK&&new URL(BACK).origin===location.origin&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+let fresh=0,waiting=null; // fresh: when this page came back from a confirmation (a plain sign-in does not count: signOutAll must be newer than every other device); waiting: a new account that was not agreed to yet
+/* then: what the screens do afterwards ('' = sign in; otherwise the signed-in person confirms who they are) */
+async function goGoogle(then=''){
+  if(!google)throw fail('off');
+  const sid=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const j=await auth('createAuthUri',{providerId:'google.com',continueUri:BACK,sessionId:sid,authFlowType:'CODE_FLOW',oauthScope:'openid email',customParameter:then&&ses?{login_hint:ses.email}:{prompt:'select_account'}});
+  if(new URL(j.authUri||'about:blank').origin!=='https://accounts.google.com')throw fail('server');
+  sessionStorage.setItem('acct_go',JSON.stringify({sid,then,uid:then&&ses?ses.uid:'',t:Date.now(),back:location.pathname+location.search}));
+  location.assign(j.authUri);
+}
+/* after the return: null when there is nothing to finish, else {then} or {then,isNew:true} (agree or refuse comes next) */
+async function backFromGoogle(){
+  let go,url;try{go=JSON.parse(sessionStorage.getItem('acct_go')||'null');url=sessionStorage.getItem('acct_back');if(url||go&&Date.now()-go.t>36e5){sessionStorage.removeItem('acct_go');sessionStorage.removeItem('acct_back')}}catch{}
+  if(!go||!url)return null;
+  const q=new URL(url).searchParams;if(q.get('error')||!q.get('code'))return{then:go.then,cancelled:true};
+  const j=await auth('signInWithIdp',{requestUri:url,sessionId:go.sid,returnSecureToken:true,returnIdpCredential:false});
+  if(j.needConfirmation||!j.idToken)throw fail('link');
+  const s=session(j);
+  if(go.then){ // the same person as before, or nothing changes
+    if(!ses||s.uid!==go.uid||ses.uid!==go.uid){if(j.isNewUser)await auth('delete',{idToken:s.id}).catch(()=>{});throw fail('other')}
+    keep({...s,...(ses.status?{status:ses.status}:{})});fresh=Date.now();return{then:go.then};
+  }
+  const{r,j:doc}=await send(`${STORE}${ROOT}/accounts/${s.uid}`,undefined,{Authorization:'Bearer '+s.id});
+  if(r.status===404){waiting=s;return{then:'',isNew:true,email:s.email}}
+  if(!r.ok)throw fail('server');
+  keep({...s,status:fields(doc.fields).status});return{then:''};
+}
+async function agree(){const s=waiting;if(!s)throw fail('expired');const before=ses;keep(s);try{await ensure();waiting=null}catch(e){keep(before);throw e}}
+async function refuse(){const s=waiting;waiting=null;if(s)await auth('delete',{idToken:s.id})}
+/* does this session confirm with Google, and must it do so now? */
+const byGoogle=()=>!!ses&&ses.by==='google.com',mustAsk=()=>byGoogle()&&Date.now()-fresh>4*60e3;
 const sendVerify=async()=>auth('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:await token()});
 /* the same answer whether the address has an account or not */
 const resetPw=email=>auth('sendOobCode',{requestType:'PASSWORD_RESET',email}).catch(e=>{if(e.code!=='login'&&e.code!=='expired')throw e});
 /* after she opened the link in the mail: a new token carries the verified address */
 const refreshUser=async()=>{await token(true);return ses.verified};
 /* asks for the password again before anything that cannot be taken back */
-const confirm=async password=>{const mine=ses;if(!mine)throw fail('expired');const j=await auth('signInWithPassword',{email:mine.email,password,returnSecureToken:true});const s=session(j);if(s.uid!==mine.uid)throw fail('login');keep(s)};
+const confirm=async password=>{const mine=ses;if(!mine)throw fail('expired');if(byGoogle()){if(mustAsk())throw fail('again');return}const j=await auth('signInWithPassword',{email:mine.email,password,returnSecureToken:true});const s=session(j);if(s.uid!==mine.uid)throw fail('login');keep(s)};
 const cutOld=()=>commit([set('accounts/'+ses.uid,{validAfter:NOW},{only:true})]);
-async function signOutAll(password){await confirm(password);await cutOld();await confirm(password)}
+async function signOutAll(password){await confirm(password);
+  if(byGoogle())return commit([set('accounts/'+ses.uid,{validAfter:new Date(ses.at*1000)},{only:true})]); // everything older than the sign-in of a moment ago
+  await cutOld();await confirm(password)}
 async function changePw(old,password){
   await confirm(old);keep(session(await auth('update',{idToken:ses.id,password,returnSecureToken:true}),ses));
   await confirm(password);await cutOld();await confirm(password);
@@ -150,7 +189,7 @@ async function setProfile(username,name,more={}){ // more: {find,open}
   try{await commit(W)}catch(e){throw e.code==='conflict'?fail('taken'):e.code==='denied'?fail('name'):e}
 }
 
-D.acct={user:()=>ses&&{uid:ses.uid,email:ses.email,verified:ses.verified,expired:!!ses.dead,status:ses.status||'active'},on:f=>subs.push(f),
+D.acct={user:()=>ses&&{uid:ses.uid,email:ses.email,verified:ses.verified,expired:!!ses.dead,status:ses.status||'active',google:byGoogle()},on:f=>subs.push(f),
   signUp,signIn,signOut,sendVerify,resetPw,refreshUser,signOutAll,changePw,remove,profile,setProfile,NAME_RE,
-  setStatus,links,open,get,list,query,commit,set,del,NOW,Bytes,fail};
+  google,goGoogle,backFromGoogle,agree,refuse,mustAsk,setStatus,links,open,get,list,query,commit,set,del,NOW,Bytes,fail};
 })();
