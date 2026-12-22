@@ -264,12 +264,19 @@ function songHome(again){
   const label=()=>{btn.textContent=YT.test(inp.value)?'افتحي الأغنية':'ابحثي في يوتيوب';D.applyGender&&D.applyGender()};
   const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}const m=v.match(YT);if(m){ytStart(m[5],'','song');return}
     songQ=v;songSearch(v);tip.hidden=false;inp.value=''};
-  const mine=reads().filter(r=>r.yt&&r.song).reverse();
+  const mine=reads().filter(r=>r.yt&&r.song).reverse(),lib=h('div',{});
   a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'تعلّمي مع أغنية'}),
       h('p',{class:'why',style:'margin:0 0 6px',text:'اختاري أغنية من يوتيوب: كلماتها تظهر تحتها وتتبع الغناء سطراً سطراً، واضغطي على أي كلمة لترين معناها.'}),
       h('div',{class:'ytb-lyr'},inp),h('div',{class:'acts'},btn),tip),
+    lib,
     mine.length?h('div',{},h('h2',{class:'h2',text:'أغانيّ'}),h('div',{class:'weak reads'},mine.map(r=>h('div',{class:'wk'},de('b',r.title),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>{r.ytHome='song';renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);songHome()}})))))):null);
+  /* songs the owner shared (ytbook.js, libForm): with their times, without the words */
+  fetch('yt/songs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{list=list.filter(v=>v&&v.id&&v.lrc);if(!list.length||view!=='song')return;
+    const lv=D.P().level;list.sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
+    lib.replaceChildren(h('h2',{class:'h2',text:'أغانٍ مختارة'}),h('div',{class:'weak reads'},list.map(v=>h('div',{class:'wk'},de('b',v.title),
+      h('p',{class:'why',style:'margin:4px 0',text:[v.level,v.min?v.min+' د':'',v.about_ar||''].filter(Boolean).join(' · ')}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>ytStart(v.id,v.title,'song',{S:[],lrc:v.lrc})}))))));D.applyGender&&D.applyGender()});
   D.applyGender&&D.applyGender();a.scrollIntoView({block:'start'});
 }
 D.songHome=()=>{songQ='';D.show('learn');songHome()};

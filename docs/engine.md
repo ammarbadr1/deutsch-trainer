@@ -6,7 +6,7 @@ The app is split in two:
 |---|---|---|
 | Engine | `js/`, `css/`, `index.html`, `sw.js` | Every screen and everything it does. Knows no language. |
 | Language pack | `pack/` | What is taught: `lang.js` (settings and data), `prompts.js` (texts for Gemini and short target-language texts), lessons and exercise banks. |
-| Media and data | `audio/`, `dict/`, `yt/`, `icons/`, `manifest.webmanifest` | Belong to the language too. |
+| Media and data | `audio/`, `dict/`, `yt/`, `icons/`, `manifest.webmanifest` | Belong to the language too. `yt/songs.json` lists the shared songs by LRCLIB number and times; never put lyrics there. |
 
 This repository is the German app **and** the home of the engine. Another language has its own repository with only a `pack/` (plus its own media); it never holds a copy of the engine.
 

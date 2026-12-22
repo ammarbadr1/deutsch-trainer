@@ -157,27 +157,34 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   /* the app's owner adds a video to «فيديوهات جاهزة» (needs the GitHub token of «استوديو الأصوات»; shown with it or in ?dev) */
   const canLib=()=>!!(D.ghCommit&&(D.ghToken()||document.body.classList.contains('dev')));
   const libBox=h('div',{class:'task-card ytb-lib',hidden:true});
+  /* a song goes into yt/songs.json («أغانٍ مختارة»): the number of its LRCLIB entry and the times, never the words, which are
+     the songwriters'; everyone's device fetches them itself (Ammar, 2026-12-22) */
+  const isSong=()=>!!(raw&&raw.lrc),libFile=()=>isSong()?'yt/songs.json':'yt/index.json';
   const libBtn=h('button',{type:'button',text:'أضيفي إلى المكتبة',hidden:true,onclick:()=>{libBox.hidden?libForm():libBox.hidden=true}});
   /* already in «فيديوهات جاهزة»? then the menu offers to update it instead of adding it again */
-  const inLib=()=>fetch('yt/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>a.some(x=>x.id===vid)).catch(()=>false);
+  const inLib=()=>fetch(libFile(),{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>a.some(x=>x.id===vid)).catch(()=>false);
   function libForm(){
-    const ti=h('input',{type:'text',dir:'auto',value:meta.title&&meta.title!=='YouTube'?meta.title:'','aria-label':'عنوان الفيديو'});
+    const sg=isSong();if(sg&&raw.untimed){toast('هذه الكلمات بلا توقيت. زامنيها أولاً ثم أضيفيها.');return}
+    const ti=h('input',{type:'text',dir:'auto',value:sg?[raw.lrc.artist,raw.lrc.track].filter(Boolean).join(' – '):meta.title&&meta.title!=='YouTube'?meta.title:'','aria-label':sg?'عنوان الأغنية':'عنوان الفيديو'});
     const lv=h('select',{'aria-label':'المستوى'},D.LV.map(l=>h('option',{value:l,text:l})));lv.value=D.P().level||'A2';
-    const ab=h('input',{type:'text',dir:'rtl',placeholder:'عن ماذا يتكلّم الفيديو؟ (اختياري)','aria-label':'وصف قصير'});
+    const ab=h('input',{type:'text',dir:'rtl',placeholder:sg?'عن ماذا تتكلّم الأغنية؟ (اختياري)':'عن ماذا يتكلّم الفيديو؟ (اختياري)','aria-label':'وصف قصير'});
     const tok=D.ghToken()?null:h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'github_pat_…','aria-label':'رمز GitHub'});
     const st=h('p',{class:'hint',role:'status'});
     const go=h('button',{class:'btn',type:'button',text:'ارفعي إلى المكتبة',onclick:async()=>{
-      const t=ti.value.trim();if(!t){toast('اكتبي عنوان الفيديو');ti.focus();return}if(tok&&!tok.value.trim()){toast('أضيفي رمز GitHub');tok.focus();return}
+      const t=ti.value.trim();if(!t){toast(sg?'اكتبي عنوان الأغنية':'اكتبي عنوان الفيديو');ti.focus();return}if(tok&&!tok.value.trim()){toast('أضيفي رمز GitHub');tok.focus();return}
       const list=raw&&raw.untimed&&!dur?null:S;if(!list||!list.length||list[0].t==null){toast('انتظري حتى يعمل الفيديو ليُحسب توقيت النص');return}
       go.disabled=true;st.textContent='أرفع…';
       const mins=Math.max(1,Math.round((dur||list[list.length-1].t+5)/60));
       const entry={id:vid,title:t,level:lv.value,min:mins,about_ar:ab.value.trim()};
-      try{await D.ghCommit([{path:`yt/${vid}.json`,content:JSON.stringify({id:vid,title:t,level:lv.value,sentences:list.map(x=>({t:Math.round(x.t*10)/10,de:x.de}))},null,1)+'\n'},
-          {path:'yt/index.json',update:old=>{let a=[];try{a=JSON.parse(old||'[]')}catch{}a=a.filter(x=>x.id!==vid);a.push(entry);return JSON.stringify(a,null,1)+'\n'}}],
-          `Add YouTube book video: ${t} (${lv.value})\n\nAdded in the app (كتاب يوتيوب).`,tok&&tok.value.trim());
-        meta.title=t;title.textContent=t;setTitle&&setTitle(t);libBox.hidden=true;libBtn.textContent='حدّثي نسخة المكتبة ✓';toast('أُضيف الفيديو إلى المكتبة ✓ يظهر للجميع خلال دقيقة أو دقيقتين')}
+      const put=old=>{let a=[];try{a=JSON.parse(old||'[]')}catch{}a=a.filter(x=>x.id!==vid);a.push(entry);return JSON.stringify(a,null,1)+'\n'};
+      if(sg){const{id,shift,times,track,artist}=raw.lrc;entry.lrc={id,shift:shift||0,track,artist,...(times?{times}:{})}}
+      try{await D.ghCommit(sg?[{path:'yt/songs.json',update:put}]:[{path:`yt/${vid}.json`,content:JSON.stringify({id:vid,title:t,level:lv.value,sentences:list.map(x=>({t:Math.round(x.t*10)/10,de:x.de}))},null,1)+'\n'},
+          {path:'yt/index.json',update:put}],
+          sg?`Add song: ${t} (${lv.value})\n\nAdded in the app (تعلّمي مع أغنية): entry number and times, no words.`:`Add YouTube book video: ${t} (${lv.value})\n\nAdded in the app (كتاب يوتيوب).`,tok&&tok.value.trim());
+        meta.title=t;title.textContent=t;setTitle&&setTitle(t);libBox.hidden=true;libBtn.textContent='حدّثي نسخة المكتبة ✓';toast(sg?'أُضيفت الأغنية إلى «أغانٍ مختارة» ✓ تظهر للجميع خلال دقيقة أو دقيقتين':'أُضيف الفيديو إلى المكتبة ✓ يظهر للجميع خلال دقيقة أو دقيقتين')}
       catch(e){st.textContent=e.message||String(e);go.disabled=false}}});
-    libBox.replaceChildren(h('h3',{text:/✓/.test(libBtn.textContent)?'حدّثي الفيديو في «فيديوهات جاهزة»':'أضيفي الفيديو إلى «فيديوهات جاهزة»',style:'margin:0 0 6px'}),
+    libBox.replaceChildren(h('h3',{text:sg?(/✓/.test(libBtn.textContent)?'حدّثي الأغنية في «أغانٍ مختارة»':'أضيفي الأغنية إلى «أغانٍ مختارة»'):/✓/.test(libBtn.textContent)?'حدّثي الفيديو في «فيديوهات جاهزة»':'أضيفي الفيديو إلى «فيديوهات جاهزة»',style:'margin:0 0 6px'}),
+      sg?h('p',{class:'why',style:'margin:0 0 6px',text:'يُنشر رقم الأغنية وتوقيتها فقط. الكلمات يجلبها جهاز كل مستخدم من LRCLIB.'}):null,
       h('label',{class:'f'},'العنوان',ti),h('label',{class:'f'},'المستوى',lv),h('label',{class:'f'},'وصف قصير',ab),tok?h('label',{class:'f'},'رمز GitHub (مثل استوديو الأصوات)',tok):null,
       h('div',{class:'acts'},go,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{libBox.hidden=true}})),st);
     libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -187,7 +194,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   const more=h('details',{class:'ytb-more'},h('summary',{'aria-label':'خيارات أخرى',title:'خيارات أخرى',text:'⋯'}),
     h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
       h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
-      D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',...(raw&&raw.lrc?{S:[],lrc:raw.lrc}:{S:raw?raw.S:S,untimed:!!(raw&&raw.untimed)}),inLib:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
+      D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',...(raw&&raw.lrc?{S:[],lrc:raw.lrc}:{S:raw?raw.S:S,untimed:!!(raw&&raw.untimed)}),inLib:isSong()?false:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
       lessonBtn,lyrBtn,change,libBtn,drumSel()));
   /* «كمية النص» here too (Ammar, 2026-12-21), the same setting as in Settings; the drum re-centres at once */
   function drumSel(){if(!D.drumSet)return null;const N=['أقل','عادية','أكثر','أكثر بكثير'];
@@ -209,7 +216,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     if(lrc&&lrc.times&&lrc.times.length===list.length){list=retimed(list,lrc.times);untimed=false}
     endSync();raw={untimed,S:list,lrc};txt.classList.toggle('lyr',!!lrc);S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
-    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!!lrc||!canLib();if(lrc)libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
+    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib()||(song&&!lrc);libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
     if(lrc)lyrStatus();
     if(player&&player.clock)clockUI();

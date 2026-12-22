@@ -3476,5 +3476,14 @@
   "النهايتان ‎-chen‎ و‎-lein‎ (للتصغير) محايدتان دائماً.": ["The endings -chen and -lein (diminutives) are always neuter.", "Die Endungen -chen und -lein (Verkleinerung) sind immer sächlich."],
   "النهايتان ‎-ment‎ و‎-um‎ محايدتان غالباً، وكذلك كثير من الكلمات التي تبدأ بـ ‎Ge-‎.": ["The endings -ment and -um are mostly neuter, and so are many words beginning with Ge-.", "Die Endungen -ment und -um sind meist sächlich, ebenso viele Wörter mit Ge- am Anfang."],
   "الأفعال المستعملة كأسماء محايدة دائماً.": ["Verbs used as nouns are always neuter.", "Als Nomen gebrauchte Verben sind immer sächlich."],
-  "في الكلمة المركّبة يحدّد الجزء الأخير الجنس.": ["In a compound the last part decides the gender.", "Bei zusammengesetzten Wörtern bestimmt der letzte Teil das Genus."]
+  "في الكلمة المركّبة يحدّد الجزء الأخير الجنس.": ["In a compound the last part decides the gender.", "Bei zusammengesetzten Wörtern bestimmt der letzte Teil das Genus."],
+ "هذه الكلمات بلا توقيت. زامنيها أولاً ثم أضيفيها.": ["These lyrics have no timing. Sync them first, then add them.", "Dieser Songtext hat keine Zeiten. Synchronisiere ihn zuerst und füge ihn dann hinzu."],
+ "عنوان الأغنية": ["Song title", "Songtitel"],
+ "عن ماذا تتكلّم الأغنية؟ (اختياري)": ["What is the song about? (optional)", "Worum geht es im Lied? (optional)"],
+ "اكتبي عنوان الأغنية": ["Enter the song title", "Gib den Songtitel ein"],
+ "أُضيفت الأغنية إلى «أغانٍ مختارة» ✓ تظهر للجميع خلال دقيقة أو دقيقتين": ["Song added to “Selected songs” ✓ Everyone sees it in a minute or two", "Lied zu „Ausgewählte Lieder“ hinzugefügt ✓ In ein bis zwei Minuten für alle sichtbar"],
+ "حدّثي الأغنية في «أغانٍ مختارة»": ["Update the song in “Selected songs”", "Lied in „Ausgewählte Lieder“ aktualisieren"],
+ "أضيفي الأغنية إلى «أغانٍ مختارة»": ["Add the song to “Selected songs”", "Lied zu „Ausgewählte Lieder“ hinzufügen"],
+ "يُنشر رقم الأغنية وتوقيتها فقط. الكلمات يجلبها جهاز كل مستخدم من LRCLIB.": ["Only the song’s number and timing are published. Each user’s device fetches the lyrics from LRCLIB.", "Veröffentlicht werden nur Nummer und Zeiten des Liedes. Den Text lädt jedes Gerät selbst von LRCLIB."],
+ "أغانٍ مختارة": ["Selected songs", "Ausgewählte Lieder"]
 }
