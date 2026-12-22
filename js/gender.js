@@ -51,7 +51,14 @@ D.masc=masc;D.isMale=isMale;
 const orig=new WeakMap(),origAttr=new WeakMap(),ATTRS=['placeholder','aria-label','title'];
 const skip=n=>{const p=n.parentElement;return!p||p.closest('.de,[lang=de],[data-tl],[data-nog],script,style,textarea,input,code')};
 /* what the learner reads: the language's name from the pack (LANG.uiText), then the masculine form */
-const conv=s=>{const u=LANG.uiText?LANG.uiText(s,'ar'):s;return isMale()?masc(u):u};
+/* a pack explained in Arabic among other languages (LANG.two): the translation of a sentence keeps its gender, it is not addressed to the learner
+   (אַתְּ is «أنتِ» for everybody). Translations: {de,ar} pairs, translation_ar, q_ar beside q_de, first column of a rule table */
+let trans=null;const isTrans=s=>{if(!LANG.two||!D.COURSE)return false;
+  if(!trans){trans=new Set();const add=x=>typeof x==='string'&&trans.add(x.trim());const w=v=>{if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(w);return}
+    if(v.de!=null)add(v.ar);if(v.q_de!=null)add(v.q_ar);add(v.translation_ar);if(v.firstAr)(v.rows||[]).forEach(r=>add(r[0]));Object.values(v).forEach(w)};
+    w(D.COURSE);w(D.COURSE_START);w(D.BANK)}
+  return trans.has(s.trim())};
+const conv=s=>{if(isTrans(s))return s;const u=LANG.uiText?LANG.uiText(s,'ar'):s;return isMale()?masc(u):u};
 const on=()=>isMale()||!!LANG.uiText;
 function convNode(n){if(n.nodeType!==3||skip(n))return;const v=n.nodeValue;const o=orig.get(n);if(o!==undefined&&conv(o)===v)return;const m=conv(v);if(m!==v){orig.set(n,v);n.nodeValue=m}}
 function convAttrs(el){if(el.nodeType!==1||el.closest('.de,[lang=de],[data-tl],[data-nog]'))return;for(const a of ATTRS){const v=el.getAttribute(a);if(!v)continue;const m=conv(v);if(m!==v){const map=origAttr.get(el)||{};map[a]=v;origAttr.set(el,map);el.setAttribute(a,m)}}}

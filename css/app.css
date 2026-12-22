@@ -774,6 +774,7 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .gtable{border-collapse:collapse;width:100%;font-size:16px}
 .gtable th,.gtable td{border:1px solid light-dark(#e5e1d8,#3a3a3a);padding:6px 10px;text-align:left}
 .gtable th{background:light-dark(#f4f1ea,#262626);font-weight:700}
+.gtable[dir=rtl] th,.gtable[dir=rtl] td{text-align:right}
 .gtable td.ar{text-align:right;font-size:14px}
 .saycell{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lat{display:block;direction:ltr;text-align:start;font-size:14px;line-height:1.5;opacity:.75}
@@ -1051,4 +1052,4 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .tl-rtl .course ul:has(>li.de),.tl-rtl ul:has(>li.de){padding-left:0;padding-right:22px}
 /* Latin interface languages need more room in the bar: on a phone the dictionary button is only its icon */
 @media (max-width:420px){html:is([lang=en],[lang=de]) .gear.dictbtn .ln{display:none}html:is([lang=en],[lang=de]) .gear.dictbtn{width:40px;padding:0;justify-content:center}}
-.tl-rtl[dir=ltr] .abc-note{direction:ltr;text-align:left}
+.tl-rtl[dir=ltr] .abc-note{direction:ltr;text-align:left;align-self:stretch}

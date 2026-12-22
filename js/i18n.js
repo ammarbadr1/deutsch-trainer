@@ -16,7 +16,9 @@ D.native=()=>{const p=(D.S&&D.S.profile)||{};return p.native||(LANGS.ar&&!LANG.t
    With the Arabic interface and no explicit choice in the settings, the learner's language is Arabic. */
 {const p=D.S&&D.S.profile;if(p&&lang==='ar'&&p.native==='en'&&!p.nativeSet&&D.saveProfile)D.saveProfile({...p,native:'ar'})}
 D.nativeName=()=>{const p=(D.S&&D.S.profile)||{};const n=D.native();return n==='other'?(p.nativeOther||NATIVE_DE.other):NATIVE_DE[n]||NATIVE_DE[LANGS.ar&&!LANG.two?'ar':lang]};
-if(lang==='ar'){D.t=s=>LANG.uiText?LANG.uiText(s,'ar'):s;return}
+/* a pack in several languages: the built page has only the first one */
+const setTitle=()=>{if(!LANG.two)return;const t=document.querySelector('.band h1');if(t)t.textContent=document.title=LANG.app.title};
+if(lang==='ar'){D.t=s=>LANG.uiText?LANG.uiText(s,'ar'):s;if(document.body)setTitle();else document.addEventListener('DOMContentLoaded',setTitle);return}
 
 /* number words */
 const NW={en:{jumla:['sentence','sentences'],yawm:['day','days'],tamrin:['exercise','exercises'],kalima:['word','words'],khata:['mistake','mistakes'],daqiqa:['minute','minutes'],bitaqa:['card','cards'],marra:['time','times'],wahda:['unit','units'],nuqta:['point','points'],saa:['hour','hours'],shahr:['month','months']},
@@ -72,7 +74,7 @@ window.confirm=m=>oc(D.t(String(m)));window.prompt=(m,d)=>op(D.t(String(m)),d);w
 
 let obs=null;
 function start(){
-  if(LANG.two){const t=document.querySelector('.band h1');if(t)t.textContent=document.title=LANG.app.title} // a pack in several languages: the built page has only the first one
+  setTitle();
   walk(document.body);document.title=D.t(document.title);reveal();
   obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')convNode(m.target);else if(m.type==='attributes')convAttrs(m.target);else for(const n of m.addedNodes)walk(n)}obs.takeRecords()});
   obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
