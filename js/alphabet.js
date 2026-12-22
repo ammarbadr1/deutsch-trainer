@@ -56,10 +56,31 @@ const spellShown=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>{const x=B
 const lettersOf=w=>[...String(w)].filter(c=>/\p{L}/u.test(c)).map(c=>BY[c.toUpperCase()]||BY[c]);
 const saySpelled=w=>{const xs=lettersOf(w);return xs.every(Boolean)?sayOr(xs.map(letterClip),250,spell(w)):(spellRun++,say(spell(w)))};
 const sayWord=w=>sayOr([w.clip],0,w.de);
-/* letters read together: the sound, the sound again, then the word. Until the sound is recorded in the studio, the older clip
+/* clips put together into one, with exactly `pause` seconds of silence between them (Ammar, 2026-12-22): the quiet edges of each clip
+   are cut and nothing is loaded between two clips, so the pause heard is the pause asked for. null when a clip is missing */
+const joined=new Map();
+async function joinClips(clips,pause){
+  const urls=await Promise.all(clips.map(urlOf));if(!urls.every(Boolean))return null;
+  const key=urls.join('|');if(joined.has(key))return joined.get(key);
+  const rate=24000,ctx=new OfflineAudioContext(1,1,rate),got={};
+  for(const u of new Set(urls)){const r=await fetch(u);if(!r.ok)return null;const a=(await ctx.decodeAudioData(await r.arrayBuffer())).getChannelData(0);
+    const fr=240,en=[];for(let i=0;i<a.length;i+=fr){let m=0;const n=Math.min(fr,a.length-i);for(let k=i;k<i+n;k++)m+=a[k]*a[k];en.push(Math.sqrt(m/n))}
+    const th=Math.max(...en)*.03,on=en.findIndex(v=>v>th);let off=en.length;while(off>on&&en[off-1]<=th)off--;if(on<0)return null;
+    const c=a.slice(Math.max(0,on-1)*fr,Math.min(a.length,(off+1)*fr)),f=Math.min(fr,c.length>>1);
+    for(let k=0;k<f;k++){c[k]*=k/f;c[c.length-1-k]*=k/f}
+    got[u]=c}
+  const gap=Math.round(pause*rate)-480,edge=2400,n=urls.reduce((t,u)=>t+got[u].length,0)+gap*(urls.length-1)+2*edge; /* 480: the soft 10 ms edges on both sides */
+  const v=new DataView(new ArrayBuffer(44+2*n)),str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+2*n,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,2*rate,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,2*n,true);
+  let o=44+2*edge;for(const u of urls){for(const x of got[u]){v.setInt16(o,Math.max(-1,Math.min(1,x))*32767,true);o+=2}o+=2*gap}
+  const url=URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}));joined.set(key,url);return url;
+}
+/* letters read together: the sound, half a second, the sound again, half a second, then the word. Until the sound is recorded in the studio, the older clip
    (audio/abc/combo-*.mp3, a temporary voice; ch-c has the sound without a word) plays; the device voice is the last resort */
 async function sayCombo(x,word=true){
-  const run=++spellRun;if(await playSeq(word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd],450,run)||run!==spellRun)return;
+  const run=++spellRun,clips=word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd];
+  try{const u=await joinClips(clips,.5);if(run!==spellRun)return;if(u&&await D.playClip(u,{rate:1})||run!==spellRun)return}catch{}
+  if(run!==spellRun||await playSeq(clips,500,run)||run!==spellRun)return;
   try{if(await D.playClip(`audio/abc/combo-${x.code}.mp3`,{rate:1})||run!==spellRun)return}catch{}
   say(x.words[0].de);
 }
