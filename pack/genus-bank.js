@@ -25,20 +25,29 @@ const why=(raw,g)=>{
 const W=(m,f,n)=>[[m,'m'],[f,'f'],[n,'n']].flatMap(([s,g])=>s.split(';').map(x=>{const[w,ar]=x.trim().split('=');return[w.replace('+',''),g,ar,why(w,g)]}));
 /* ---------- the learner's own words ---------- */
 const GEN={der:'m',die:'f',das:'n'},FEM=/(ung|heit|keit|schaft|ion|tät|ei|ik|ie|ur|enz|anz|in)$/;
+/* all nouns of the dictionary with their genders, in one file of our own (tools/genus-nouns.mjs), fetched once when the exercise opens */
+let nouns=null,loading=null;
+const ready=()=>loading||(loading=fetch('pack/genus-nouns.txt').then(r=>{if(!r.ok)throw new Error('genus-nouns '+r.status);return r.text()}).then(t=>{
+  const map=new Map();
+  for(const l of t.split('\n')){const m=l.match(/^([mfn]+) (.*)$/);if(!m)continue;let p='';for(const x of m[2].matchAll(/(\d)(\D+)/g)){p=p.slice(0,+x[1])+x[2];map.set(p,m[1])}}
+  if(!map.size)throw new Error('genus-nouns empty');nouns=map}).catch(e=>{loading=null;throw e}));
+/* is it the plural of a noun of the list? (Preise, Flüge, Häuser, Autos) */
+const plural=w=>{for(const e of['e','en','n','er','s','se','nen','']){if(e&&!w.endsWith(e))continue;const b=w.slice(0,w.length-e.length);if(b.length<2)continue;
+  if(b!==w&&nouns.has(b))return true;
+  const i=Math.max(b.lastIndexOf('ä'),b.lastIndexOf('ö'),b.lastIndexOf('ü'));if(i>0&&nouns.has(b.slice(0,i)+{ä:'a',ö:'o',ü:'u'}[b[i]]+b.slice(i+1)))return true}
+  return false};
 /* a saved word → [noun, gender, meaning's why], or null when it is no single noun in the singular or the gender is not certain.
-   lookup: the dictionary. Its entry decides; a compound it lacks is decided by its last part */
-const of=async(de,{lookup}={})=>{
+   The list decides; a compound it lacks is decided by its last part. While the list is missing, only what the article shows for certain counts */
+const of=de=>{
   const m=String(de||'').trim().match(/^(?:(der|die|das)\s+)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)$/);if(!m)return null;
-  const[,art,w]=m,find=async x=>lookup?await lookup(x):[];
-  const genera=es=>[...new Set(es.flatMap(e=>(e.parts||[]).filter(p=>p.pos==='Substantiv').map(p=>p.genus)))].filter(x=>GEN[x]);
-  const es=await find(w),own=es.filter(e=>e.word===w);
-  if(own.length){const gs=genera(own),a=art||(gs.length===1?gs[0]:'');return a&&gs.includes(a)?[w,GEN[a],why(w,GEN[a])]:null}
-  if(es.length||!art)return null; // a plural or another form
-  for(let i=2;i<=w.length-3;i++){const p=w[i].toUpperCase()+w.slice(i+1);if(!/[A-ZÄÖÜ]/.test(p[0]))continue;
-    const ps=await find(p),hit=ps.filter(e=>e.word===p&&(e.parts||[]).some(x=>x.pos==='Substantiv'));
-    if(hit.length&&genera(hit).includes(art))return[w,GEN[art],why(w.slice(0,i)+'+'+w.slice(i),GEN[art])]}
-  return art==='die'&&!FEM.test(w)?null:[w,GEN[art],why(w,GEN[art])]};
-LANG.GENUS={of,
+  const[,art,w]=m,g=GEN[art],gs=nouns&&nouns.get(w);
+  if(gs){const x=g||(gs.length===1?gs:'');return x&&gs.includes(x)?[w,x,why(w,x)]:null}
+  if(!g)return null;
+  if(nouns&&g==='f'&&plural(w))return null;
+  if(nouns)for(let i=2;i<=w.length-3;i++){const p=w[i].toUpperCase()+w.slice(i+1),has=nouns.get(p);if(g==='f'&&!has&&p.length>3&&plural(p))return null;
+    if((has||'').includes(g))return[w,g,why(w.slice(0,i)+'+'+w.slice(i),g)]}
+  return g==='f'&&!FEM.test(w)?null:[w,g,why(w,g)]}; // «die» may be a plural
+LANG.GENUS={of,ready,
   tip:'احفظ كل اسم مع أداته ولونه: لا تقل Tisch بل der Tisch. وجنس الكلمة في الألمانية لا علاقة له بجنسها في العربية: الشمس die Sonne لكن القمر der Mond.',
   none:'لا توجد قاعدة تكشف جنس هذه الكلمة: احفظها مع أداتها.',
   rules:[

@@ -5,7 +5,8 @@
    than twelve of them are nouns whose gender is certain. Below the cards stand the rules that help to guess a gender, and a wrong
    answer shows the one that would have helped.
    Words, rules and LANG.GENUS.of (saved word → gender) are in the pack (pack/genus-bank.js); without it there is no such exercise.
-   Static, no Gemini request. */
+   Static, no Gemini request and no dictionary request: a pack may bring a larger list of nouns (G.ready), and a round never waits
+   longer than WAIT for it; until it is there the gender comes from the word itself and the pack's list fills the round. */
 (()=>{
 'use strict';
 const G=LANG.GENUS,D=window.DT;
@@ -18,21 +19,24 @@ const st=()=>store.get(K,{});
 const note=(w,right)=>{const s=st();s[w]=right?Math.min((s[w]||0)+1,9):0;store.set(K,s)};
 const rank=w=>{const n=st()[w];return n===0?-1:n||0};
 /* her saved words whose gender is certain, as [word, gender, meaning, why]; what was found out is kept until the page closes */
-const known=new Map();
-async function own(max){
-  const at=w=>known.get(w.id+w.de),xs=shuffle([...D.S.words.values()].filter(w=>w.kind!=='p'&&w.de&&w.ar)).map(w=>[w,rank((at(w)||[])[0]||String(w.de).replace(LANG.re.articleI,''))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const known=new Map(),WAIT=1200;
+const gender=w=>{const k=w.id+w.de;if(!known.has(k)){let r=null;try{r=G.of(w.de,{genus:w.genus,ar:w.ar})}catch(e){console.warn(e)}known.set(k,r)}return known.get(k)};
+let waited=false,full=false;
+const prepare=()=>{
+  if(!G.ready||full)return null;
+  const p=G.ready().then(()=>{if(!full){full=true;known.clear()}},e=>console.warn(e));
+  if(waited)return null;
+  return Promise.race([p,new Promise(f=>setTimeout(f,WAIT))]).then(()=>{waited=true})};
+function own(max){
+  const xs=shuffle([...D.S.words.values()].filter(w=>w.kind!=='p'&&w.de&&w.ar)).map(w=>[w,gender(w)]).filter(x=>x[1]).sort((a,b)=>rank(a[1][0])-rank(b[1][0]));
   const out=[],have=new Set();
-  for(let i=0;i<xs.length&&out.length<max;i+=ROUND){
-    const part=xs.slice(i,i+ROUND);
-    await Promise.all(part.filter(w=>at(w)===undefined).map(async w=>{let r=null;try{r=await G.of(w.de,{genus:w.genus,ar:w.ar,lookup:D.dictLookup})}catch(e){console.warn(e)}known.set(w.id+w.de,r)}));
-    for(const w of part){const r=at(w);if(r&&!have.has(r[0])&&out.length<max){have.add(r[0]);out.push([r[0],r[1],w.ar,r[2],true])}}
-  }
+  for(const[w,r]of xs){if(out.length>=max)break;if(!have.has(r[0])){have.add(r[0]);out.push([r[0],r[1],w.ar,r[2],true])}}
   return out;
 }
 /* a round: her words first, those she got wrong before the new and the least known ones; the pack's words fill the gaps,
    the gender that is rarest so far first */
-async function pick(lvl){
-  const mine=await own(ROUND),have=new Set(mine.map(x=>LANG.norm?LANG.norm(x[0]):x[0])),list=[...mine];
+function pick(lvl){
+  const mine=own(ROUND),have=new Set(mine.map(x=>LANG.norm?LANG.norm(x[0]):x[0])),list=[...mine];
   const pool=shuffle(G.words[lvl].filter(x=>!have.has(LANG.norm?LANG.norm(x[0]):x[0]))).sort((a,b)=>rank(a[0])-rank(b[0]));
   while(list.length<ROUND&&pool.length){
     const n=g=>list.filter(x=>x[1]===g).length,g=shuffle(G.cats.map(c=>c.g)).filter(g=>pool.some(x=>x[1]===g)).sort((a,b)=>n(a)-n(b))[0];
@@ -50,7 +54,7 @@ function rules(){
       h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),h('span',{class:'gn-ex'},ex.map(x=>de('span',x)))))))));
 }
 let lvl='',run=0;
-async function go(){const my=++run;$('#gn-area').replaceChildren(h('div',{class:'typing',text:'يجهّز تمريناً جديداً…'}));const xs=await pick(lvl);if(my===run)round(xs)}
+async function go(){const my=++run,wait=prepare();if(wait){$('#gn-area').replaceChildren(h('div',{class:'typing',text:'لحظة من فضلكِ…'}));await wait}if(my===run)round(pick(lvl))}
 function round(list){
   const area=$('#gn-area'),my=++run,queue=[...list],wrong=[],n=list.length;let done=0,seen=0;
   const pos=h('p',{class:'why qpos','aria-live':'polite'}),src=h('span',{class:'badge'}),bar=h('i'),box=h('div',{class:'gn-box'});
