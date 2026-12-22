@@ -48,6 +48,8 @@ const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى ال�
    Not a path unit: its result is kept apart (dt_start_v1), so the units and saved paths stay as they are. */
 const KS='dt_start_v1';
 const startL=()=>((D.COURSE_START||{}).A1||[])[0]||null;
+/* the forms it teaches, from its grammar name: «Personalpronomen (ich, du …)» → ich, du … */
+D.startForms=()=>((((startL()||{}).grammar)||'').match(/\((.+)\)/)||[])[1]||'';
 const startDone=()=>{const L=startL();return!L||!!store.get(KS,{})[L.id]};
 D.startDone=startDone;
 D.startOpen=(area,back)=>{const L=startL();if(!L)return;
@@ -101,7 +103,7 @@ function pathShow(){
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
   if(lv==='A1'&&startL()){const ok=startDone(),ready=!D.abcDone||D.abcDone(),L0=startL();
     list.append(h('div',{id:'p-start',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: الضمائر',h('small',{text:ok?'مكتملة ✓':''})),
-      h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span','ich, du, er, sie, es, wir, ihr, sie, Sie')),
+      h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span',D.startForms())),
       h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openStart}),
         L0.listen&&D.skillsOpenShared?h('button',{class:'btn ghost',type:'button',text:'استماع',onclick:D.startListen}):null)))}
   p.units.forEach((u,i)=>{
