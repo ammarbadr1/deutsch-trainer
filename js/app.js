@@ -246,10 +246,10 @@ function renderOnb(){
   $('#onb-dots').hidden=$('#onb .onb-nav').hidden=onb.step===-1;
   if(onb.step===-1){
     const LT={ar:['العربية','واجهة التطبيق بالعربية'],en:['English','App in English'],de:['Deutsch','App auf Deutsch']};
-    body.append(h('h2',{text:'اختر لغة التطبيق',style:'margin-top:4px','data-noi18n':'',lang:'ar',dir:'rtl'}),
+    body.append(!D.LANGS.ar?null:h('h2',{text:'اختر لغة التطبيق',style:'margin-top:4px','data-noi18n':'',lang:'ar',dir:'rtl'}),
       h('p',{class:'why',dir:'ltr',lang:'en','data-noi18n':'',style:'margin:0;text-align:left',text:Object.entries({en:'Choose the app language',de:'Wähle die Sprache der App'}).filter(([k])=>LANG.uiLangs.includes(k)).map(x=>x[1]).join(' · ')}),
       h('div',{class:'goals',role:'group','aria-label':'لغة التطبيق','data-noi18n':''},Object.keys(D.LANGS).map(k=>h('button',{type:'button',class:'gopt','data-noi18n':'',lang:k,dir:k==='ar'?'rtl':'ltr','aria-pressed':String(D.lang()===k),
-        onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',k==='en'?'en':'ar');onb.pos++;renderOnb()}},
+        onclick:()=>{store.set('dt_lang_chosen',true);if(k!==D.lang()){setLang(k,true);return}store.set('dt_onb_native',nativeOf(k));onb.pos++;renderOnb()}},
         h('b',{text:(LT[k]||[D.LANGS[k]])[0],'data-noi18n':''}),h('span',{text:(LT[k]||['',''])[1],'data-noi18n':''})))));
     setTimeout(()=>{const b=body.querySelector('.gopt');b&&b.focus()},50);
     return;
@@ -259,7 +259,7 @@ function renderOnb(){
   $('#onb-back').hidden=onb.pos===0;
   $('#onb-next').textContent=!last?'التالي':onb.mode!=='new'?'حفظ':(onb.data.place?'ابدئي اختبار المستوى':'ابدئي التدريب');
   if(onb.step===0){
-    if(!x.native)x.native=store.get('dt_onb_native',null)||(D.lang()==='en'?'en':'ar');
+    if(!x.native)x.native=store.get('dt_onb_native',null)||nativeOf(D.lang());
     /* the form of address comes first, and only where Arabic is used (D.needsGender).
        The name in Latin letters for everyone; the Arabic interface needs its Arabic spelling too */
     const m=x.gender!=='f',ar=D.lang()==='ar',enter=e=>{if(e.key==='Enter'){e.preventDefault();$('#onb-next').click()}};
@@ -753,7 +753,7 @@ function wordAt(e){tapAt=null;
   /* a word can be split over inline elements (coloured endings, highlights): read the whole German element */
   const box=node.parentElement&&node.parentElement.closest('.de');let t=node.textContent;
   if(box){const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=box.textContent;off+=pre}}
-  const re=/[A-Za-zÄÖÜäöüß\-]/;let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
+  const re=new RegExp('['+D.TL+'\\-]');let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   while(t[a]==='-')a++;
   tapAt={text:t,pos:a,el:box||node.parentElement};
   return t.slice(a,b).replace(/^-+|-+$/g,'');
@@ -1000,7 +1000,7 @@ async function dictOpen(w,context='',at=null){
 D.dictOpen=dictOpen;
 
 /* ---- dictionary for any word: search sheet (German ⇄ your language) + translate any selected text ---- */
-const LATIN=/[A-Za-zÄÖÜäöüß]/,ARAB=/[\u0600-\u06FF]/;
+const LATIN=D.RTL?new RegExp('['+D.TL+']'):/[A-Za-zÄÖÜäöüß]/,ARAB=D.RTL?/\p{Script=Latin}/u:/[\u0600-\u06FF]/; // the language taught, and the learner's
 async function toGerman(q,box){
   if(!S.key){box.replaceChildren(D.keyCard());return}
   box.replaceChildren(h('div',{class:'typing',text:'أبحث…'}));
@@ -1042,7 +1042,7 @@ document.addEventListener('selectionchange',()=>{clearTimeout(selTimer);selTimer
   if(!chip){chip=h('button',{id:'selchip',type:'button'});document.body.append(chip)}
   chip.replaceChildren(h('span',{'aria-hidden':'true',text:'⇄'}),h('span',{text:'ترجمي: '}),h('b',{dir:'auto',text:t.length>24?t.slice(0,24)+'…':t}));
   chip.onclick=()=>{chip.hidden=true;const ctx=el?el.textContent.slice(0,300):'';try{sel.removeAllRanges()}catch{}
-    if(LATIN.test(t)&&!ARAB.test(t)&&t.split(' ').length===1)dictOpen(t.replace(/[^A-Za-zÄÖÜäöüß'’-]/g,''),ctx);else dictSearch(t)};
+    if(LATIN.test(t)&&!ARAB.test(t)&&t.split(' ').length===1)dictOpen(t.replace(new RegExp('[^'+D.TL+"'’-]",'g'),''),ctx);else dictSearch(t)};
   chip.hidden=false;
 },250)});
 
@@ -1104,12 +1104,14 @@ $('#drumSize').value=String(D.drumK());$('#drumSize').addEventListener('change',
 $('#rateTry').addEventListener('click',e=>{e.preventDefault();D.speak(LANG.greeting)});
 function fillVoices(){const sel=$('#voice'),cur=S.prefs.voice||'';sel.replaceChildren(h('option',{value:'',text:'تلقائي'}),...(speechSynthesis.getVoices()||[]).filter(v=>LANG.voiceRe.test(v.lang)).map(v=>h('option',{value:v.name,text:v.name+' ('+v.lang+')'})));sel.value=[...sel.options].some(o=>o.value===cur)?cur:''}
 if('speechSynthesis'in window){fillVoices();speechSynthesis.addEventListener('voiceschanged',fillVoices)}
-function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:k==='en'?'en':'ar'});if(fromOnb)store.set('dt_onb_native',k==='en'?'en':'ar');location.reload()}
+/* the first language that goes with an interface language; without an Arabic interface (Arabic is taught) it is that language */
+function nativeOf(k){return !D.LANGS.ar||k==='en'?k:'ar'}
+function setLang(k,fromOnb){if(k===D.lang())return;D.savePrefs({lang:k});const p=S.profile;if(fromOnb&&p&&!p.native)D.saveProfile({...p,native:nativeOf(k)});if(fromOnb)store.set('dt_onb_native',nativeOf(k));location.reload()}
 D.setLang=setLang;
 const langPick=fromOnb=>h('div',{class:'langpick',role:'group','aria-label':'لغة الواجهة'},Object.entries(D.LANGS).map(([k,t])=>h('button',{type:'button',class:'gopt','aria-pressed':String(D.lang()===k),'data-noi18n':'',lang:k,onclick:()=>setLang(k,fromOnb)},h('b',{text:t}))));
 function langCard(){
-  const c=$('#langCard');if(!c)return;const p=D.P();const cur=p.native||'ar';
-  const nat=h('select',{'aria-label':'لغتي الأم'},h('option',{value:'ar',text:'العربية','data-noi18n':''}),h('option',{value:'en',text:'English','data-noi18n':''}),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
+  const c=$('#langCard');if(!c)return;const p=D.P();const cur=D.native();
+  const nat=h('select',{'aria-label':'لغتي الأم'},...(D.LANGS.ar?[['ar','العربية'],['en','English']]:Object.entries(D.LANGS)).map(([v,t])=>h('option',{value:v,text:t,'data-noi18n':''})),h('option',{value:'other',text:'لغة أخرى'}));nat.value=cur;
   const other=h('input',{type:'text',value:p.nativeOther||'',placeholder:'اكتبي اسم لغتكِ','aria-label':'اكتبي اسم لغتكِ',hidden:cur!=='other'});
   nat.addEventListener('change',()=>{other.hidden=nat.value!=='other';D.saveProfile({...D.P(),native:nat.value,nativeSet:true})});
   other.addEventListener('change',()=>D.saveProfile({...D.P(),native:'other',nativeOther:other.value.trim(),nativeSet:true}));

@@ -30,7 +30,7 @@ D.memWeak=()=>items().filter(weakOf).sort((a,b)=>risk(a)-risk(b));
 const fmtIn=ms=>{const d=ms/DAY;if(d<1/24)return'خلال دقائق';if(d<1)return`بعد ${D.n(Math.max(1,Math.round(d*24)),'saa')}`;if(d<30)return`بعد ${D.n(Math.round(d),'yawm')}`;return`بعد ${D.n(Math.round(d/30),'shahr')}`};
 D.memFmt=fmtIn;
 const label=it=>it.k==='w'?it.x.de:it.x.right;
-const stemRe=w=>{const base=String(w).replace(LANG.re.articleReflI,'').trim();const core=base.length>5?base.slice(0,base.length-2):base;return new RegExp('(^|[^A-Za-zÄÖÜäöüß])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')};
+const stemRe=w=>{const base=String(w).replace(LANG.re.articleReflI,'').trim();const core=base.length>5?base.slice(0,base.length-2):base;return new RegExp('(^|[^'+D.TL+'])'+core.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')};
 
 /* ---------------- target words for conversations ---------------- */
 let targets=null,targetUses=0;
@@ -87,7 +87,7 @@ const modeOf=it=>{const m=M(it.x);if(it.k==='m')return m.s<5?'fix':'use';if(D.di
 /* a dictionary example in which the word stands as one token (inflected forms too): that token becomes the gap */
 async function dictCloze(w){
   if(!D.dictLookup||!w||!w.de)return null;const base=String(w.de).replace(LANG.re.articleReflI,'').trim();if(!base||/\s/.test(base))return null;
-  const L='A-Za-zÄÖÜäöüß';
+  const L=D.TL;
   for(const e of await D.dictLookup(base)||[]){if(String(e.word||'').toLowerCase()!==base.toLowerCase())continue;
     const forms=new Set([e.word,...(e.forms||[])].map(f=>String(f).toLowerCase()));
     for(const p of e.parts||[])for(const sn of(p.senses||[]).slice(0,3)){const ex=String(sn.ex||'');if(!ex||ex.length>140||sn.label)continue;

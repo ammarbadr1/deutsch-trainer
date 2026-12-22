@@ -2771,5 +2771,9 @@
   "✓ أنهيتِ جلسة اليوم": ["✓ Today's session is done", "✓ Heutige Session geschafft"],
   "راجعتِ {0} ({1} صحيحة)": ["You reviewed {0} ({1} correct)", "{0} wiederholt ({1} richtig)"],
   "أكملتِ «{0}»": ["You completed “{0}”", "„{0}“ abgeschlossen"],
-  "تدرّبتِ اليوم {0}.": ["You practised {0} today.", "Heute {0} geübt."]
+  "تدرّبتِ اليوم {0}.": ["You practised {0} today.", "Heute {0} geübt."],
+"لوحة مفاتيح جهازي": ["My own keyboard", "Eigene Tastatur"],
+"لوحة مفاتيح على الشاشة": ["On-screen keyboard", "Bildschirmtastatur"],
+"حركات": ["Vowel signs", "Vokalzeichen"],
+"مسافة": ["Space", "Leerzeichen"]
 }

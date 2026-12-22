@@ -165,7 +165,7 @@ function exercisesBlock(items,onScore,opts={}){
     steps.push(()=>{
       if(mc(x)){const wrong=x.options.map((_,j)=>j).filter(j=>j!==+x.answer&&j!==x._sel&&!(x._ob&&x._ob.children[j].disabled));
         const j=wrong[Math.floor(Math.random()*wrong.length)];if(j!=null&&x._ob){const c=x._ob.children[j];c.disabled=true;c.classList.add('elim')}return'حذفتُ إجابة خاطئة.'}
-      return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:ans.split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
+      return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:(D.RTL?norm(ans):ans).split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
     const box=h('div',{class:'exhints'});let k=0;
     const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done||x._st)return;x._hint=true;
       const v=steps[k++]();box.append(typeof v==='string'?h('p',{class:'exhint',text:v}):h('p',{class:'exhint'},v));

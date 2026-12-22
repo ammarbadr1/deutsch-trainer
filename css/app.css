@@ -990,3 +990,22 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .sess-alt{display:block;margin:6px 4px 0;font-size:14px}
 .sess-done{border:2px solid var(--ok);margin-top:10px}
 #t-next .nx{background:var(--ink);color:var(--bg)}
+
+/* ---------- a taught language written from right to left (LANG.rtl): each text takes the direction of its own first letter ---------- */
+.tl-rtl .de{direction:rtl;unicode-bidi:plaintext;text-align:start;line-height:1.9;font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+.tl-rtl :is(p,div,li,input,textarea,h1,h2,h3).de{text-align:right}
+.tl-rtl .q :is(.opt,.qt)[dir=rtl]{text-align:right}
+.tl-rtl .gtable td{vertical-align:middle}
+.tl-rtl .gtable td .de{font-size:1.15em}
+.tl-rtl .tlrun{unicode-bidi:isolate;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:1.08em}
+.tl-rtl .course-text{font-size:1.15em}
+.tl-rtl .abc-grid,.tl-rtl .abc-opts{direction:rtl}
+.abc-forms{letter-spacing:.35em;opacity:.8}
+/* ---------- on-screen keyboard (js/keyboard.js) ---------- */
+.tkeys{margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:grid;gap:6px}
+.tk-keys{display:grid;gap:5px}
+.tk-row{display:flex;gap:4px;justify-content:center}
+.tk{flex:1 1 0;min-width:0;max-width:56px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 20px/1.2 "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer}
+.tk:active,.tk.on{background:var(--gold);color:var(--gink)}
+.tk.wide{max-width:none;flex:5}
+.tk-own{justify-self:center}

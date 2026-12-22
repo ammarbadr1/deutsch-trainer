@@ -39,6 +39,7 @@ put(/(<textarea id="input"[^>]* placeholder=")[^"]*(")/,ix.writePlaceholder||'',
 put(/(<input id="gr-in"[^>]* placeholder=")[^"]*(")/,ix.graphPlaceholder||'','graph placeholder');
 put(/(<input id="aw-de"[^>]* placeholder=")[^"]*(")/,ix.wordPlaceholder||'','word placeholder');
 if(L.uiText)html=html.replace(/ aria-label="([^"]*)"/g,(m,t)=>` aria-label="${attr(L.uiText(t,'ar'))}"`); // fields in the taught language are skipped by the live conversion
+if(L.rtl)html=html.replace(/<[^>]* lang="de"[^>]*>/g,t=>t.replace(' dir="ltr"',' dir="rtl"'));
 html=html.replace(/ lang="de"/g,` lang="${L.code}" data-tl=""`);
 fs.writeFileSync(path.join(out,'index.html'),html);
 

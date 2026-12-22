@@ -22,7 +22,7 @@ const BY=Object.fromEntries(ABC.map(x=>[x.l,x]));
 /* letters read together: spelling, Arabic sound, clip code, what the voice says, IPA, wrong choices, words (German|Arabic|English; the first
    one is on the card). A sound that Germans never say alone (ck, tz, pf, ng, the two ch) is said in a tiny syllable: ack, atz … */
 const COMBOS=LANG.COMBO_ROWS.map(([c,ar,code,say,ipa,no,ws])=>({c,ar,code,no:no.split(' '),snd:clipOf('snd-'+code,say,say,ipa),
-  words:ws.split(',').map(w=>{const[de,ar,en]=w.split('|');return{de,ar,en,clip:clipOf('w-'+de.replace(/[äöüßÄÖÜ]/g,m=>({'ä':'ae','ö':'oe','ü':'ue','ß':'ss','Ä':'Ae','Ö':'Oe','Ü':'Ue'})[m]),de,de)}})}));
+  words:ws.split(',').map(w=>{const[de,ar,en]=w.split('|');return{de,ar,en,clip:clipOf('w-'+(D.RTL?D.hid(de):de).replace(/[äöüßÄÖÜ]/g,m=>({'ä':'ae','ö':'oe','ü':'ue','ß':'ss','Ä':'Ae','Ö':'Oe','Ü':'Ue'})[m]),de,de)}})}));
 /* everything «استوديو الأصوات» records for this page; each group is asked for in as few requests as possible */
 D.ABC_CLIPS=[...ABC.map(x=>({group:'letters',id:x.clipId,lines:x.clipLines,say:x.clipSay,ipa:x.ipa,title:x.l})),
   ...COMBOS.map(x=>({group:'sounds',...x.snd,title:x.c+' ('+x.words[0].de+')'})),
@@ -140,7 +140,7 @@ function ex2(box){ // letter dictation: abbreviations she will meet
     ()=>a[0]+' — '+(arUI()?a[1]:a[2]),(r,fix)=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r,fix&&(then=>D.fixTyped(q.lastElementChild,v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],then)))}),{again:()=>ex2(box)});
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
-  const nm=D.nameLat&&D.nameLat();
+  const nm=D.RTL?D.nameAr():D.nameLat&&D.nameLat();
   const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>nm,'استمعي')):null;
   const tip=h('p',{class:'why'},h('span',{text:'في الهاتف أو في الدائرة يسألونكِ: '}),de('b',LANG.P.spellPlease));
   const qbox=h('div');box.replaceChildren(...[own,tip,qbox].filter(Boolean));
@@ -152,8 +152,8 @@ D.alphabetOpen=(area,{back}={})=>{
   const s=st();const exBox=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3,ex4,ex5][n](exBox)});
   const card=x=>h('button',{type:'button',class:'abc-l',title:x.name,onclick:()=>sayL(x)},
-    h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),arUI()?h('span',{class:'abc-ar',text:x.ar}):null,
-    h('span',{class:'abc-ex1'},de('span',x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),arUI()&&x.note?h('small',{class:'abc-note',text:x.note}):null);
+    h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),LANG.ABC_FORMS?h('span',{class:'abc-forms de',lang:'de',dir:'ltr',text:LANG.ABC_FORMS(x.l)}):null,arUI()||D.RTL?h('span',{class:'abc-ar',text:x.ar}):null,
+    h('span',{class:'abc-ex1'},de('span',x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),(arUI()||D.RTL)&&x.note?h('small',{class:'abc-note',text:x.note}):null);
   area.replaceChildren(h('div',{class:'abc lesson'},
     back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
@@ -163,7 +163,7 @@ D.alphabetOpen=(area,{back}={})=>{
     h('p',{class:'abc-cap'},h('span',{text:LANG.ABC_CAPS}),de('b',LANG.P.articleExample)),
     h('h3',{text:'حروف تُقرأ معاً'}),
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت مرتين، ثم الكلمة.'}),
-    h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()?h('span',{text:x.ar}):null,
+    h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()||D.RTL?h('span',{text:x.ar}):null,
       h('span',{class:'abc-ex1'},markCombo(x.c,x.words[0].de),' ',h('small',{text:meaning(x.words[0])}))))),
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>D.show('pron')})),
     h('h3',{text:'تمارين'}),
