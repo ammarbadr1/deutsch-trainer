@@ -1,0 +1,56 @@
+# Accounts
+
+The account is optional. A guest keeps every feature, and without a signed-in user the app sends no request to the account service.
+Status: built, hidden behind `?dev` (`shown()` in `js/accountui.js`). Design and order of the stages: `docs/superpowers/specs/2026-12-22-accounts-design.md`.
+
+## Files
+
+| File | What |
+|---|---|
+| `js/merge.js` | How two devices' progress becomes one. Pure functions. **A new `dt_` key must be added to `PARTS` or `LOCAL`**; a test fails otherwise. |
+| `js/account.js` | Sign-in and database over REST (`D.acct`). |
+| `js/sync.js` | Moves progress between the device and the account (`D.sync`). |
+| `js/accountui.js` | The card in the settings, the sheet, the offer on «اليوم». |
+| `docs/firestore.rules` | Who may read and write what. The only real protection: whatever the screens hide, the rules must refuse. |
+
+## Data
+
+| Path | Fields | Read by |
+|---|---|---|
+| `accounts/{uid}` | `created`, `validAfter`, `status`, `consent` | owner |
+| `accounts/{uid}/state/{app}_{part}` | `data` (gzip of `{v,keys}`), `commits` (last 20 upload ids), `updated` | owner |
+| `accounts/{uid}/devices/{id}` | `name`, `last` | owner |
+| `usernames/{name}` | `uid`, `created` | signed in with a confirmed address, by exact name |
+| `profiles/{uid}` | `username`, `name`, `created` | owner (others: stage 2) |
+
+`{app}` is `LANG.app.store`. One account serves all apps; every app asks before its progress moves in.
+Never uploaded: Gemini key, GitHub token, transcript key, the community library's sign-in, and texts or audio kept in IndexedDB.
+
+## Behaviour that is easy to break
+
+- An account is always a new Firebase user. The anonymous user's id is public in shared lessons; never link it.
+- Before joining, a copy of the device's progress is kept (last three, «نسخ هذا الجهاز»).
+- An upload names the version it was merged with. Its id is saved before sending, so a lost answer never counts minutes twice.
+- «Sign out all other devices» sets `validAfter`; the rules refuse older sign-ins at once. Removing one device from the list only asks that device to sign out at its next connection.
+- Deleting removes all documents first and the sign-in last. Anything new stored under an account must be added to `remove()` in `js/account.js` and to `exportAccount()` in `js/sync.js`.
+
+## Tests
+
+`tests/run.sh` (Node 22, Java 21, Chrome) runs merging, rules and the app in a browser against local emulators. It never touches the real project.
+
+## Before opening it to learners
+
+1. Firebase console, Authentication, Sign-in method: enable **Email/Password** (not the email link).
+2. Authentication, Settings: turn on **email enumeration protection**; password policy: require, at least 10 characters.
+3. Authentication, Templates: sender name and texts in the app's languages.
+4. Firestore, Rules: publish `docs/firestore.rules`.
+5. Google Cloud, Credentials: the web key restricted to the sites' addresses and to Identity Toolkit, Token Service and Firestore.
+6. Privacy policy and publisher details on the site, linked from the registration screen. Legal review: age limit (16 is set), data processing terms with Google, storage region, retention.
+7. Fonts served from the site instead of Google Fonts.
+8. Then change `shown()` to `true`, bump `C` in `sw.js`, publish.
+
+## Known limits of the free plan
+
+- No server code: no tamper-proof security log, no server-side session list. Brute force is limited by Firebase itself.
+- Registering with a taken address is answered differently from a new one; Firebase offers no way around it without an email-first flow.
+- Shared daily quota: 50,000 reads and 20,000 writes. A sync reads 6 documents and writes only what changed.

@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- only these places may run code here (docs/accounts.md); no inline scripts -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: https://www.youtube.com https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مدرّبة المحادثة الألمانية</title>
 <meta name="description" content="مدرّب محادثة بالألمانية بواجهة عربية يعمل بمفتاح Gemini المجاني: محادثة مكتوبة وصوتية حية، تصحيح الأخطاء، بطاقات مراجعة، تدريب على النطق، ومحاكاة امتحان DTZ الشفهي.">
@@ -301,6 +303,7 @@
 <!-- ================= SETTINGS ================= -->
 <section id="v-settings" hidden>
   <h2 class="h2 sgrp">حسابي</h2>
+  <div class="card" id="acctCard" hidden></div>
   <div class="card">
     <h2 class="h2" style="margin-top:0">ملفّي وأهدافي</h2>
     <p class="why" id="profSum"></p>
@@ -414,6 +417,7 @@
 <script src="js/exercheck.js"></script>
 <script src="js/readaloud.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/lyrics.js"></script>
 <script src="js/ytbook.js"></script>
 <script src="js/app.js"></script>
 <script src="js/skills.js"></script>
@@ -456,8 +460,9 @@
 <script src="js/feedback.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/share.js"></script>
-<script>
-if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-</script>
+<script src="js/merge.js"></script>
+<script src="js/account.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/accountui.js"></script>
 </body>
 </html>

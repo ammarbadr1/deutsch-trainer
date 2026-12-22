@@ -88,7 +88,7 @@ async function makeLesson(src,shared=false){
 /* ---------------- UI ---------------- */
 const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'كتاب PDF',epub:'كتاب إلكتروني',audio:'بودكاست / صوت',text:'نص'};
 let view='home',cur=null,curRead=null,curText='';
-D.learnShow=()=>{view==='yt'?ytHome():view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
+D.learnShow=()=>{view==='yt'?ytHome():view==='song'?songHome():view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
 D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:view==='reader'&&curRead?{title:'قراءة: '+curRead.title,ref:{t:'read',id:curRead.id}}:null);
 D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
@@ -223,11 +223,12 @@ function readerBlocked(url){
       h('div',{class:'acts'},h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:'افتحي الصفحة'}),h('button',{class:'btn ghost',type:'button',text:'رجوع',onclick:home}))));
 }
 /* a YouTube video in the reader: player + transcript (ytbook.js); the same video reopens its saved entry */
+/* fromHome: where «back» leads — true: «كتاب يوتيوب», 'song': «تعلّمي مع أغنية», false: «من محتواكِ» */
 async function ytStart(vid,title='',fromHome=false,tx=null){
-  const old=reads().find(x=>x.yt===vid);if(old){if(tx){const o=await idb.get('read_'+old.id);if(!(o&&o.yt&&o.yt.S&&o.yt.S.length))await idb.put('read_'+old.id,{text:'',yt:tx})}old.ytHome=fromHome;renderReader(old,'');return}
+  const old=reads().find(x=>x.yt===vid);if(old){if(tx){const o=await idb.get('read_'+old.id);if(!(o&&o.yt&&(o.yt.lrc||o.yt.S&&o.yt.S.length)))await idb.put('read_'+old.id,{text:'',yt:tx})}old.ytHome=fromHome;renderReader(old,'');return}
   const id='r'+Date.now().toString(36);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words:0,created:Date.now()};
   await idb.put('read_'+id,tx?{text:'',yt:tx}:{text:''});const all=reads();for(const x of all.slice(0,Math.max(0,all.length+1-30)))idb.del('read_'+x.id);
-  saveReads([...all,meta]);D.act('read');renderReader(meta,'');
+  saveReads([...all,meta]);D.act('read');meta.ytHome=fromHome;renderReader(meta,'');
 }
 D.ytOpen=(vid,o={})=>{D.show('learn');ytStart(vid,o.title||'',false,o.tx||null)};
 /* «كتاب يوتيوب» home (from «أتعلّم»): a link, the app's ready videos, her videos */
@@ -251,6 +252,25 @@ function ytHome(){
   a.scrollIntoView({block:'start'});
 }
 D.ytHome=()=>{D.show('learn');ytHome()};
+/* «تعلّمي مع أغنية» (Ammar, 2026-12-22): a song's name → YouTube's search in a new tab, its link → the video with the
+   words following the singing (lyrics.js); below, the songs she opened before */
+function songHome(){
+  view='song';const a=area();
+  const inp=h('input',{type:'text',dir:'auto',placeholder:'اسم الأغنية أو رابطها','aria-label':'اسم الأغنية أو رابطها من يوتيوب',oninput:()=>label(),onkeydown:e=>{if(e.key==='Enter')go()}});
+  const tip=h('p',{class:'why',role:'status',hidden:true,text:'اختاري الأغنية في يوتيوب، ثم انسخي رابطها («مشاركة» ← «نسخ الرابط») والصقيه هنا.'});
+  const btn=h('button',{class:'btn',type:'button',text:'ابحثي في يوتيوب',onclick:()=>go()});
+  const label=()=>{btn.textContent=YT.test(inp.value)?'افتحي الأغنية':'ابحثي في يوتيوب';D.applyGender&&D.applyGender()};
+  const go=()=>{const v=inp.value.trim();if(!v){inp.focus();return}const m=v.match(YT);if(m){ytStart(m[5],'','song');return}
+    window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(v),'_blank','noopener');tip.hidden=false;inp.value=''};
+  const mine=reads().filter(r=>r.yt&&r.song).reverse();
+  a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'تعلّمي مع أغنية'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'اختاري أغنية من يوتيوب: كلماتها تظهر تحتها وتتبع الغناء سطراً سطراً، واضغطي على أي كلمة لترين معناها.'}),
+      h('div',{class:'ytb-lyr'},inp),h('div',{class:'acts'},btn),tip),
+    mine.length?h('div',{},h('h2',{class:'h2',text:'أغانيّ'}),h('div',{class:'weak reads'},mine.map(r=>h('div',{class:'wk'},de('b',r.title),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>{r.ytHome='song';renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);songHome()}})))))):null);
+  D.applyGender&&D.applyGender();a.scrollIntoView({block:'start'});
+}
+D.songHome=()=>{D.show('learn');songHome()};
 async function readerSave(r){
   const id='r'+Date.now().toString(36);const meta={id,title:r.title,url:r.url||'',more:!!r.more,words:r.text.split(/\s+/).length,created:Date.now()};
   await idb.put('read_'+id,{text:r.text});const old=reads();for(const x of old.slice(0,Math.max(0,old.length+1-30)))idb.del('read_'+x.id);
@@ -271,8 +291,9 @@ D.resumeItems=()=>{const r=store.get(RESUME,{}),all=reads(),pos=store.get('dt_yt
 function renderReader(meta,text){
   markResume(meta);
   if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
-    D.ytBook(a,meta,{back:meta.ytHome?ytHome:home,loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
-      saveTx:tx=>{idb.put('read_'+meta.id,{text:'',yt:tx});saveReads(reads().map(r=>r.id===meta.id?{...r,words:tx.S.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
+    D.ytBook(a,meta,{back:meta.ytHome==='song'?songHome:meta.ytHome?ytHome:home,song:meta.ytHome==='song',loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
+      /* list: the sentences when tx itself has none (a song's words are not kept, only counted) */
+      saveTx:(tx,list=tx.S)=>{idb.put('read_'+meta.id,{text:'',yt:tx});if(list)saveReads(reads().map(r=>r.id===meta.id?{...r,song:!!tx.lrc,words:list.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
     D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');

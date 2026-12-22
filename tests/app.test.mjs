@@ -1,0 +1,154 @@
+/* The app in real browsers against the local emulators: every browser context is a device of its own. Run through run.sh. */
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFileSync} from 'node:child_process';
+import {chromium} from 'playwright-core';
+const ROOT=path.resolve(import.meta.dirname,'..'),PW='a-long-password',PROJ='demo-accounts';
+const TYPES={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/json',svg:'image/svg+xml',png:'image/png'};
+const MINI=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'mini-')),'app'); // a second app under the same address
+let srv,url,br;
+before(async()=>{
+  execFileSync('node',['tools/build-app.mjs','tools/mini-pack',MINI],{cwd:ROOT});
+  srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'),base=u.startsWith('/mini/')?MINI:ROOT,f=path.join(base,u.replace(/^\/mini\//,'/'));if(!f.startsWith(base)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TYPES[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${srv.address().port}/`;
+  br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--no-proxy-server']});
+});
+after(async()=>{await br?.close();srv?.close()});
+const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
+const profile={name:'سامي',nameLat:'Sami',goals:['dtz'],needs:[],level:'A1',goalMin:10,gender:'m',other:'',prof:''};
+const word=(id,x={})=>({id:'w'+id,de:id,ar:'كلمة',kind:'w',box:0,due:day(0),created:1,...x});
+async function device({seed={dt_profile_v1:profile},dev=true,emu=true}={}){
+  const c=await br.newContext({viewport:{width:390,height:844},locale:'ar'});
+  await c.route(u=>!/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname),r=>r.abort());
+  await c.addInitScript(([s,d,e])=>{if(localStorage.getItem('seeded'))return;localStorage.setItem('seeded','1');if(e)localStorage.setItem('acct_emu','1');if(d)localStorage.setItem('dt_dev_v1','1');localStorage.setItem('dt_lang_chosen','true');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]))},[seed,dev,emu]);
+  const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.acctUI);return p;
+}
+let n=0;const address=()=>`t${Date.now()}${n++}@example.com`;
+const store=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
+const reg=async(p,mail=address())=>{await p.evaluate(([m,w])=>DT.acct.signUp(m,w),[mail,PW]);return mail};
+const enter=(p,mail)=>p.evaluate(([m,w])=>DT.acct.signIn(m,w),[mail,PW]);
+const join=(p,mode='merge')=>p.evaluate(m=>DT.sync.join(m),mode);
+const sync=async p=>{const ok=await p.evaluate(()=>DT.sync.now());assert.ok(ok,await p.evaluate(()=>DT.sync.state().error))};
+const uid=p=>p.evaluate(()=>DT.acct.user().uid);
+const docs=async u=>(await(await fetch(`http://127.0.0.1:8080/v1/projects/${PROJ}/databases/(default)/documents/accounts/${u}/state?pageSize=50`,{headers:{Authorization:'Bearer owner'}})).json()).documents||[];
+const words=async p=>(await store(p,'dt_words_v1')||[]).map(w=>w.de).sort();
+const code=async(mail,type)=>(await(await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJ}/oobCodes`)).json()).oobCodes.filter(x=>x.email===mail&&x.requestType===type).pop();
+const verify=async(p,mail)=>{await fetch((await code(mail,'VERIFY_EMAIL')).oobLink);assert.equal(await p.evaluate(()=>DT.acct.refreshUser()),true)};
+const title=p=>p.locator('#ac-h').textContent();
+const failsWith=(p,f,arg)=>p.evaluate(async([f,a])=>{try{await (0,eval)('('+f+')')(a);return'ok'}catch(e){return e.code||String(e)}},[f.toString(),arg]);
+
+test('a guest learns without being asked for an account and without a request to it',async()=>{
+  const p=await device({dev:false}),asked=[];p.on('request',r=>{if(/9099|8080|identitytoolkit|firestore/.test(r.url()))asked.push(r.url())});
+  await p.reload();await p.waitForTimeout(3500);
+  assert.deepEqual(asked,[]);assert.equal(await p.locator('#acctOffer').count(),0);assert.equal(await p.evaluate(()=>document.querySelector('#acctCard').hidden),true);
+  const fresh=await device();assert.equal(await fresh.locator('#acctOffer').count(),0);assert.deepEqual(p.errors,[]);
+  const later=await device({seed:{dt_profile_v1:profile,dt_days_v1:{[day(3)]:{mins:5},[day(2)]:{mins:5},[day(1)]:{mins:5}}}});
+  await later.locator('#acctOffer').waitFor();await later.locator('#acctOffer .ghost').click();assert.equal(await later.locator('#acctOffer').count(),0);
+  await later.reload();await later.waitForTimeout(800);assert.equal(await later.locator('#acctOffer').count(),0);
+});
+test('register through the screens: nothing is uploaded before the yes, then a second device has it all',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('haus')],dt_days_v1:{[day(1)]:{mins:7,xp:3}},dt_xp_v1:3,dt_key:'SECRET-GEMINI',dt_gh_v1:'SECRET-GH',dt_reads_v1:[{id:'r1'}]}});
+  await p.evaluate(()=>DT.show('settings'));const mail=address();
+  await p.locator('#acctCard .btn').first().click();await p.fill('#acctsheet input[type=email]',mail);await p.fill('#acctsheet input[type=password]',PW);await p.check('#acctsheet input[type=checkbox]');await p.click('#acctsheet button[type=submit]');
+  await p.waitForFunction(()=>/ننقل/.test(document.querySelector('#ac-h').textContent));const u=await uid(p);
+  assert.equal((await docs(u)).length,0);await p.locator('#acctsheet .ghost').click();await p.waitForTimeout(500);assert.equal((await docs(u)).length,0);
+  await p.evaluate(()=>DT.acctUI.after());await p.waitForFunction(()=>/ننقل/.test(document.querySelector('#ac-h').textContent));await p.locator('#acctsheet .acts .btn').first().click();
+  await p.waitForFunction(()=>/أمان/.test(document.querySelector('#ac-h').textContent));assert.ok((await docs(u)).length>=3);
+  const sent=await p.evaluate(async()=>JSON.stringify(await DT.sync.exportAccount()));assert.ok(!/SECRET|dt_reads_v1/.test(sent));assert.match(sent,/haus/);
+  const q=await device({seed:{}});await enter(q,mail);await join(q);
+  assert.deepEqual(await words(q),['haus']);assert.equal((await store(q,'dt_profile_v1')).nameLat,'Sami');assert.equal(await q.evaluate(()=>DT.S.words.size),1);assert.equal((await store(q,'dt_days_v1'))[day(1)].mins,7);
+  assert.deepEqual([...p.errors,...q.errors],[]);
+});
+async function pair(seed){const p=await device({seed:{dt_profile_v1:profile,...seed}}),mail=await reg(p);await join(p);const q=await device({seed:{}});await enter(q,mail);await join(q);return[p,q,mail]}
+test('two devices: minutes add up, a deleted word stays deleted, nothing is counted twice',async()=>{
+  const [p,q]=await pair({dt_words_v1:[word('a'),word('b')],dt_days_v1:{[day(0)]:{mins:10,xp:5}},dt_xp_v1:5});
+  await p.evaluate(()=>{DT.addMinutes(3);DT.removeWord('wa')});await q.evaluate(()=>{DT.addMinutes(4);DT.addWord({de:'c',ar:'ج'})});
+  for(const x of[p,q,p,q,p])await sync(x);
+  for(const x of[p,q]){const d=(await store(x,'dt_days_v1'))[day(0)];assert.equal(Math.floor(d.mins),17);assert.deepEqual(await words(x),['b','c'])}
+  assert.equal(await store(p,'dt_xp_v1'),6);assert.equal(await store(q,'dt_xp_v1'),6);
+});
+test('the upload arrived but its answer was lost: the next sync adds nothing twice',async()=>{
+  const [p,q]=await pair({dt_xp_v1:100});await p.evaluate(()=>DT.gainXP(10));
+  await p.route('**/documents:commit*',async r=>{await r.fetch();await r.abort()});assert.equal(await p.evaluate(()=>DT.sync.now()),false);assert.equal(await p.evaluate(()=>DT.sync.state().error),'network');
+  await p.unroute('**/documents:commit*');await q.evaluate(()=>DT.gainXP(1));await sync(q);await sync(p);await sync(q);
+  assert.equal(await store(p,'dt_xp_v1'),111);assert.equal(await store(q,'dt_xp_v1'),111);
+});
+test('both upload at the same moment, and practice during a sync survives',async()=>{
+  const [p,q]=await pair({dt_xp_v1:0});await p.evaluate(()=>DT.gainXP(2));await q.evaluate(()=>DT.gainXP(3));await Promise.all([sync(p),sync(q)]);
+  await p.route('**/documents:commit*',async r=>{await p.evaluate(()=>{if(!window.once){window.once=1;DT.gainXP(40);DT.addWord({de:'neu',ar:'جديد'})}});await r.continue()});
+  await p.evaluate(()=>DT.gainXP(1));await sync(p);await p.unroute('**/documents:commit*');await sync(p);await sync(q);await sync(p);
+  assert.equal(await store(p,'dt_xp_v1'),47);assert.equal(await store(q,'dt_xp_v1'),47);assert.ok((await words(q)).includes('neu'));
+});
+test('moving in is interrupted: nothing is lost here, and it finishes after a reload',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('a')],dt_mistakes_v1:[{id:'m1',wrong:'x',right:'y',count:1,last:1}],dt_xp_v1:9}});await reg(p);
+  let c=0;await p.route('**/documents:commit*',r=>/state/.test(r.request().postData())&&++c>1?r.abort():r.continue());assert.equal(await join(p),false);
+  assert.ok((await store(p,'dt_sync_v1')).left.parts.length>=3);assert.deepEqual(await words(p),['a']);await p.unroute('**/documents:commit*');
+  await p.reload();await p.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('dt_sync_v1'));return s.at&&!s.left},null,{timeout:15000});
+  assert.equal(await store(p,'dt_xp_v1'),9);assert.ok((await docs(await uid(p))).length>=4);
+});
+test('another person signs in on the same device: the progress stays apart, and a copy can be brought back',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('annas')],dt_xp_v1:50}});await reg(p);await join(p);
+  const other=await device({seed:{dt_profile_v1:{...profile,nameLat:'Bert'},dt_words_v1:[word('berts')]}}),bert=await reg(other);await join(other);
+  await p.evaluate(()=>DT.sync.leave());assert.deepEqual(await words(p),['annas']);await enter(p,bert);assert.equal(await p.evaluate(()=>DT.sync.now()),false);
+  assert.deepEqual(await words(p),['annas']);await p.evaluate(()=>DT.acctUI.after());await p.waitForFunction(()=>/أيّ/.test(document.querySelector('#ac-h').textContent));
+  assert.match(await p.locator('#acctsheet').textContent(),/حساب آخر/);
+  assert.ok(await join(p,'account'));assert.deepEqual(await words(p),['berts']);assert.equal((await store(p,'dt_profile_v1')).nameLat,'Bert');assert.equal(await store(p,'dt_xp_v1'),null);
+  await sync(other);assert.deepEqual(await words(other),['berts']);
+  await p.evaluate(async()=>{const l=await DT.sync.copies();await DT.sync.restore(l[0])});assert.deepEqual(await words(p),['annas']);assert.equal(await store(p,'dt_xp_v1'),50);
+});
+test('signing out of a shared computer leaves nothing behind, but not before all has arrived',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('a')],dt_key:'SECRET'}}),mail=await reg(p);await join(p);await p.evaluate(()=>{DT.addWord({de:'spät',ar:'م'})});
+  await p.route('**/documents**',r=>r.abort());assert.equal(await failsWith(p,()=>DT.sync.leave({wipe:true})),'network');assert.equal((await words(p)).length,2);await p.unroute('**/documents**');
+  assert.equal(await p.evaluate(async()=>{await DT.sync.leave({wipe:true});return Object.keys(localStorage).filter(k=>/^dt_/.test(k)).length}),0);
+  const q=await device({seed:{}});await enter(q,mail);await join(q);assert.equal((await words(q)).length,2);
+});
+test('wrong password, taken address, forgotten password',async()=>{
+  const p=await device(),mail=await reg(p);await p.evaluate(()=>DT.acct.signOut());
+  assert.equal(await failsWith(p,m=>DT.acct.signIn(m,'wrong-password'),mail),'login');assert.equal(await failsWith(p,m=>DT.acct.signIn(m,'wrong-password'),address()),'login');
+  assert.equal(await failsWith(p,m=>DT.acct.signUp(m,'another-password'),mail),'exists');assert.equal(await failsWith(p,()=>DT.acct.signUp('x','another-password')),'email');
+  assert.equal(await failsWith(p,m=>DT.acct.resetPw(m),mail),'ok');assert.equal(await failsWith(p,m=>DT.acct.resetPw(m),address()),'ok');
+  await fetch((await code(mail,'PASSWORD_RESET')).oobLink+'&newPassword=brand-new-password');
+  assert.equal(await failsWith(p,([m,w])=>DT.acct.signIn(m,w),[mail,PW]),'login');assert.equal(await failsWith(p,m=>DT.acct.signIn(m,'brand-new-password'),mail),'ok');
+});
+test('usernames: after the address is confirmed, one owner, changing frees the old one',async()=>{
+  const p=await device(),a=await reg(p),name='u'+Date.now().toString(36);const take=x=>DT.acct.setProfile(x,'Name');
+  assert.equal(await failsWith(p,take,name),'unverified');await verify(p,a);assert.equal(await failsWith(p,take,'Nein!'),'name');assert.equal(await failsWith(p,take,'admin'),'name');assert.equal(await failsWith(p,take,name),'ok');
+  const q=await device(),b=await reg(q);await verify(q,b);assert.equal(await failsWith(q,take,name),'taken');
+  assert.equal(await failsWith(p,take,name+'2'),'ok');assert.equal(await failsWith(q,take,name),'ok');
+  /* reaching for somebody else's documents with a valid sign-in */
+  const u=await uid(p);for(const x of['accounts/'+u,'accounts/'+u+'/state/dt_words','profiles/'+u])assert.equal(await failsWith(q,x=>DT.acct.get(x),x),'denied');
+});
+test('sign out everywhere, a removed device, a changed password',async()=>{
+  const [p,q,mail]=await pair({dt_words_v1:[word('a')]});await p.waitForTimeout(2100);
+  await p.evaluate(w=>DT.acct.signOutAll(w),PW);await sync(p);assert.equal(await q.evaluate(()=>DT.sync.now()),false);assert.equal(await q.evaluate(()=>DT.acct.user().expired),true);assert.deepEqual(await words(q),['a']);
+  await enter(q,mail);await sync(q);const l=await p.evaluate(()=>DT.sync.devices());assert.equal(l.length,2);assert.equal(l[0].me,true);
+  await p.evaluate(id=>DT.sync.removeDevice(id),l[1].id);assert.equal(await q.evaluate(()=>DT.sync.now()),false);assert.equal(await q.evaluate(()=>DT.acct.user()),null);assert.deepEqual(await words(q),['a']);
+  assert.equal(await failsWith(p,()=>DT.acct.changePw('wrong-password','new-long-password')),'login');await p.evaluate(w=>DT.acct.changePw(w,'new-long-password'),PW);await sync(p);
+  assert.equal(await failsWith(q,([m,w])=>DT.acct.signIn(m,w),[mail,PW]),'login');
+});
+test('deleting the account removes every document and keeps the progress here',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('a')]}}),mail=await reg(p),name='d'+Date.now().toString(36);await verify(p,mail);await p.evaluate(x=>DT.acct.setProfile(x,''),name);await join(p);const u=await uid(p);
+  assert.equal(await failsWith(p,()=>DT.acct.remove('wrong-password')),'login');assert.ok((await docs(u)).length);
+  await p.evaluate(async w=>{await DT.acct.remove(w);await DT.sync.detach()},PW);
+  for(const x of['accounts/'+u,'profiles/'+u,'usernames/'+name])assert.equal((await fetch(`http://127.0.0.1:8080/v1/projects/${PROJ}/databases/(default)/documents/${x}`,{headers:{Authorization:'Bearer owner'}})).status,404,x);
+  assert.equal((await docs(u)).length,0);assert.deepEqual(await words(p),['a']);assert.equal(await failsWith(p,([m,w])=>DT.acct.signIn(m,w),[mail,PW]),'login');
+});
+test('one account, two apps under one address: signed in to both, progress kept apart, asked again before anything moves',async()=>{
+  const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('haus')]}});await reg(p);await join(p);
+  await p.goto(url+'mini/');await p.waitForFunction(()=>window.DT&&DT.acctUI);assert.ok(await p.evaluate(()=>DT.acct.user().uid));
+  assert.equal(await p.evaluate(()=>DT.sync.now()),false);assert.equal(await p.evaluate(()=>DT.sync.remoteCounts()),null);
+  await p.evaluate(()=>{DT.addWord({de:'house',ar:'x'})});await join(p);
+  const ids=(await docs(await uid(p))).map(d=>d.name.split('/').pop()),store=await p.evaluate(()=>LANG.app.store);assert.ok(ids.includes('dt_words')&&ids.includes(store+'_words'));
+  assert.deepEqual(await p.evaluate(()=>[...DT.S.words.values()].map(w=>w.de)),['house']);assert.deepEqual(await words(p),['haus']);
+});
+test('every screen opens without an error, as a guest and signed in; nothing is blocked by the content policy',async()=>{
+  for(const signed of[false,true]){const p=await device({seed:{dt_profile_v1:profile,dt_words_v1:[word('haus')],dt_days_v1:{[day(1)]:{mins:7,sent:2}}}}),blocked=[];p.on('console',m=>{if(/Content Security Policy/.test(m.text()))blocked.push(m.text())});
+    if(signed){await reg(p);await join(p)}
+    for(const v of['today','learnhub','path','grammar','learn','stories','chat','live','pron','skills','bridge','exam','review','book','graph','progress','settings']){await p.evaluate(v=>DT.show(v),v);await p.waitForTimeout(120);assert.equal(await p.evaluate(v=>document.querySelector('#v-'+v)?.hidden,v),false,v)}
+    for(const g of await p.locator('[data-g]').all())await g.evaluate(b=>b.click());
+    assert.deepEqual([p.errors,blocked],[[],[]]);
+    assert.equal(await p.evaluate(()=>new Promise(r=>{const s=document.createElement('script');s.textContent='window.evil=1';document.body.append(s);setTimeout(()=>r(window.evil),50)})),undefined);assert.equal(blocked.length,1)}
+});
+test('the label of the progress tab stays «تقدّمي» in the masculine form',async()=>{
+  const p=await device();assert.match(await p.locator('.bnav').textContent(),/تقدّمي/);assert.equal(await p.evaluate(()=>DT.masc('يمكنكِ أن تقدّمي نفسكِ')),'يمكنك أن تقدّم نفسك');
+});

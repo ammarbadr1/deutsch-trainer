@@ -21,7 +21,7 @@ const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähl
 const GERMAN=/\b(richtig|falsch|Schreib\w*|Antwort|Kapitel|Seiten|Inhalt|Was|Meine|Wer|der|die|das|und|ist|nicht|Gib|Niveau|eine[nmr]?|Erstelle|für|Lernerin\w*|deutsch\w*|Deutsch\w*|German)\b/;
 const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
-const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered']);
+const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered']);
 
 /* string and template literals of a file, comments and regular expressions left out */
 function strings(s){
@@ -49,6 +49,7 @@ function main(){
   }
   /* index.html and sw.js list the same scripts */
   const html=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  if(/<script(?![^>]*\ssrc=)|\son[a-z]+="/i.test(fs.readFileSync(path.join(root,'index.html'),'utf8')))err('index.html: inline script or handler; the content policy blocks it');
   for(const f of html){if(!sw.includes(`'${f}'`))err(`${f} is missing from SHELL in sw.js`);if(!fs.existsSync(path.join(root,f)))err(`${f} is in index.html but not in the repository`)}
   for(const f of fs.readdirSync(path.join(root,'pack')))if(!html.includes('pack/'+f))err(`pack/${f} is not loaded in index.html`);
   for(const dir of(process.argv.slice(2).length?process.argv.slice(2):[root])){

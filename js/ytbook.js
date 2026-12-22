@@ -4,7 +4,7 @@
    No Gemini (Ammar, 2026-12-21): the transcript comes from, in order, a ready video of the app's library
    (yt/<id>.json, made once), a transcript saved on this device, an older transcript already in the cache, or the
    learner: she pastes YouTube's «Transcript» (with times) or uploads a subtitle file (SRT/VTT). Text without times
-   is spread over the video's length. YouTube does not let a web page read its captions, so it cannot be fetched. */
+   is spread over the video's length. A song brings its words from LRCLIB, line by line with their times (lyrics.js). YouTube does not let a web page read its captions, so it cannot be fetched. */
 (()=>{
 'use strict';
 const D=window.DT,{h,store,toast}=D;
@@ -104,7 +104,7 @@ async function older(vid){
 }
 
 /* area: where to render; meta: {id,title,url,yt}; back(): leave; setTitle(t); toLesson(text) */
-D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
+D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   const vid=meta.yt,url='https://www.youtube.com/watch?v='+vid;
   let player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
@@ -140,8 +140,11 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   drum.addEventListener('touchend',()=>{ty=null},{passive:true});
   const status=h('div',{class:'why ytb-st'});
   const hint=h('p',{class:'hint'});
+  const endOf=i=>{const x=S[i],n=S[i+1]&&S[i+1].t;return x.e!=null&&x.e>x.t?(n?Math.min(n,x.e):x.e):n||x.t+Math.max(2,x.de.length/14)};
   const addBox=h('div',{class:'task-card ytb-add',hidden:true});
   const change=h('button',{type:'button',text:'غيّري النص',hidden:true,onclick:()=>{showAdd(true)}});
+  const lyrBox=h('div',{class:'task-card ytb-lyr',hidden:true});
+  const lyrBtn=h('button',{type:'button',text:'كلمات أغنية',hidden:!D.lyrics,onclick:()=>showLyrics()});
   /* the app's owner adds a video to «فيديوهات جاهزة» (needs the GitHub token of «استوديو الأصوات»; shown with it or in ?dev) */
   const canLib=()=>!!(D.ghCommit&&(D.ghToken()||document.body.classList.contains('dev')));
   const libBox=h('div',{class:'task-card ytb-lib',hidden:true});
@@ -170,31 +173,85 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
       h('div',{class:'acts'},go,h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{libBox.hidden=true}})),st);
     libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
+  const lessonBtn=toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null;
   /* the rarely needed actions wait behind «⋯» (Ammar, 2026-12-21) */
   const more=h('details',{class:'ytb-more'},h('summary',{'aria-label':'خيارات أخرى',title:'خيارات أخرى',text:'⋯'}),
     h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
       h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
-      D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',S:raw?raw.S:S,untimed:!!(raw&&raw.untimed),inLib:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
-      toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null,change,libBtn,drumSel()));
+      D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',...(raw&&raw.lrc?{S:[],lrc:raw.lrc}:{S:raw?raw.S:S,untimed:!!(raw&&raw.untimed)}),inLib:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
+      lessonBtn,lyrBtn,change,libBtn,drumSel()));
   /* «كمية النص» here too (Ammar, 2026-12-21), the same setting as in Settings; the drum re-centres at once */
   function drumSel(){if(!D.drumSet)return null;const N=['أقل','عادية','أكثر','أكثر بكثير'];
     const sel=h('select',{onchange:()=>{D.drumSet(sel.value);requestAnimationFrame(()=>spin(view<0?0:view,false))}},D.DRK.map((k,i)=>h('option',{value:String(k),text:N[i]})));sel.value=String(D.drumK());
     queueMicrotask(()=>more.addEventListener('toggle',()=>{if(more.open)sel.value=String(D.drumK())}));
     return h('label',{class:'ytb-drk'},h('span',{text:'كمية النص'}),sel)}
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
-  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:back}):null,
+  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:song?'← أغانيّ':'← من محتواك',onclick:back}):null,
     h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),
-      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,hint,drum,status));
+      libBox,h('div',{class:'ytb-top'},holder,ctl),addBox,lyrBox,hint,drum,status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
   /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
   const row=(x,i)=>h('div',{class:'yts','data-i':String(i)},h('button',{class:'ytb-dot',type:'button','aria-label':'اذهبي إلى هذه الجملة'}),h('span',{class:'ytt',text:x.de}));
-  function show(list,{untimed=false}={}){
+  function show(list,{untimed=false,lrc=null}={}){
     /* also cleans texts saved before the filter existed */
     list=list.map(x=>({...x,de:unnoise(x.de)})).filter(x=>x.de);
-    raw={untimed,S:list};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list;curI=-1;
-    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib();if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
+    raw={untimed,S:list,lrc};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
+    if(lrc&&!untimed)retime();
+    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!!lrc||!canLib();if(lrc)libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
+    if(lrc)lyrStatus();
+  }
+  /* ---------- a song's words (lyrics.js). Only {id,shift} is kept: the words are fetched again at each opening,
+     and they go neither into the library, nor into a shared link, nor into a lesson ---------- */
+  const retime=()=>raw.S.forEach((x,i)=>{const d=raw.lrc.shift||0;S[i].t=Math.max(0,x.t+d);if(x.e!=null)S[i].e=x.e+d});
+  function lyrStatus(){
+    const L=raw.lrc,val=h('b',{dir:'ltr'});
+    const put=()=>{const v=L.shift||0;val.textContent=(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)};put();
+    const move=d=>{L.shift=Math.max(-120,Math.min(120,Math.round(((L.shift||0)+d)*10)/10));retime();browseT=0;lastT=-1;put();saveTx&&saveTx({lrc:L})};
+    status.replaceChildren(h('div',{class:'ytb-src'},h('span',{text:'كلمات الأغنية:'}),' ',h('bdi',{dir:'auto',text:[L.track,L.artist].filter(Boolean).join(' – ')}),' (',h('a',{href:'https://lrclib.net',target:'_blank',rel:'noopener',text:'LRCLIB'}),')'),
+      raw.untimed?h('div',{text:'هذه الكلمات بلا توقيت: وزّعتُها على طول الأغنية.'}):h('div',{class:'ytb-shift',role:'group','aria-label':'توقيت الكلمات'},
+        h('button',{class:'mini',type:'button',text:'قدّمي ½ ث',onclick:()=>move(-.5)}),val,h('button',{class:'mini',type:'button',text:'أخّري ½ ث',onclick:()=>move(.5)}),h('button',{class:'mini ytb-other',type:'button',text:'كلمات أخرى',onclick:()=>showLyrics()})));
+  }
+  function useLyrics(x,{shift=0}={}){
+    const r=D.lyrics.parse(x.raw);if(r.S.length<2)return false;const lrc={id:x.id,shift,track:x.track,artist:x.artist};
+    show(r.S,{untimed:!r.timed,lrc});if(saveTx)saveTx({lrc},r.S);return true;
+  }
+  /* what the player says about the video; null when it does not load (or takes too long) */
+  const about=async(tries=32)=>{for(let n=0;n<tries&&txt.isConnected;n++){try{const v=player&&player.getVideoData&&player.getVideoData(),d=player&&player.getDuration&&player.getDuration();if(v&&v.title&&d)return{title:v.title,channel:v.author||'',dur:d}}catch{}await new Promise(r=>setTimeout(r,250))}return null};
+  /* a video whose title names a song: its words by themselves, only when song, artist and length all fit */
+  async function autoLyrics(){
+    if(!D.lyrics)return false;const v=await about();if(!v)return false;
+    try{const x=await D.lyrics.match(v);return!!x&&!S.length&&useLyrics(x)}catch(e){console.warn('lyrics',e);return false}
+  }
+  async function reLyrics(L){
+    status.replaceChildren(h('div',{class:'typing',text:'أجلب كلمات الأغنية…'}));
+    let x=null,off=false;try{x=await D.lyrics.get(L.id)}catch{off=true}
+    if(!txt.isConnected||S.length)return;
+    if(x&&useLyrics(x,{shift:+L.shift||0}))return;
+    if(off){status.replaceChildren(h('span',{text:'تعذّر جلب كلمات الأغنية. تحققي من الاتصال.'}),' ',h('button',{class:'mini',type:'button',text:'أعيدي المحاولة',onclick:()=>reLyrics(L)}));return}
+    status.textContent='';showLyrics();
+  }
+  /* choose the song by hand */
+  async function showLyrics(){
+    const v=await about(player?8:1)||{title:meta.title==='YouTube'?'':meta.title||'',channel:'',dur:0};
+    const g=D.lyrics.guess(v.title,v.channel);
+    const q=h('input',{type:'text',enterkeyhint:'search',dir:'auto',value:[g.artist,g.track].filter(Boolean).join(' '),placeholder:'اسم الأغنية والمغنّي','aria-label':'اسم الأغنية والمغنّي',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();find()}}});
+    const out=h('div',{class:'ytb-hits',role:'status'});let run=0;
+    const find=async()=>{const t=q.value.trim();if(!t){q.focus();return}const me=++run;
+      out.replaceChildren(h('div',{class:'typing',text:'أبحث عن الكلمات…'}));
+      let xs;try{xs=await D.lyrics.search(t,v.dur)}catch{if(me===run)out.replaceChildren(h('p',{class:'why',text:'تعذّر البحث. تحققي من الاتصال وجرّبي مرة أخرى.'}));return}
+      if(me!==run)return;
+      if(!xs.length){out.replaceChildren(h('p',{class:'why',text:'لم أجد كلمات لهذه الأغنية. جرّبي اسم الأغنية وحده.'}));return}
+      out.replaceChildren(...xs.slice(0,8).map(x=>{const d=v.dur?Math.abs(x.dur-v.dur):null;
+        return h('button',{class:'ytb-hit',type:'button',onclick:()=>{if(useLyrics(x))drum.scrollIntoView({block:'nearest',behavior:'smooth'});else toast('هذه الكلمات فارغة، اختاري غيرها')}},
+          h('span',{class:'ytb-hit-t'},h('bdi',{dir:'auto',text:x.track}),h('small',{dir:'auto',text:x.artist})),
+          h('span',{class:'ytb-hit-m'},h('span',{dir:'ltr',text:mmss(x.dur)}),!x.synced?h('small',{text:'بلا توقيت'}):d!=null&&d<=3?h('small',{class:'ok',text:'بطول الفيديو'}):null))}))};
+    lyrBox.replaceChildren(h('h3',{text:'كلمات الأغنية',style:'margin:0 0 4px'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'اختاري الأغنية التي طولها مثل طول الفيديو، فيطابق توقيتها الغناء.'}),
+      q,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابحثي',onclick:find}),h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{lyrBox.hidden=true;if(!S.length)showAdd(false)}})),out);
+    addBox.hidden=true;lyrBox.hidden=false;if(!S.length)hint.hidden=true;lyrBox.scrollIntoView({block:'nearest',behavior:'smooth'});
+    if(q.value.trim())find();
   }
   /* «add the text»: paste YouTube's transcript or pick a subtitle file */
   function showAdd(again){
@@ -212,8 +269,9 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
         (()=>{const k=h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'sd_…','aria-label':'مفتاح Supadata',value:store.get(SVC_KEY,'')});
           return h('div',{class:'acts'},k,h('button',{class:'btn',type:'button',text:'احفظي واجلبي',onclick:async()=>{const v=k.value.trim();if(!v){k.focus();return}store.set(SVC_KEY,v);if(await auto())toast('جُلبت الترجمة ✓')}}))})()),
       ta,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اعرضي النص',onclick:use}),h('button',{class:'btn ghost',type:'button',text:'اختاري ملف ترجمة',onclick:()=>file.click()}),
+        D.lyrics?h('button',{class:'btn ghost',type:'button',text:'أغنية؟ ابحثي عن كلماتها',onclick:()=>showLyrics()}):null,
         again?h('button',{class:'mini',type:'button',text:'إلغاء',onclick:()=>{addBox.hidden=true}}):null),file);
-    addBox.hidden=false;if(!S.length){hint.hidden=true}
+    addBox.hidden=false;lyrBox.hidden=true;if(!S.length){hint.hidden=true}
     if(again)addBox.scrollIntoView({block:'start',behavior:'smooth'});
   }
   /* the video's own German subtitles: from the phone (app) or the transcript service (website, with her key) */
@@ -228,12 +286,16 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   (async()=>{
     status.replaceChildren(h('div',{class:'typing',text:'أبحث عن نص الفيديو…'}));
     let x=null;try{x=loadTx&&await loadTx()}catch{}
+    if(x&&x.lrc&&D.lyrics){reLyrics(x.lrc);return}
     if(x&&x.S&&x.S.length){show(x.S,{untimed:!!x.untimed});return}
     const r=await ready(vid);
     if(r&&r.sentences&&r.sentences.length){useTitle(r.title);show(r.sentences);saveTx&&saveTx({S:r.sentences});return}
     const o=await older(vid);
     if(o){useTitle(o.title);show(o.S);saveTx&&saveTx({S:o.S});return}
+    if(await autoLyrics()||S.length||!lyrBox.hidden)return;
+    if(song&&D.lyrics){status.textContent='';showLyrics();return} // opened as a song: straight to choosing its words
     if(await auto())return;
+    if(S.length||!lyrBox.hidden)return;
     status.textContent='';showAdd(false);
   })();
   txt.addEventListener('click',e=>{
@@ -246,7 +308,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
   const paint=i=>{if(i===curI)return;const o=txt.children[curI];if(o)o.classList.remove('cur');curI=i;const el=txt.children[i];if(!el)return;el.classList.add('cur');
     if(drum.classList.contains('full')){const r=el.getBoundingClientRect(),top=Math.max(70,ctl.parentNode.getBoundingClientRect().bottom);if(r.top<top||r.bottom>innerHeight-90)scrollBy({top:r.top-(top+(innerHeight-top)/3),behavior:'smooth'})}};
   const word=(i,t)=>{try{if(!window.Highlight||!CSS.highlights)return;const el=txt.children[i]&&txt.children[i].querySelector('.ytt'),x=S[i];if(!el||!x){CSS.highlights.delete('dt-word');return}
-    const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
+    const end=endOf(i);const f=Math.min(.999,Math.max(0,(t-x.t)/Math.max(.5,end-x.t)));
     const s=el.firstChild&&el.firstChild.nodeValue||'';let c=Math.floor(f*s.length);while(c>0&&/\S/.test(s[c-1]))c--;const m=s.slice(c).match(/^\S+/);if(!m)return;
     const r=document.createRange();r.setStart(el.firstChild,c);r.setEnd(el.firstChild,c+m[0].length);CSS.highlights.set('dt-word',new Highlight(r))}catch{}};
   /* every frame: where the video is → the drum's position, the current sentence and the word */
@@ -260,7 +322,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     if(i>=0){paint(i);if(playing)word(i,t)}
     if(Date.now()<browseT)return;
     const jump=Math.abs(t-lastT)>1.5;lastT=t;
-    let p=0;if(i>=0){const x=S[i],end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);p=i+Math.min(1,Math.max(0,(t-x.t)/Math.max(.3,end-x.t)))}
+    let p=0;if(i>=0){const x=S[i],end=endOf(i);p=i+Math.min(1,Math.max(0,(t-x.t)/Math.max(.3,end-x.t)))}
     p=Math.max(0,p-.5); // the sentence being said crosses the middle line halfway through
     if(jump||Math.abs(p-view)>.004)spin(p,jump);
   };
@@ -282,7 +344,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     const sp=el.querySelector('.ytt'),s=sp&&sp.textContent||'';let c=0;
     try{const cp=document.caretPositionFromPoint?document.caretPositionFromPoint(e.clientX,e.clientY):null,cr=!cp&&document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;
       const node=cp?cp.offsetNode:cr&&cr.startContainer,off=cp?cp.offset:cr&&cr.startOffset;if(node&&sp&&sp.contains(node))c=off||0}catch{}
-    const end=(S[i+1]&&S[i+1].t)||x.t+Math.max(2,x.de.length/14);
+    const end=endOf(i);
     tapT=x.t+(s.length?Math.min(1,c/s.length):0)*(end-x.t)},true);
   const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
   const mo=new MutationObserver(()=>{
@@ -315,7 +377,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx}={})=>{
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
-      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
+      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true,lrc:raw.lrc})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
         onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
   });
 };

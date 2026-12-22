@@ -65,6 +65,14 @@ const saveProfile=p=>{S.profile=p;store.set('dt_profile_v1',p);emit()};
 /* ---------- listeners for re-render ---------- */
 const subs=[];const on=f=>subs.push(f);const emit=()=>{for(const f of subs)try{f()}catch(e){console.error(e)}};
 
+/* read the saved progress again: a sync (js/sync.js) or another tab changed it. The Maps keep their identity */
+const reloadState=()=>{
+  S.profile=store.get('dt_profile_v1',null);S.prefs=store.get('dt_prefs_v1',{});S.days=store.get('dt_days_v1',{});S.scores=store.get('dt_scores_v1',[]);S.xp=store.get('dt_xp_v1',0);
+  S.mistakes.clear();for(const m of store.get('dt_mistakes_v1',[]))if(m&&m.id)S.mistakes.set(m.id,{box:0,due:today(),...m});
+  S.words.clear();for(const w of store.get('dt_words_v1',[]))if(w&&w.id)S.words.set(w.id,w);
+  emit();
+};
+
 /* ---------- mistakes / words ---------- */
 const persistM=()=>{store.set('dt_mistakes_v1',[...S.mistakes.values()]);emit()};
 const persistW=()=>{store.set('dt_words_v1',[...S.words.values()]);emit()};
@@ -491,7 +499,7 @@ function importAll(obj){
   emit();return n;
 }
 
-window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
+window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
