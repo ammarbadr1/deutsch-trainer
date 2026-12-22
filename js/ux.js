@@ -84,6 +84,7 @@ const backupDue=()=>{
   const last=store.get('dt_backup_last',0),snooze=store.get('dt_backup_snooze',0);
   return activeDays()>=7&&Date.now()-last>30*DAY&&Date.now()>snooze;
 };
+D.backupDue=()=>backupDue();
 const lastLine=()=>{const last=store.get('dt_backup_last',0);return last?'آخر نسخة: '+new Date(last).toLocaleDateString(D.lang&&D.lang()==='de'?'de':D.lang&&D.lang()==='en'?'en':'ar'):'لم تحفظي نسخة بعد.'};
 function doExport(after){D.exportAll();toast('تمّ تنزيل ملف النسخة ✓ احتفظي به في مكان آمن');for(const el of document.querySelectorAll('[data-backupline]'))el.textContent=lastLine();if(after)after()}
 /* «اليوم» shows one suggestion card at a time: the backup first, then «خصّصي خطتكِ», then (in app.js) the Latin name */
@@ -235,3 +236,35 @@ document.addEventListener('keydown',e=>{
 
 /* the service worker (sw.js); not in index.html, because its content policy allows no inline scripts */
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- settings in five groups (ux-evolution 05, Ammar 2026-12-22): which ones are open is a setting of this device;
+   «الحساب والبيانات» starts open, so account and privacy are never hidden. A search opens every group and shows only what matches.
+   D.settingsOpen(group) opens one, e.g. from a link to #settings-ai ---------- */
+(()=>{
+const D=window.DT,{$,S}=D;
+const sec=$('#v-settings');if(!sec)return;
+const groups=[...sec.querySelectorAll('details.sgroup')];
+const saved=()=>(S.prefs&&S.prefs.setOpen)||null;
+function restore(){const o=saved();if(!o)return;for(const g of groups)g.open=!!o[g.dataset.sg]}
+restore();
+let searching=false;
+for(const g of groups)g.addEventListener('toggle',()=>{if(searching)return;const o={};for(const x of groups)o[x.dataset.sg]=x.open;D.savePrefs({setOpen:o})});
+D.settingsOpen=k=>{const g=groups.find(x=>x.dataset.sg===k);if(!g)return;g.open=true;requestAnimationFrame(()=>g.scrollIntoView({block:'start'}))};
+const inp=$('#setSearch'),none=$('#setNone');
+const norm=t=>(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const items=()=>groups.flatMap(g=>[...g.querySelectorAll(':scope > .card, :scope > .acts')]);
+const parts=c=>[...c.querySelectorAll(':scope > label.acts, :scope > .grid2 > label, :scope > h2, :scope > h3')];
+function search(){
+  const q=norm(inp.value.trim());searching=!!q;let hits=0;
+  for(const c of items()){
+    if(!q){c.classList.remove('s-off');parts(c).forEach(p=>p.classList.remove('s-off'));continue}
+    const all=norm(c.textContent).includes(q);c.classList.toggle('s-off',!all);if(all)hits++;
+    const ps=parts(c),any=ps.some(p=>norm(p.textContent).includes(q));
+    ps.forEach(p=>p.classList.toggle('s-off',all&&any&&!/^H/.test(p.tagName)&&!norm(p.textContent).includes(q)));
+  }
+  for(const g of groups){const has=!q||g.querySelector(':scope > .card:not(.s-off):not([hidden]), :scope > .acts:not(.s-off)');g.classList.toggle('s-off',!has);if(q)g.open=!!has}
+  if(!q)restore();
+  none.hidden=!q||hits>0;
+}
+if(inp)inp.addEventListener('input',search);
+})();

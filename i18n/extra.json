@@ -3632,5 +3632,18 @@
   "الكلمات المنتهية بـ ‎-{0}‎ محايدة دائماً تقريباً.": ["Words ending in -{0} are almost always neuter.", "Wörter auf -{0} sind fast immer neutral."],
   "استثناء: الكلمات المنتهية بـ ‎-{0}‎ محايدة عادةً، أما هذه فلا.": ["Exception: words ending in -{0} are usually neuter, but not this one.", "Ausnahme: Wörter auf -{0} sind meist neutral, dieses nicht."],
   "المعنى المحفوظ لهذه الكلمة غير سليم.": ["The meaning saved for this word is not right.", "Die gespeicherte Bedeutung dieses Wortes stimmt nicht."],
-  "صحّحي المعنى": ["Correct the meaning", "Bedeutung korrigieren"]
+  "صحّحي المعنى": ["Correct the meaning", "Bedeutung korrigieren"],
+  "ابحثي في الإعدادات": ["Search settings", "Einstellungen durchsuchen"],
+  "لا إعداد بهذا الاسم.": ["No setting with that name.", "Keine Einstellung mit diesem Namen."],
+  "الحساب والبيانات": ["Account and data", "Konto und Daten"],
+  "حسابي، ملفّي، النسخة الاحتياطية، الخصوصية": ["My account, profile, backup, privacy", "Mein Konto, Profil, Sicherung, Datenschutz"],
+  "الخصوصية": ["Privacy", "Datenschutz"],
+  "تفضيلات التعلّم": ["Learning preferences", "Lerneinstellungen"],
+  "هدف اليوم، الانتقال التلقائي": ["Daily goal, automatic next step", "Tagesziel, automatisch weiter"],
+  "اللغة والصوت": ["Language and sound", "Sprache und Ton"],
+  "لغة التطبيق، المخاطبة، الصوت": ["App language, form of address, voice", "App-Sprache, Anrede, Stimme"],
+  "الصوت": ["Sound", "Ton"],
+  "الذكاء الاصطناعي والتكاملات": ["AI and integrations", "KI und Integrationen"],
+  "مفتاح Gemini، النماذج، المعجم، مكتبة المجتمع": ["Gemini key, models, dictionary, community library", "Gemini-Schlüssel, Modelle, Wörterbuch, Community-Bibliothek"],
+  "الإبلاغ عن مشكلة، أدوات التطوير": ["Problem reports, developer tools", "Problemmeldungen, Entwicklerwerkzeuge"]
 }

@@ -60,7 +60,7 @@ function show(v,sub,opt={}){
   if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');
   if(v==='book')bookTab(bookSub);
-  if(v==='settings')renderSettings();
+  if(v==='settings'){renderSettings();if(sub&&D.settingsOpen)D.settingsOpen(sub)}
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
   if(v==='grammar'&&D.grammarShow)D.grammarShow();

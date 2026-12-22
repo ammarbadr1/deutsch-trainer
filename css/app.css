@@ -1259,3 +1259,15 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #onb-dots{margin-bottom:18px}
 #onb-dots:empty{display:none}
 #onb input::placeholder{color:var(--mut);opacity:.7}
+/* ---- settings in groups (ux-evolution 05) ---- */
+.setsearch{width:100%;margin:4px 0 10px}
+details.sgroup{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:2px 14px 6px}
+details.sgroup[open]{padding-bottom:14px}
+details.sgroup>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;list-style:none}
+details.sgroup>summary::-webkit-details-marker{display:none}
+details.sgroup>summary::after{content:'';margin-inline-start:auto;width:10px;height:10px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+details.sgroup[open]>summary::after{transform:rotate(-135deg)}
+details.sgroup>summary .sg-t{font-weight:700;font-size:18px}
+details.sgroup>summary .hint{margin:0;font-weight:400;flex-basis:100%;order:3}
+details.sgroup>.card:first-of-type{margin-top:6px}
+.s-off{display:none!important}

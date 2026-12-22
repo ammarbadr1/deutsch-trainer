@@ -518,8 +518,42 @@ D.renderChallenges=(el,which)=>{
 
 /* =================== progress tab =================== */
 let gtab='comp';
-D.progressShow=sub=>{if(sub)gtab=sub;for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===gtab);({comp:()=>D.compShow&&D.compShow($('#g-area')),weak:()=>{gtab='comp';D.show('book','mistakes');requestAnimationFrame(()=>{const w=$('#b-weak');if(w&&w.firstChild)w.scrollIntoView({block:'start'})})},chal:chalView,friends:friendsView,report:reportView})[gtab]()};
-for(const b of document.querySelectorAll('[data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
+/* «تقدّمي» (ux-evolution 04, Ammar 2026-12-22): a summary with ONE suggested action, then three tabs.
+   Nothing was removed: «نقاط ضعفي» is a line in «مستواي» (it always led to «أخطائي»), «أصدقائي» opens from «إنجازاتي»,
+   «تقرير الشهر» is «ما تعلّمته». Old links (#progress-weak, #progress-friends, #progress-report) still work. */
+const TABS=['comp','report','chal'];
+const tabOf=g=>g==='friends'?'chal':g;
+function weekMins(){let m=0;for(let i=0;i<7;i++)m+=(S.days[D.addDays(-i)]||{}).mins||0;return Math.floor(m)}
+function suggestion(){
+  const c=D.compNext&&D.compNext();if(c)return c;
+  if(D.backupDue&&D.backupDue())return{t:'احفظي نسخة من تقدّمكِ',why:'لم تحفظي نسخة منذ أكثر من شهر.',go:()=>{const b=document.querySelector('.backup2 .btn');if(b){b.scrollIntoView({block:'center'});b.focus()}}};
+  const n=D.pathNext&&D.pathNext();return{t:n?'تابعي مساركِ':'ابدئي مساركِ',why:n?(n.title||n.label):'أول درس قصير الآن.',go:()=>D.goNextLesson?D.goNextLesson():D.show('path')};
+}
+function summary(){
+  const box=$('#p-sum');if(!box)return;const s=suggestion(),lv=D.P().level||'A2';
+  const kpi=(v,l)=>h('div',{class:'ps-k'},h('b',{text:v}),h('span',{text:l}));
+  box.replaceChildren(h('div',{class:'ps-row'},kpi(D.streak(),'أيام متتالية'),kpi(weekMins(),'دقيقة هذا الأسبوع'),kpi(lv,'المستوى')),
+    h('div',{class:'ps-go'},h('div',{},h('small',{text:'مقترح الآن'}),h('p',{class:'why',style:'margin:2px 0 0',text:s.why})),h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})));
+  D.applyGender&&D.applyGender();
+}
+let innerSet=false;
+D.progressShow=sub=>{
+  if(sub)gtab=sub;if(!['comp','report','chal','friends','weak'].includes(gtab))gtab='comp';
+  if(!innerSet){innerSet=true;const prev=D.inner.progress;D.inner.progress=()=>gtab==='friends'?{fn:()=>D.progressShow('chal')}:(prev?prev():null)}
+  summary();
+  for(const b of document.querySelectorAll('#v-progress .subtabs [data-g]'))b.setAttribute('aria-pressed',b.dataset.g===tabOf(gtab));
+  ({comp:compView,weak:()=>{gtab='comp';D.show('book','mistakes');requestAnimationFrame(()=>{const w=$('#b-weak');if(w&&w.firstChild)w.scrollIntoView({block:'start'})})},
+    chal:chalView,friends:friendsView,report:reportView})[gtab]();
+  D.navChanged&&D.navChanged();
+};
+function compView(){
+  const a=$('#g-area'),comp=h('div',{id:'g-comp'});
+  a.replaceChildren(comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
+    h('p',{class:'why',style:'margin:0 0 6px',text:'أخطاؤكِ المتكرّرة وأضعف مهاراتكِ، مع تمرين مركّز على كل منها.'}),
+    h('button',{class:'linkbtn','data-g':'weak',type:'button',text:'نقاط ضعفي ←',onclick:()=>D.progressShow('weak')})));
+  D.compShow&&D.compShow(comp);D.applyGender&&D.applyGender();
+}
+for(const b of document.querySelectorAll('#v-progress .subtabs [data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
 
 /* her most frequent open mistake types: [[cat,{n,w,ex}],…] (w counts repeats) */
 function weakCats(){
@@ -554,6 +588,9 @@ function chalView(){
     h('p',{class:'why',text:'التحديات مبنية على تعلّم حقيقي (جمل صحيحة، نتائج جيدة، أخطاء أتقنتِها) وليس على عدد النقرات. تتجدّد يومياً وكل يوم إثنين.'}));
   D.renderChallenges($('#g-day'),'day');D.renderChallenges($('#g-week'),'week');
   D.renderStats&&D.renderStats(a);
+  a.append(h('div',{class:'card'},h('h3',{text:'أصدقائي',style:'margin:0 0 4px'}),h('p',{class:'why',style:'margin:0 0 6px',text:'ترتيب الأسبوع مع صديقاتكِ، ومتابعة الأصدقاء إن كان لكِ حساب.'}),
+    h('button',{class:'linkbtn','data-g':'friends',type:'button',text:'افتحي أصدقائي ←',onclick:()=>{D.progressShow('friends');window.scrollTo({top:0})}})));
+  D.notifySync&&D.notifySync();
 }
 
 /* friends: share codes, no server */
