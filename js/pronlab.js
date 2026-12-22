@@ -35,8 +35,9 @@ function wav16(x,rate){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b);
   for(let i=0;i<x.length;i++){const s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}return b}
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=s=>{const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
-let playCtx=null;
-function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();return s}catch{return null}}
+let playCtx=null,pcm=null;
+window.addEventListener('dt:quiet',()=>{try{pcm&&pcm.stop()}catch{}pcm=null});
+function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();pcm=s;return s}catch{return null}}
 
 /* =================== acoustic analysis (local, free) =================== */
 function analyze(x16){ // x16: Float32 @16k
@@ -132,7 +133,7 @@ function analyzeView(){up=null;
   const res=h('div',{class:'s-area'});
   a.append(h('div',{class:'task-card'},h('h3',{text:'الجملة التي ستقرئينها'}),ta,h('p',{class:'why',text:'اقتراحات حسب أصواتكِ الأضعف وأخطائكِ الأخيرة:',style:'margin:8px 0 4px'}),chips,
       h('div',{class:'acts'},h('button',{class:'mini spk',type:'button',text:'استمعي (صوت المتصفح)',onclick:()=>D.speak(ta.value.trim(),{rate:.85})}),
-        h('button',{class:'mini',type:'button',text:'صوت مرجعي أصلي (Gemini)',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const r=await nativeRef(ta.value.trim());b.disabled=false;if(r)playPCM(r.data,r.rate);else{toast('الصوت المرجعي من Gemini غير متاح بمفتاحكِ الآن، استخدمي صوت المتصفح');D.speak(ta.value.trim(),{rate:.85})}}}))),
+        h('button',{class:'mini',type:'button',text:'صوت مرجعي أصلي (Gemini)',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const r=await nativeRef(ta.value.trim());b.disabled=false;if(r){if(b.offsetParent)playPCM(r.data,r.rate)}else{toast('الصوت المرجعي من Gemini غير متاح بمفتاحكِ الآن، استخدمي صوت المتصفح');D.speak(ta.value.trim(),{rate:.85})}}}))),
     h('div',{class:'call'},rec,h('div',{style:'flex:1'},status,time,meter)),res);
   rec.addEventListener('click',async()=>{
     if(R.on){finish();return}
@@ -190,7 +191,7 @@ function render(res,L){
     (g.top_tips_ar||[]).length?h('div',{class:'tip'},h('b',{text:'أهم ما تحسّنينه:'}),h('ul',{style:'margin:4px 0 0'},g.top_tips_ar.map(t=>h('li',{text:t})))):null,
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'▶ تسجيلي',onclick:()=>playPCM(L.data,L.rate)}),
       h('button',{class:'btn ghost',type:'button',text:'▶ الأصلي',onclick:()=>ref?playPCM(ref.data,ref.rate):D.speak(text,{rate:.9})}),
-      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{if(ref){const s=playPCM(ref.data,ref.rate);await new Promise(r=>setTimeout(r,ref.data.length/ref.rate*1000+400))}else await D.speak(text,{rate:.9});playPCM(L.data,L.rate)}}),
+      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{const here=D.stillHere();if(ref){const s=playPCM(ref.data,ref.rate);await new Promise(r=>setTimeout(r,ref.data.length/ref.rate*1000+400))}else await D.speak(text,{rate:.9});if(here())playPCM(L.data,L.rate)}}),
       h('button',{class:'btn',type:'button',text:'سجّلي مرة أخرى',onclick:()=>{area().querySelector('.callbtn.rec').click()}})));
   requestAnimationFrame(()=>drawPlot(cv,an,ref&&ref.an));
   // track
@@ -256,7 +257,7 @@ function earGame(sounds,from){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
     box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
-    setTimeout(()=>box.isConnected&&D.speak(word,{rate:.8}),250);
+    setTimeout(()=>box.offsetParent&&D.speak(word,{rate:.8}),250);
   }
   round();
 }

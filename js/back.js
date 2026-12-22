@@ -43,7 +43,7 @@ function goBack(){
   if(D.onbDepth&&D.onbDepth()){D.onbBack();return true}
   D.flowBarClose&&D.flowBarClose();
   const t=top(),i=innerOf(t.v),direct=t.direct;
-  if(i){D.stopSpeak&&D.stopSpeak();t.direct=false;i.fn();if(!direct){window.scrollTo({top:0});return true}}
+  if(i){D.quiet();t.direct=false;i.fn();if(!direct){window.scrollTo({top:0});return true}}
   if(stack.length<2)return!!i;
   stack.pop();const p=top();
   if(t.v==='learn'&&D.learnTop)D.learnTop();

@@ -323,7 +323,8 @@ const voiceCast=()=>{const m=new Map();return(name,g)=>{
   const pitch=Math.round(((v&&!used.some(u=>u.voice===v.name)?1:g==='m'?.72:1.18)+(same?(same%2?-.1:.1):0))*100)/100;
   const r={voice:v?v.name:'',pitch,g};m.set(k,r);return r}};
 async function playDialogue(lines,{rate,cast=voiceCast(),gap=350,stop=()=>false}={}){
-  for(const l of lines||[]){if(stop())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
+  const here=stillHere();
+  for(const l of lines||[]){if(stop()||!here())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
 }
 /* ---------- highlight what is being read ----------
    Whenever German is read aloud and the same text is visible on screen, the line being read is highlighted and the
@@ -400,6 +401,11 @@ function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exa
 /* recorded clips (course listening, made by tools/tts-listening.mjs): played instead of the device voice when one matches the text */
 let clip=null;
 const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}hlClear(hlRun)};
+/* she leaves a screen: nothing it played goes on behind the next one (Ammar, 2026-12-22). Called by show() and by «رجوع».
+   A player of its own listens to «dt:quiet»; a sequence takes stillHere() at its start and ends when it turns false */
+let left=0;
+const quiet=()=>{left++;stopSpeak();window.dispatchEvent(new Event('dt:quiet'))};
+const stillHere=()=>{const n=left;return()=>n===left};
 /* same fingerprint as textKey() in tools/tts-listening.mjs: audio made for an older text is never played */
 const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
 let audioMf=null;
@@ -418,7 +424,8 @@ const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 const spkIcon=()=>{const t=document.createElement('template');t.innerHTML=SPK;return t.content.firstChild};
 /* clip ({id,lines}): its recording when there is one, else the device voice */
 const sayBtn=(text,label='استمعي',clip)=>h('button',{class:'mini sayico',type:'button','aria-label':label,title:label,onclick:async()=>{
-  if(clip){try{const u=await window.DT.courseAudio(clip.id,clip.lines);if(u&&await playClip(u))return}catch{}}
+  const here=stillHere();
+  if(clip){try{const u=await window.DT.courseAudio(clip.id,clip.lines);if(!here()||u&&await playClip(u)||!here())return}catch{}}
   speak(text)}},spkIcon());
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
@@ -502,6 +509,6 @@ function importAll(obj){
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

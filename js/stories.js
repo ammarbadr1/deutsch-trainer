@@ -20,9 +20,9 @@ function startTheta(){if(D.compSummary){const c=D.compSummary();const r=c.find(x
 let cast=D.voiceCast();let playing=false;
 async function playScene(sc,th,btn){
   if(playing){playing=false;D.stopSpeak();btn&&(btn.textContent='استمعي للمشهد');return}
-  playing=true;btn&&(btn.textContent='إيقاف');const rate=D.speakRate();
+  const here=D.stillHere();playing=true;btn&&(btn.textContent='إيقاف');const rate=D.speakRate();
   if(sc.narration_de&&playing)await D.speak(sc.narration_de,{rate});
-  await D.playDialogue(sc.dialogue,{rate,cast,gap:0,stop:()=>!playing});
+  if(here())await D.playDialogue(sc.dialogue,{rate,cast,gap:0,stop:()=>!playing});
   playing=false;btn&&(btn.textContent='استمعي للمشهد');
 }
 
@@ -127,7 +127,7 @@ function render(s,fresh){
     prev&&prev.eval?evalCard(prev):null,
     h('div',{class:'scene'},text,h('div',{class:'acts'},playBtn,reveal,sc.translation_ar&&!sc.help?helpBtn:null,redoBtn),sc.help&&!listen?h('div',{class:'bnote',text:sc.translation_ar}):null,tr,words),
     decisionArea(s,sc));
-  if(fresh&&listen&&!sc.revealed)setTimeout(()=>playScene(sc,s.th,playBtn),300);
+  if(fresh&&listen&&!sc.revealed)setTimeout(()=>{if(playBtn.offsetParent)playScene(sc,s.th,playBtn)},300);
   if(fresh)window.scrollTo({top:0});
 }
 function evalCard(prev){

@@ -275,7 +275,7 @@ async function open(){
   const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div');
   const HAND=lv=>lv==='abc'||lv==='start',requests=xs=>abcBatches(xs.filter(it=>it.group)).length+xs.filter(it=>!it.group).length;
   const marked=new Set();let playing=0;
-  let all=[],stop=false,busy=false;const player=new Audio();
+  let all=[],stop=false,busy=false;const player=new Audio();window.addEventListener('dt:quiet',()=>{playing=0;player.pause();allBtn.textContent='استمعي للكل'});
   const say=t=>{status.textContent=t};
   async function state(it,mf,local){const c=local[it.id],p=mf[it.id];
     if(c&&c.key===it.key&&!(p&&p.key===it.key))return'local';

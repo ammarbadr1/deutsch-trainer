@@ -40,7 +40,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const shown=x=>x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase();
 const say=t=>D.speak(t,{rate:.8});
 /* clips one after another with a pause; a newer tap ends the older sequence. false: a clip is missing (nothing was played) */
-let spellRun=0;
+let spellRun=0;window.addEventListener('dt:quiet',()=>{spellRun++});
 const urlOf=async c=>{try{return D.courseAudio?await D.courseAudio(c.id,c.lines):null}catch{return null}};
 async function playSeq(clips,gap,run=++spellRun){
   const urls=await Promise.all(clips.map(urlOf));if(run!==spellRun)return true;if(!urls.every(Boolean))return false;
