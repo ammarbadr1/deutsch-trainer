@@ -43,7 +43,7 @@
   ["Zwölf", "اثنى عشر", "اِثْنَا عَشَر"],
   ["Drei", "ثلاثة , Zahlzeichen ٣", "ثَلَاثَة"],
   ["Er", "هو، هو", "هُوَ"],
-  ["den", "اَلَّذِي، الَّتِي، اَللَّذَيْنِ", "دِنِيَّة (وَحْدَة لِقِيَاسِ دِقَّةِ الخُيُوط)"],
+  ["den", "اَلَّذِي، الَّتِي، اَللَّذَيْنِ", "الـ (أداة التعريف: للمذكر المنصوب، وللجمع المجرور)"],
   ["Stahl", "فول", "فُولَاذ، صُلْب"],
   ["Mai", "نيسان، مايو", "أَيَّار، مَايُو"],
   ["Hof", "حديقة", "فِنَاء، سَاحَة"],
@@ -68,5 +68,11 @@
   ["Rakete", "صاروخ m.", "صَارُوخ"],
   ["Weihnachten", "عيد ميِ", "عِيد المِيلَاد"],
   ["Bitte", "من فضلك، رجاء &lrm", "مِنْ فَضْلِك، رَجَاءً"]
- ]
+ ],
+ "_add": "Articles the dictionary lacks: put before the other parts of the word. A sense with the same German text is not added twice.",
+ "add": [
+  ["das", {"pos": "Artikel", "senses": [{"ar": "الـ (أداة التعريف للمحايد)", "de": "bestimmter Artikel: Nominativ und Akkusativ Singular Neutrum", "ex": "Das Kind liest das Buch."}]}],
+  ["den", {"pos": "Artikel", "senses": [{"ar": "الـ (أداة التعريف: للمذكر المنصوب، وللجمع المجرور)", "de": "bestimmter Artikel: Akkusativ Singular Maskulinum, Dativ Plural", "ex": "Ich sehe den Hund."}]}]
+ ],
+ "remove": [["den", "Denier"]]
 }
