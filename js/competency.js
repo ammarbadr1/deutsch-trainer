@@ -152,11 +152,10 @@ async function staged(dim){
     box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     let t0=Date.now();
     if(dim==='listen'){
-      const txt=(r.lines||[]).map(l=>l.de).join(' ');let plays=0;
+      let plays=0;
       const clip=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines).catch(()=>null):null;
-      const ref=!clip&&D.nativeRef?await D.nativeRef(txt).catch(()=>null):null;
       const pb=h('button',{class:'btn spk',type:'button',text:'استمعي (مرتان كحدّ أقصى)',onclick:async()=>{if(plays>=2)return;plays++;pb.disabled=true;
-        if(clip&&await D.playClip(clip,{rate:1})){}else if(ref&&D.rec)D.rec.play(ref.data,ref.rate);else{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^de/i.test(v.lang));const spk={};let k=0;for(const l of r.lines||[]){const s=l.speaker||'-';if(!(s in spk))spk[s]=vs.length?vs[(k++)%vs.length].name:'';await D.speak(l.de,{rate:1.05,voice:spk[s]})}}
+        if(!(clip&&await D.playClip(clip,{rate:1})))await D.playDialogue(r.lines||[],{rate:1.05});
         pb.disabled=plays>=2;pb.textContent=plays>=2?'انتهت مرات الاستماع':'استمعي مرة أخيرة'}});
       box2.append(h('div',{class:'player'},pb));
     }else{box2.append(de('h3',r.title_de||''),h('div',{class:'text de'},r.text_de||''));st.words+=(r.text_de||'').split(/\s+/).length}

@@ -300,9 +300,8 @@ async function loadModels(){
   const live=all.filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent'));
   const lrank=n=>(/native-audio/i.test(n)?0:2)+(/flash/i.test(n)?0:1);
   live.sort((a,b)=>lrank(a.name)-lrank(b.name));
-  const tts=all.filter(m=>/tts/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')).sort((a,b)=>(/lite/i.test(b.name)?1:0)-(/lite/i.test(a.name)?1:0));
   const strip=n=>n.replace(/^models\//,'');
-  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),tts:tts.map(m=>strip(m.name))};
+  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)}))};
 }
 
 /* ---------- speech out ---------- */

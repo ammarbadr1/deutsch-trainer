@@ -1066,7 +1066,7 @@ async function refreshModels(quiet){
     const sel=$('#model');sel.replaceChildren(...m.text.map(x=>h('option',{value:x.id,text:x.label})));if(!m.text.length)sel.append(h('option',{value:'gemini-flash-lite-latest',text:'gemini-flash-lite-latest'}));
     sel.value=m.text.some(x=>x.id===S.model)?S.model:sel.options[0].value;S.model=sel.value;store.set('dt_model_v2',S.model);
     const ls=$('#liveModel');ls.replaceChildren(...m.live.map(x=>h('option',{value:x.id,text:x.label})));if(!m.live.length)ls.append(h('option',{value:'gemini-2.5-flash-native-audio-preview-12-2025',text:'gemini-2.5-flash-native-audio-preview-12-2025'}));
-    ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);S.ttsModel=m.tts[0]||'';
+    ls.value=m.live.some(x=>x.id===S.liveModel)?S.liveModel:ls.options[0].value;S.liveModel=ls.value;store.set('dt_livemodel_v1',S.liveModel);
     status('متصل ✓',true);if(!quiet)toast('تمّ الحفظ والاتصال');D.emit();return{ok:true};
   }catch(err){status('المفتاح غير صالح',false);if(!quiet)toast(D.failMsg(err));return{ok:false,err}}
 }
