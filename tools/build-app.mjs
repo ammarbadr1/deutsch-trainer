@@ -15,7 +15,7 @@ if(out===root||out===src||root.startsWith(out+path.sep)||src.startsWith(out+path
 if(fs.existsSync(out)&&fs.readdirSync(out).length){console.error('The output folder is not empty: '+out);process.exit(1)}
 const L=loadPack(src);const ix=L.app.index||{};
 
-const ENGINE=['index.html','sw.js','css','js','icons'],OWN=['pack','audio','dict','yt','icons','manifest.webmanifest'];
+const ENGINE=['index.html','sw.js','css','fonts','js','icons'],OWN=['pack','audio','dict','yt','icons','manifest.webmanifest'];
 fs.mkdirSync(out,{recursive:true});
 for(const f of ENGINE)fs.cpSync(path.join(root,f),path.join(out,f),{recursive:true});
 for(const f of OWN)if(fs.existsSync(path.join(src,f)))fs.cpSync(path.join(src,f),path.join(out,f),{recursive:true});
@@ -38,7 +38,6 @@ put(/(<h1>)[^<]*(<\/h1>)/,L.app.title,'h1');
 put(/(<textarea id="input"[^>]* placeholder=")[^"]*(")/,ix.writePlaceholder||'','chat placeholder');
 put(/(<input id="gr-in"[^>]* placeholder=")[^"]*(")/,ix.graphPlaceholder||'','graph placeholder');
 put(/(<input id="aw-de"[^>]* placeholder=")[^"]*(")/,ix.wordPlaceholder||'','word placeholder');
-if(ix.fonts)html=html.replace(/(family=IBM\+Plex\+Sans:wght@400;600;700)/,(m)=>m+'&family='+ix.fonts); // extra Google Fonts of the taught script
 if(L.uiText)html=html.replace(/ aria-label="([^"]*)"/g,(m,t)=>` aria-label="${attr(L.uiText(t,'ar'))}"`); // fields in the taught language are skipped by the live conversion
 if(L.rtl)html=html.replace(/<[^>]* lang="de"[^>]*>/g,t=>t.replace(' dir="ltr"',' dir="rtl"'));
 html=html.replace(/ lang="de"/g,` lang="${L.code}" data-tl=""`);
