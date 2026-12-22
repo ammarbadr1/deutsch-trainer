@@ -36,6 +36,8 @@ const SURNAMES=LANG.SURNAMES;
 const st=()=>store.get(K,{ex:{},done:false});
 D.abcDone=()=>!!st().done;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* capital and small letter, where the script has both */
+const shown=x=>x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase();
 const say=t=>D.speak(t,{rate:.8});
 /* clips one after another with a pause; a newer tap ends the older sequence. false: a clip is missing (nothing was played) */
 let spellRun=0;
@@ -153,6 +155,34 @@ function ex3(box){ // Buchstabieren: her own name, then spelled surnames
   quiz(qbox,3,shuffle(SURNAMES).slice(0,5),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>w,v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace(LANG.P.eszett,'ss'),()=>w,done),{again:()=>ex3(box)});
 }
 
+/* letter cards: one letter at a time, instead of the whole table (Ammar, 2026-12-22). Moving to a card says its letter;
+   the card she stopped at is kept. Buttons, a swipe or the arrow keys turn the cards. */
+function deck(box,onAll){
+  let i=Math.min(Math.max(st().card||0,0),ABC.length-1);
+  const cnt=h('p',{class:'why abc-deck-n',dir:'ltr','aria-live':'polite'}),bar=h('progress',{max:String(ABC.length),'aria-hidden':'true'}),slot=h('div',{class:'abc-one'});
+  const prev=h('button',{class:'btn ghost',type:'button',text:'السابقة',onclick:()=>go(i-1)}),next=h('button',{class:'btn',type:'button',text:'التالية',onclick:()=>go(i===ABC.length-1?0:i+1)});
+  const draw=()=>{const x=ABC[i],m=arUI()?x.exAr:x.exEn;
+    cnt.textContent=`${i+1} / ${ABC.length}`;bar.value=i+1;prev.disabled=!i;next.textContent=i===ABC.length-1?'من البداية':'التالية';
+    slot.replaceChildren(...[
+      h('button',{type:'button',class:'abc-one-l de',lang:'de','aria-label':x.name,text:shown(x),onclick:()=>sayL(x)}),
+      h('p',{class:'abc-one-nm'},de('b',x.name),' ',lat(x.name)),
+      LANG.ABC_FORMS?h('p',{class:'abc-forms de',lang:'de',dir:'ltr',text:LANG.ABC_FORMS(x.l)}):null,
+      arUI()||D.RTL?h('p',{class:'abc-ar',text:x.ar}):null,
+      h('button',{type:'button',class:'btn spk',text:'استمعي للحرف',onclick:()=>sayL(x)}),
+      h('div',{class:'abc-one-w'},D.sayBtn(x.ex),de('b',x.ex),lat(x.ex),h('span',{class:'why',text:m})),
+      (arUI()||D.RTL)&&x.note?h('p',{class:'abc-note',text:x.note}):null].filter(Boolean))};
+  const go=n=>{if(n<0||n>=ABC.length)return;i=n;const s=st();s.card=i;store.set(K,s);draw();sayL(ABC[i])};
+  const root=h('div',{class:'abc-deck',role:'group','aria-label':'بطاقات الحروف',onkeydown:e=>{
+      const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;e.preventDefault();go(i+(getComputedStyle(root).direction==='rtl'?-d:d))}},
+    h('div',{class:'abc-deck-top'},cnt,h('button',{class:'mini',type:'button',text:'كل الحروف معاً',onclick:()=>{spellRun++;onAll()}})),bar,slot,h('div',{class:'fc-nav'},prev,next));
+  /* swipe as in the lessons: in Arabic the next card lies to the left */
+  let sx=0,sy=0;
+  slot.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  slot.addEventListener('touchend',e=>{const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+    if(Math.abs(dx)>=60&&Math.abs(dx)>=2*Math.abs(dy))go(i+((dx>0)===(getComputedStyle(root).direction==='rtl')?1:-1))},{passive:true});
+  draw();box.replaceChildren(root);next.focus({preventScroll:true});root.scrollIntoView({block:'start'});sayL(ABC[i]);
+}
+
 /* the signs above and below the letters, where a script has them (LANG.ABC_SIGNS): what each one does, with words to hear */
 const signs=S=>[h('h3',{text:S.title}),h('p',{class:'why',text:S.intro}),h('div',{class:'examples'},S.rows.map(([sign,name,text,words])=>h('div',{class:'exm abc-sign'},
   h('div',{},h('p',{class:'abc-sign-h'},de('b',sign,'abc-big'),' ',de('b',name),' ',lat(name)),h('p',{text}),
@@ -164,14 +194,19 @@ D.alphabetOpen=(area,{back}={})=>{
   const s=st();const exBox=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3,ex4,ex5][n](exBox)});
   const card=x=>h('button',{type:'button',class:'abc-l',title:x.name,onclick:()=>sayL(x)},
-    h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),lat(x.name),LANG.ABC_FORMS?h('span',{class:'abc-forms de',lang:'de',dir:'ltr',text:LANG.ABC_FORMS(x.l)}):null,arUI()||D.RTL?h('span',{class:'abc-ar',text:x.ar}):null,
+    h('span',{class:'abc-big de',text:shown(x)}),de('span',x.name,'abc-nm'),lat(x.name),LANG.ABC_FORMS?h('span',{class:'abc-forms de',lang:'de',dir:'ltr',text:LANG.ABC_FORMS(x.l)}):null,arUI()||D.RTL?h('span',{class:'abc-ar',text:x.ar}):null,
     h('span',{class:'abc-ex1'},de('span',x.ex),' ',lat(x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),(arUI()||D.RTL)&&x.note?h('small',{class:'abc-note',text:x.note}):null);
+  /* the letters: all of them at once, or as cards */
+  const letters=h('div',{class:'abc-letters'}),all=()=>letters.replaceChildren(
+    h('button',{class:'btn abc-cards',type:'button',text:'بطاقات الحروف: حرف في كل بطاقة',onclick:()=>deck(letters,()=>{all();letters.querySelector('.abc-cards').focus({preventScroll:true})})}),
+    h('div',{class:'abc-grid'},ABC.map(card)));
+  all();
   area.replaceChildren(h('div',{class:'abc lesson'},
     back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
     h('p',{class:'why',text:LANG.ABC_INTRO}),LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,
     (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),
-    h('div',{class:'abc-grid'},ABC.map(card)),
+    letters,
     h('p',{class:'abc-cap'},h('span',{text:LANG.ABC_CAPS}),de('b',LANG.P.articleExample)),
     LANG.ABC_SIGNS?signs(LANG.ABC_SIGNS):null,
     h('h3',{text:'حروف تُقرأ معاً'}),
