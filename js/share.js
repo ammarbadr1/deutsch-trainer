@@ -56,7 +56,7 @@ function findBank(id){
 async function tokenOf(spec){
   if(spec.course)return'c.'+spec.course.id;
   if(spec.video){const v=spec.video;if(v.inLib&&await v.inLib)return'y.'+v.vid;
-    return'p.'+await publish('video','-',v.title||'',{m:{vid:v.vid,title:v.title||''},d:{S:v.S,untimed:!!v.untimed}})}
+    return'p.'+await publish('video','-',v.title||'',{m:{vid:v.vid,title:v.title||''},d:v.lrc?{S:[],lrc:v.lrc}:{S:v.S,untimed:!!v.untimed}})}
   const d=spec.data||{};
   const sid=spec.sharedId||(d._shared&&d._shared.id);if(sid&&!/^ex_local|^local_/.test(sid))return's.'+sid;
   if(d._id&&(findBank(d._id)||(findCourse(d._id)||{}).L))return'b.'+d._id;

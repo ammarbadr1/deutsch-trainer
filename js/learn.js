@@ -224,7 +224,7 @@ function readerBlocked(url){
 }
 /* a YouTube video in the reader: player + transcript (ytbook.js); the same video reopens its saved entry */
 async function ytStart(vid,title='',fromHome=false,tx=null){
-  const old=reads().find(x=>x.yt===vid);if(old){if(tx){const o=await idb.get('read_'+old.id);if(!(o&&o.yt&&o.yt.S&&o.yt.S.length))await idb.put('read_'+old.id,{text:'',yt:tx})}old.ytHome=fromHome;renderReader(old,'');return}
+  const old=reads().find(x=>x.yt===vid);if(old){if(tx){const o=await idb.get('read_'+old.id);if(!(o&&o.yt&&(o.yt.lrc||o.yt.S&&o.yt.S.length)))await idb.put('read_'+old.id,{text:'',yt:tx})}old.ytHome=fromHome;renderReader(old,'');return}
   const id='r'+Date.now().toString(36);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words:0,created:Date.now()};
   await idb.put('read_'+id,tx?{text:'',yt:tx}:{text:''});const all=reads();for(const x of all.slice(0,Math.max(0,all.length+1-30)))idb.del('read_'+x.id);
   saveReads([...all,meta]);D.act('read');renderReader(meta,'');
@@ -272,7 +272,8 @@ function renderReader(meta,text){
   markResume(meta);
   if(meta.yt&&D.ytBook){view='reader';curRead=meta;curText='';const a=area();
     D.ytBook(a,meta,{back:meta.ytHome?ytHome:home,loadTx:()=>idb.get('read_'+meta.id).then(x=>x&&x.yt||null),
-      saveTx:tx=>{idb.put('read_'+meta.id,{text:'',yt:tx});saveReads(reads().map(r=>r.id===meta.id?{...r,words:tx.S.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
+      /* list: the sentences when tx itself has none (a song's words are not kept, only counted) */
+      saveTx:(tx,list=tx.S)=>{idb.put('read_'+meta.id,{text:'',yt:tx});if(list)saveReads(reads().map(r=>r.id===meta.id?{...r,words:list.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
     D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');

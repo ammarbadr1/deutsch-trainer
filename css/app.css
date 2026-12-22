@@ -659,6 +659,18 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-drk select{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .ytb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 .ytbook .hint{margin:2px 0 6px}
+/* a song's words (lyrics.js): the search box, its results, and the timing buttons under the text */
+.ytb-lyr{scroll-margin-top:calc(min(56.25vw,420px) + 80px)}
+.ytb-lyr input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+.ytb-hits{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ytb-hit{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr;text-align:left;cursor:pointer}
+.ytb-hit:hover{border-color:var(--gold)}
+.ytb-hit small{display:block;color:var(--mut)}
+.ytb-hit .ok{color:light-dark(#166534,#86efac);font-weight:600}
+.ytb-hit-m{flex:none;text-align:right}
+.ytb-src{margin-bottom:6px}
+.ytb-shift{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ytb-shift b{min-width:40px;text-align:center}
 .ytb-text .yts{padding:4px 6px;border-radius:8px;line-height:1.7;font-size:19px}
 .ytb-text.ytb-play .yts{cursor:pointer}
 .ytb-text.ytb-play .yts:hover{background:light-dark(#f3f4f6,#1f2937)}
@@ -945,7 +957,8 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
   .ytbook>*{grid-column:2;min-height:0}
   .ytbook>.ytb-head{grid-row:1}
   .ytbook>.ytb-lib{grid-row:2}
-  .ytbook>.ytb-add{grid-row:3}
+  .ytbook>:is(.ytb-add,.ytb-lyr){grid-row:3}
+  .ytbook>.ytb-lyr{overflow:auto;max-height:80svh}
   .ytbook>.hint{grid-row:4}
   .ytbook>.ytb-top{grid-column:1;grid-row:1 / -1;position:static;align-self:center;padding:0}
   .ytbook>.ytb-drum{grid-row:5;height:auto}
