@@ -745,13 +745,20 @@ async function loadDict(){
   return DICT.loading;
 }
 let tapAt=null;
+/* what is kept with a looked-up word: its line, and in a long text about 300 letters from the start of its sentence */
+const contextOf=({text,pos})=>{if(text.length<=300)return text;const m=text.slice(Math.max(0,pos-200),pos),k=Math.max(...['.','!','?','…','\n'].map(c=>m.lastIndexOf(c)));
+  return text.slice(k<0?(pos<200?0:text.indexOf(' ',pos-200)+1):pos-m.length+k+1).trimStart().slice(0,300)};
 function wordAt(e){tapAt=null;
   let node,off;
   if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);if(!r)return'';node=r.startContainer;off=r.startOffset}
   else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(e.clientX,e.clientY);if(!p)return'';node=p.offsetNode;off=p.offset}
   if(!node||node.nodeType!==3)return'';
   /* a word can be split over inline elements (coloured endings, highlights): read the whole German element */
-  const box=node.parentElement&&node.parentElement.closest('.de');let t=node.textContent;
+  /* … but only up to the line or paragraph it stands in: a song's lines end without a full stop, and the text of the
+     whole element would join the last word of one to the first of the next («tanzenIch») */
+  let box=node.parentElement&&node.parentElement.closest('.de');
+  if(box)for(let x=node.parentElement;x!==box;x=x.parentElement)if(!/^(inline|contents|ruby)/.test(getComputedStyle(x).display)){box=x;break}
+  let t=node.textContent;
   if(box){const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=box.textContent;off+=pre}}
   const re=new RegExp('['+D.TL+'\\-]');let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   while(t[a]==='-')a++;
@@ -801,11 +808,13 @@ function verbFirst(at){
   const end=t.slice(pos).search(/[.!?\n]/),tail=end<0?'':t[pos+end];const next=(t.slice(pos).match(/^[\p{L}-]+\s+(\p{L}+)/u)||[])[1]||'';
   return tail==='?'||tail==='!'||/^(ich|du|er|sie|es|wir|ihr|man)$/i.test(next);
 }
+/* a capitalised pronoun («Ich gehe», the start of a line; «Haben Sie») is the pronoun, not the noun «das Ich», unless an article stands before it */
+const isPron=(e,at)=>(e.parts||[]).some(p=>/^(Personal|Indefinit)pronomen$/.test(p.pos||''))&&!LANG.re.articleI.test(((at&&at.text||'').slice(0,at?at.pos:0).match(/(\p{L}+)\s+$/u)||['',''])[1]+' x');
 async function lookup(word,context,at){
   const k=norm(word);
   const ko=await dictKO();
   if(ko&&at&&at.text){try{const sv=await sepVerb(at,ko);if(sv){const e=sv.entries[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(norm(sv.verb),headOf(e,p),s.ar||'');return{kind:'ko',entries:sv.entries,word:sv.verb,sep:sv}}}catch(e){console.warn('sep',e)}}
-  if(ko){try{const ow=/^[A-ZÄÖÜ]/.test(word)&&verbFirst(at)?word.toLowerCase():word;let entries=(await ko.d.lookup(word)).map(e=>orderParts(e,ow));
+  if(ko){try{const ow=/^[A-ZÄÖÜ]/.test(word)&&verbFirst(at)?word.toLowerCase():word;let entries=(await ko.d.lookup(word)).map(e=>orderParts(e,at&&isPron(e,at)?word.toLowerCase():ow));
     /* a lowercase word inside a sentence is not a noun or a name: the dictionary's form index sometimes maps
        it to one (sind → das Sind, hast → die Hast, schöne → Schöne). Such entries, and entries without any
        Arabic meaning, are skipped so the meaning comes from her sentence instead (Gemini). */
@@ -920,9 +929,10 @@ D.wordSource=word=>{
   const sec=$('#v-'+v);
   if(!box&&sec)box=sec.querySelector('.stext,.lsec[data-k=text] .text,.text.de,#log')||sec;
   if(!box)return null;
+  const lines=box.matches('.ytb-text')?(box.classList.contains('lyr')?[tapAt&&tapAt.el&&box.contains(tapAt.el)?tapAt.text:'']:[...box.children].map(x=>x.textContent)):null; // a video's text line by line; of a song only the tapped line is kept
   const des=[...box.querySelectorAll('.de')].filter(e=>!e.closest('button,select,.sheet')&&!e.querySelector('.de'));const parts=[];const seen=new Set();
   for(const e of(box.matches('.de')?[box]:des)){const t=(e.textContent||'').replace(/\s+/g,' ').trim();if(t.length>1&&!seen.has(t)){seen.add(t);parts.push(t)}}
-  let text=parts.join('\n').slice(0,4000);if(text.split(/\s+/).length<3)return null;
+  let text=(lines||parts).join('\n').trim().slice(0,4000);if(text.split(/\s+/).length<3)return null;
   const ref=D.srcRef[v]?D.srcRef[v]():null;const title=(ref&&ref.title)||D.activityLabel(v)||viewName(v);
   const hsh='s'+D.hid(text);const all=store.get(SRCK,{});if(!all[hsh]){all[hsh]={title,text,t:Date.now(),view:v,ref:ref&&ref.ref||null};
     const used=new Set([...[...S.words.values()].map(w=>w.src&&w.src.h),...Object.values(store.get('dt_lookups_v1',{})).map(x=>x.from&&x.from.h)].filter(Boolean));used.add(hsh);for(const k of Object.keys(all))if(!used.has(k))delete all[k];store.set(SRCK,all)}
@@ -950,7 +960,7 @@ document.addEventListener('click',async e=>{
   if(window.getSelection&&String(window.getSelection()).length>1)return;
   const w=wordAt(e);if(!w||w.length<2)return;
   const now=Date.now();if(now-tapT<400)return;tapT=now;
-  dictOpen(w,el.textContent.slice(0,300),tapAt);
+  dictOpen(w,contextOf(tapAt),tapAt);
 });
 const sepClear=()=>{try{CSS.highlights&&CSS.highlights.delete('dt-sep')}catch{}};
 function sepPaint(el,sv){

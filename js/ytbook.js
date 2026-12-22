@@ -207,7 +207,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     list=list.map(x=>({...x,de:unnoise(x.de)})).filter(x=>x.de);
     /* her own times (tapped along, see startSync) take the place of the entry's */
     if(lrc&&lrc.times&&lrc.times.length===list.length){list=retimed(list,lrc.times);untimed=false}
-    endSync();raw={untimed,S:list,lrc};S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
+    endSync();raw={untimed,S:list,lrc};txt.classList.toggle('lyr',!!lrc);S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!!lrc||!canLib();if(lrc)libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
