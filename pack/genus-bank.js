@@ -23,7 +23,34 @@ const why=(raw,g)=>{
   return''};
 /* 'Wort=المعنى;…' for each gender */
 const W=(m,f,n)=>[[m,'m'],[f,'f'],[n,'n']].flatMap(([s,g])=>s.split(';').map(x=>{const[w,ar]=x.trim().split('=');return[w.replace('+',''),g,ar,why(w,g)]}));
-LANG.GENUS={
+/* ---------- the learner's own words ---------- */
+const GEN={der:'m',die:'f',das:'n'},FEM=/(ung|heit|keit|schaft|ion|tät|ei|ik|ie|ur|enz|anz|in)$/;
+/* a saved word → [noun, gender, meaning's why], or null when it is no single noun in the singular or the gender is not certain.
+   lookup: the dictionary. Its entry decides; a compound it lacks is decided by its last part */
+const of=async(de,{lookup}={})=>{
+  const m=String(de||'').trim().match(/^(?:(der|die|das)\s+)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)$/);if(!m)return null;
+  const[,art,w]=m,find=async x=>lookup?await lookup(x):[];
+  const genera=es=>[...new Set(es.flatMap(e=>(e.parts||[]).filter(p=>p.pos==='Substantiv').map(p=>p.genus)))].filter(x=>GEN[x]);
+  const es=await find(w),own=es.filter(e=>e.word===w);
+  if(own.length){const gs=genera(own),a=art||(gs.length===1?gs[0]:'');return a&&gs.includes(a)?[w,GEN[a],why(w,GEN[a])]:null}
+  if(es.length||!art)return null; // a plural or another form
+  for(let i=2;i<=w.length-3;i++){const p=w[i].toUpperCase()+w.slice(i+1);if(!/[A-ZÄÖÜ]/.test(p[0]))continue;
+    const ps=await find(p),hit=ps.filter(e=>e.word===p&&(e.parts||[]).some(x=>x.pos==='Substantiv'));
+    if(hit.length&&genera(hit).includes(art))return[w,GEN[art],why(w.slice(0,i)+'+'+w.slice(i),GEN[art])]}
+  return art==='die'&&!FEM.test(w)?null:[w,GEN[art],why(w,GEN[art])]};
+LANG.GENUS={of,
+  tip:'احفظ كل اسم مع أداته ولونه: لا تقل Tisch بل der Tisch. وجنس الكلمة في الألمانية لا علاقة له بجنسها في العربية: الشمس die Sonne لكن القمر der Mond.',
+  none:'لا توجد قاعدة تكشف جنس هذه الكلمة: احفظها مع أداتها.',
+  rules:[
+    ['f','النهايات ‎-ung, -heit, -keit, -schaft, -ion, -tät‎ مؤنّثة دائماً تقريباً.',['die Wohnung','die Freiheit','die Information']],
+    ['f','معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة.',['die Lampe','die Schule']],
+    ['f','النهايات ‎-ei, -ik, -ie, -ur, -enz‎ مؤنّثة غالباً.',['die Bäckerei','die Musik','die Natur']],
+    ['m','الأيام والشهور والفصول ومعظم كلمات الطقس مذكّرة.',['der Montag','der Mai','der Sommer','der Regen']],
+    ['m','النهايات ‎-ling, -ismus, -or‎ مذكّرة، وكذلك كثير من الكلمات المنتهية بـ ‎-er‎.',['der Lehrling','der Motor','der Koffer']],
+    ['n','النهايتان ‎-chen‎ و‎-lein‎ (للتصغير) محايدتان دائماً.',['das Mädchen','das Brötchen']],
+    ['n','النهايتان ‎-ment‎ و‎-um‎ محايدتان غالباً، وكذلك كثير من الكلمات التي تبدأ بـ ‎Ge-‎.',['das Medikament','das Museum','das Gemüse']],
+    ['n','الأفعال المستعملة كأسماء محايدة دائماً.',['das Essen','das Schwimmen']],
+    ['','في الكلمة المركّبة يحدّد الجزء الأخير الجنس.',['das Haus','die Haustür','der Hausschlüssel']]],
   cats:[{g:'m',de:'der',ar:'مذكّر'},{g:'f',de:'die',ar:'مؤنّث'},{g:'n',de:'das',ar:'محايد'}],
   show:(w,g)=>ART[g]+' '+w,
   words:{

@@ -1,7 +1,11 @@
 /* genus.js — «جنس الكلمة»: which gender does the word have? (Ammar, 2026-12-22) A card with a word, one coloured answer per gender:
    masculine blue, feminine red, neuter green, the same colours as in the dictionary and in «كلماتي». After the answer the card takes
    the colour, shows the word with its article (or «this») and says why. A word answered wrong comes back at the end of the round.
-   The words are in the pack (pack/genus-bank.js, LANG.GENUS); without it there is no such exercise. Static, no Gemini request. */
+   A round is made of the learner's own saved words (Ammar, 2026-12-22); the pack's list for her level only fills it up when fewer
+   than twelve of them are nouns whose gender is certain. Below the cards stand the rules that help to guess a gender, and a wrong
+   answer shows the one that would have helped.
+   Words, rules and LANG.GENUS.of (saved word → gender) are in the pack (pack/genus-bank.js); without it there is no such exercise.
+   Static, no Gemini request. */
 (()=>{
 'use strict';
 const G=LANG.GENUS,D=window.DT;
@@ -12,21 +16,50 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 /* what she knows: word → times right in a row, 0 after a mistake */
 const st=()=>store.get(K,{});
 const note=(w,right)=>{const s=st();s[w]=right?Math.min((s[w]||0)+1,9):0;store.set(K,s)};
-/* a round: words she got wrong first, then new ones, then the least known; each gender gets its share */
-function pick(lvl){
-  const s=st(),rank=w=>s[w]===0?-1:s[w]||0,per=Math.ceil(ROUND/G.cats.length);
-  return shuffle(G.cats.flatMap(c=>shuffle(G.words[lvl].filter(x=>x[1]===c.g)).sort((a,b)=>rank(a[0])-rank(b[0])).slice(0,per)));
+const rank=w=>{const n=st()[w];return n===0?-1:n||0};
+/* her saved words whose gender is certain, as [word, gender, meaning, why]; what was found out is kept until the page closes */
+const known=new Map();
+async function own(max){
+  const at=w=>known.get(w.id+w.de),xs=shuffle([...D.S.words.values()].filter(w=>w.kind!=='p'&&w.de&&w.ar)).map(w=>[w,rank((at(w)||[])[0]||String(w.de).replace(LANG.re.articleI,''))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  const out=[],have=new Set();
+  for(let i=0;i<xs.length&&out.length<max;i+=ROUND){
+    const part=xs.slice(i,i+ROUND);
+    await Promise.all(part.filter(w=>at(w)===undefined).map(async w=>{let r=null;try{r=await G.of(w.de,{genus:w.genus,ar:w.ar,lookup:D.dictLookup})}catch(e){console.warn(e)}known.set(w.id+w.de,r)}));
+    for(const w of part){const r=at(w);if(r&&!have.has(r[0])&&out.length<max){have.add(r[0]);out.push([r[0],r[1],w.ar,r[2],true])}}
+  }
+  return out;
+}
+/* a round: her words first, those she got wrong before the new and the least known ones; the pack's words fill the gaps,
+   the gender that is rarest so far first */
+async function pick(lvl){
+  const mine=await own(ROUND),have=new Set(mine.map(x=>LANG.norm?LANG.norm(x[0]):x[0])),list=[...mine];
+  const pool=shuffle(G.words[lvl].filter(x=>!have.has(LANG.norm?LANG.norm(x[0]):x[0]))).sort((a,b)=>rank(a[0])-rank(b[0]));
+  while(list.length<ROUND&&pool.length){
+    const n=g=>list.filter(x=>x[1]===g).length,g=shuffle(G.cats.map(c=>c.g)).filter(g=>pool.some(x=>x[1]===g)).sort((a,b)=>n(a)-n(b))[0];
+    list.push(pool.splice(pool.findIndex(x=>x[1]===g),1)[0]);
+  }
+  return shuffle(list);
+}
+/* the rules, always there under the cards */
+const cat=g=>G.cats.find(c=>c.g===g);
+function rules(){
+  const box=$('#gn-rules');if(!G.rules||box.firstChild)return;
+  box.append(h('h3',{text:'كيف تعرف جنس الكلمة؟'}),h('p',{class:'why',text:G.tip}),
+    ...[...new Set(G.rules.map(r=>r[0]))].map(g=>[g,G.rules.filter(r=>r[0]===g)]).filter(x=>x[1].length).map(([g,rs])=>h('div',{class:'gn-rules'+(g?' gn-'+g:'')},
+      g?h('p',{class:'gn-rh'},de('b',cat(g).de),h('span',{text:cat(g).ar})):null,
+      h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),h('span',{class:'gn-ex'},ex.map(x=>de('span',x)))))))));
 }
 let lvl='',run=0;
+async function go(){const my=++run;$('#gn-area').replaceChildren(h('div',{class:'typing',text:'يجهّز تمريناً جديداً…'}));const xs=await pick(lvl);if(my===run)round(xs)}
 function round(list){
   const area=$('#gn-area'),my=++run,queue=[...list],wrong=[],n=list.length;let done=0,seen=0;
-  const pos=h('p',{class:'why qpos','aria-live':'polite'}),bar=h('i'),box=h('div',{class:'gn-box'});
-  area.replaceChildren(pos,h('div',{class:'bar gn-bar'},bar),box);
+  const pos=h('p',{class:'why qpos','aria-live':'polite'}),src=h('span',{class:'badge'}),bar=h('i'),box=h('div',{class:'gn-box'});
+  area.replaceChildren(h('div',{class:'gn-top'},pos,src),h('div',{class:'bar gn-bar'},bar),box);
   D.activityStart&&D.activityStart('genus','جنس الكلمة');
   const next=()=>{if(my!==run)return;bar.style.width=done/n*100+'%';if(!queue.length)return end();ask(queue.shift())};
   const ask=x=>{
-    const[w,g,m,why]=x,again=wrong.includes(x);if(!again)seen++;
-    pos.textContent=again?'مرة أخرى: كلمة أخطأتِ فيها':`الكلمة ${seen} من ${n}`;
+    const[w,g,m,why,mine]=x,again=wrong.includes(x);if(!again)seen++;
+    pos.textContent=again?'مرة أخرى: كلمة أخطأتِ فيها':`الكلمة ${seen} من ${n}`;src.textContent=mine?'من كلماتكِ':'من قائمة المستوى';src.classList.toggle('m',!!mine);
     const word=de('p',w,'gn-word'),extra=h('div',{class:'gn-extra'});
     const card=h('div',{class:'gn-card'},word,h('p',{class:'gn-mean',text:m}),extra);
     const opts=h('div',{class:'gn-opts',role:'group','aria-label':'ما جنس هذه الكلمة؟'},G.cats.map(c=>{
@@ -35,7 +68,8 @@ function round(list){
     let answered=false;
     const answer=(k,b)=>{if(answered||my!==run)return;answered=true;const right=k===g;
       card.classList.add('gn-'+g);word.textContent=G.show(w,g);
-      extra.append(...[why?h('p',{class:'gn-why',text:why}):null,D.sayBtn(G.show(w,g))].filter(Boolean));
+      const rule=why||(!right&&G.none);
+      extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,D.sayBtn(G.show(w,g))].filter(Boolean));
       b.classList.add(right?'right':'wrong');
       if(!again)note(w,right);
       const lock=()=>[...opts.children].forEach(o=>o.disabled=true);
@@ -48,16 +82,16 @@ function round(list){
   const end=()=>{
     const ok=n-wrong.length,score=Math.round(ok/n*100);
     D.activityDone&&D.activityDone('genus');D.act('genus',n);D.gainXP(3+Math.round(score/10));D.chime('done');D.emit();
-    pos.textContent='';
+    pos.textContent='';src.remove();
     box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),
       wrong.length?h('p',{class:'gn-rep',text:'كلمات تحتاج إلى تكرار:'}):null,
       wrong.length?h('div',{class:'gn-list'},wrong.map(([w,g,m])=>h('div',{class:'gn-row gn-'+g},de('b',G.show(w,g)),h('span',{text:m}),D.sayBtn(G.show(w,g))))):null,
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:()=>round(pick(lvl))}))));
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:go}))));
   };
   next();
 }
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
-sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});round(pick(lvl))});
-D.genusShow=()=>{const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;round(pick(lvl))};
+sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});
+D.genusShow=()=>{const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();go()};
 })();

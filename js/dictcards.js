@@ -20,7 +20,7 @@ function promote(){
       .sort((a,b)=>(b[1].n||0)-(a[1].n||0)||(b[1].last||0)-(a[1].last||0));
     for(const[k,x]of cands){
       if(added.length>=room)break;if(have.has(bare(x.de)))continue;
-      const w=D.addWord({de:x.de,ar:x.ar,src:x.from||null});if(!w)continue;have.add(bare(x.de));
+      const w=D.addWord({de:x.de,ar:x.ar,genus:x.genus,src:x.from||null});if(!w)continue;have.add(bare(x.de));
       const w2={...w,from:'dict',lk:k};if(x.def)w2.def=x.def;if(x.ex)w2.ex=x.ex;D.updateWord(w2);added.push(w2);
     }
     s.n+=added.length;

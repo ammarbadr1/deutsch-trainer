@@ -828,14 +828,14 @@ async function lookup(word,context,at){
   const map=await loadDict();let r=null;
   if(map){const x=map.get(k)||map.get(k.replace(/(en|e|n|s|er|es)$/,''));if(x)r={lemma:x.de,ar:x.ar,def_de:x.def,example_de:x.ex,src:'قائمتي'}}
   const cache=store.get('dt_lookups_v1',{});
-  if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,src:'محفوظ'};
+  if(!r&&cache[k]&&cache[k].ar&&cache[k].src==='Gemini')r={lemma:cache[k].de,ar:cache[k].ar,def_de:cache[k].def,example_de:cache[k].ex,genus:cache[k].genus,src:'محفوظ'};
   if(!r){r=await D.ask(LANG.P.dictWord({word,context}),{temp:.2});r.src='Gemini'}
   /* Gemini named the dictionary form (sind → sein): show that dictionary entry, so the word is treated like any
      dictionary word (senses, gender, «+ كلماتي» per meaning, all its forms highlighted) */
   if(ko&&r&&r.lemma&&r.src!=='قائمتي'){try{const lem=String(r.lemma).replace(LANG.re.articleI,'').trim();
     const es=(await ko.d.lookup(lem)).map(e=>orderParts(e,lem)).filter(e=>hasArabic(e)&&String(e.word||'').toLowerCase()===lem.toLowerCase());
     if(es.length){const e=es[0],p=(e.parts||[])[0]||{};const s=(p.senses||[]).find(x=>x.ar)||{};remember(k,headOf(e,p),s.ar||r.ar||'');return{kind:'ko',entries:es,word}}}catch{}}
-  remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,src:r.src};store.set('dt_lookups_v1',c2);
+  remember(k,r.lemma||word,r.ar);const c2=store.get('dt_lookups_v1',{});c2[k]={...c2[k],def:r.def_de,ex:r.example_de,genus:r.genus||'',src:r.src};store.set('dt_lookups_v1',c2);
   return{kind:'simple',r,word};
 }
 /* ---- repair collected words that were saved without an Arabic meaning, or under a wrong dictionary entry
@@ -1001,7 +1001,7 @@ async function dictOpen(w,context='',at=null){
       h('p',{style:'font-size:22px;font-weight:700;margin:6px 0',text:r.ar||''}),
       r.def_de?de('p',r.def_de,'why'):null,r.example_de?de('p',r.example_de,'gap'):null,
       h('div',{class:'acts'},D.sayBtn(r.lemma||w),
-        inWords('w'+D.hid(norm(r.lemma||w)),()=>D.addWord({de:r.lemma||w,ar:r.ar,forms:[w]}),'أضيفيها إلى كلماتي','btn'),
+        inWords('w'+D.hid(norm(r.lemma||w)),()=>D.addWord({de:r.lemma||w,ar:r.ar,genus:r.genus,forms:[w]}),'أضيفيها إلى كلماتي','btn'),
         h('button',{class:'btn ghost',type:'button',text:'خريطة الكلمة',onclick:()=>{close();D.graphOpen(r.lemma||w)}}),D.wordHasSource(r.lemma||w)?h('button',{class:'btn ghost',type:'button',text:'النص الأصلي',onclick:()=>{close();D.openSource(r.lemma||w)}}):null,
         S.prefs.dictUrl&&/\{w\}/.test(S.prefs.dictUrl)?h('a',{class:'mini',href:S.prefs.dictUrl.replace('{w}',encodeURIComponent(w)),target:'_blank',rel:'noopener',text:'افتحي في معجمي',style:'display:inline-flex;align-items:center;text-decoration:none'}):null),
       h('p',{class:'hint',text:'المصدر: '+r.src+(DICT.ko===null?' (معجم DE-DE-AR غير متاح حالياً)':' (الكلمة غير موجودة في المعجم)')}));

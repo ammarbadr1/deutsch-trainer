@@ -3183,5 +3183,19 @@
   "كثير من الكلمات المنتهية بـ ‎-er‎ مذكّرة.": ["Many words ending in -er are masculine.", "Viele Wörter auf -er sind maskulin."],
   "في الكلمة المركّبة يحدّد الجزء الأخير الجنس: ‎{0}‎.": ["In a compound the last part decides the gender: {0}.", "Bei zusammengesetzten Wörtern bestimmt der letzte Teil das Genus: {0}."],
   "كثير من الكلمات التي تبدأ بـ ‎Ge-‎ محايدة.": ["Many words beginning with Ge- are neuter.", "Viele Wörter mit Ge- am Anfang sind sächlich."],
-  "استثناء: معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة، أما هذه فلا.": ["An exception: most words ending in -e are feminine, but not this one.", "Eine Ausnahme: Die meisten Wörter auf -e sind feminin, dieses nicht."]
+  "استثناء: معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة، أما هذه فلا.": ["An exception: most words ending in -e are feminine, but not this one.", "Eine Ausnahme: Die meisten Wörter auf -e sind feminin, dieses nicht."],
+  "كيف تعرف جنس الكلمة؟": ["How do you know the gender?", "Woran erkennt man das Genus?"],
+  "من كلماتكِ": ["from your words", "aus deinen Wörtern"],
+  "من قائمة المستوى": ["from the level list", "aus der Liste zum Niveau"],
+  "القاعدة:": ["The rule:", "Die Regel:"],
+  "احفظ كل اسم مع أداته ولونه: لا تقل Tisch بل der Tisch. وجنس الكلمة في الألمانية لا علاقة له بجنسها في العربية: الشمس die Sonne لكن القمر der Mond.": ["Learn every noun with its article and colour: not Tisch but der Tisch. The gender of a German word has nothing to do with its gender in your language.", "Lerne jedes Nomen mit Artikel und Farbe: nicht Tisch, sondern der Tisch. Das Genus im Deutschen hat nichts mit dem Genus in deiner Sprache zu tun."],
+  "لا توجد قاعدة تكشف جنس هذه الكلمة: احفظها مع أداتها.": ["No rule reveals the gender of this word: learn it with its article.", "Keine Regel verrät das Genus dieses Wortes: Lerne es mit dem Artikel."],
+  "النهايات ‎-ung, -heit, -keit, -schaft, -ion, -tät‎ مؤنّثة دائماً تقريباً.": ["The endings -ung, -heit, -keit, -schaft, -ion, -tät are almost always feminine.", "Die Endungen -ung, -heit, -keit, -schaft, -ion, -tät sind fast immer feminin."],
+  "النهايات ‎-ei, -ik, -ie, -ur, -enz‎ مؤنّثة غالباً.": ["The endings -ei, -ik, -ie, -ur, -enz are mostly feminine.", "Die Endungen -ei, -ik, -ie, -ur, -enz sind meist feminin."],
+  "الأيام والشهور والفصول ومعظم كلمات الطقس مذكّرة.": ["Days, months, seasons and most weather words are masculine.", "Tage, Monate, Jahreszeiten und die meisten Wetterwörter sind maskulin."],
+  "النهايات ‎-ling, -ismus, -or‎ مذكّرة، وكذلك كثير من الكلمات المنتهية بـ ‎-er‎.": ["The endings -ling, -ismus, -or are masculine, and so are many words ending in -er.", "Die Endungen -ling, -ismus, -or sind maskulin, ebenso viele Wörter auf -er."],
+  "النهايتان ‎-chen‎ و‎-lein‎ (للتصغير) محايدتان دائماً.": ["The endings -chen and -lein (diminutives) are always neuter.", "Die Endungen -chen und -lein (Verkleinerung) sind immer sächlich."],
+  "النهايتان ‎-ment‎ و‎-um‎ محايدتان غالباً، وكذلك كثير من الكلمات التي تبدأ بـ ‎Ge-‎.": ["The endings -ment and -um are mostly neuter, and so are many words beginning with Ge-.", "Die Endungen -ment und -um sind meist sächlich, ebenso viele Wörter mit Ge- am Anfang."],
+  "الأفعال المستعملة كأسماء محايدة دائماً.": ["Verbs used as nouns are always neuter.", "Als Nomen gebrauchte Verben sind immer sächlich."],
+  "في الكلمة المركّبة يحدّد الجزء الأخير الجنس.": ["In a compound the last part decides the gender.", "Bei zusammengesetzten Wörtern bestimmt der letzte Teil das Genus."]
 }
