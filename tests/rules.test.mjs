@@ -39,6 +39,7 @@ test('progress documents: only the known shape and size',async()=>{
 test('signing out everywhere refuses older sign-ins at once',async()=>{
   await open('a');const A=as('a',{auth_time:T-3});await yes(setDoc(doc(A,'accounts/a/state/dt_words'),state()));
   await no(updateDoc(doc(A,'accounts/a'),{validAfter:Timestamp.fromMillis(0)}));
+  await no(updateDoc(doc(A,'accounts/a'),{validAfter:Timestamp.fromMillis((T-4)*1000)}));await yes(updateDoc(doc(A,'accounts/a'),{validAfter:Timestamp.fromMillis((T-3)*1000)})); // the time of this very sign-in (Google)
   await yes(updateDoc(doc(A,'accounts/a'),{validAfter:now()}));
   await no(getDoc(doc(A,'accounts/a/state/dt_words')));await no(updateDoc(doc(A,'accounts/a'),{validAfter:now()}));await yes(getDoc(doc(A,'accounts/a')));
   await yes(getDoc(doc(as('a',{auth_time:T+100}),'accounts/a/state/dt_words')));

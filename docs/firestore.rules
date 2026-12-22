@@ -157,7 +157,9 @@ service cloud.firestore {
         && request.resource.data.consent is string && request.resource.data.consent.size() <= 20;
       allow update: if signedIn() && request.auth.uid == uid && freshFor(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['validAfter','status','consent'])
-        && (request.resource.data.validAfter == resource.data.validAfter || request.resource.data.validAfter == request.time)
+        && (request.resource.data.validAfter == resource.data.validAfter || request.resource.data.validAfter == request.time
+          // Google cannot confirm twice in a row: everything older than this sign-in ends, this one stays
+          || (request.resource.data.validAfter is timestamp && request.resource.data.validAfter >= resource.data.validAfter && request.resource.data.validAfter.toMillis() == request.auth.token.auth_time * 1000))
         // paused: the profile is hidden from everybody until the owner comes back. suspended: set by hand in the console. A started deletion is final
         && (request.resource.data.status == resource.data.status
           || (resource.data.status in ['active','paused'] && request.resource.data.status in ['active','paused','deleting'])

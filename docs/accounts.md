@@ -60,6 +60,17 @@ Never uploaded: Gemini key, GitHub token, transcript key, the community library'
 - Notifications are not stored. They are derived from requests, follows, devices and posts, so a blocked person's disappear by themselves and none can be doubled. `inbox/main` keeps only what was read, deleted, hidden or switched off. News of achievements are off until switched on. There is no push.
 - A new type of achievement needs its place in `achievement()` in the rules.
 
+## Google
+
+- A full-page visit, no script from Google. `goGoogle()` asks Firebase for the address (`createAuthUri`, code flow, scope `openid email`), Google sends the person to `auth.html` of the German site, `js/authback.js` returns to the app that asked, and `backFromGoogle()` hands the answer to Firebase (`signInWithIdp`). All apps under the address use that one page. The session id kept in the tab ties the answer to the question.
+- A new person agrees first (`agree()`); «no» deletes the Firebase user again (`refuse()`). No account document exists before the yes.
+- A Google account has no password here. Before deleting or signing out all devices, Google confirms the person again (`mustAsk()`), valid for 4 minutes and only in that page.
+- «Sign out all» sets `validAfter` to the time of that confirmation, because a second one would mean a second visit to Google.
+- Not offered inside the Android app: Google refuses sign-in in an embedded browser. It needs a native plugin there.
+- Needs: Firebase console, Authentication, Sign-in method, Google on; Authentication, Settings, Authorized domains: `ammarbadr1.github.io`; Google Cloud console, Clients, «Web client (auto created by Google Service)», Authorized redirect URIs: `https://ammarbadr1.github.io/deutsch-trainer/auth.html`.
+- Apple is not built: it needs a paid Apple Developer membership, and Apple sends its answer as a POST, which a static site cannot receive.
+- To check on the real project: somebody registers a foreign address without confirming it, then its owner comes with Google. Firebase should drop the unconfirmed password.
+
 ## Behaviour that is easy to break
 
 - An account is always a new Firebase user. The anonymous user's id is public in shared lessons; never link it.
