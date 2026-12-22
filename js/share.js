@@ -186,7 +186,7 @@ async function run(tok){
 D.shareAfterOnb=()=>{const t=store.get(PENDING,null);if(!t)return;store.set(PENDING,null);setTimeout(()=>run(t),400)};
 function boot(){
   const q=new URLSearchParams(location.search);const tok=q.get('s');
-  if(tok){q.delete('s');const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
+  if(tok){q.delete('s');const rest=q.toString();history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
   const t=tok||(S.profile&&store.get(PENDING,null));if(!t)return;if(!tok)store.set(PENDING,null);
   if(!S.profile){store.set(PENDING,t);toast('عرّفي بنفسكِ أولاً، ثم يُفتح الدرس الذي وصلكِ');return}
   setTimeout(()=>run(t),300);

@@ -34,9 +34,9 @@ function wav16(x,rate){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b);
   w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++){const s=Math.max(-1,Math.min(1,x[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}return b}
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-const unb64=s=>{const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
-let playCtx=null;
-function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();return s}catch{return null}}
+let playCtx=null,pcm=null;
+window.addEventListener('dt:quiet',()=>{try{pcm&&pcm.stop()}catch{}pcm=null});
+function playPCM(x,rate){try{if(!playCtx)playCtx=new AC();const buf=playCtx.createBuffer(1,x.length,rate);buf.copyToChannel(x,0);const s=playCtx.createBufferSource();s.buffer=buf;s.connect(playCtx.destination);s.start();pcm=s;return s}catch{return null}}
 
 /* =================== acoustic analysis (local, free) =================== */
 function analyze(x16){ // x16: Float32 @16k
@@ -71,7 +71,7 @@ function expectedTune(text){const t=String(text).trim();if(/\?\s*$/.test(t))retu
 const tuneOf=slope=>slope>2?'rise':slope<-2?'fall':'flat';
 const TUNE_AR={rise:'صاعدة ↗',fall:'هابطة ↘',flat:'مستوية →'};
 
-function drawPlot(canvas,me,ref){
+function drawPlot(canvas,me){
   const dpr=window.devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;
   const g=canvas.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
   const cs=getComputedStyle(document.body),ink=cs.color,mut=getComputedStyle(document.documentElement).getPropertyValue('--line')||'#ccc';
@@ -79,26 +79,8 @@ function drawPlot(canvas,me,ref){
   g.strokeStyle=mut;g.lineWidth=1;g.beginPath();g.moveTo(8,H/2);g.lineTo(W-8,H/2);g.stroke();
   const env=a=>{g.fillStyle='rgba(127,127,127,.18)';for(const p of a.env)g.fillRect(x(p.t),H-4-p.e*(H*.35),Math.max(1,(W-16)/a.env.length),p.e*(H*.35))};
   env(me);
-  const line=(c,col,dash)=>{g.strokeStyle=col;g.lineWidth=3;g.setLineDash(dash||[]);g.beginPath();let prev=null;for(const p of c){if(prev&&p.t-prev.t>.04){g.stroke();g.beginPath();g.moveTo(x(p.t),y(p.s))}else if(!prev)g.moveTo(x(p.t),y(p.s));else g.lineTo(x(p.t),y(p.s));prev=p}g.stroke();g.setLineDash([])};
-  if(ref)line(ref.contour,'#e0a800',[6,4]);
+  const line=(c,col)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();let prev=null;for(const p of c){if(prev&&p.t-prev.t>.04){g.stroke();g.beginPath();g.moveTo(x(p.t),y(p.s))}else if(!prev)g.moveTo(x(p.t),y(p.s));else g.lineTo(x(p.t),y(p.s));prev=p}g.stroke()};
   line(me.contour,ink);
-}
-
-/* =================== native reference =================== */
-const refCache=new Map();
-async function nativeRef(text){
-  if(refCache.has(text))return refCache.get(text);
-  const m=S.ttsModel;if(!m||S.ttsOff)return null;
-  try{
-    const res=await fetch(D.API+'models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts:[{text:D.spoken(text)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
-    if(!res.ok){if([400,403,404,429].includes(res.status)&&res.status!==429)S.ttsOff=true;return null}
-    const j=await res.json();const p=((((j.candidates||[])[0]||{}).content||{}).parts||[]).find(x=>x.inlineData);if(!p)return null;
-    const mt=p.inlineData.mimeType||'';let u=unb64(p.inlineData.data),rate=+(mt.match(/rate=(\d+)/)||[])[1]||24000,off=0;
-    if(u[0]===82&&u[1]===73&&u[2]===70&&u[3]===70){const dv=new DataView(u.buffer);rate=dv.getUint32(24,true);off=44}
-    const n=Math.floor((u.length-off)/2),dv=new DataView(u.buffer,u.byteOffset+off),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=dv.getInt16(i*2,true)/32768;
-    const r={data:f,rate,an:analyze(resample(f,rate,16000))};refCache.set(text,r);return r;
-  }catch{return null}
 }
 
 /* =================== Gemini audio analysis =================== */
@@ -113,13 +95,15 @@ D.pronLabShow=(sub,text)=>{if(sub)tab=sub;if(text)target=text;for(const b of doc
 for(const b of document.querySelectorAll('[data-pl]'))b.addEventListener('click',()=>D.pronLabShow(b.dataset.pl));
 D.pronLab=text=>{D.show('pron');D.pronLabShow('analyze',text)};
 const area=()=>$('#pl-area');
+let up=null; // back.js: how to leave the open sound or game
+D.inner.pron=()=>up;
 
 function suggestions(){
   const out=[];const ws=weakSounds().slice(0,3);for(const s of ws)out.push(s.s);
   const m=[...S.mistakes.values()].sort((a,b)=>b.last-a.last).slice(0,2);for(const x of m)if(x.right.split(' ').length>2)out.push(x.right);
   return[...new Set(out)].slice(0,5);
 }
-function analyzeView(){
+function analyzeView(){up=null;
   const a=area();a.replaceChildren();
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'الجملة المستهدفة',placeholder:LANG.P.pronPlaceholder});ta.value=target||suggestions()[0]||LANG.P.pronExample;
   ta.addEventListener('input',()=>target=ta.value.trim());target=ta.value;
@@ -129,8 +113,7 @@ function analyzeView(){
   const status=h('p',{class:'callstate',text:'اضغطي الزرّ الأحمر واقرئي الجملة بصوت واضح'});
   const res=h('div',{class:'s-area'});
   a.append(h('div',{class:'task-card'},h('h3',{text:'الجملة التي ستقرئينها'}),ta,h('p',{class:'why',text:'اقتراحات حسب أصواتكِ الأضعف وأخطائكِ الأخيرة:',style:'margin:8px 0 4px'}),chips,
-      h('div',{class:'acts'},h('button',{class:'mini spk',type:'button',text:'استمعي (صوت المتصفح)',onclick:()=>D.speak(ta.value.trim(),{rate:.85})}),
-        h('button',{class:'mini',type:'button',text:'صوت مرجعي أصلي (Gemini)',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const r=await nativeRef(ta.value.trim());b.disabled=false;if(r)playPCM(r.data,r.rate);else{toast('الصوت المرجعي من Gemini غير متاح بمفتاحكِ الآن، استخدمي صوت المتصفح');D.speak(ta.value.trim(),{rate:.85})}}}))),
+      h('div',{class:'acts'},h('button',{class:'mini spk',type:'button',text:'استمعي (صوت المتصفح)',onclick:()=>D.speak(ta.value.trim(),{rate:.85})}))),
     h('div',{class:'call'},rec,h('div',{style:'flex:1'},status,time,meter)),res);
   rec.addEventListener('click',async()=>{
     if(R.on){finish();return}
@@ -148,15 +131,13 @@ function analyzeView(){
     status.textContent='أحلّل نطقكِ…';
     const x16=resample(data,rate,16000);const an=analyze(x16);
     if(!an){status.textContent='لم أسمع صوتاً واضحاً. اقتربي من الميكروفون وحاولي مرة أخرى.';return}
-    const refP=nativeRef(target);
     let g;try{g=await geminiAnalyze(target,b64(wav16(x16,16000)),an,D.P().level||'A2')}catch(e){status.textContent=D.failMsg(e);return}
-    const ref=await refP;
-    last={text:target,data,rate,an,g,ref};status.textContent='النتيجة جاهزة';
+    last={text:target,data,rate,an,g};status.textContent='النتيجة جاهزة';
     render(res,last);
   }
 }
 function render(res,L){
-  const{an,g,ref,text}=L;res.replaceChildren();
+  const{an,g,text}=L;res.replaceChildren();
   if(g.audio_ok===false){res.append(h('div',{class:'empty',text:'التسجيل غير واضح بما يكفي للتحليل. سجّلي في مكان هادئ وقرّبي الهاتف قليلاً.'}));return}
   const sc=g.scores||{};
   // words with issues
@@ -170,7 +151,7 @@ function render(res,L){
         SBYID[x.sound_id]?h('button',{class:'mini',type:'button',text:'تدرّبي على صوت «'+SBYID[x.sound_id].t+'»',onclick:()=>{D.pronLabShow('sounds');setTimeout(()=>openSound(x.sound_id),0)}}):null))):h('p',{class:'why',text:'نطق جيد لهذه الكلمة ✓'})));
   }
   // stats
-  const exp=expectedTune(text),got=tuneOf(an.slope);const sylls=sylCount(text);const rateMe=an.speech>0?sylls/an.speech:0;const rateRef=ref&&ref.an&&ref.an.speech?sylls/ref.an.speech:null;
+  const exp=expectedTune(text),got=tuneOf(an.slope);const sylls=sylCount(text);const rateMe=an.speech>0?sylls/an.speech:0;
   const cv=h('canvas',{class:'plot','aria-label':'منحنى التنغيم'});
   const rows=[['الأصوات',sc.sounds],['النبر والإيقاع',sc.stress_rhythm],['التنغيم',sc.intonation],['الطلاقة',sc.fluency]];
   res.append(h('div',{class:'result'},h('div',{class:'big de',text:(g.overall??'—')+'%'}),h('p',{class:'why',text:'تقييم تقريبي من نموذج ذكاء اصطناعي، يُفيد في اكتشاف الأنماط أكثر من الحكم الدقيق على كل صوت.'}),
@@ -178,19 +159,19 @@ function render(res,L){
     h('h3',{text:'كلمة بكلمة (اضغطي على أي كلمة)',style:'margin:0'}),words,h('p',{class:'hint',text:'أخضر: جيد · برتقالي: ملاحظة بسيطة · أحمر: خطأ في صوت أو نبر'}),detail,
     g.heard?h('p',{class:'why'},'ما سمعه المحلّل: ',de('span',g.heard)):null,
     h('h3',{text:'الإيقاع والتنغيم',style:'margin:0'}),
-    h('div',{class:'plotwrap'},cv,h('div',{class:'legend'},h('span',{class:'lg lgme',text:'نطقكِ'}),ref?h('span',{class:'lg ref',text:'النطق الأصلي'}):h('span',{class:'why',text:'(الصوت المرجعي غير متاح: المقارنة بالقيم المعتادة)'}))),
+    h('div',{class:'plotwrap'},cv,h('div',{class:'legend'},h('span',{class:'lg lgme',text:'نطقكِ'}),h('span',{class:'why',text:'المقارنة بالقيم المعتادة'}))),
     h('div',{class:'kpis pl-kpis'},
-      h('div',{class:'kpi'},h('b',{class:'de',text:rateMe>0.8&&rateMe<9?rateMe.toFixed(1):'—'}),h('span',{text:'مقطع/ثانية'+(rateRef&&rateRef<9?` (الأصلي ${rateRef.toFixed(1)})`:' (المعتاد 4–6)')+(rateMe>=9||rateMe<=0.8?' · القياس غير موثوق في هذا التسجيل':'')})),
+      h('div',{class:'kpi'},h('b',{class:'de',text:rateMe>0.8&&rateMe<9?rateMe.toFixed(1):'—'}),h('span',{text:'مقطع/ثانية'+' (المعتاد 4–6)'+(rateMe>=9||rateMe<=0.8?' · القياس غير موثوق في هذا التسجيل':'')})),
       h('div',{class:'kpi'},h('b',{text:an.pauses}),h('span',{text:'وقفات داخل الجملة'})),
       h('div',{class:'kpi'},h('b',{class:'de',text:an.voiced>15?an.range.toFixed(1):'—'}),h('span',{text:'مدى النغمة (نصف نغمة)'+(an.voiced>15&&an.range<3?' · مسطّحة':'')})),
       h('div',{class:'kpi'},h('b',{text:TUNE_AR[got]}),h('span',{text:'نهاية جملتكِ · المتوقّع '+TUNE_AR[exp]}),h('small',{class:got===exp?'up':'down',text:got===exp?'مطابق ✓':'غير مطابق'}))),
     g.rhythm_ar?h('p',{text:'الإيقاع: '+g.rhythm_ar}):null,g.intonation_ar?h('p',{text:'التنغيم: '+g.intonation_ar}):null,
     (g.top_tips_ar||[]).length?h('div',{class:'tip'},h('b',{text:'أهم ما تحسّنينه:'}),h('ul',{style:'margin:4px 0 0'},g.top_tips_ar.map(t=>h('li',{text:t})))):null,
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'▶ تسجيلي',onclick:()=>playPCM(L.data,L.rate)}),
-      h('button',{class:'btn ghost',type:'button',text:'▶ الأصلي',onclick:()=>ref?playPCM(ref.data,ref.rate):D.speak(text,{rate:.9})}),
-      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{if(ref){const s=playPCM(ref.data,ref.rate);await new Promise(r=>setTimeout(r,ref.data.length/ref.rate*1000+400))}else await D.speak(text,{rate:.9});playPCM(L.data,L.rate)}}),
+      h('button',{class:'btn ghost',type:'button',text:'▶ صوت الجهاز',onclick:()=>D.speak(text,{rate:.9})}),
+      h('button',{class:'btn ghost',type:'button',text:'▶ بالتناوب',onclick:async()=>{const here=D.stillHere();await D.speak(text,{rate:.9});if(here())playPCM(L.data,L.rate)}}),
       h('button',{class:'btn',type:'button',text:'سجّلي مرة أخرى',onclick:()=>{area().querySelector('.callbtn.rec').click()}})));
-  requestAnimationFrame(()=>drawPlot(cv,an,ref&&ref.an));
+  requestAnimationFrame(()=>drawPlot(cv,an));
   // track
   const issues=(g.words||[]).flatMap(w=>w.issues||[]);const seen=new Set();
   for(const x of issues){bump(x.sound_id,false);seen.add(x.sound_id)}
@@ -200,7 +181,7 @@ function render(res,L){
 }
 
 /* sounds: weak-sound library + drills */
-function soundsView(){
+function soundsView(){up=null;
   const a=area();a.replaceChildren(h('p',{class:'why',text:'الأصوات مرتّبة حسب أخطائكِ: الأعلى هي الأضعف عندكِ. كل تحليل نطق يحدّث هذا الترتيب.'}));
   const list=h('div',{class:'weak'});
   for(const s of weakSounds()){const tot=s.err+s.ok;
@@ -208,14 +189,13 @@ function soundsView(){
       h('div',{class:'bar',style:'height:8px;margin-top:6px'},h('i',{style:`width:${tot?Math.round(s.ok/tot*100):0}%`})),h('span',{class:'why',style:'margin:0;font-size:13px',text:tot?`صحيح ${s.ok} · أخطاء ${s.err}`:'لم يُقيَّم بعد'})))}
   a.append(list);
 }
-function openSound(id){
+function openSound(id){up={fn:soundsView};
   const s=SBYID[id];const a=area();a.replaceChildren();
-  a.append(h('button',{class:'mini',type:'button',text:'← كل الأصوات',onclick:soundsView}),
-    h('div',{class:'task-card'},h('h3',{text:s.t+'  '},h('span',{class:'de why',text:'/'+s.ipa+'/'})),h('p',{text:s.tip}),
+  a.append(h('div',{class:'task-card'},h('h3',{text:s.t+'  '},h('span',{class:'de why',text:'/'+s.ipa+'/'})),h('p',{text:s.tip}),
       h('div',{class:'words'},s.ex.map(w=>h('button',{class:'mini de spk',type:'button',text:w,onclick:()=>D.speak(w,{rate:.75})})))),
     s.pairs.length?h('div',{class:'q'},h('b',{text:'أزواج متقاربة (كلمتان تختلفان بهذا الصوت فقط)'}),h('div',{class:'examples',style:'margin-top:6px'},s.pairs.map(([x,y])=>h('div',{class:'exm'},h('div',{class:'de'},h('b',{text:x}),'  ↔  ',h('b',{text:y})),h('div',{class:'acts',style:'margin:0'},D.sayBtn(x,x),D.sayBtn(y,y)))))):null,
     h('div',{class:'acts'},
-      s.pairs.length?h('button',{class:'btn',type:'button',text:'لعبة التمييز السمعي',onclick:()=>earGame([s])}):null,
+      s.pairs.length?h('button',{class:'btn',type:'button',text:'لعبة التمييز السمعي',onclick:()=>earGame([s],s.id)}):null,
       s.pairs.length&&D.SR?h('button',{class:'btn ghost',type:'button',text:'اختبار النطق بالأزواج',onclick:()=>pairSpeak(s)}):null,
       h('button',{class:'btn ghost',type:'button',text:'حلّلي جملة تدريبية',onclick:()=>D.pronLabShow('analyze',s.s)}),
       h('button',{class:'btn ghost',type:'button',text:'جمل جديدة لهذا الصوت',onclick:e=>moreSentences(s,e.currentTarget)})));
@@ -231,23 +211,23 @@ function moreSentences(s,btn){
   btn.parentNode.after(h('div',{class:'examples pron-more'},[...ss,...tw].map((t,k)=>h('div',{class:'exm'},k===ss.length?h('div',{class:'why',style:'margin:0',text:'جملة صعبة النطق:'}):null,de('div',t),h('div',{class:'acts',style:'margin:0'},D.sayBtn(t),h('button',{class:'mini',type:'button',text:'حلّلي',onclick:()=>D.pronLabShow('analyze',t)}))))));
 }
 /* production with minimal pairs via speech recognition */
-function pairSpeak(s){
+function pairSpeak(s){up={n:2,fn:()=>{L.active&&L.stop();i=items.length;openSound(s.id)}};
   const a=area();const items=D.shuffle(s.pairs.flat()).slice(0,6);let i=0,ok=0;
-  const box=h('div',{class:'quiz'});a.replaceChildren(h('button',{class:'mini',type:'button',text:'← رجوع',onclick:()=>openSound(s.id)}),box);
+  const box=h('div',{class:'quiz'});a.replaceChildren(box);
   let heard='';const L=D.makeListener({onText:t=>{heard=t;out.textContent='سمعتُ: '+t},onInterim:t=>{if(t)out.textContent='… '+t},onState:on=>{btn.textContent=on?'انتهيت':'قوليها الآن'}});L.current=()=>'';
   const word=h('div',{class:'back de'}),out=h('p',{class:'heard de'}),btn=h('button',{class:'btn',type:'button',text:'قوليها الآن'});
   btn.addEventListener('click',async()=>{if(L.active){await L.stop();const target=items[i];const good=norm(heard).split(' ').includes(norm(target));if(good)ok++;bump(s.id,good);
-    out.textContent=(good?'✓ ':'✗ ')+(heard?'سمعتُ «'+heard+'»':'لم أسمع شيئاً')+(good?'':' — المطلوب «'+target+'»');i++;setTimeout(next,1300);return}heard='';out.textContent='';L.start('')});
+    out.textContent=(good?'✓ ':'✗ ')+(heard?'سمعتُ «'+heard+'»':'لم أسمع شيئاً')+(good?'':' — المطلوب «'+target+'»');i++;setTimeout(()=>box.isConnected&&next(),1300);return}heard='';out.textContent='';L.start('')});
   function next(){if(i>=items.length){box.replaceChildren(h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'why',text:'التعرّف على الكلام يخلط أحياناً، لكن الخلط المتكرّر مع الكلمة الأخرى من الزوج علامة على صوت يحتاج تدريباً.'}),h('button',{class:'btn',type:'button',text:'مرة أخرى',onclick:()=>pairSpeak(s)}));D.act('pron');return}
     word.textContent=items[i];box.replaceChildren(h('p',{class:'why',text:`كلمة ${i+1} من ${items.length}: اقرئيها بوضوح`}),word,h('div',{class:'acts',style:'justify-content:center'},btn,D.sayBtn(items[i])),out)}
   next();
 }
 /* perception game */
-function earView(){
+function earView(){up=null;
   const a=area();a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'لعبة التمييز السمعي'}),h('p',{text:'تسمعين كلمة واحدة من زوج متقارب، واختاري ما سمعتِه. تدريب الأذن يسبق تحسين النطق: ما لا نسمعه لا نستطيع نطقه.',style:'margin:0'}),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي بأصواتي الأضعف',onclick:()=>earGame(weakSounds().filter(s=>s.pairs.length).slice(0,4))}),h('button',{class:'btn ghost',type:'button',text:'كل الأصوات',onclick:()=>earGame(SOUNDS.filter(s=>s.pairs.length))}))));
 }
-function earGame(sounds){
+function earGame(sounds,from){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
   const rounds=[...Array(10)].map(()=>{const s=D.pick(sounds);const p=D.pick(s.pairs);return{s,p,ans:Math.random()<.5?0:1}});let i=0,ok=0;
   const a=area();const box=h('div',{class:'quiz'});a.replaceChildren(box);
   function round(){
@@ -255,9 +235,9 @@ function earGame(sounds){
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
     box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
-    setTimeout(()=>D.speak(word,{rate:.8}),250);
+    setTimeout(()=>box.offsetParent&&D.speak(word,{rate:.8}),250);
   }
   round();
 }
-D.rec={start:recStart,stop:recStop,resample,wav16,b64,analyze,play:playPCM,state:R};D.nativeRef=nativeRef;D.SOUNDS=SOUNDS;D.pronAnalyze=analyze;D.pronResample=resample;D.pronWav=wav16;
+D.rec={start:recStart,stop:recStop,resample,wav16,b64,analyze,play:playPCM,state:R};D.SOUNDS=SOUNDS;D.pronAnalyze=analyze;D.pronResample=resample;D.pronWav=wav16;
 })();

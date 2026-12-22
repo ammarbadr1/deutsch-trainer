@@ -45,10 +45,9 @@ test('without an answer and after a «no» nothing is recorded, stored or sent',
   assert.deepEqual(q.asked,[]);const s=await store(q,'dt_trk_v1');assert.equal(s.ok,false);assert.equal(s.id,undefined);assert.equal(await q.locator('#trkCard').count(),0);
   await q.reload();await q.waitForTimeout(800);assert.equal(await q.locator('#trkCard').count(),0);quiet(p);quiet(q);
 });
-test('without the second project (as on the live site) nobody is asked and nothing runs',async()=>{
-  const p=await device({emu:false,q:'?tester',seed:{dt_profile_v1:profile,dt_scores_v1:[{skill:'grammar',score:80,course:'a2-1',d:'2026-12-22'}]}});if(/const BUILTIN=null/.test(fs.readFileSync(path.join(ROOT,'js/track.js'),'utf8'))){
-    await p.evaluate(()=>DT.show('settings'));assert.equal(await p.locator('#trkCard').count()+await p.locator('#trkSheet').count(),0);assert.equal(await p.locator('#trkSet').isVisible(),false);assert.deepEqual(p.asked,[])}
-  quiet(p);
+test('the real project is never asked before the yes; the question alone sends nothing',async()=>{
+  const p=await device({emu:false,q:'?tester'});await p.locator('#trkSheet').waitFor();await p.evaluate(()=>{for(const v of['path','settings','today'])DT.show(v)});await flush(p);
+  assert.equal(await p.locator('#trkSet').count(),1);assert.deepEqual(p.asked,[]);assert.equal((await store(p,'dt_trk_v1')).id,undefined);quiet(p);
 });
 test('journey 1, a tester from the first screen: every step is stored in order, the name is not',async()=>{
   const p=await device({seed:{},q:'?tester'});await p.locator('#trkSheet').waitFor();await p.locator('[data-trk=yes]').click();const a=(await store(p,'dt_trk_v1')).id;assert.match(a,/^[0-9a-f]{32}$/);

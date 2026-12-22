@@ -3496,5 +3496,14 @@
   "تسجيل طريقة استخدامي للتطبيق": ["Record how I use the app", "Aufzeichnen, wie ich die App benutze"],
   "احذفي ما سُجّل عني": ["Delete what was recorded about me", "Aufzeichnungen über mich löschen"],
   "حُذفت التسجيلات من قاعدة البيانات ✓": ["The records were deleted from the database ✓", "Die Aufzeichnungen wurden aus der Datenbank gelöscht ✓"],
-  "لا اتصال الآن: ستُحذف التسجيلات تلقائياً عند عودة الاتصال.": ["No connection right now: the records will be deleted automatically once you are online again.", "Gerade keine Verbindung: Die Aufzeichnungen werden automatisch gelöscht, sobald du wieder online bist."]
+  "لا اتصال الآن: ستُحذف التسجيلات تلقائياً عند عودة الاتصال.": ["No connection right now: the records will be deleted automatically once you are online again.", "Gerade keine Verbindung: Die Aufzeichnungen werden automatisch gelöscht, sobald du wieder online bist."],
+  "المقارنة بالقيم المعتادة": ["compared with usual values", "Vergleich mit üblichen Werten"],
+  "▶ صوت الجهاز": ["▶ Device voice", "▶ Gerätestimme"],
+  "تسجيل سيئ؟": ["Bad recording?", "Schlechte Aufnahme?"],
+  "ما مشكلة التسجيل؟": ["What is wrong with the recording?", "Was stimmt mit der Aufnahme nicht?"],
+  "نطق خاطئ": ["Wrong pronunciation", "Falsche Aussprache"],
+  "مقطوع أو ناقص": ["Cut off or incomplete", "Abgeschnitten oder unvollständig"],
+  "صوت ضعيف أو مشوّش": ["Too quiet or noisy", "Zu leise oder verrauscht"],
+  "سريع جداً": ["Too fast", "Zu schnell"],
+  "مشكلة أخرى": ["Something else", "Etwas anderes"]
 }

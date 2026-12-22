@@ -202,8 +202,10 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     queueMicrotask(()=>more.addEventListener('toggle',()=>{if(more.open)sel.value=String(D.drumK())}));
     return h('label',{class:'ytb-drk'},h('span',{text:'كمية النص'}),sel)}
   document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false});
-  area.replaceChildren(back?h('button',{class:'mini',type:'button',text:song?'← أغانيّ':'← من محتواك',onclick:back}):null,
-    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},title,more),
+  /* its own back button only where the app's bar is hidden: the phone held sideways */
+  const bk=back?h('button',{class:'ytb-back',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>D.back()},document.querySelector('#backbtn svg').cloneNode(true)):null;
+  area.replaceChildren(
+    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},bk,title,more),
       libBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,drum,status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
@@ -451,6 +453,11 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
       if(tapT!=null&&player.seekTo){player.seekTo(Math.max(0,tapT-5),true);lastT=-1}
       tapT=null;player.playVideo()}
   });
+  /* she left the screen (Ammar, 2026-12-22): the video pauses and keeps its place. The clock is no sound of ours: it stays */
+  const leave=()=>{if(!txt.isConnected){window.removeEventListener('dt:quiet',leave);return}
+    autoPaused=false;tapT=null;
+    try{if(player&&player.getPlayerState&&!player.clock&&[1,3].includes(player.getPlayerState())){player.pauseVideo();savePos()}}catch{}};
+  window.addEventListener('dt:quiet',leave);
   mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
   /* YouTube-like controls under the video: back 10 s, play/pause, forward 10 s */
@@ -490,7 +497,8 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
     player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,origin:location.origin,rel:0,modestbranding:1,...(from?{start:from}:{})},
-      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true,lrc:raw.lrc})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
+      events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true,lrc:raw.lrc})},onStateChange:e=>{if(e.data===1&&!holder.getClientRects().length)player.pauseVideo(); /* it started only after she had left */
+        D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
         onError:e=>{const code=e&&e.data;console.warn('YouTube error',code,vid);
           if(![100,101,150].includes(code)&&!tries++){try{player.destroy()}catch{}player=null;holder.replaceChildren(h('div',{id:pid}));setTimeout(()=>start(YT),800);return}
           blocked(code)}}});

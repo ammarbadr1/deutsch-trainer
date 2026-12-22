@@ -7,7 +7,9 @@ const KINDS={
   read:[['email','رسالة أو إيميل'],['ads','إعلانات قصيرة'],['info','نص معلومات'],['story','قصة قصيرة']],
   write:[['email','رسالة رسمية أو نصف رسمية (مثل DTZ)'],['sms','رسالة قصيرة لصديقة أو جارة'],['describe','وصف يومي أو تجربة'],['opinion','رأيي في موضوع (B1+)']]
 };
-let cur='listen',busy=false,ex=null;
+let cur='listen',busy=false,ex=null,job=0;
+/* back.js: from an exercise (or the wait for one) to the choice of exercises */
+D.inner.skills=()=>{const a=$('#s-area');return a.firstChild&&!a.querySelector(':scope > .sk-intro')?{fn:()=>{job++;if(ex)ex.stop=true;busy=false;redoPrev='';$('#s-go').disabled=false;ex=null;D.activityDone&&D.activityDone('skills');stat();intro()}}:null};
 
 function fill(){D.fillLevel($('#s-level'),cur);D.fillTopics($('#s-topic'));const k=$('#s-kind');k.replaceChildren(...KINDS[cur].map(([v,t])=>h('option',{value:v,text:t})));const last=S.prefs['skind_'+cur];if(last&&KINDS[cur].some(x=>x[0]===last))k.value=last}
 function stat(){
@@ -28,12 +30,12 @@ function intro(){
   const t={listen:['تمرين استماع','تسمعين نصاً بصوت ألماني دون أن تريه، ثم تجيبين عن أسئلة. بعدها يظهر النص مع الترجمة، وتُحفظ الكلمات الجديدة.'],
     read:['تمرين قراءة','نص قصير بمستواكِ من مواقف حقيقية (رسائل، إعلانات، معلومات). اضغطي على أي كلمة لترجمتها، ثم أجيبي عن الأسئلة.'],
     write:['تمرين كتابة','مهمة كتابة بنقاط محدّدة مثل الامتحان. تكتبين، ثم تحصلين على تصحيح مفصّل وتقييم ونموذج إجابة.']}[cur];
-  a.append(h('div',{class:'note'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'})));
+  a.append(h('div',{class:'note sk-intro'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'})));
   history(a);
 }
 const spin=t=>{const a=$('#s-area');a.replaceChildren(h('div',{class:'typing',text:t}))};
 async function gen(){
-  if(busy)return;busy=true;$('#s-go').disabled=true;D.stopSpeak();
+  if(busy)return;busy=true;const my=++job;$('#s-go').disabled=true;D.stopSpeak();
   if(D.CTX.step!==cur){D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar=''}
   const lvl=$('#s-level').value,topic=D.topicText($('#s-topic').value)+D.focusText(),kind=$('#s-kind').value;
   spin(redoPrev?'أكتب نصاً جديداً أوضح…':'يجهّز تمريناً جديداً…');
@@ -41,7 +43,8 @@ async function gen(){
     if(cur==='listen')await genListen(lvl,topic,kind);
     if(cur==='read')await genRead(lvl,topic,kind);
     if(cur==='write')await genWrite(lvl,topic,kind);
-  }catch(e){$('#s-area').replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
+  }catch(e){if(my===job)$('#s-area').replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
+  if(my!==job)return;
   busy=false;$('#s-go').disabled=false;redoPrev='';
 }
 $('#s-go').addEventListener('click',gen);
@@ -85,7 +88,7 @@ const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
 /* «شاركي»: a link to this exercise, e.g. on WhatsApp (js/share.js) */
 const shareEx=(kind,lvl,r,title)=>D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind,level:lvl,title,data:r}))):null;
 /* open an exercise from «مكتبة المجتمع» */
-D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;D.show('skills');D.skillsShow(sk);busy=true;
+D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;D.show('skills');D.skillsShow(sk);busy=true;spin('يجهّز تمريناً جديداً…');
   const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false};
 /* «تماريني السابقة»: every exercise she did, to repeat without a request */
 async function history(a){
@@ -157,14 +160,14 @@ const readLines=(lines,rate)=>D.playDialogue(lines,{rate,gap:120,stop:()=>!!(ex&
 const SPEEDS=[['بطيء',.8],['عادي',1],['سريع',1.2]];
 function speedBar(get,set){const bar=h('div',{class:'speed',role:'group'});
   const draw=()=>bar.replaceChildren(...SPEEDS.map(([t,v])=>h('button',{class:'mini',type:'button','aria-pressed':String(SPEEDS.reduce((a,b)=>Math.abs(b[1]-get())<Math.abs(a[1]-get())?b:a)[1]===v),text:t,onclick:()=>{set(v);draw()}})));draw();return bar}
-async function genListen(lvl,topic,kind,preset){
+async function genListen(lvl,topic,kind,preset){const my=job;
   if(kind==='diktat'){
-    const r=preset||await obtain('diktat',lvl,kind,sh=>D.ask(LANG.P.dictation({D,sh,lvl,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
+    const r=preset||await obtain('diktat',lvl,kind,sh=>D.ask(LANG.P.dictation({D,sh,lvl,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));if(my!==job)return;
     return renderDiktat(r,lvl);
   }
   const shape=LANG.LISTEN_SHAPE[kind];
   const r=preset||await obtain('listen',lvl,kind,sh=>D.ask(LANG.P.listen({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
-  const clipUrl=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines):null;
+  const clipUrl=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines):null;if(my!==job)return;
   const playAll=rate=>clipUrl?D.playClip(clipUrl,{rate}).then(ok=>ok||readLines(r.lines,rate)):readLines(r.lines,rate);
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('listen',lvl,r,r.title_ar||'')].filter(Boolean));
@@ -205,9 +208,9 @@ function renderDiktat(r,lvl){
 }
 
 /* ---------- reading ---------- */
-async function genRead(lvl,topic,kind,preset){
+async function genRead(lvl,topic,kind,preset){const my=job;
   const shape=LANG.READ_SHAPE[kind];
-  const r=preset||await obtain('read',lvl,kind,sh=>D.ask(LANG.P.read({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
+  const r=preset||await obtain('read',lvl,kind,sh=>D.ask(LANG.P.read({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));if(my!==job)return;
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
@@ -224,10 +227,10 @@ async function genRead(lvl,topic,kind,preset){
 }
 
 /* ---------- writing ---------- */
-async function genWrite(lvl,topic,kind){
+async function genWrite(lvl,topic,kind){const my=job;
   const shape=LANG.WRITE_SHAPE[kind];
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
-  const r=fromBank('write',lvl,kind)||await D.ask(LANG.P.writeTask({D,lvl,shape,topic}));
+  const r=fromBank('write',lvl,kind)||await D.ask(LANG.P.writeTask({D,lvl,shape,topic}));if(my!==job)return;
   renderWrite(r,lvl);
 }
 function renderWrite(r,lvl){

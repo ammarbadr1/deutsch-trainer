@@ -5,8 +5,8 @@
 (()=>{
 'use strict';
 const D=window.DT,{$,h,store,S}=D;
-/* web config of the analytics project (not secret, as in js/shared.js); null until the project exists */
-const BUILTIN=null; // {apiKey:'…',projectId:'…'}
+/* web config of the analytics project (not secret, as in js/shared.js) */
+const BUILTIN={apiKey:'AIzaSyBf0FoyDNAGdpP364CMOEnV2zsGo4SfDRM',projectId:'app-usage-6fea9'};
 const EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('trk_emu')==='1';
 const CFG=EMU?{apiKey:'demo',projectId:'demo-analytics'}:BUILTIN;
 const KEY='dt_trk_v1',QUEUE='dt_trk_q_v1';

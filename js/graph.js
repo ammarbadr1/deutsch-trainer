@@ -112,7 +112,7 @@ function card(n){
 /* ---------- views ---------- */
 let focusWord=null;
 async function explore(word,force){
-  D.show('graph');const box=$('#gr-card');const map=$('#gr-map');
+  inQuiz=false;D.show('graph');const box=$('#gr-card');const map=$('#gr-map');
   const n0=get(word);if(n0&&n0.enriched&&!force){focusWord=n0;render();return}
   if(!S.key){D.needKey();return}
   box.replaceChildren(h('div',{class:'typing',text:`أبني خريطة «${word}»…`}));
@@ -135,6 +135,7 @@ $('#gr-all').addEventListener('click',async e=>{
 $('#gr-quiz').addEventListener('click',quiz);
 
 /* ---------- graph quiz (local, no API) ---------- */
+let inQuiz=false;D.inner.graph=()=>inQuiz?{fn:()=>{inQuiz=false;$('#gr-card').replaceChildren();D.graphShow();if(focusWord)$('#gr-card').replaceChildren(card(focusWord))}}:null;
 function quiz(){
   const ws=Object.values(G().words).filter(w=>w.enriched&&(w.senses||[]).length);
   if(ws.length<3){toast('أضيفي 3 كلمات على الأقل إلى الخريطة أولاً');return}
@@ -148,7 +149,7 @@ function quiz(){
     if((w.collocations||[]).length){const c=D.pick(w.collocations);const re=new RegExp('\\b'+w.lemma.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\w*','i');if(re.test(c))qs.push({q:'أكملي التركيب الشائع:',ctx:c.replace(re,'___'),opts:D.shuffle([w.lemma,...D.shuffle(allDe.filter(x=>k(x)!==k(w.lemma))).slice(0,3)]),ans:w.lemma,de:true})}
     if(qs.length>=12)break;
   }
-  const items=D.shuffle(qs).slice(0,8);let i=0,ok=0;const box=$('#gr-card');
+  const items=D.shuffle(qs).slice(0,8);let i=0,ok=0;inQuiz=true;const box=$('#gr-card');
   const step=()=>{
     if(i>=items.length){box.replaceChildren(h('div',{class:'quiz'},h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'task',text:ok>=7?'شبكتكِ قوية! 🕸️':'راجعي بطاقات الكلمات ثم حاولي مرة أخرى.'}),h('button',{class:'btn',type:'button',text:'اختبار جديد',onclick:quiz})));D.addScore('vocab',Math.round(ok/items.length*100));D.act('cards',items.length);return}
     const q=items[i];const opts=h('div',{class:'opts2'},q.opts.map(o=>h('button',{type:'button',class:'opt'+(q.de?' de':''),text:o,onclick:e=>{const good=o===q.ans;if(good)ok++;for(const b of opts.children){b.disabled=true;if(b.textContent===q.ans)b.classList.add('right')}if(!good)e.currentTarget.classList.add('wrong');setTimeout(()=>{i++;step()},900)}})));

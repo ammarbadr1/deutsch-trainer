@@ -44,9 +44,9 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   const textBox=textLines();
   const play=h('button',{class:'btn spk',type:'button',text:'استمعي إلى النص',onclick:async()=>{
     if(playing){stop=true;D.stopSpeak();return}
-    playing=true;stop=false;play.textContent='إيقاف';
+    const here=D.stillHere();playing=true;stop=false;play.textContent='إيقاف';
     const urls=D.courseAudio?await Promise.all(clips.text.map(c=>D.courseAudio(c.id,c.lines).catch(()=>null))):[];
-    try{if(urls.length&&urls.every(Boolean)){let ok=true;for(let i=0;i<urls.length&&!stop;i++){ok=await D.playClip(urls[i]);if(!ok&&!i)break;if(!stop)await new Promise(r=>setTimeout(r,300))}if(ok||stop)return}
+    try{if(!here())return;if(urls.length&&urls.every(Boolean)){let ok=true;for(let i=0;i<urls.length&&!stop&&here();i++){ok=await D.playClip(urls[i]);if(!ok&&!i)break;if(!stop)await new Promise(r=>setTimeout(r,300))}if(ok||stop||!here())return}
       await D.playDialogue(lines.map(l=>({speaker:l.s||'-',gender:l.g||'',de:l.de})),{stop:()=>stop})}finally{playing=false;play.textContent='استمعي مرة أخرى'}}});
   const show=h('button',{class:'btn ghost',type:'button',text:'أظهري النص',onclick:()=>{textBox.hidden=!textBox.hidden;show.textContent=textBox.hidden?'أظهري النص':'أخفي النص'}});
 

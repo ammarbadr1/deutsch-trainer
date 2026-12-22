@@ -14,6 +14,7 @@ function status(g,p){
   if((u&&u.done.lesson)||S.scores.some(s=>s.skill==='grammar'&&s.grammar===g[0]&&s.score>=60))return'done';
   return u?'path':'new';
 }
+D.inner.grammar=()=>$('#gr-area').firstChild?{fn:()=>{const a=$('#gr-area');delete a.dataset.busy;a.replaceChildren();if(D.activityDone){D.activityDone('grammar');if(!$('#p-area').firstChild)D.activityDone('path')}D.grammarShow()}}:null;
 function open(g,lv){
   const p=D.loadPath(),u=p&&p.units.find(x=>x.grammar[0]===g[0]);
   const done=sc=>{const p2=D.loadPath(),u2=p2&&p2.units.find(x=>x.grammar[0]===g[0]);if(u2&&sc>=60)D.completeStep(u2.id,'lesson',sc);renderList()};

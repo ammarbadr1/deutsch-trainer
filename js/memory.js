@@ -61,6 +61,7 @@ D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0
 /* ---------------- overview ---------------- */
 let box=null;
 D.memShow=el=>{box=el||box;if(!box)return;if(D.dictCards)D.dictCards.promote();if(sess)return renderQ();overview()};
+D.inner.review=()=>sess||box&&box.querySelector('.score')?{fn:()=>{sess=null;overview()}}:null;
 function overview(){
   const all=items();box.replaceChildren();
   if(!all.length){box.append(h('div',{class:'empty',text:'لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من المحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.'}));return}
@@ -106,7 +107,7 @@ async function start(list,o={}){
   await sharedCloze(q.filter(x=>x.mode==='cloze'&&!x.cloze));
   if(!S.key)for(const x of q)if(x.mode==='cloze'&&!x.cloze||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
   for(const x of q)if(x.mode==='cloze'&&!x.cloze)x.mode='recall';
-  renderQ();
+  if(sess&&sess.q===q)renderQ();
 }
 /* gap sentences per word + meaning + level: kept on the device and in the shared library (kind «cloze»), so a word
    gets its sentence written once for everyone. The prompt is neutral (no name or goals) because the result is shared. */
@@ -151,7 +152,7 @@ function useAfterMiss(x,next){
     res.replaceChildren(h('div',{class:'verdict '+(r.ok?'ok':'no')},h('h4',{text:r.ok?'أحسنتِ! استخدمتِها بشكل صحيح':'ليس بعد'}),r.extra));
     if(r.ok){go.remove();acts.replaceChildren();D.autoNext(res,finish,{delay:2500})}
     else{ta.disabled=false;go.disabled=false;go.textContent='حاولي مرة أخرى'}}});
-  acts.append(go,h('button',{class:'btn ghost',type:'button',text:'تخطّي',onclick:next}));
+  acts.append(go,h('button',{class:'btn ghost',type:'button',text:'تخطّي',onclick:()=>next()}));
   const gc=D.gcls?D.gcls(x.de).trim():'';
   box.replaceChildren(h('div',{class:'fc'},h('div',{class:'kind',text:'أخطأتِ في معناها مرتين: لنثبّتها بجملة'}),
     de('div',x.de,'front'+(gc?' '+gc:'')),h('div',{class:'acts',style:'justify-content:center;margin:0'},D.sayBtn(x.de)),

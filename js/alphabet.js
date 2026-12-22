@@ -40,7 +40,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const shown=x=>x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase();
 const say=t=>D.speak(t,{rate:.8});
 /* clips one after another with a pause; a newer tap ends the older sequence. false: a clip is missing (nothing was played) */
-let spellRun=0;
+let spellRun=0;window.addEventListener('dt:quiet',()=>{spellRun++});
 const urlOf=async c=>{try{return D.courseAudio?await D.courseAudio(c.id,c.lines):null}catch{return null}};
 async function playSeq(clips,gap,run=++spellRun){
   const urls=await Promise.all(clips.map(urlOf));if(run!==spellRun)return true;if(!urls.every(Boolean))return false;
@@ -202,7 +202,6 @@ D.alphabetOpen=(area,{back}={})=>{
     h('div',{class:'abc-grid'},ABC.map(card)));
   all();
   area.replaceChildren(h('div',{class:'abc lesson'},
-    back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
     h('p',{class:'why',text:LANG.ABC_INTRO}),LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,
     (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),

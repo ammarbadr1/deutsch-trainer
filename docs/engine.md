@@ -16,7 +16,16 @@ This repository is the German app **and** the home of the engine. Another langua
 - No text of the taught language in `js/`. Read it from `LANG.…` or `LANG.P.…`. `de` in class names, `lang="de"` and field names (`text_de`, `answer_de`) means «the language taught», not German; keep these names, saved data uses them.
 - A new setting or prompt is added to every pack, `tools/mini-pack` included.
 - `LANG.app.store` (prefix of everything saved on the device) and `LANG.app.col` (prefix of the database collections) must never change once an app is published. Write storage keys as `dt_…` in the code; `D.SK()` turns them into the app's own.
+- A shipped recording is played with `D.playClip` only: it shows «تسجيل سيئ؟» (`js/feedback.js`), with which the learner reports a bad recording.
 - Interface text stays written for German. `LANG.uiText` puts another language's name in at display time.
+
+## The way back
+
+`js/back.js` owns «رجوع»: the button at the top of every screen and the phone's back button do the same. Do not add back buttons inside a screen. A module whose screen opens something inside itself (an exercise, a story) registers how to leave it: `D.inner.<view> = () => null | {fn, n}`. Sheets need nothing. Anything prepared with a wait must check that she has not gone back before it draws. Use `history.replaceState(history.state, …)`, never `null`.
+
+## Sound ends with its screen
+
+`D.quiet()` runs whenever she leaves a screen (`show()`, «رجوع», the end of a lesson): it stops `D.speak` and `D.playClip`. A module with a player of its own listens to the window event `dt:quiet` and pauses it. A sequence of several sounds takes `const here=D.stillHere()` before the first and plays no further one once `here()` is false. Sound that starts by itself after a wait first checks that its screen is still shown.
 
 ## Before a release
 

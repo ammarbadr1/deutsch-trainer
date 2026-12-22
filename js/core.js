@@ -300,9 +300,8 @@ async function loadModels(){
   const live=all.filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent'));
   const lrank=n=>(/native-audio/i.test(n)?0:2)+(/flash/i.test(n)?0:1);
   live.sort((a,b)=>lrank(a.name)-lrank(b.name));
-  const tts=all.filter(m=>/tts/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')).sort((a,b)=>(/lite/i.test(b.name)?1:0)-(/lite/i.test(a.name)?1:0));
   const strip=n=>n.replace(/^models\//,'');
-  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),tts:tts.map(m=>strip(m.name))};
+  return{text:text.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)})),live:live.map(m=>({id:strip(m.name),label:(m.displayName||strip(m.name))+' — '+strip(m.name)}))};
 }
 
 /* ---------- speech out ---------- */
@@ -323,7 +322,8 @@ const voiceCast=()=>{const m=new Map();return(name,g)=>{
   const pitch=Math.round(((v&&!used.some(u=>u.voice===v.name)?1:g==='m'?.72:1.18)+(same?(same%2?-.1:.1):0))*100)/100;
   const r={voice:v?v.name:'',pitch,g};m.set(k,r);return r}};
 async function playDialogue(lines,{rate,cast=voiceCast(),gap=350,stop=()=>false}={}){
-  for(const l of lines||[]){if(stop())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
+  const here=stillHere();
+  for(const l of lines||[]){if(stop()||!here())return;const c=cast(l.speaker,l.gender);await speak(l.de,{rate,voice:c.voice,pitch:c.pitch});if(gap)await new Promise(r=>setTimeout(r,gap))}
 }
 /* ---------- highlight what is being read ----------
    Whenever German is read aloud and the same text is visible on screen, the line being read is highlighted and the
@@ -400,6 +400,11 @@ function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exa
 /* recorded clips (course listening, made by tools/tts-listening.mjs): played instead of the device voice when one matches the text */
 let clip=null;
 const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}hlClear(hlRun)};
+/* she leaves a screen: nothing it played goes on behind the next one (Ammar, 2026-12-22). Called by show() and by «رجوع».
+   A player of its own listens to «dt:quiet»; a sequence takes stillHere() at its start and ends when it turns false */
+let left=0;
+const quiet=()=>{left++;stopSpeak();window.dispatchEvent(new Event('dt:quiet'))};
+const stillHere=()=>{const n=left;return()=>n===left};
 /* same fingerprint as textKey() in tools/tts-listening.mjs: audio made for an older text is never played */
 const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
 let audioMf=null;
@@ -409,8 +414,10 @@ const courseAudio=async(id,lines)=>{
 /* resolves true when the clip ended or was stopped, false when it could not play (then the caller uses the device voice) */
 const playClip=(url,{rate}={})=>new Promise(res=>{
   stopSpeak();const a=new Audio(url);clip=a;a.playbackRate=rate||speakRate();let started=false;
-  const end=ok=>{a.onended=a.onpause=a.onerror=null;if(clip===a)clip=null;res(ok)};
-  a.onplaying=()=>{started=true};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
+  /* dt:clip tells feedback.js which recording is heard, for «تسجيل سيئ؟» */
+  const tell=on=>dispatchEvent(new CustomEvent('dt:clip',{detail:{id:a,url,on,done:a.ended,rate:a.playbackRate}}));
+  const end=ok=>{a.onended=a.onpause=a.onerror=a.onplaying=null;if(clip===a)clip=null;if(started)tell(false);res(ok)};
+  a.onplaying=()=>{if(!started){started=true;tell(true)}};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
   a.play().catch(()=>end(false))});
 const clipRate=v=>{if(clip)clip.playbackRate=v};
 /* the speaker icon used for every «listen» button (Ammar, 2026-12-21): the icon replaces the word, the label stays for screen readers */
@@ -418,7 +425,8 @@ const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="c
 const spkIcon=()=>{const t=document.createElement('template');t.innerHTML=SPK;return t.content.firstChild};
 /* clip ({id,lines}): its recording when there is one, else the device voice */
 const sayBtn=(text,label='استمعي',clip)=>h('button',{class:'mini sayico',type:'button','aria-label':label,title:label,onclick:async()=>{
-  if(clip){try{const u=await window.DT.courseAudio(clip.id,clip.lines);if(u&&await playClip(u))return}catch{}}
+  const here=stillHere();
+  if(clip){try{const u=await window.DT.courseAudio(clip.id,clip.lines);if(!here()||u&&await playClip(u)||!here())return}catch{}}
   speak(text)}},spkIcon());
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
@@ -503,6 +511,6 @@ function importAll(obj){
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

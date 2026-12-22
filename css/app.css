@@ -29,7 +29,7 @@ label.acts:has(>input[type=checkbox]){flex-wrap:nowrap;min-height:44px;cursor:po
 .band{background:var(--gold);color:var(--gink);padding:calc(18px + env(safe-area-inset-top)) 0 16px;border-bottom:6px solid var(--gink)}
 .band .tag{margin:0 0 2px;font:600 15px/1.2 "IBM Plex Sans",sans-serif;direction:ltr;text-align:right}
 .band h1{margin:0;font-size:clamp(28px,5.5vw,44px);line-height:1.1;font-weight:700}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:6px;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:none;min-height:48px;padding:8px 12px;border:0;background:none;font-weight:600;color:var(--mut);border-bottom:4px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .tabs .n{display:inline-block;min-width:22px;margin-inline-start:5px;padding:0 6px;border-radius:12px;background:var(--card);font-size:12px;text-align:center}
@@ -454,7 +454,7 @@ button.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .world.big .cover{height:120px;font-size:30px}
 .fld{display:flex;flex-direction:column;gap:4px;margin:10px 0}
 .fld span{font-size:14px;color:var(--mut)}
-.sthead{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.sthead{position:sticky;top:var(--navh);z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .sthead .bar{height:6px}
 .scene{display:flex;flex-direction:column;gap:8px}
 .stext{transition:filter .3s}
@@ -656,7 +656,7 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-player{position:relative;aspect-ratio:16/9;width:100%;background:#000;border-radius:12px;overflow:hidden;margin:10px 0}
 .ytb-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytb-player .why{color:#eee;padding:16px;margin:0}
-.ytbook .ytb-top{position:sticky;top:0;z-index:6;background:var(--bg);padding-bottom:4px}
+.ytbook .ytb-top{position:sticky;top:var(--navh);z-index:6;background:var(--bg);padding-bottom:4px}
 .ytbook .ytb-player{margin:10px 0 6px}
 .ytb-player.off{aspect-ratio:auto;padding:12px 16px;box-sizing:border-box}
 .ytb-player.off .why{padding:0;margin:0 0 8px}
@@ -761,14 +761,24 @@ body:has(:is(input,textarea,select):focus) #backpill{display:none}
 .bnav svg{width:22px;height:22px;flex:none}
 .bnav button.on{background:var(--gold);color:var(--gink);border-color:var(--gold)}
 .bnav .bn{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:light-dark(#fff,#151515);font-size:12px;font-weight:700;line-height:20px;text-align:center}
+/* «رجوع» (js/back.js): the same place on every screen, and it stays in sight while she scrolls */
+:root{--navh:57px}
+.navrow{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:7;background:var(--bg);border-bottom:1px solid var(--line);margin-top:6px}
+.navrow .tabs{flex:1;min-width:0;margin:0;border:0}
+body:not([data-hub=review]) .navrow:not(:has(#backbtn:not([hidden]))){display:none}
+#backbtn{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;margin-block:6px;padding:6px 14px 6px 12px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+#backbtn[hidden]{display:none}
+#backbtn svg,.fh-x svg,.ytb-back svg{width:20px;height:20px;flex:none}
+[dir=rtl] :is(#backbtn,.fh-x,.ytb-back) svg{transform:scaleX(-1)}
+.focus-head .fh-x{display:grid;place-items:center}
+.ytb-back{display:none;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+[id$=-area]{scroll-margin-top:calc(var(--navh) + 8px)}
 /* the sub-tabs show only the screens of the current section */
 body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
 /* «أتعلّم» has many screens: inside one, the strip shows only «كل الأقسام» and the open screen; on the overview no strip */
 body[data-hub=learn] .tabs button[data-hub=learn]:not(.tab-home):not([aria-selected=true]){display:none}
 body[data-view=learnhub] .tabs{display:none}
-.tabs .tab-home::before{content:'‹ ';font-weight:700}
-[dir=rtl] .tabs .tab-home::before{content:'› '}
-/* «كل الأقسام» is a way back, not another tab: a plain link with a chevron on the leading side */
+/* «كل الأقسام» leads to the overview: a plain link beside «رجوع» */
 .tabs .tab-home.tab-home{border-color:transparent;background:none;color:var(--ink);padding-inline:6px}
 body[data-hub=today] .tabs,body[data-hub=progress] .tabs,body[data-hub=none] .tabs{display:none}
 @media (max-width:899px){
@@ -942,7 +952,7 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 @media (max-width:420px){.band .gear{height:40px}.band .gear:not(.dictbtn){width:40px}.band .hbtns{gap:6px}.band h1{font-size:23px;white-space:nowrap}}
 @media (max-width:380px){.band h1{font-size:20px}}
 /* a lesson as a screen of its own (ux.js D.focusOn) */
-body[data-focus] .band,body[data-focus] .bnav,body[data-focus] .tabs,body[data-focus] #p-head,body[data-focus] #p-units,body[data-focus] #gr-head,body[data-focus] #gr-list,body[data-focus] #backpill{display:none!important}
+body[data-focus] .band,body[data-focus] .bnav,body[data-focus] .navrow,body[data-focus] #p-head,body[data-focus] #p-units,body[data-focus] #gr-head,body[data-focus] #gr-list,body[data-focus] #backpill{display:none!important}
 .focus-head{position:sticky;top:0;z-index:6;background:var(--bg);display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 0 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .focus-head .fh-x{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px;font-weight:700}
 .focus-head .fh-t{display:flex;flex-direction:column;line-height:1.35;outline-offset:4px}
@@ -981,11 +991,19 @@ body:not(.dev) .devonly{display:none!important}
 .exm-acts{display:flex;gap:6px;align-items:center;flex:none}
 .addone{min-width:40px;min-height:40px;font-size:20px;font-weight:700;padding:0}
 .addone[disabled]{opacity:1;color:var(--ok);border-color:var(--ok)}
+/* «تسجيل سيئ؟» (feedback.js): above the flag on the same edge, also over an open sheet, only while a recording is heard */
+#clipfb{position:fixed;z-index:60;inset-inline-end:0;bottom:calc(42% + 8px);max-width:min(80vw,260px)}
+#clipfb .cf-btn{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-inline-end:0;border-start-start-radius:12px;border-end-start-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgb(0 0 0 / .2)}
+#clipfb .cf-ask{display:grid;gap:6px;margin-inline-end:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgb(0 0 0 / .28)}
+#clipfb .cf-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#clipfb .cf-top .mini{min-width:44px;min-height:44px}
+#clipfb .cf-why{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}
+@media (max-height:600px){#clipfb:has(.cf-ask){bottom:8px;max-height:calc(100vh - 16px);overflow:auto}}
 /* «أبلغي عن مشكلة» (feedback.js): a small tab on the screen edge, the element picker bar and its ring */
 #fbbtn{position:fixed;z-index:28;inset-inline-end:0;top:58%;display:grid;place-items:center;width:34px;height:44px;padding:0;border:1px solid var(--line);border-inline-end:0;border-start-start-radius:10px;border-end-start-radius:10px;background:var(--card);color:var(--mut);opacity:.85;box-shadow:0 2px 8px rgb(0 0 0 / .15)}
 #fbbtn svg{width:18px;height:18px}
 #fbbtn:hover,#fbbtn:focus-visible{opacity:1;color:var(--ink)}
-body.fb-picking #fbbtn{display:none}
+body.fb-picking :is(#fbbtn,#clipfb){display:none}
 body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .fb-pickbar{position:fixed;z-index:31;inset-inline:12px;top:calc(10px + env(safe-area-inset-top));margin-inline:auto;max-width:520px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--gold);color:var(--gink);font-weight:700;box-shadow:0 4px 18px rgb(0 0 0 / .25)}
 .fb-pickbar .mini{color:var(--gink);background:#fff;border-color:#0002}
@@ -1015,10 +1033,10 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 /* «كتاب يوتيوب» with the phone held sideways (report mxxeum19): the video on one side, the turning text beside it,
    and the header, tabs, tab bar and «ارجع» pill out of the way until the phone is upright again */
 @media (orientation:landscape) and (max-height:500px){
-  body[data-view=learn]:has(#ln-area .ytbook) :is(header.band,nav.tabs,nav.bnav,#backpill){display:none!important}
+  body[data-view=learn]:has(#ln-area .ytbook) :is(header.band,.navrow,nav.bnav,#backpill){display:none!important}
   body[data-view=learn]:has(#ln-area .ytbook){padding-bottom:0}
   body[data-view=learn]:has(#ln-area .ytbook) main{padding-block:0;max-width:none}
-  #ln-area:has(.ytbook)>button.mini{display:none}
+  .ytbook .ytb-back{display:grid}
   body[data-view=learn]:has(#ln-area .ytbook) #fbbtn{top:auto;bottom:8px}
   .ytbook{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;column-gap:14px;
     height:100svh;padding-block:6px env(safe-area-inset-bottom);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}

@@ -60,6 +60,8 @@ function mcRun(box,items,{onDone,mode}){
 
 /* =================== view =================== */
 let area=null,tab='compare';
+let up=null; // back.js: how to leave the open round
+D.inner.bridge=()=>up;
 D.bridgeShow=sub=>{area=$('#br-area');if(sub)tab=sub;for(const b of document.querySelectorAll('#v-bridge [data-b]'))b.setAttribute('aria-pressed',String(b.dataset.b===tab));({compare:compareView,lib:libView,think:thinkView})[tab]()};
 document.addEventListener('click',e=>{const b=e.target.closest('#v-bridge [data-b]');if(b)D.bridgeShow(b.dataset.b)});
 D.bridgeCompare=text=>{D.show('bridge','compare');compareView(text)};
@@ -67,7 +69,7 @@ D.bridgeShowShared=x=>{D.show('bridge','compare');area.append(D.sharedBadge(x.da
 
 /* ---------- 1) compare ---------- */
 const EX_CHIPS=LANG.BRIDGE_CHIPS;
-function compareView(pre){
+function compareView(pre){up=null;
   const inp=h('textarea',{rows:'2',dir:'auto','aria-label':'عبارة بالعربية أو الألمانية أو الإنجليزية',placeholder:'اكتبي عبارة بالعربية أو الألمانية أو الإنجليزية: «على راسي»، «Feierabend»، «I miss you» …'});
   const ctx=h('input',{type:'text',dir:'auto','aria-label':'الموقف (اختياري)',placeholder:'الموقف (اختياري): مع مديري، رسالة لصديقة…'});
   const out=h('div');
@@ -133,7 +135,7 @@ function itemCard(it,open){
   d.addEventListener('toggle',()=>{if(d.open){const x=st();if(!x.seen[it.id]){x.seen[it.id]=Date.now();put(x)}}});
   return d;
 }
-function libView(){
+function libView(){up=null;
   const C=D.BRIDGE.CATS;const q=h('input',{type:'search',dir:'auto',placeholder:'ابحثي: Feierabend، معلش، Gift…','aria-label':'بحث'});const list=h('div',{class:'blist'});
   const render=()=>{const s=norm(q.value);const items=D.BRIDGE.L.filter(i=>(isAr()||!['ar2de','think'].includes(i.cat))&&(libCat==='all'||i.cat===libCat)&&(!s||norm([i.t,i.mean,i.ar,i.note,(i.de||[]).join(' '),i.lit].join(' ')).includes(s)));
     const seen=st().seen;list.replaceChildren(...items.map(i=>{const c=itemCard(i,false);if(seen[i.id])c.classList.add('seen');return c}),items.length?null:h('div',{class:'empty',text:'لا نتائج. جرّبي «قارني» لأي عبارة.'}))};
@@ -150,7 +152,7 @@ function libQuiz(){
     if(it.cat==='idiom'||it.cat==='en')return{q:it.t,qLang:'de',instr:h('p',{class:'why',style:'margin:2px 0',text:it.cat==='en'?'ماذا تعني بالألمانية؟ انتبهي للفخّ الإنجليزي':'ماذا تعني هذه العبارة؟'}),opts:[{t:it.mean},...others.slice(0,2).map(o=>({t:o.mean}))],ans:0,why:it.note,say:it.ex};
     return{q:it.t.split('←')[0].trim(),qLang:'ar',instr:h('p',{class:'why',style:'margin:2px 0',text:'كيف يقولها الألماني فعلاً؟'}),opts:[{t:it.de[0].replace(/\(.*?\)/g,'').trim(),lang:'de'},{t:it.lit,lang:'de'},{t:(others[0].de||[])[0].replace(/\(.*?\)/g,'').trim(),lang:'de'}],ans:0,why:it.note,say:it.de[0].replace(/\(.*?\)/g,'')};
   });
-  const box=h('div');area.replaceChildren(h('button',{class:'mini',type:'button',text:'← المكتبة',onclick:libView}),box);
+  const box=h('div');up={fn:libView};area.replaceChildren(box);
   mcRun(box,items,{mode:'lib',onDone:sc=>{D.gainXP&&D.gainXP(Math.round(sc/10));D.act&&D.act('read')}});
 }
 
@@ -161,7 +163,7 @@ const MODES=[
   {id:'define',t:'خمّني من التعريف',d:'تعريف بالألمانية فقط، وعليكِ إيجاد الكلمة دون المرور بالعربية.'},
   {id:'monolog',t:'مونولوج داخلي',d:'سؤال بالألمانية عن حياتكِ الآن. أجيبي بالألمانية كتابةً أو كلاماً، ونكشف أين تسلّل التفكير العربي.'}
 ];
-function thinkView(){
+function thinkView(){up=null;
   const t=thinkIndex();const a=aidLevel();
   const sel=h('select',{'aria-label':'مستوى المساعدة العربية'},[['auto','تلقائي'],['full','العربية ظاهرة دائماً'],['partial','العربية عند الطلب للتعليمات'],['de','بالألمانية فقط']].map(([v,x])=>h('option',{value:v,text:x})));
   sel.value=S.prefs.bridgeAid||'auto';sel.addEventListener('change',()=>{D.savePrefs({bridgeAid:sel.value});thinkView()});
@@ -172,7 +174,7 @@ function thinkView(){
     h('p',{class:'hint',text:'كلما تحسّن المؤشر، تقلّ العربية في التعليمات تلقائياً، لتنتقلي تدريجياً إلى التفكير بالألمانية.'}),
     h('div',{class:'weak'},MODES.map(m=>h('div',{class:'wk'},h('b',{text:m.t}),h('p',{class:'why',style:'margin:4px 0',text:m.d}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>RUN[m.id]()}))))));
 }
-const back=()=>h('button',{class:'mini',type:'button',text:'← فكّري بالألمانية',onclick:thinkView});
+const back=()=>{up={fn:thinkView};return''};
 const need=()=>{if(!S.key){D.needKey();return false}return true};
 
 /* reviewed bank (js/bridge-bank.js) for Arabic speakers: items of her level and the one below, unseen first;
