@@ -146,7 +146,7 @@ function ex2(box){ // letter dictation: abbreviations she will meet
     ()=>a[0]+' — '+(arUI()?a[1]:a[2]),(r,fix)=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r,fix&&(then=>D.fixTyped(q.lastElementChild,v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],then)))}),{again:()=>ex2(box)});
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
-  const nm=D.RTL?D.nameAr():D.nameLat&&D.nameLat();
+  const nm=D.RTL?D.ARS&&D.nameAr():D.nameLat&&D.nameLat();
   const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>nm,'استمعي')):null;
   const tip=h('p',{class:'why'},h('span',{text:'في الهاتف أو في الدائرة يسألونكِ: '}),de('b',LANG.P.spellPlease));
   const qbox=h('div');box.replaceChildren(...[own,tip,qbox].filter(Boolean));

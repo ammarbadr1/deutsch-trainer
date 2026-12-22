@@ -9,7 +9,7 @@ const{h,de,store,toast}=D,{quiz,choices,shuffle,sayLetter}=D.abcKit;
 const K='dt_forms_v1',E=[1,2,3,4];
 const st=()=>store.get(K,{ex:{},done:false});
 D.formsDone=()=>!!st().done;
-const NOJOIN=new Set([...F.nojoin]);
+const NOJOIN=new Set([...(F.nojoin||'')]);
 const BASE=/[\u0621-\u064A]/;
 /* a word as letters with their signs: [{l:'ب', t:'بَ'}, …] */
 const letters=w=>{const out=[];for(const c of w)if(BASE.test(c))out.push({l:c,t:c});else if(out.length)out[out.length-1].t+=c;return out};
@@ -69,8 +69,63 @@ function ex4(box){
   },{save,again:()=>ex4(box)});
 }
 
+/* the other kind of lesson (LANG.FORMS.hand: a handwriting font): a script whose letters stand apart, with end forms and handwriting
+   that differs from print (Hebrew). Same place in the path, same saved progress */
+const hand=(tag,t,cls='')=>h(tag,{class:('de lf-hand '+cls).trim(),lang:'de',dir:'ltr',style:`font-family:${F.hand},cursive`,text:t});
+const bare=w=>D.norm(w);
+function hx1(box){ // handwritten letter → the same letter in print
+  const pool=F.letters;
+  quiz(box,1,shuffle(pool),(q,l,done)=>{
+    const g=(LANG.CONFUSE.find(c=>c.includes(l))||[]).filter(x=>x!==l&&pool.includes(x));
+    q.append(h('p',{text:F.t.whichLetter}),hand('p',l,'lf-big'));
+    choices(q,shuffle([l,...[...shuffle(g),...shuffle(pool.filter(x=>x!==l&&!g.includes(x)))].slice(0,3)]),l,done,()=>sayLetter(l));
+  },{round:9,id:x=>x,save,run:'forms'});
+}
+function hx2(box){ // handwritten word → print
+  quiz(box,2,shuffle(F.words).slice(0,8),(q,w,done)=>{
+    q.append(h('p',{text:F.t.whichWord}),hand('p',bare(w[0]),'lf-big'));
+    choices(q,shuffle([w[0],...shuffle(F.words.filter(x=>x!==w)).slice(0,3).map(x=>x[0])]),w[0],done,()=>{q.append(h('p',{class:'why',text:w[1]}));D.speak(w[0],{rate:.8})});
+  },{save,again:()=>hx2(box)});
+}
+function hx3(box){ // the letter that is missing at the end
+  const all=F.finals.map(x=>x[1]);
+  quiz(box,3,shuffle(F.ends),(q,w,done)=>{
+    q.append(h('p',{text:F.t.whichEnd}),h('p',{class:'lf-big de',lang:'de',dir:'ltr',text:w[0]+'_'}),h('p',{class:'why',text:w[2]}));
+    const other=F.finals.find(x=>x[1]===w[1])[0];
+    choices(q,shuffle([w[1],other,...shuffle(all.filter(x=>x!==w[1])).slice(0,2)]),w[1],done,()=>q.append(h('p',{},de('b',w[0]+w[1]))));
+  },{save});
+}
+function hx4(box){ // read the handwriting, type the word
+  quiz(box,4,shuffle(F.words).slice(0,6),(q,w,done)=>{
+    const ok=v=>D.norm(v)===bare(w[0]);
+    const inp=h('input',{type:'text',dir:'ltr',lang:'de',autocomplete:'off',spellcheck:'false','aria-label':F.t.typeIt});
+    const b=h('button',{class:'btn abc-check',type:'button',text:'تحقّقي',onclick:()=>{const v=inp.value.trim();if(b.disabled||!v)return;b.disabled=inp.disabled=true;const r=ok(v);
+      q.append(h('p',{class:'why'},de('b',w[0]),' = '+w[1]));D.speak(w[0],{rate:.8});done(r,then=>D.fixTyped(q.lastElementChild,ok,then))}});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')b.click()});
+    q.append(h('p',{text:F.t.typeIt}),hand('p',bare(w[0]),'lf-big'),inp,b);setTimeout(()=>inp.focus({preventScroll:true}),30);
+  },{save,again:()=>hx4(box)});
+}
+const handPage=(area,back)=>{
+  const s=st(),box=h('div',{class:'abc-ex'});
+  const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,hx1,hx2,hx3,hx4][n](box)});
+  area.replaceChildren(h('div',{class:'abc lesson'},
+    back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
+    h('h2',{text:'البداية: أشكال الحروف'}),h('p',{text:F.intro}),
+    h('h3',{text:F.t.finals}),
+    h('div',{class:'examples'},F.finals.map(([a,z,w,m])=>h('div',{class:'exm'},h('div',{},h('p',{class:'lf-big de',lang:'de',dir:'ltr',style:'margin:0',text:a+' ← '+z}),h('p',{style:'margin:0'},de('b',w),' ',lat(w)),h('div',{class:'why',style:'margin:0',text:m})),D.sayBtn(w)))),
+    h('h3',{text:F.t.hand}),h('p',{class:'hint',text:F.t.tap}),
+    h('div',{class:'abc-grid'},F.letters.map(l=>h('button',{type:'button',class:'abc-l lf-pair',onclick:()=>sayLetter(l)},h('span',{class:'abc-big de',text:l}),hand('span',l,'abc-big')))),
+    h('h3',{text:F.t.words}),
+    h('div',{class:'examples'},F.words.slice(0,6).map(([w,m])=>h('div',{class:'exm'},h('div',{},h('p',{class:'lf-both'},de('b',w),hand('span',bare(w))),lat(w),h('div',{class:'why',style:'margin:0',text:m})),D.sayBtn(w)))),
+    h('h3',{text:F.t.special}),h('ul',{class:'rules'},F.special.map(t=>h('li',{text:t}))),
+    h('h3',{text:'تمارين'}),
+    h('div',{class:'acts'},exBtn(1,F.t.ex1),exBtn(2,F.t.ex2),exBtn(3,F.t.ex3),exBtn(4,F.t.ex4)),box));
+  area.scrollIntoView&&area.scrollIntoView({block:'start'});
+};
+
 D.formsOpen=(area,{back}={})=>{
   D.activityStart&&D.activityStart(area.closest('section')&&area.closest('section').id.replace('v-',''),'أشكال الحروف');
+  if(F.hand)return handPage(area,back);
   const s=st(),box=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3,ex4][n](box)});
   const cell=(l,t)=>h('td',{class:'lf-td'},h('button',{type:'button',class:'lf-cell de',lang:'de',dir:'ltr','aria-label':t,text:t,onclick:()=>sayLetter(l)}));

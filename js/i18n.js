@@ -11,11 +11,11 @@ D.lang=()=>lang;
 D.LANGS=LANGS;
 D.locale=()=>({ar:'ar',en:'en-GB',de:'de-DE'})[lang];
 const NATIVE_DE=LANG.nativeNames;
-D.native=()=>{const p=(D.S&&D.S.profile)||{};return p.native||(LANGS.ar?'ar':lang)};
+D.native=()=>{const p=(D.S&&D.S.profile)||{};return p.native||(LANGS.ar&&!LANG.two?'ar':lang)};
 /* repair: trying the English interface used to set the learner's own language to English silently.
    With the Arabic interface and no explicit choice in the settings, the learner's language is Arabic. */
 {const p=D.S&&D.S.profile;if(p&&lang==='ar'&&p.native==='en'&&!p.nativeSet&&D.saveProfile)D.saveProfile({...p,native:'ar'})}
-D.nativeName=()=>{const p=(D.S&&D.S.profile)||{};const n=D.native();return n==='other'?(p.nativeOther||NATIVE_DE.other):NATIVE_DE[n]||NATIVE_DE[LANGS.ar?'ar':lang]};
+D.nativeName=()=>{const p=(D.S&&D.S.profile)||{};const n=D.native();return n==='other'?(p.nativeOther||NATIVE_DE.other):NATIVE_DE[n]||NATIVE_DE[LANGS.ar&&!LANG.two?'ar':lang]};
 if(lang==='ar'){D.t=s=>LANG.uiText?LANG.uiText(s,'ar'):s;return}
 
 /* number words */
@@ -41,9 +41,9 @@ function load(data){
 function tcore(c,depth=0){
   if(!AR.test(c))return c;
   if(cache.has(c))return cache.get(c);
-  const quotes=D.RTL&&!EX.has(c)&&D.mostlyLatin(c); // an explanation that quotes the language taught: only our own patterns apply
+  const quotes=D.ARS&&!EX.has(c)&&D.mostlyLatin(c); // an explanation that quotes the language taught: only our own patterns apply
   cache.set(c,null);
-  const sub=x=>{x=x.trim();if(!x)return'';if(!AR.test(x))return x;const y=depth<5?tcore(x,depth+1):null;return y==null&&D.RTL?x:y}; // a word of the language taught stays as it is
+  const sub=x=>{x=x.trim();if(!x)return'';if(!AR.test(x))return x;const y=depth<5?tcore(x,depth+1):null;return y==null&&(D.ARS||D.RTL&&D.isTL(x))?x:y}; // a word of the language taught stays as it is
   let r=EX.has(c)?EX.get(c):null;
   if(r==null)for(const t of TPL){if(quotes&&!AR.test(t.re.source))continue;const m=t.re.exec(c);if(!m)continue;const vals={};let ok=true;t.order.forEach((k,i)=>{const v=m[i+1]||'';const tv=sub(v);if(tv==null)ok=false;vals[k]=tv});if(!ok)continue;r=t.out.replace(/\{(\d)\}/g,(_,k)=>vals[k]??'');break}
   if(r==null)for(const p of PFX){if(!c.startsWith(p)||(!/[:：·،(«\s]$/.test(p)&&c.length>p.length&&!/[\s:،·]/.test(c[p.length])))continue;const rest=c.slice(p.length);const tv=sub(rest);if(tv==null)continue;r=EX.get(p)+(rest.trim()?' '+tv:'');break}

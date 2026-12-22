@@ -87,10 +87,12 @@ for(const f of files){
   });
   console.log(`${f}: ${C.length} lessons${S0.length?` + ${S0.length} start lesson(s)`:''} checked`);
 }
-/* a pack whose texts for the learner come in two languages ('English‖Deutsch', LANG.two): both halves must be there */
+/* a pack whose texts for the learner come in several languages ('English‖Deutsch', LANG.two): every part must be there.
+   LANG.PARTS names them ('English‖Deutsch' without it) */
+const PARTS=((pathSrc.match(/LANG\.PARTS='([^']+)'/)||[])[1]||'English‖Deutsch').split('‖');
 if(/\bLANG\.two=/.test(pathSrc))for(const f of fs.readdirSync(path.join(packRoot,'pack')).filter(f=>/^(course|bank)-[a-c][12]\.js$/.test(f)&&(!only||f.includes(`-${only}.`)))){
   const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(packRoot,'pack',f),'utf8'),{window:win});
-  const walk=(v,k,w)=>{if(typeof v==='string'){if(!/^ar$|_ar$/.test(k)||!v)return;const p=v.split('‖');if(p.length!==2||p.some(x=>!x.trim()))err(f,`${w}: needs 'English‖Deutsch' in ${k}: ${v.slice(0,60)}`)}
+  const walk=(v,k,w)=>{if(typeof v==='string'){if(!/^ar$|_ar$/.test(k)||!v)return;const p=v.split('‖');if(p.length!==PARTS.length||p.some(x=>!x.trim()))err(f,`${w}: needs '${PARTS.join('‖')}' in ${k}: ${v.slice(0,60)}`)}
     else if(v&&typeof v==='object')for(const[a,b]of Object.entries(v))walk(b,Array.isArray(v)?k:a,v.id||w)};
   walk(win.DT.COURSE||{},'','');walk(win.DT.COURSE_START||{},'','');walk(win.DT.BANK||{},'','')}
 /* placement bank (pack/placement-bank.js): used by the placement and level-up tests instead of Gemini */
