@@ -3673,5 +3673,13 @@
   "يُحسب للوحدة {0}": ["Counts for unit {0}", "Zählt für Einheit {0}"],
   "✓ حُسب لمساركِ: {0}": ["✓ Counted for your path: {0}", "✓ Für deinen Pfad gezählt: {0}"],
   "«{0}» في الوحدة {1}": ["“{0}” in unit {1}", "„{0}“ in Einheit {1}"],
-  "يُحسب لمساركِ: تمرين بمستوى {0} ونتيجة 60% أو أكثر يكمل {1}.": ["Counts for your path: an exercise at level {0} with 60% or more completes {1}.", "Zählt für deinen Pfad: Eine Übung auf Niveau {0} mit 60 % oder mehr schließt {1} ab."]
+  "يُحسب لمساركِ: تمرين بمستوى {0} ونتيجة 60% أو أكثر يكمل {1}.": ["Counts for your path: an exercise at level {0} with 60% or more completes {1}.", "Zählt für deinen Pfad: Eine Übung auf Niveau {0} mit 60 % oder mehr schließt {1} ab."],
+  "كلمات الوحدة {0}: ما جنسها؟": ["Words of unit {0}: which gender?", "Wörter aus Einheit {0}: welches Genus?"],
+  "من الوحدة {0}": ["From unit {0}", "Aus Einheit {0}"],
+  "عودي إلى مساري": ["Back to my path", "Zurück zu meinem Pfad"],
+  "أعيدي التمرين": ["Repeat the exercise", "Übung wiederholen"],
+  "تمرين اختياري: جنس أهم كلمات الوحدة": ["Optional: the gender of the unit's key words", "Optional: Genus der wichtigsten Wörter der Einheit"],
+  "تمرين اختياري لا يُحسب لإكمال الوحدة": ["Optional exercise, not needed to finish the unit", "Optionale Übung, für den Abschluss der Einheit nicht nötig"],
+  "اختياري: ما جنس أهم {0} اسماً في هذه الوحدة؟": ["Optional: the gender of the {0} key nouns of this unit?", "Optional: Welches Genus haben die {0} wichtigsten Nomen dieser Einheit?"],
+  "تمرين جنس الكلمة": ["Gender exercise", "Genus-Übung"]
 }

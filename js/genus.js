@@ -54,7 +54,7 @@ function pick(lvl){
 let shown=10;
 function mistakes(){
   const s=st(),bad=Object.keys(s).filter(w=>isWrong(s[w])).reverse();if(!bad.length)return[];
-  const all=new Map([...(G.extra||[]),...Object.values(G.words).flat()].map(x=>[x[0],x]));
+  const all=new Map([...(G.extra||[]),...Object.values(G.words).flat(),...Object.keys(G.units||{}).flatMap(unitWords)].map(x=>[x[0],x]));
   for(const w of D.S.words.values()){if(w.kind==='p'||!w.de||!w.ar)continue;const r=gender(w);if(r&&isWrong(s[r[0]]))all.set(r[0],[r[0],r[1],w.ar,r[2],true])}
   return bad.map(w=>all.get(w)).filter(Boolean);
 }
@@ -79,7 +79,15 @@ function rules(){
       g?h('p',{class:'gn-rh'},de('b',cat(g).de),h('span',{text:cat(g).ar})):null,
       h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),examples(ex)))))));
 }
-let lvl='',run=0;
+let lvl='',run=0,unit=null,nextUnit=null;
+/* a unit of the learning path: its 20 most important nouns (pack/course-genus.js, 'gender:Word=meaning;…'), an optional exercise at the
+   end of the unit (Ammar, 2026-12-23). The rule that explains a word is the one the pack gives for it (G.of with its article). */
+const uCache=new Map(),unitWords=id=>uCache.get(id)||uCache.set(id,unitW(id)).get(id),unitW=id=>((G.units||{})[id]||'').split(';').map(x=>x.match(/^([mfn]):([^=]+)=(.+)$/)).filter(Boolean).map(([,g,w,m])=>{
+  let r=null;try{r=G.of((G.cats.find(c=>c.g===g)||{}).de+' '+w)}catch(e){}return[w,g,m,r&&r[1]===g?r[2]:'']});
+D.genusUnitWords=unitWords;
+/* opens the exercise on the unit's words: id is the course unit (a1-3), n its number, done(score) is told the result */
+D.genusUnit=(id,n,done)=>{const list=unitWords(id);if(!list.length)return false;nextUnit={list,n,done,title:`كلمات الوحدة ${n}: ما جنسها؟`};
+  if(D.genusOpen)D.genusOpen('play');else D.show('genus');return true};
 async function go(){const my=++run,wait=prepare();if(wait){$('#gn-area').replaceChildren(h('div',{class:'typing',text:'لحظة من فضلكِ…'}));await wait}if(my===run)round(pick(lvl))}
 function round(list){
   const area=$('#gn-area'),my=++run,queue=[...list],wrong=[],n=list.length;let done=0,seen=0;
@@ -89,7 +97,7 @@ function round(list){
   const next=()=>{if(my!==run)return;bar.style.width=done/n*100+'%';if(!queue.length)return end();ask(queue.shift())};
   const ask=x=>{
     const[w,g,m,why,mine]=x,again=wrong.includes(x);if(!again)seen++;
-    pos.textContent=again?'مرة أخرى: كلمة أخطأتِ فيها':`الكلمة ${seen} من ${n}`;src.textContent=mine?'من كلماتكِ':'من قائمة المستوى';src.classList.toggle('m',!!mine);
+    pos.textContent=again?'مرة أخرى: كلمة أخطأتِ فيها':`الكلمة ${seen} من ${n}`;src.textContent=mine?'من كلماتكِ':unit?`من الوحدة ${unit.n}`:'من قائمة المستوى';src.classList.toggle('m',!!mine);
     const word=de('p',w,'gn-word'),extra=h('div',{class:'gn-extra'});
     const card=h('div',{class:'gn-card'},word,h('p',{class:'gn-mean',text:m}),extra);
     const opts=h('div',{class:'gn-opts',role:'group','aria-label':'ما جنس هذه الكلمة؟'},G.cats.map(c=>{
@@ -116,12 +124,17 @@ function round(list){
     box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),
       wrong.length?h('p',{class:'gn-rep',text:'كلمات تحتاج إلى تكرار:'}):null,
       wrong.length?h('div',{class:'gn-list'},wrong.map(row)):null,
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:go}))));
+      unit?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'عودي إلى مساري',onclick:()=>D.show('path')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:()=>round(shuffle(unit.list))}))
+        :h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:go}))));
+    if(unit&&unit.done)unit.done(score);
   };
   next();
 }
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
 sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});
-D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
+D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;
+  unit=nextUnit;nextUnit=null;$('#v-genus').classList.toggle('gn-unit',!!unit);
+  if(unit){$('#gn-utitle').textContent=unit.title;rules();wrongList();run++;round(shuffle(unit.list));return}
+  const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
 })();

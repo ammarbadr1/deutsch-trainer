@@ -124,6 +124,8 @@ function pathShow(){
     const nx=unlocked&&!u.complete?nextStep(u,p):null,nDone=p.order.filter(s=>u.done[s]).length;
     const steps=h('div',{class:'stepsrow'},p.order.map((s,k)=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(nx===s?' next':''),disabled:!unlocked,'aria-current':nx===s?'step':false,onclick:()=>launch(u.id,s)},
       h('span',{class:'sn',text:u.done[s]?'✓':String(k+1)}),h('span',{class:'sl',text:STEP_AR[s]}),u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?h('small',{class:'de',text:u.scores[s]+'%'}):null)));
+    if(unlocked&&genusOf(u,p))steps.append(h('button',{type:'button',class:'step opt'+(u.scores.genus!=null?' ok':''),title:'تمرين اختياري لا يُحسب لإكمال الوحدة',onclick:()=>genusGo(u,p)},
+      h('span',{class:'sn',text:u.scores.genus!=null?'✓':'+'}),h('span',{class:'sl',text:'تمرين اختياري: جنس أهم كلمات الوحدة'}),u.scores.genus!=null?h('small',{class:'de',text:u.scores.genus+'%'}):null));
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:nDone?`${nDone} من ${p.order.length}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
@@ -343,6 +345,11 @@ function courseTest(C){
     const o=shuffle([x.de,...others.map(y=>y.de)]);return{type:'mc',q_ar:`اختاري التعبير الذي يعني: «${x.ar}»`,options:o,answer:o.indexOf(x.de),explain_ar:`${x.de} = ${x.ar}`}}).filter(Boolean):[];
   return shuffle([...g,...voc]);
 }
+/* the optional exercise «جنس الكلمة» on the unit's 20 most important nouns (Ammar, 2026-12-23): after the steps, it does not count
+   for the unit; its best score is kept in scores.genus */
+function genusOf(u,p){const C=D.genusUnit&&D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}
+function genusGo(u,p){const id=genusOf(u,p);if(!id)return;D.trk('unit_genus',{unit:u.id,done:false});
+  D.genusUnit(id,u.i+1,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)})}
 async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
@@ -359,7 +366,8 @@ async function unitTest(u,p){
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
           D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
             /* straight into the next unit's first step; at the end of the level, back to the path */
-            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}})));
+            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}}),
+            genusOf(u,p)?h('p',{class:'why gn-offer'},h('span',{text:`اختياري: ما جنس أهم ${D.genusUnitWords(genusOf(u,p)).length} اسماً في هذه الوحدة؟`}),h('button',{class:'btn ghost',type:'button',text:'تمرين جنس الكلمة',onclick:()=>{area.replaceChildren();D.flowBarClose();genusGo(u,p)}})):null));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
       },{level:p.level,hints:false}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}

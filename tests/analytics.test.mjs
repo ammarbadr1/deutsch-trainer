@@ -119,6 +119,14 @@ test('practice outside the path fills the open unit step: path_credit, then step
   const ev=(await events(p.aid)).filter(e=>/^(path_credit|step_done)$/.test(e.n)).map(e=>e.n+':'+e.p.step);
   assert.deepEqual(ev,['step_done:listen','path_credit:listen']);quiet(p);
 });
+test('the optional gender exercise of a unit: unit_genus when it opens and when it ends, no step_done',async()=>{
+  const p=await consenting();await p.evaluate(()=>{for(const k in LANG.GENUS.units)LANG.GENUS.units[k]='m:Tisch=x;f:Lampe=y';DT.buildPath(false);DT.show('path')}); // two words: a short round
+  await p.click('.unit .step.opt');await p.waitForSelector('#v-genus.gn-unit .gn-opt');
+  for(let k=0;k<2;k++){await p.waitForSelector('#gn-area .gn-opt:not([disabled])');const w=await p.textContent('#gn-area .gn-word');await p.click('#gn-area .gn-opt.gn-'+(w==='Tisch'?'m':'f'));await p.waitForTimeout(2600)}
+  await p.waitForSelector('#gn-area .result');await flush(p);
+  const ev=(await events(p.aid)).filter(e=>/^(unit_genus|step_done)$/.test(e.n)).map(e=>e.n+':'+e.p.done);
+  assert.deepEqual(ev,['unit_genus:0','unit_genus:1']);quiet(p);
+});
 test('offline: events wait on the device, survive a reload and arrive once; a lost answer makes no duplicate',async()=>{
   const p=await consenting();await flush(p);const before=(await events(p.aid)).length;
   await p.context().route('**/documents:commit*',r=>r.abort());await p.evaluate(()=>{DT.show('grammar');DT.show('path')});await flush(p);assert.equal((await events(p.aid)).length,before);

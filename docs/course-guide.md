@@ -117,6 +117,7 @@ After writing, review every item in a **fresh session** (one that did not write 
 
 ```
 node tools/check-course.mjs           # structure, answers, gender conversion
+node tools/course-genus.mjs           # the unit's 20 nouns for «جنس الكلمة»; add any noun it names to tools/course-genus-ar.txt
 ```
 
 Then open the lesson in the app (fresh profile in a private window, level set to the course level) and go through «مساري» → unit → «الدرس» and «استماع». Bump `C` in `sw.js` for every release.

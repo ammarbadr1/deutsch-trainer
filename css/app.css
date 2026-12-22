@@ -1286,3 +1286,8 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .psum .ps-k b{font-size:20px}.psum .ps-k span{font-size:13px;color:var(--mut)}
 .lh-card .lh-pathtag{font-size:13px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:0 8px;justify-self:start}
 .sk-intro .sk-path{margin:8px 0 0;font-weight:600}
+/* «جنس الكلمة» on the words of a path unit (js/genus.js D.genusUnit): its own title instead of the level choice */
+#v-genus:not(.gn-unit) #gn-utitle,#v-genus.gn-unit .gn-head{display:none}
+.step.opt{border-style:dashed;grid-column:1/-1}
+.gn-offer{margin-top:12px}
+.gn-offer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
