@@ -7,7 +7,8 @@
 const D=window.DT,{store,S}=D;
 const FKEY='dt_wforms_v1';
 const ART=LANG.ART;
-const WORD=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
+const L=D.TL,WORD=new RegExp(`[${L}]+(?:-[${L}]+)*`,'g');
+const low=s=>D.RTL?D.norm(s):s.toLowerCase(); // vowel signs do not make another word
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const clean=de=>String(de||'').replace(/\(.*?\)/g,'').replace(/[„“"«»!?.,;:]/g,' ').replace(/\s+/g,' ').trim();
 
@@ -24,10 +25,10 @@ function build(){
     if(/\s/.test(lemma)){phr.push(lemma);phraseId.set(lemma.toLowerCase(),w.id);continue}
     if(lemma.length<2)continue;
     const forms=heur(lemma,noun);for(const x of w.forms||[])forms.add(String(x).toLowerCase());const c=cache[w.id];if(c&&c.f)for(const x of c.f)if(x&&x.length>1&&!/\s/.test(x))forms.add(x.toLowerCase());
-    for(const x of forms)if(!single.has(x))single.set(x,w.id);
+    for(const x of forms)if(!single.has(low(x)))single.set(low(x),w.id);
   }
   phr.sort((a,b)=>b.length-a.length);
-  phraseRe=phr.length?new RegExp(`(?<![A-Za-zÄÖÜäöüß])(${phr.map(p=>esc(p).replace(/ /g,'\\s+')).join('|')})(?![A-Za-zÄÖÜäöüß])`,'gi'):null;
+  phraseRe=phr.length?new RegExp(`(?<![${L}])(${phr.map(p=>esc(p).replace(/ /g,'\\s+')).join('|')})(?![${L}])`,'gi'):null;
 }
 const title=id=>{const w=S.words.get(id);return w?'في كلماتي: '+w.ar:''};
 
@@ -36,7 +37,7 @@ const SKIP='textarea,input,select,script,style,svg,mark.kw,.nohl,[contenteditabl
 function marks(text){
   const out=[];
   if(phraseRe){phraseRe.lastIndex=0;let m;while((m=phraseRe.exec(text))){const id=phraseId.get(m[1].toLowerCase().replace(/\s+/g,' '));if(id)out.push([m.index,m.index+m[0].length,id])}}
-  WORD.lastIndex=0;let m;while((m=WORD.exec(text))){const a=m.index,b=a+m[0].length;if(out.some(r=>a<r[1]&&b>r[0]))continue;const id=single.get(m[0].toLowerCase());if(id)out.push([a,b,id])}
+  WORD.lastIndex=0;let m;while((m=WORD.exec(text))){const a=m.index,b=a+m[0].length;if(out.some(r=>a<r[1]&&b>r[0]))continue;const id=single.get(low(m[0]));if(id)out.push([a,b,id])}
   return out.sort((x,y)=>x[0]-y[0]);
 }
 function wrapText(node){

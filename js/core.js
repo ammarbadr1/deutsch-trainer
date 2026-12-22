@@ -4,13 +4,21 @@
 /* DOM helpers never render null/false children as text */
 for(const P of [Element.prototype,DocumentFragment.prototype])for(const m of ['append','prepend','replaceChildren']){const o=P[m];P[m]=function(...a){return o.apply(this,a.filter(x=>x!=null&&x!==false))}}
 const $=s=>document.querySelector(s);
+/* optional settings of a pack (docs/engine.md): LANG.rtl (the taught language runs from right to left), LANG.letters (its letters,
+   for a character class) and LANG.norm (what does not count when two answers are compared, e.g. vowel signs) */
+const RTL=!!LANG.rtl,TL=LANG.letters||'A-Za-zÄÖÜäöüß';
+if(RTL)document.documentElement.classList.add('tl-rtl');
 // Arabic text with embedded German: isolate each Latin run so punctuation and lists keep their order.
 const AR_RE=/[\u0600-\u06FF]/,LAT_RE=/(?:[(„"\-]\s*)?[A-Za-zÄÖÜäöüßÉé](?:[A-Za-zÄÖÜäöüßÉé0-9\s,،.;:'’+\/…→←\-–()"“„!?]*[A-Za-zÄÖÜäöüßÉé0-9)…!?"“])?/g,BIDI_TAGS=/^(P|DIV|SPAN|LI|B|STRONG|EM|SMALL|H[1-6]|LABEL|SUMMARY|TD|TH|BUTTON|A|DD|DT|FIGCAPTION|BLOCKQUOTE)$/;
-const bidiText=(e,v)=>{let s=v==null?'':String(v);if(LANG.uiText&&AR_RE.test(s)&&(!window.DT||!window.DT.lang||window.DT.lang()==='ar')&&!/(^|\s)de(\s|$)/.test(e.className))s=LANG.uiText(s,'ar'); // before the text is cut into runs
+/* explanations in Latin letters with words of a right-to-left language in them: each such run is isolated and never translated */
+const RTL_RUN=/[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*(?:[ \u0640،]+[\u0600-\u06FF][\u0600-\u06FF\u200c\u200d]*)*/g;
+const mostlyLatin=s=>{const l=(s.match(/\p{Script=Latin}/gu)||[]).length;return l>=2&&(l>=(s.match(/[\u0621-\u064A]/g)||[]).length||/^[^\p{L}]*\p{Script=Latin}{2}/u.test(s))};
+const rtlRuns=(e,s)=>{e.textContent='';let i=0;for(const m of s.matchAll(RTL_RUN)){if(m.index>i)e.append(s.slice(i,m.index));const b=document.createElement('bdi');b.dir='rtl';b.lang=LANG.code;b.className='tlrun';b.dataset.tl='';b.textContent=m[0];e.append(b);i=m.index+m[0].length}if(i<s.length)e.append(s.slice(i));e._ar={s,nodes:[...e.childNodes]}}; // shown before the interface texts were loaded: i18n.js translates it as a whole
+const bidiText=(e,v)=>{let s=v==null?'':String(v);if(RTL){if(AR_RE.test(s)&&mostlyLatin(s)&&window.DT&&window.DT.t&&!/(^|\s)de(\s|$)/.test(e.className))s=window.DT.t(s);if(BIDI_TAGS.test(e.tagName)&&AR_RE.test(s)&&mostlyLatin(s)&&!/(^|\s)de(\s|$)/.test(e.className))rtlRuns(e,s);else e.textContent=s;return}if(LANG.uiText&&AR_RE.test(s)&&(!window.DT||!window.DT.lang||window.DT.lang()==='ar')&&!/(^|\s)de(\s|$)/.test(e.className))s=LANG.uiText(s,'ar'); // before the text is cut into runs
   if(!BIDI_TAGS.test(e.tagName)||!AR_RE.test(s)||!/[A-Za-zÄÖÜäöüß]/.test(s)||/(^|\s)de(\s|$)/.test(e.className)){e.textContent=s;return}
   e.textContent='';let i=0;for(const m of s.matchAll(LAT_RE)){let r=m[0];if(r.startsWith('(')&&!r.includes(')')){r=r.slice(1);if(!r.trim())continue}else if(r.endsWith(')')&&!r.includes('(')&&r.length>1)r=r.slice(0,-1);const at=s.indexOf(r,m.index);if(at>i)e.append(s.slice(i,at));let t=r.replace(/\s*،\s*/g,', ');const at2=at+r.length;if(t.length>26&&/^[.،؛:]/.test(s.slice(at2))){t+=s[at2]==='،'?',':s[at2];r+=s[at2]}e.append(Object.assign(document.createElement('bdi'),{dir:'ltr',className:t.length>26?'lt long':'lt',textContent:t}));i=at+r.length}if(i<s.length)e.append(s.slice(i));
   e._ar={s,nodes:[...e.childNodes]}}; // the whole sentence, for i18n.js: its runs cannot be translated one by one
-const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);let tx;for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')tx=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='lang'&&v==='de'&&LANG.code!=='de'){e.lang=LANG.code;e.dataset.tl=''}else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}if(tx!==undefined)bidiText(e,tx);for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);let tx;for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='text')tx=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='lang'&&v==='de'&&LANG.code!=='de'&&!('data-noi18n' in attrs)){e.lang=LANG.code;e.dataset.tl=''}else if(RTL&&k==='dir'&&v==='ltr'&&attrs.lang==='de'&&!('data-noi18n' in attrs))e.dir='rtl';else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}if(tx!==undefined)bidiText(e,tx);for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
 /* text in the language taught. Everywhere in the engine «de» (class, field, lang) means that language, German or not;
    for another language h() writes its real code and marks the element data-tl */
 const de=(tag,text,cls='')=>h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr',text});
@@ -20,7 +28,7 @@ const SK=k=>LANG.app.store==='dt'?k:k.replace(/^dt(?![a-z])/,LANG.app.store);
 const store={get:(k,d)=>{try{const v=localStorage.getItem(SK(k));return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(SK(k),JSON.stringify(v))}catch{}}};
 const today=(d=new Date())=>d.toLocaleDateString('sv');
 const addDays=(n,from=new Date())=>{const d=new Date(from);d.setDate(d.getDate()+n);return today(d)};
-const norm=s=>String(s||'').toLowerCase().replace(/[.,!?;:"'„“»«()\-–]/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>(LANG.norm?LANG.norm(String(s||'')):String(s||'')).toLowerCase().replace(/[.,!?;:"'„“»«()\-–]/g,' ').replace(/\s+/g,' ').trim();
 const hid=s=>{let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -351,7 +359,12 @@ function wordPlan(text,rate){
   while((m=re.exec(text))){out.push([t,m.index,m[0].length]);t+=(m[0].length+1)/cps*1000;if(/^[^\p{L}\p{N}]*[.!?…;:]/u.test(text.slice(m.index+m[0].length)))t+=300;else if(text[m.index+m[0].length]===',')t+=150}
   return out;
 }
-function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
+/* how the voice gets the text: a pack can change it (Arabic: a single word ends without its case vowel) */
+const spoken=t=>LANG.spoken?LANG.spoken(t):t;
+/* the voice reports places in the text it got; back to the place in the text on the screen (same words, other endings) */
+const spokenAt=(said,text)=>{if(said===text)return c=>c;const at=s=>[...s.matchAll(/\S+/g)].map(m=>m.index),a=at(said),b=at(text);
+  return c=>{let k=a.length-1;while(k>0&&a[k]>c)k--;return b[k]==null?c:b[k]+Math.max(0,c-a[k])}};
+function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exactly as written, e.g. a syllable
   return new Promise(res=>{
     if(!text||!('speechSynthesis'in window))return res();
     if(hlOwn){if(!onWord&&HL){try{CSS.highlights.delete('dt-read');CSS.highlights.delete('dt-word')}catch{}}hlOwn=0}
@@ -359,11 +372,11 @@ function speak(text,{rate,voice,pitch,onWord,hl=true}={}){
     const paint=!onWord&&hl?(()=>{const el=findSpoken(text);return el&&spokenMap(el,text)})():null;
     const word=onWord||paint;
     const done=()=>{timers.forEach(clearTimeout);timers=[];if(paint)hlClear(my);res()};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
+    try{speechSynthesis.cancel();const said=raw?text:spoken(text),at=spokenAt(said,text),u=new SpeechSynthesisUtterance(said);u.lang=LANG.bcp;u.rate=rate||speakRate();u.pitch=pitch||1;
       const vs=deVoices();const v=(voice&&vs.find(x=>x.name===voice))||vs.find(x=>x.name===S.prefs.voice)||vs[0];if(v)u.voice=v;
       if(paint){hlOwn=my;paint(null)}
       if(word){
-        u.onboundary=e=>{if(e.name!=='word'||my!==hlRun)return;if(!real){real=true;timers.forEach(clearTimeout);timers=[]}word(e.charIndex,e.charLength||0)};
+        u.onboundary=e=>{if(e.name!=='word'||my!==hlRun)return;if(!real){real=true;timers.forEach(clearTimeout);timers=[]}word(at(e.charIndex),e.charLength||0)};
         u.onstart=()=>{if(real||my!==hlRun)return;for(const[t,c,l]of wordPlan(text,u.rate))timers.push(setTimeout(()=>{if(!real&&my===hlRun)word(c,l)},t+(t?120:0)))};
       }
       u.onend=u.onerror=done;speechSynthesis.speak(u);setTimeout(done,2500+text.length*90)}catch{done()}
@@ -474,6 +487,6 @@ function importAll(obj){
 
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,TL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

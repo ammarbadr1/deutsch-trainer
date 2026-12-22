@@ -46,7 +46,7 @@ static files. It opens without any Gemini request.
  questions:[Q(q_de,q_ar,options_de,answerIndex,explain_ar), TF(q_de,q_ar,true|false,explain_ar)],  // 4–5
  chunks:[{de:'', ar:''}],                                  // 8 expressions from the text
  grammar_box:{intro_ar:'points to the text', head:['col',…], rows:[['cell',…]],
-   firstAr:false,                                          // true when the first column is Arabic
+   firstAr:false,                                          // true when the first column is Arabic; in the pronoun lesson (D.COURSE_START) the next column gets listen buttons
    rules_ar:['3–5 short rules'], examples:[{de:'with [[marks]]', ar:''}]},
  exercises:[G(…), M(…)],                                   // 6–7
  write:{situation_ar:'', situation_de:'', points_de:['3–4 points']},

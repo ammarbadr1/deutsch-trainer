@@ -8,6 +8,8 @@ if(LANG.has.alphabet===false)return; // no alphabet page: the path and «الق�
 const D=window.DT,{h,de,store,toast,S}=D;
 const K='dt_abc_v1';
 const arUI=()=>D.lang()==='ar';
+/* how a word sounds, in Latin letters, for a language with another script (LANG.latin) */
+const lat=t=>LANG.latin?h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)}):null;
 /* letter, German name (Duden), what the voice says, Arabic sound, example, Arabic, English, note for Arabic speakers */
 const clipOf=(id,de,say,ipa)=>({id,lines:[{speaker:'Alphabet',gender:'f',de}],say,ipa});
 const ABC=LANG.ABC_ROWS.map(([l,name,say,ar,ex,exAr,exEn,note])=>({l,name,say,ar,ex,exAr,exEn,note}));
@@ -22,7 +24,7 @@ const BY=Object.fromEntries(ABC.map(x=>[x.l,x]));
 /* letters read together: spelling, Arabic sound, clip code, what the voice says, IPA, wrong choices, words (German|Arabic|English; the first
    one is on the card). A sound that Germans never say alone (ck, tz, pf, ng, the two ch) is said in a tiny syllable: ack, atz … */
 const COMBOS=LANG.COMBO_ROWS.map(([c,ar,code,say,ipa,no,ws])=>({c,ar,code,no:no.split(' '),snd:clipOf('snd-'+code,say,say,ipa),
-  words:ws.split(',').map(w=>{const[de,ar,en]=w.split('|');return{de,ar,en,clip:clipOf('w-'+de.replace(/[äöüßÄÖÜ]/g,m=>({'ä':'ae','ö':'oe','ü':'ue','ß':'ss','Ä':'Ae','Ö':'Oe','Ü':'Ue'})[m]),de,de)}})}));
+  words:ws.split(',').map(w=>{const[de,ar,en]=w.split('|');return{de,ar,en,clip:clipOf('w-'+(D.RTL?D.hid(de):de).replace(/[äöüßÄÖÜ]/g,m=>({'ä':'ae','ö':'oe','ü':'ue','ß':'ss','Ä':'Ae','Ö':'Oe','Ü':'Ue'})[m]),de,de)}})}));
 /* everything «استوديو الأصوات» records for this page; each group is asked for in as few requests as possible */
 D.ABC_CLIPS=[...ABC.map(x=>({group:'letters',id:x.clipId,lines:x.clipLines,say:x.clipSay,ipa:x.ipa,title:x.l})),
   ...COMBOS.map(x=>({group:'sounds',...x.snd,title:x.c+' ('+x.words[0].de+')'})),
@@ -57,7 +59,10 @@ const sayWord=w=>sayOr([w.clip],0,w.de);
 /* letters read together: the sound, the sound again, then the word. Until the sound is recorded in the studio, the older clip
    (audio/abc/combo-*.mp3, a temporary voice; ch-c has the sound without a word) plays; the device voice is the last resort */
 async function sayCombo(x,word=true){
-  const run=++spellRun;if(await playSeq(word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd],450,run)||run!==spellRun)return;
+  const run=++spellRun,gap=LANG.COMBO_GAP;if(await playSeq(word?[x.snd,x.snd,x.words[0].clip]:[x.snd,x.snd],gap||450,run)||run!==spellRun)return;
+  /* LANG.COMBO_GAP: the device voice says the same sequence, sound · pause · sound · pause · word (Ammar, 2026-12-22, Arabic app) */
+  if(gap){for(const[i,t]of[x.snd.say,x.snd.say,...(word?[x.words[0].de]:[])].entries()){
+    if(i)await new Promise(r=>setTimeout(r,gap));if(run!==spellRun)return;await D.speak(t,{rate:.8,raw:i<2,hl:i>1})}return}
   try{if(await D.playClip(`audio/abc/combo-${x.code}.mp3`,{rate:1})||run!==spellRun)return}catch{}
   say(x.words[0].de);
 }
@@ -70,19 +75,20 @@ const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:
 function saveEx(n,score){
   const s=st();s.ex[n]=Math.max(s.ex[n]||0,score);
   const was=s.done,E=[1,2,3,4,5];s.done=was||E.every(k=>s.ex[k]!=null)&&E.reduce((a,k)=>a+s.ex[k],0)/E.length>=60;store.set(K,s);
-  if(s.done&&!was){D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: الأبجدية»')}
+  if(s.done&&!was){D.chime('done');D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: الأبجدية»')}
   D.emit&&D.emit();
 }
 
 /* a small quiz shell: items → render(q, item, onAnswer) one at a time, then the score. A missed item comes back at the end of its
    round (the score counts first tries). round: a break after that many items, with the rest kept for later: id(item) names an item,
    so an exercise that covers everything can be done in parts */
-function quiz(box,n,items,render,{round=0,id,again}={}){
-  const all=items,saved=round&&st().run&&st().run[n];let ok=0,total=items.length;
+function quiz(box,n,items,render,{round=0,id,again,save=saveEx,run:runKey=''}={}){
+  const rk=runKey+n; // where an unfinished exercise is kept
+  const all=items,saved=round&&st().run&&st().run[rk];let ok=0,total=items.length;
   if(saved&&saved.left.length){const left=saved.left.map(k=>items.find(x=>id(x)===k)).filter(Boolean);if(left.length){items=left;ok=saved.ok;total=Math.max(all.length,left.length)}}
-  const keep=left=>{if(!round)return;const s=st();s.run={...s.run};if(left.length)s.run[n]={left:left.map(id),ok};else delete s.run[n];store.set(K,s)};
-  const restart=()=>again?again():quiz(box,n,shuffle(all),render,{round,id,again});
-  const result=()=>{keep([]);saveEx(n,Math.round(ok/total*100));
+  const keep=left=>{if(!round)return;const s=st();s.run={...s.run};if(left.length)s.run[rk]={left:left.map(id),ok};else delete s.run[rk];store.set(K,s)};
+  const restart=()=>again?again():quiz(box,n,shuffle(all),render,{round,id,again,save,run:runKey});
+  const result=()=>{keep([]);save(n,Math.round(ok/total*100));
     box.replaceChildren(h('p',{class:'abc-res',text:`${ok} من ${total} صحيحة`}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:restart})))};
   const run=()=>{
     const now=round?items.slice(0,round):items,rest=items.slice(now.length),queue=now.map(x=>({x,first:true})),before=total-items.length;let i=0,seen=0;
@@ -102,9 +108,9 @@ function quiz(box,n,items,render,{round=0,id,again}={}){
   run();
 }
 /* the choices of one question; after(right) runs once she has answered */
-function choices(q,opts,right,done,after){
+function choices(q,opts,right,done,after,{text=false}={}){ // text: the choices are explanations, not the language taught
   let answered=false;
-  q.append(h('div',{class:'abc-opts',dir:'ltr'},opts.map(l=>h('button',{class:'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===right;ev.currentTarget.classList.add(r?'right':'wrong');
+  q.append(h('div',{class:'abc-opts'+(text?' words':''),dir:text?null:'ltr'},opts.map(l=>h('button',{class:text?'opt':'opt de',type:'button',text:l,onclick:ev=>{if(answered)return;answered=true;const r=l===right;ev.currentTarget.classList.add(r?'right':'wrong');
     const rb=[...q.querySelectorAll('.opt')].find(o=>o.textContent===right);if(!r)rb.classList.add('right');if(after)after(r);done(r,then=>D.fixChoice(rb.parentNode,rb,then))}}))));
 }
 function ex1(box){ // hear a letter name → choose the letter: all 30, in rounds of 10
@@ -140,31 +146,38 @@ function ex2(box){ // letter dictation: abbreviations she will meet
     ()=>a[0]+' — '+(arUI()?a[1]:a[2]),(r,fix)=>{q.append(h('p',{class:'why'},de('b',a[0]),' = '+(arUI()?a[1]:a[2])));done(r,fix&&(then=>D.fixTyped(q.lastElementChild,v=>v.replace(/[\s.\-]/g,'').toUpperCase()===a[0],then)))}),{again:()=>ex2(box)});
 }
 function ex3(box){ // Buchstabieren: her own name, then spelled surnames
-  const nm=D.nameLat&&D.nameLat();
+  const nm=D.RTL?D.nameAr():D.nameLat&&D.nameLat();
   const own=nm?h('div',{class:'abc-name card'},h('p',{style:'margin:0 0 4px',text:'هكذا تتهجّين اسمكِ:'}),de('p',nm,'abc-word'),de('p',spellShown(nm),'abc-spelled'),playBtn(()=>nm,'استمعي')):null;
   const tip=h('p',{class:'why'},h('span',{text:'في الهاتف أو في الدائرة يسألونكِ: '}),de('b',LANG.P.spellPlease));
   const qbox=h('div');box.replaceChildren(...[own,tip,qbox].filter(Boolean));
   quiz(qbox,3,shuffle(SURNAMES).slice(0,5),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>w,v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace(LANG.P.eszett,'ss'),()=>w,done),{again:()=>ex3(box)});
 }
 
+/* the signs above and below the letters, where a script has them (LANG.ABC_SIGNS): what each one does, with words to hear */
+const signs=S=>[h('h3',{text:S.title}),h('p',{class:'why',text:S.intro}),h('div',{class:'examples'},S.rows.map(([sign,name,text,words])=>h('div',{class:'exm abc-sign'},
+  h('div',{},h('p',{class:'abc-sign-h'},de('b',sign,'abc-big'),' ',de('b',name),' ',lat(name)),h('p',{text}),
+    words.map(([w,m])=>h('div',{class:'abc-sign-w'},D.sayBtn(w),de('b',w),lat(w),h('span',{class:'why',text:m})))))))];
+/* for js/letterforms.js */
+D.abcKit={quiz,choices,shuffle,sayLetter:l=>BY[l]&&sayL(BY[l])};
 D.alphabetOpen=(area,{back}={})=>{
   D.activityStart&&D.activityStart(area.closest('section')&&area.closest('section').id.replace('v-',''),'الأبجدية');
   const s=st();const exBox=h('div',{class:'abc-ex'});
   const exBtn=(n,t)=>h('button',{class:'btn'+(s.ex[n]!=null?' ghost':''),type:'button','data-ex':String(n),text:t+(s.ex[n]!=null?` ✓ ${s.ex[n]}%`:''),onclick:()=>[null,ex1,ex2,ex3,ex4,ex5][n](exBox)});
   const card=x=>h('button',{type:'button',class:'abc-l',title:x.name,onclick:()=>sayL(x)},
-    h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),arUI()?h('span',{class:'abc-ar',text:x.ar}):null,
-    h('span',{class:'abc-ex1'},de('span',x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),arUI()&&x.note?h('small',{class:'abc-note',text:x.note}):null);
+    h('span',{class:'abc-big de',text:x.l===x.l.toLowerCase()?x.l:x.l+' '+x.l.toLowerCase()}),de('span',x.name,'abc-nm'),lat(x.name),LANG.ABC_FORMS?h('span',{class:'abc-forms de',lang:'de',dir:'ltr',text:LANG.ABC_FORMS(x.l)}):null,arUI()||D.RTL?h('span',{class:'abc-ar',text:x.ar}):null,
+    h('span',{class:'abc-ex1'},de('span',x.ex),' ',lat(x.ex),' ',h('small',{text:arUI()?x.exAr:x.exEn})),(arUI()||D.RTL)&&x.note?h('small',{class:'abc-note',text:x.note}):null);
   area.replaceChildren(h('div',{class:'abc lesson'},
     back?h('button',{class:'mini',type:'button',text:back.text||'رجوع',onclick:back.fn}):null,
     h('h2',{text:'البداية: الأبجدية الألمانية'}),
-    h('p',{class:'why',text:LANG.ABC_INTRO}),
+    h('p',{class:'why',text:LANG.ABC_INTRO}),LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,
     (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),
     h('div',{class:'abc-grid'},ABC.map(card)),
     h('p',{class:'abc-cap'},h('span',{text:LANG.ABC_CAPS}),de('b',LANG.P.articleExample)),
+    LANG.ABC_SIGNS?signs(LANG.ABC_SIGNS):null,
     h('h3',{text:'حروف تُقرأ معاً'}),
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت مرتين، ثم الكلمة.'}),
-    h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()?h('span',{text:x.ar}):null,
-      h('span',{class:'abc-ex1'},markCombo(x.c,x.words[0].de),' ',h('small',{text:meaning(x.words[0])}))))),
+    h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()||D.RTL?h('span',{text:x.ar}):null,
+      h('span',{class:'abc-ex1'},markCombo(x.c,x.words[0].de),' ',lat(x.words[0].de),' ',h('small',{text:meaning(x.words[0])}))))),
     h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>D.show('pron')})),
     h('h3',{text:'تمارين'}),
     h('div',{class:'acts'},exBtn(1,'كل الحروف: اسمعي واختاري'),exBtn(4,'حروف تُقرأ معاً: اسمعي واختاري'),exBtn(5,'أكملي الكلمة'),exBtn(2,'إملاء الحروف'),exBtn(3,'التهجئة')),

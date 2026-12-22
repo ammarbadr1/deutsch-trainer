@@ -80,11 +80,11 @@ async function items(model,abcModel=model){
       it.key=await sha1(JSON.stringify([abcModel,it.style,it.voices,it.lines]));out.push(it)};
     for(const[i,t]of c.text.entries())await add(t.id,t.lines,{kind:'dialog',title_ar:`نص الدرس، الجزء ${i+1}`,style:START_STYLE});
     if(L.listen)await add(L.id,L.listen.lines,{kind:'dialog',title_ar:'الاستماع: '+L.listen.title_ar,style:START_STYLE},`audio/${lv}/${L.id}-listen.mp3`);
-    for(const p of c.phrases)await add(p.id,p.lines,{kind:'announce',group:'phrases',voices:{Beispiel:'Kore'},say:p.lines[0].de,title_ar:p.lines[0].de,unit:ABC_NAME.phrases,style:ABC_STYLE.phrases});
+    for(const p of c.phrases)await add(p.id,p.lines,{kind:'announce',group:'phrases',voices:{Beispiel:'Kore'},say:D.spoken(p.lines[0].de),title_ar:p.lines[0].de,unit:ABC_NAME.phrases,style:ABC_STYLE.phrases});
   }
   /* «الأبجدية»: letter names, sounds of letters read together and the exercise words, one voice for all */
   for(const x of(D.ABC_CLIPS||[])){
-    const it={id:x.id,lv:'abc',group:x.group,level:'A1',text:textKey(x.lines),kind:'announce',title_ar:x.title,unit:ABC_NAME[x.group],lines:x.lines,voices:{Alphabet:'Kore'},say:x.say,ipa:x.ipa,style:ABC_STYLE[x.group],model:abcModel};
+    const it={id:x.id,lv:'abc',group:x.group,level:'A1',text:textKey(x.lines),kind:'announce',title_ar:x.title,unit:ABC_NAME[x.group],lines:x.lines,voices:{Alphabet:'Kore'},say:x.group==='sounds'?x.say:D.spoken(x.say),ipa:x.ipa,style:ABC_STYLE[x.group],model:abcModel};
     it.key=await sha1(JSON.stringify([abcModel,it.style,it.voices,it.lines,it.say]));
     it.file=`audio/abc/${x.id}.mp3`;
     out.push(it);

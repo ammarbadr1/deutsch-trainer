@@ -14,13 +14,19 @@ const clone=x=>JSON.parse(JSON.stringify(x||[]));
 /* German with [[marked]] parts */
 const deM=(tag,text,cls='')=>{const el=h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'});String(text||'').split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):p)});return el};
 const unmark=s=>String(s||'').replace(/\[\[|\]\]/g,'');
+/* the pronoun lesson (D.COURSE_START) has a «listen» button at every pronoun of its table: the first column in the language
+   taught (Ammar, 2026-12-22). It also shows the sound in Latin letters where the pack can write it (LANG.latin) */
+const isStart=L=>Object.values(D.COURSE_START||{}).some(a=>a.some(x=>x.id===L.id));
+const tablePhrases=L=>{const g=L.grammar_box||{};return isStart(L)?(g.rows||[]).map(r=>unmark(r[g.firstAr?1:0])):[]};
+/* the sound of a text of the language taught, in small Latin letters below it */
+const lat=t=>h('small',{class:'lat',dir:'ltr','data-noi18n':'',text:LANG.latin(t)});
 
 /* the recordings of a lesson (made in «استوديو الأصوات»): the text in stretches of at most two speakers, because one Gemini
    recording holds two voices, and one clip for each expression and example. Without them the device voice reads */
 D.lessonClips=L=>{
   const text=[];for(const l of L.text||[]){const x={speaker:l.s||'-',gender:l.g||'',de:l.de};let t=text[text.length-1];
     if(!t||new Set([...t.lines.map(y=>y.speaker),x.speaker]).size>2)text.push(t={id:`${L.id}-t${text.length+1}`,lines:[]});t.lines.push(x)}
-  const phrases=[...new Set([...(L.chunks||[]),...((L.grammar_box||{}).examples||[])].filter(x=>x&&x.de).map(x=>unmark(x.de)))]
+  const phrases=[...new Set([...[...(L.chunks||[]),...((L.grammar_box||{}).examples||[])].filter(x=>x&&x.de).map(x=>unmark(x.de)),...tablePhrases(L)])]
     .map((t,i)=>({id:`${L.id}-p${i+1}`,lines:[{speaker:'Beispiel',gender:'f',de:t}]}));
   return{text,phrases};
 };
@@ -32,7 +38,10 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   /* text: listen first, then read */
   const clips=D.lessonClips(L),sayP=t=>D.sayBtn(t,undefined,clips.phrases.find(p=>p.lines[0].de===t));
   const lines=L.text||[];let stop=false,playing=false;
-  const textBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
+  const latin=LANG.latin&&isStart(L)?lat:null;
+  const textLines=()=>latin?h('div',{class:'text course-text lat-text',hidden:true},lines.map(l=>h('div',{},h('p',{class:'de',lang:'de',dir:'ltr'},l.s?h('b',{text:l.s+': '}):null,l.de),latin(l.de))))
+    :h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
+  const textBox=textLines();
   const play=h('button',{class:'btn spk',type:'button',text:'استمعي إلى النص',onclick:async()=>{
     if(playing){stop=true;D.stopSpeak();return}
     playing=true;stop=false;play.textContent='إيقاف';
@@ -42,10 +51,10 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   const show=h('button',{class:'btn ghost',type:'button',text:'أظهري النص',onclick:()=>{textBox.hidden=!textBox.hidden;show.textContent=textBox.hidden?'أظهري النص':'أخفي النص'}});
 
   const chunks=(L.chunks||[]).filter(x=>x&&x.de);
-  const g=L.grammar_box||{};
+  const g=L.grammar_box||{},sayCol=isStart(L)?(g.firstAr?1:0):-1;
   const table=g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},
     h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),
-    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr?h('td',{class:'ar',dir:'rtl',text:c}):h('td',{},deM('span',c)))))))):null;
+    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr&&!(LANG.two&&!/[A-Za-z]/.test(c))?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},j===sayCol?h('span',{class:'saycell'},deM('span',c),sayP(unmark(c))):deM('span',c)))))))):null;
 
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
@@ -62,7 +71,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
       b.onclick=()=>{D.addWord({de:x.de,ar:x.ar},x.de.includes(' ')?'p':undefined);done()}}
     return b};
   /* the questions card can always show the text again (Ammar, 2026-12-21) */
-  const qBox=h('div',{class:'text de course-text',dir:'ltr',lang:'de',hidden:true},lines.map(l=>h('p',{},l.s?h('b',{text:l.s+': '}):null,l.de)));
+  const qBox=textLines();
   const qShow=h('button',{class:'btn ghost',type:'button',text:'أظهري النص','aria-expanded':'false',onclick:()=>{qBox.hidden=!qBox.hidden;qShow.textContent=qBox.hidden?'أظهري النص':'أخفي النص';qShow.setAttribute('aria-expanded',String(!qBox.hidden))}});
   const qText=lines.length?h('div',{class:'qtext'},h('div',{class:'acts'},qShow),qBox):null;
   area.replaceChildren(
@@ -71,13 +80,13 @@ function courseView(area,L,{level,title='',onDone,back}={}){
       h('div',{style:'flex-basis:100%;display:flex;gap:6px'},h('span',{class:'badge',text:level}),h('span',{class:'badge',text:`${L.minutes||15} دقيقة`}))),
     sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
-      h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
+      latin&&LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
     sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level}))),
-    sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),h('div',{class:'exm-acts'},sayP(x.de),addOne(x))))),
+    sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),h('div',{class:'exm-acts'},sayP(x.de),addOne(x))))),
       chunks.length>1?h('p',{class:'lh-more'},h('button',{class:'linkbtn',type:'button',text:'أضيفي كلها',onclick:e=>{for(const b of e.currentTarget.closest('details').querySelectorAll('.addone:not([disabled])'))b.click();e.currentTarget.disabled=true}})):null)),
     sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
-      (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
+      (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
     sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||''})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),

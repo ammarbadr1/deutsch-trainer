@@ -44,23 +44,29 @@ D.buildPath=buildPath;
 const curUnit=p=>p&&p.units.find(u=>!u.complete);
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
 const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+/* «البداية: أشكال الحروف» (js/letterforms.js): only for a script whose letters change their shape */
+const openForms=()=>D.formsOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
+const formsDone=()=>!D.formsOpen||D.formsDone();
 /* «البداية: الضمائر»: a course lesson after the alphabet and before unit 1 (D.COURSE_START.A1 in js/course-a1.js).
    Not a path unit: its result is kept apart (dt_start_v1), so the units and saved paths stay as they are. */
 const KS='dt_start_v1';
 const startL=()=>((D.COURSE_START||{}).A1||[])[0]||null;
+/* the forms it teaches, from its grammar name: «Personalpronomen (ich, du …)» → ich, du … */
+D.startForms=()=>((((startL()||{}).grammar)||'').match(/\((.+)\)/)||[])[1]||'';
 const startDone=()=>{const L=startL();return!L||!!store.get(KS,{})[L.id]};
 D.startDone=startDone;
 D.startOpen=(area,back)=>{const L=startL();if(!L)return;
   D.courseView(area,L,{level:'A1',title:'البداية: الضمائر',back,onDone:sc=>{
     if(sc<60){toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس');return}
     const s=store.get(KS,{}),first=!s[L.id];s[L.id]=Math.max(s[L.id]||0,sc);store.set(KS,s);
-    if(first){D.act&&D.act('path');toast('✓ أكملتِ «البداية: الضمائر»')}D.emit&&D.emit()}})};
+    if(first){D.chime('done');D.act&&D.act('path');toast('✓ أكملتِ «البداية: الضمائر»')}D.emit&&D.emit()}})};
 D.startListen=()=>{const L=startL();if(L&&L.listen&&D.skillsOpenShared)D.skillsOpenShared({kind:'listen',level:'A1',key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})};
 const openStart=()=>D.startOpen($('#p-area'),{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}});
 D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
   if(S.profile&&(D.P().level||'A2')==='A1'){const p0=loadPath(),fresh=!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length));
     if(fresh&&D.abcDone&&!D.abcDone())return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}};
+    if(fresh&&!formsDone())return{label:'البداية: أشكال الحروف',go:()=>{D.show('path');openForms()}};
     if(fresh&&!startDone())return{label:'البداية: الضمائر',go:()=>{D.show('path');openStart()}}}
   const p=loadPath();const u=curUnit(p);if(!u)return null;const s=nextStep(u,p);if(!s)return null;
   /* where she is in the unit, and the step she finished last (the one before this) */
@@ -70,7 +76,7 @@ D.pathNext=()=>{
 function completeStep(unitId,step,score){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
-  if(first){D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
+  if(first){D.chime('done');D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
   /* «جلسة اليوم» waits for this step: it leads on to its summary instead (session.js) */
   if(D.sessionStepDone&&D.sessionStepDone(STEP_AR[step]))return;
   /* unit session: a step started from the path leads straight to the unit's next step */
@@ -99,9 +105,13 @@ function pathShow(){
     list.append(h('div',{id:'p-abc',class:'unit'+(ok?' done':' cur')},h('h3',{},'البداية: الأبجدية الألمانية',h('small',{text:ok?'مكتملة ✓':''})),
       h('p',{class:'g',text:ok?'الحروف وأسماؤها والتهجئة.':'ابدئي من هنا إن كانت الحروف الألمانية جديدة عليكِ: الحروف وأسماؤها والتهجئة.'}),
       h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الأبجدية':'افتحي',onclick:openAbc}))))}
-  if(lv==='A1'&&startL()){const ok=startDone(),ready=!D.abcDone||D.abcDone(),L0=startL();
+  if(lv==='A1'&&D.formsOpen){const ok=D.formsDone(),ready=D.abcDone();
+    list.append(h('div',{id:'p-forms',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: أشكال الحروف',h('small',{text:ok?'مكتملة ✓':''})),
+      h('p',{class:'g',text:'متى نستعمل كل شكل من أشكال الحرف؟'}),
+      h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openForms}))))}
+  if(lv==='A1'&&startL()){const ok=startDone(),ready=(!D.abcDone||D.abcDone())&&formsDone(),L0=startL();
     list.append(h('div',{id:'p-start',class:'unit'+(ok?' done':ready?' cur':'')},h('h3',{},'البداية: الضمائر',h('small',{text:ok?'مكتملة ✓':''})),
-      h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span','ich, du, er, sie, es, wir, ihr, sie, Sie')),
+      h('p',{class:'g'},h('span',{text:'من هو ومن هي؟ '}),de('span',D.startForms())),
       h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openStart}),
         L0.listen&&D.skillsOpenShared?h('button',{class:'btn ghost',type:'button',text:'استماع',onclick:D.startListen}):null)))}
   p.units.forEach((u,i)=>{
@@ -165,7 +175,7 @@ function exercisesBlock(items,onScore,opts={}){
     steps.push(()=>{
       if(mc(x)){const wrong=x.options.map((_,j)=>j).filter(j=>j!==+x.answer&&j!==x._sel&&!(x._ob&&x._ob.children[j].disabled));
         const j=wrong[Math.floor(Math.random()*wrong.length)];if(j!=null&&x._ob){const c=x._ob.children[j];c.disabled=true;c.classList.add('elim')}return'حذفتُ إجابة خاطئة.'}
-      return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:ans.split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
+      return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:(D.RTL?norm(ans):ans).split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
     const box=h('div',{class:'exhints'});let k=0;
     const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done||x._st)return;x._hint=true;
       const v=steps[k++]();box.append(typeof v==='string'?h('p',{class:'exhint',text:v}):h('p',{class:'exhint'},v));
@@ -327,7 +337,7 @@ async function unitTest(u,p){
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
           putPath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
-          area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
+          D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
             /* straight into the next unit's first step; at the end of the level, back to the path */
             const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}})));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
@@ -436,7 +446,7 @@ async function levelUpTest(){
     if(leveled)return;
     if(out)out.remove();
     if(n&&ok/n>=.8){leveled=true;const prof=D.P();const lv={...(prof.skillLv||{})};for(const k of Object.keys(SKILLS))if(LV.indexOf(lv[k]||prof.level)<LV.indexOf(next))lv[k]=next;D.saveProfile({...prof,level:next,skillLv:lv});buildPath(true);D.gainXP(100);if(D.applyProfile)D.applyProfile();
-      area.append(out=h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next} 🎉`}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
+      D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`مبروك! انتقلتِ إلى ${next} 🎉`}),h('p',{text:'+100 نقطة · مسار جديد بانتظاركِ'}),h('button',{class:'btn',type:'button',text:'افتحي المسار الجديد',onclick:()=>{area.replaceChildren();pathShow()}})))}
     else area.append(out=h('div',{class:'result'},h('p',{text:`${ok} من ${n}. راجعي وحداتكِ وتدرّبي أكثر، ثم أعيدي المحاولة.`}),h('button',{class:'btn ghost',type:'button',text:'أعيدي المحاولة',onclick:levelUpTest})));
   },{level:next,hints:false}));
   delete area.dataset.busy;

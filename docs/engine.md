@@ -21,7 +21,7 @@ This repository is the German app **and** the home of the engine. Another langua
 ## Before a release
 
 ```
-node tools/check-engine.mjs . tools/mini-pack
+node tools/check-engine.mjs . tools/mini-pack ../english-trainer ../arabic-trainer
 node tools/check-course.mjs
 ```
 
@@ -34,3 +34,23 @@ node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m
 `build-app.mjs` puts any second app together the same way (engine from here, pack from its repository). The German app needs no build.
 
 The English app is in `ammarbadr1/english-trainer` (private). Its GitHub workflow builds it from `main` of this repository every 3 hours, after the same two checks: `node tools/check-engine.mjs ../english-trainer` and `node tools/check-course.mjs ../english-trainer`. A new `LANG.*` key used by the engine must be added there too, or its site stays on the last good version.
+
+## A language written from right to left (Arabic)
+
+The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the usual settings is optional, so other packs leave these out:
+
+| Setting | What it does |
+|---|---|
+| `LANG.rtl` | Text of the taught language runs from right to left; explanations from left to right. |
+| `LANG.letters` | The letters of a word, as the inside of a regex class. Default: Latin letters. |
+| `LANG.norm(text)` | How typed answers are compared (Arabic ignores vowel signs). |
+| `LANG.keyboard` | An on-screen keyboard shown under answer fields (`js/keyboard.js`): `ask` is the question put once at the first field («do you have such a keyboard?»), `rows` the keys, `signs` optional vowel signs. |
+| `LANG.ABC_FORMS` | The alphabet cards show the letter at the start, in the middle and at the end of a word. |
+| `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word, and the word before every pause in a sentence, on a consonant (pausal form), without the last vowel sign or tanwin. It may change words but not their number. |
+| `LANG.latin(text)` | The sound of a text in Latin letters, shown on the alphabet page and in the pronoun lesson. |
+| `LANG.ABC_SIGNS` | A section on the alphabet page that explains the signs above and below the letters, with words to hear. |
+| `LANG.COMBO_GAP` | Milliseconds between the parts when a card of «letters read together» plays (sound, sound, word). With it the device voice also says the whole sequence when there is no recording. |
+| `LANG.FORMS` | The lesson on letter shapes after the alphabet (`js/letterforms.js`): its texts, words and letter groups. Without it the lesson does not exist. |
+| `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
+
+Its explanations come in two languages, written `'English‖Deutsch'` and split by `LANG.two()` in the pack. `tools/check-course.mjs` reports a string with only one half.
