@@ -44,7 +44,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.rtl` | Text of the taught language runs from right to left; explanations from left to right. |
 | `LANG.letters` | The letters of a word, as the inside of a regex class. Default: Latin letters. |
 | `LANG.norm(text)` | How typed answers are compared (Arabic ignores vowel signs). |
-| `LANG.keyboard` | Rows of an on-screen keyboard shown under answer fields (`js/keyboard.js`). |
+| `LANG.keyboard` | An on-screen keyboard shown under answer fields (`js/keyboard.js`): `ask` is the question put once at the first field («do you have such a keyboard?»), `rows` the keys, `signs` optional vowel signs. |
 | `LANG.ABC_FORMS` | The alphabet cards show the letter at the start, in the middle and at the end of a word. |
 | `LANG.spoken(text)` | The text as the voice gets it. Arabic ends a single word on a consonant (pausal form), without the last vowel sign or tanwin. |
 | `LANG.latin(text)` | The sound of a text in Latin letters, shown on the alphabet page and in the pronoun lesson. |

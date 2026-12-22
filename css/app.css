@@ -1037,6 +1037,7 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .tk:active,.tk.on{background:var(--gold);color:var(--gink)}
 .tk.wide{max-width:none;flex:5}
 .tk-own{justify-self:center}
+.tk-ask{text-align:start}.tk-pick{margin:0}.tk-pick .btn{flex:1 1 200px}
 .tl-rtl .band .tag{text-align:left}
 .tl-rtl .gtable td.ar{text-align:left}
 .tl-rtl .gtable td:not(.ar):has(.de),.tl-rtl .gtable td.de{text-align:right}

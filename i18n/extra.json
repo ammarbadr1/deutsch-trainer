@@ -2774,6 +2774,10 @@
   "تدرّبتِ اليوم {0}.": ["You practised {0} today.", "Heute {0} geübt."],
 "لوحة مفاتيح جهازي": ["My own keyboard", "Eigene Tastatur"],
 "لوحة مفاتيح على الشاشة": ["On-screen keyboard", "Bildschirmtastatur"],
+"نعم، أستخدم لوحة جهازي": ["Yes, I'll use my own", "Ja, ich nutze meine eigene"],
+"لا، أظهري لوحة على الشاشة": ["No, show one on screen", "Nein, zeig eine auf dem Bildschirm"],
+"حُفظ اختياركِ. يمكنكِ تغييره من الإعدادات.": ["Your choice is saved. You can change it in Settings.", "Deine Wahl ist gespeichert. Du kannst sie in den Einstellungen ändern."],
+"لوحة مفاتيح على الشاشة: تظهر تحت الحقل عند الكتابة باللغة التي تتعلمينها.": ["On-screen keyboard: appears under the field when you write in the language you are learning.", "Bildschirmtastatur: erscheint unter dem Feld, wenn du in der Sprache schreibst, die du lernst."],
 "حركات": ["Vowel signs", "Vokalzeichen"],
 "مسافة": ["Space", "Leerzeichen"],
  "{0} دقيقة": [
