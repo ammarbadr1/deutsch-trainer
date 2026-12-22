@@ -39,15 +39,30 @@ function keySheet(after){
 }
 D.keySheet=keySheet;
 
-/* ---------- «this needs a key»: a card that stays in the screen, instead of a message that disappears ---------- */
+/* ---------- «this needs a key»: a card that stays in the screen, instead of a message that disappears ----------
+   «لاحقاً» is kept for 7 days on this device (dt_key_snooze, local: the key itself never leaves the device either).
+   While it lasts, a screen that opens shows one compact line instead of the card; the full card comes back only when she
+   taps something that really needs the key (needKey without quiet). */
 const KC_T='هذه الميزة تحتاج مفتاح Gemini المجاني';
+const KEY_SNOOZE='dt_key_snooze';
+const keySnoozed=()=>Date.now()<store.get(KEY_SNOOZE,0);
+D.keySnoozed=keySnoozed;
+function keyMini(){
+  return h('div',{class:'needkey nk-mini',role:'group','aria-label':KC_T},
+    h('span',{text:'ميزات Gemini متوقفة حتى تضيفي المفتاح.'}),
+    h('button',{class:'linkbtn',type:'button',text:'أضيفي المفتاح',onclick:()=>keySheet()}));
+}
 function keyCard(){
   return h('div',{class:'needkey',role:'group','aria-label':KC_T},
     h('p',{class:'nk-t',text:KC_T}),
     h('p',{class:'why',text:'إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ. حتى ذلك الحين تعمل بلا مفتاح: الدروس، الاستماع والقراءة، المراجعة، والمعجم.'}),
     h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'أضيفي المفتاح الآن',onclick:()=>keySheet()}),
-      h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:e=>{const c=e.currentTarget.closest('.needkey');if(c)c.remove()}})));
+      h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:e=>{
+        store.set(KEY_SNOOZE,Date.now()+7*DAY);D.trk('key_later');
+        const c=e.currentTarget.closest('.needkey');if(!c)return;
+        const m=keyMini();c.replaceWith(m);D.applyGender&&D.applyGender();
+        const b=m.querySelector('button');if(b)b.focus({preventScroll:true})}})));
 }
 D.keyCard=()=>{const c=keyCard();setTimeout(()=>D.applyGender&&D.applyGender(),0);return c};
 /* where: the screen to put the card in (default: the screen on display). quiet: no scrolling and no focus (when a screen opens) */
@@ -56,13 +71,19 @@ D.needKey=(where,{quiet=false}={})=>{
   const sec=where||document.querySelector('main > section:not([hidden])');if(!sec)return;
   let c=sec.querySelector(':scope > .needkey');
   if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet}); // shown: the card came with the screen, nothing was tapped yet
-  if(!c){c=keyCard();sec.prepend(c);D.applyGender&&D.applyGender()}
+  const mini=quiet&&keySnoozed();
+  if(c&&!mini&&c.classList.contains('nk-mini')){c.remove();c=null} // she tapped something that needs the key: the whole card
+  if(!c){c=mini?keyMini():keyCard();sec.prepend(c);D.applyGender&&D.applyGender()}
   if(quiet)return;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   c.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
   c.classList.remove('nk-pulse');void c.offsetWidth;c.classList.add('nk-pulse');
   const b=c.querySelector('.btn');if(b)b.focus({preventScroll:true});
 };
+/* ---------- an empty list says why it is empty and offers one next step ---------- */
+D.emptyBox=(text,label,fn)=>h('div',{class:'empty'},h('p',{text}),label&&fn?h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:label,onclick:fn})):null);
+/* the next lesson of the path, from anywhere (an empty list, «اليوم») */
+D.goNextLesson=()=>{if(D.pathBegin)D.pathBegin();else D.show('path')};
 function keyCardsClear(){for(const c of document.querySelectorAll('.needkey'))c.remove()}
 D.keyCardsClear=keyCardsClear;
 
@@ -150,7 +171,9 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>{if(!D.back())leave()}},$('#backbtn svg').cloneNode(true));
   const leave=()=>{D.quiet();off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
-  const head=h('div',{class:'focus-head'},x,t,share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,cnt,bar);
+  const fb=D.feedback&&S.prefs.reportBtn!==false?h('button',{class:'fh-fb',type:'button','aria-label':'أبلغي عن مشكلة في هذا الدرس',title:'أبلغي عن مشكلة في هذا الدرس',onclick:()=>D.feedback.open()}):null; // the header with «؟» is hidden while a lesson is open
+  if(fb)fb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>';
+  const head=h('div',{class:'focus-head'},x,t,h('div',{class:'fh-acts'},share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,fb,cnt),bar);
   area.prepend(head);
   let cur=0,nav=null,prev=null,next=null;
   const S0=secs();

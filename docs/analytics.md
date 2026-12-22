@@ -27,6 +27,7 @@ The names and fields are the table `EV` in `js/track.js`. What needs an explanat
 - `lesson_leave`: closed with ✕ or replaced. Somebody who closes the app leaves no such event: take the last `lesson_card` without `lesson_done`.
 - `lesson_start.id` is `ai` for a lesson written by Gemini.
 - `blocked.shown` 1: the key card came with the screen; 0: something was tapped that needs a key.
+- `key_later`: «لاحقاً» on the key card. For 7 days a screen then shows a one-line reminder instead of the card (`dt_key_snooze`); tapping something that needs the key still shows the whole card.
 - `ai_ok`: Gemini answered, at most once per visit of a screen. Live calls are not covered.
 - `rage_click`: 3 taps on one element within a second; listening, speed, next/previous and keyboard buttons are left out (`REPEAT`). `dead_click`: nothing changed within a second. Both are hints to look, not proof.
 

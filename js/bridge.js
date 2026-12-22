@@ -73,7 +73,7 @@ function compareView(pre){up=null;
   const inp=h('textarea',{rows:'2',dir:'auto','aria-label':'عبارة بالعربية أو الألمانية أو الإنجليزية',placeholder:'اكتبي عبارة بالعربية أو الألمانية أو الإنجليزية: «على راسي»، «Feierabend»، «I miss you» …'});
   const ctx=h('input',{type:'text',dir:'auto','aria-label':'الموقف (اختياري)',placeholder:'الموقف (اختياري): مع مديري، رسالة لصديقة…'});
   const out=h('div');
-  const go=h('button',{class:'btn',type:'button',text:'اعبري الجسر',onclick:()=>run()});
+  const go=h('button',{class:'btn',type:'button',text:'قارني',onclick:()=>run()});
   async function run(){const q=inp.value.trim();if(!q){inp.focus();return}if(!S.key){D.needKey();return}
     go.disabled=true;out.replaceChildren(h('div',{class:'typing',text:'أقارن بين اللغات…'}));
     const personal=!!ctx.value.trim();
@@ -81,7 +81,7 @@ function compareView(pre){up=null;
     try{const r=D.shared?await D.shared.cached('bridge',norm(q),lvl(),gen,{title:q,personal}):await gen(false);
       out.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,compareCard(q,r));
     }catch(e){out.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}finally{go.disabled=false}}
-  area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'جسر بين اللغات'}),h('p',{style:'margin:0',text:'لا نكتفي بالترجمة الحرفية: نرى كيف تعبّر كل لغة عن الفكرة نفسها، ولماذا تفشل الترجمة كلمة بكلمة، وكيف يفكّر الألماني في الموقف.'})),
+  area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'قارني بين اللغات'}),h('p',{style:'margin:0',text:'لا نكتفي بالترجمة الحرفية: نرى كيف تعبّر كل لغة عن الفكرة نفسها، ولماذا تفشل الترجمة كلمة بكلمة، وكيف يفكّر الألماني في الموقف.'})),
     inp,ctx,h('div',{class:'chips'},EX_CHIPS.map(c=>h('button',{class:'chip',type:'button',text:c,onclick:ev=>{inp.value=ev.currentTarget.textContent;run()}}))),h('div',{class:'acts'},go),out,todayCard());
   if(pre){inp.value=pre;run()}
 }
@@ -114,7 +114,7 @@ function practiceBox(q,r){
 }
 function todayCard(){
   const x=st();const L=D.BRIDGE.L;const pool=L.filter(i=>!x.seen[i.id]&&LV.indexOf(i.lv)<=lvIdx()+1&&(isAr()||!['ar2de','think'].includes(i.cat)));const it=(pool.length?pool:L)[Math.floor(Date.now()/864e5)%(pool.length||L.length)];
-  return h('div',{},h('h3',{text:'جسر اليوم',style:'margin:18px 0 6px'}),itemCard(it,true));
+  return h('div',{},h('h3',{text:'تعبير اليوم',style:'margin:18px 0 6px'}),itemCard(it,true));
 }
 
 /* ---------- 2) library ---------- */

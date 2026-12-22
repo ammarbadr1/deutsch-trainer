@@ -65,7 +65,9 @@ function layout(nodes,edges,W,H){
 const EDGE_STYLE={syn:['var(--ok)',''],ant:['var(--red)','5 4'],fam:['var(--mut)',''],gram:['#1f7a4d','2 3'],topic:['#e0a800','2 3'],idiom:['var(--mut)','1 3']};
 function drawMap(box,focus){
   const{nodes,edges}=neighborhood(focus);box.replaceChildren();
-  if(!nodes.length){box.append(h('div',{class:'empty',text:'الخريطة فارغة بعد. ابحثي عن كلمة أو اضغطي «اربطي كلماتي».'}));return}
+  if(!nodes.length){{const link=[...document.querySelectorAll('#v-graph button')].find(b=>/اربط/.test(b.textContent));
+    box.append(S.words.size&&link?D.emptyBox('الخريطة فارغة بعد. اربطي كلماتكِ المحفوظة لتظهر معانيها وعائلاتها.','اربطي كلماتي',()=>link.click())
+      :D.emptyBox('الخريطة فارغة بعد. احفظي كلمات من المعجم، وتظهر هنا مع الكلمات المرتبطة بها.','افتحي المعجم',()=>D.dictSearch()));return};return}
   const W=Math.max(320,box.clientWidth||360),H=Math.min(520,Math.max(320,W*.8));
   layout(nodes,edges,W,H);
   const idx=new Map(nodes.map(n=>[n.id,n]));

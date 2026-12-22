@@ -6,19 +6,25 @@ const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CAT
 /* =================== navigation =================== */
 const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','genus','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. a lesson → another section → the same lesson); the way back is in back.js ---- */
-const ACT={};let curView='',pillT=0;
+const ACT={};let curView='';
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
 D.activityStart=(view,label,resume)=>{ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
 D.activityDone=view=>{delete ACT[view];pill()};
 D.activityLabel=view=>ACT[view]&&ACT[view].label;
+/* «أكملي: …» sits in the page under the navigation, not over the content (re-audit 2026-12-22): on the first screen
+   she opens after leaving the activity, and on «اليوم»; × forgets it */
+let pillAt='';
 function pill(){
   let el=$('#backpill');
   const target=Object.keys(ACT).filter(v=>v!==curView).sort((a,b)=>ACT[b].t-ACT[a].t)[0];
-  if(!target){if(el)el.hidden=true;return}
-  if(!el){el=h('div',{id:'backpill',role:'region','aria-label':'رجوع'});document.body.append(el)}
+  if(!target){if(el)el.hidden=true;pillAt='';return}
+  if(!pillAt||!ACT[pillAt.split('|')[0]]||pillAt.split('|')[0]!==target)pillAt=target+'|'+curView;
+  const here=curView==='today'||pillAt.split('|')[1]===curView;
+  if(!el){el=h('div',{id:'backpill',class:'wrap',role:'region','aria-label':'نشاط لم يكتمل'});const nr=$('.navrow');if(nr)nr.after(el);else document.body.append(el)}
+  if(!here){el.hidden=true;return}
   el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>resume(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:'أكملي: '+ACT[target].label})),
     h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];pill()}}));
-  el.hidden=false;clearTimeout(pillT);pillT=setTimeout(()=>{el.hidden=true},6000);
+  el.hidden=false;
 }
 function resume(v){const y=(ACT[v]&&ACT[v].y)||0;show(v,undefined,{restore:true});requestAnimationFrame(()=>window.scrollTo({top:y}))}
 /* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
@@ -194,7 +200,7 @@ function renderNext(){
   }else box.replaceChildren(
     D.sessionDoneCard&&D.sessionDoneCard(),
     n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,n.prev?`أكملتِ قبلها: ${n.prev}.`:'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go,goalBar())
-     :!(D.pathStarted&&D.pathStarted())?card('مساري','ابدئي مساركِ التعليمي','8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي',()=>show('path'),goalBar())
+     :!(D.pathStarted&&D.pathStarted())?card('مساري · الوحدة 1','ابدئي مساركِ التعليمي','أول درس قصير الآن، ثم 8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي الدرس الأول',()=>D.goNextLesson(),goalBar())
      :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path'),goalBar()));
   let cont=$('#t-cont');if(!cont){cont=h('div',{id:'t-cont',class:'t-cont'});box.after(cont)}
   const r=D.resumeItems?D.resumeItems():{};
@@ -269,8 +275,8 @@ function renderOnb(){
     if(D.needsGender())body.append(h('h2',{text:'أهلاً بك! كيف نخاطبك؟',style:'margin-top:4px'}),h('p',{class:'why',text:'ليكون كل نص في التطبيق وكل تصحيح بصيغة تناسبك.'}),
       genderPick(x.gender,v=>{x.gender=v;D.genderPreview=v;D.applyGender&&D.applyGender();renderOnb()}));
     else body.append(h('h2',{text:'أهلاً بك!',style:'margin-top:4px'}));
-    const latIn=nameIn('o-name1','nameLat','ltr',m?'Samer':'Salma','given-name');
-    if(ar)body.append(lab('o-name2','ما اسمك؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),nameIn('o-name2','name','rtl',m?'سامر':'سلمى','off'),
+    const latIn=nameIn('o-name1','nameLat','ltr',m?'e.g. Samer':'e.g. Salma','given-name'); // «e.g.»: a bare name looked as if the field were filled
+    if(ar)body.append(lab('o-name2','ما اسمك؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),nameIn('o-name2','name','rtl',m?'مثلاً: سامر':'مثلاً: سلمى','off'),
       lab('o-name1','اسمك بالأحرف اللاتينية'),h('p',{class:'why',text:'حتى يُكتب صحيحاً في النصوص الألمانية وفي حديث المدرّب.'}),latIn);
     else body.append(lab('o-name1','ما اسمك بالأحرف اللاتينية؟',true),h('p',{class:'why',text:'سيناديك المدرّب باسمك أثناء التدريب.'}),latIn);
     setTimeout(()=>{const f=$('#o-name2')||$('#o-name1');f&&(x.gender||!D.needsGender())&&f.focus()},50);
@@ -578,7 +584,7 @@ const RC={q:null};
 function cardsIntro(){
   const box=$('#r-cards');box.replaceChildren();const due=dueCards();
   const total=S.words.size+[...S.mistakes.values()].filter(m=>!m.mastered).length;
-  if(!total){box.append(h('div',{class:'empty',text:'لا بطاقات بعد. كل خطأ وكل كلمة جديدة من المحادثات تصبح بطاقة تلقائياً.'}));return}
+  if(!total){box.append(D.emptyBox('لا بطاقات بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات تصبح بطاقة تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson()));return}
   if(!due.length){box.append(h('div',{class:'empty',text:`لا بطاقات مستحقّة اليوم 🎉 لديكِ ${D.n(total,'bitaqa')}، وستعود كل واحدة في موعدها.`}));return}
   box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`${D.n(due.length,'bitaqa')} مستحقّة اليوم`}),
     h('p',{class:'why',text:'البطاقة التي تتذكّرينها تعود بعد مدة أطول (1، 2، 4، 8… أيام)، والتي تنسينها تعود غداً.'}),
@@ -668,7 +674,7 @@ function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.maste
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);
-  if(!list.length){box.append(h('div',{class:'empty',text:S.mistakes.size?'لا شيء في هذا القسم.':'لا أخطاء بعد. ابدئي محادثة وستظهر أخطاؤكِ هنا تلقائياً.'}));return}
+  if(!list.length){box.append(S.mistakes.size?h('div',{class:'empty',text:'لا شيء في هذا القسم.'}):D.emptyBox('لا أخطاء بعد. أخطاؤكِ في المحادثة والتعابير تظهر هنا تلقائياً، مع تمرين على كل خطأ.','ابدئي محادثة',()=>show('chat')));return}
   const groups={};for(const m of list)(groups[m.cat]||(groups[m.cat]=[])).push(m);
   for(const cat of Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length)){
     const sec=h('div',{class:'cat'},h('h3',{},CATS[cat]||cat,h('small',{text:'('+groups[cat].length+')'})));

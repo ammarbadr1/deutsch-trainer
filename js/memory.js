@@ -64,7 +64,7 @@ D.memShow=el=>{box=el||box;if(!box)return;if(D.dictCards)D.dictCards.promote();i
 D.inner.review=()=>sess||box&&box.querySelector('.score')?{fn:()=>{sess=null;overview()}}:null;
 function overview(){
   const all=items();box.replaceChildren();
-  if(!all.length){box.append(h('div',{class:'empty',text:'لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من المحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.'}));return}
+  if(!all.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson()));return}
   const due=D.memDue(),weak=D.memWeak();const strength=Math.round(all.reduce((a,it)=>a+(M(it.x).reps?R(M(it.x)):0),0)/Math.max(1,all.filter(it=>M(it.x).reps).length)*100);
   const fc=[...Array(7)].map((_,i)=>{const start=new Date();start.setHours(0,0,0,0);const a=start.getTime()+i*DAY,b=a+DAY;return all.filter(it=>{const t=dueAt(M(it.x));return i===0?t<b:t>=a&&t<b}).length});
   const mx=Math.max(1,...fc);const DN=['اليوم','غداً'];

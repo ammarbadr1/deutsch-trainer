@@ -36,6 +36,7 @@ const EV={
   exercise_done:{set:'s',score:'n',n:'n'},
   blocked:{why:['key'],shown:'b'},
   key_open:{},
+  key_later:{},
   key_error:{why:['format','refused']},
   key_saved:{ok:'b'},
   ai_ok:{},

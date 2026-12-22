@@ -86,6 +86,8 @@ function completeStep(unitId,step,score){
       go:()=>launch(unitId,nx),secs:step==='write'?0:step==='chat'?8:5}),step==='lesson'?0:600)}
 }
 D.completeStep=completeStep;D.loadPath=loadPath;
+/* «ابدئي» on «اليوم» before the path exists: make it and open the first lesson at once, not the overview of the path */
+D.pathBegin=()=>{if(!S.profile){D.show('path');return}buildPath(false);const n=D.pathNext();if(n)n.go();else D.show('path')};
 
 /* =================== path view =================== */
 D.inner.path=()=>$('#p-area').firstChild?{fn:()=>{const a=$('#p-area');delete a.dataset.busy;a.replaceChildren();D.activityDone&&D.activityDone('path');pathShow()}}:null;

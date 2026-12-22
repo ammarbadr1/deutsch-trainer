@@ -109,7 +109,7 @@ function stopPick(ok){
 /* ---------- the sheet ---------- */
 const sheet=document.body.appendChild(h('div',{id:'fbsheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'fb-h',hidden:true,onclick:e=>{if(e.target.id==='fbsheet')close()}}));
 let ctx=null,kind='bug',text='';
-function close(){sheet.hidden=true;ring.hidden=true;picked=null;ctx=null;text='';kind='bug';sync()}
+function close(){sheet.hidden=true;ring.hidden=true;picked=null;ctx=null;text='';kind='bug'}
 function render(){
   const ta=h('textarea',{id:'fb-text',dir:'auto',rows:4,maxlength:2000,placeholder:'ماذا حدث؟ وماذا توقّعتِ أن يحدث؟',oninput:e=>{text=e.target.value}});ta.value=text;
   const el=picked&&describe(picked);
@@ -132,16 +132,14 @@ async function submit(){
   const rep=report({kind,text:cut(text,2000),view:ctx.view,sheet:ctx.sheet,...(picked?describe(picked):{})});
   close();await deliver(rep);
 }
-function open(){ctx=where();picked=null;render();sheet.hidden=false;btn.hidden=true;setTimeout(()=>{const t=$('#fb-text');if(t)t.focus()},50)}
+function open(){ctx=where();picked=null;render();sheet.hidden=false;setTimeout(()=>{const t=$('#fb-text');if(t)t.focus()},50)}
 D.feedback={open,flush,send};
 
-/* ---------- the button: on every screen while the pref is on ---------- */
-const btn=document.body.appendChild(h('button',{id:'fbbtn',type:'button','aria-label':'أبلغي عن مشكلة في هذه الشاشة',title:'أبلغي عن مشكلة في هذه الشاشة',onclick:open}));
-btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>';
-function sync(){btn.hidden=S.prefs.reportBtn===false||!sheet.hidden}
-sync();
+/* ---------- where it opens: «أبلغي عن مشكلة هنا» in the header «؟» (tour.js), while the pref is on ----------
+   (a flag on the edge of every screen lay over the content in 11 of 18 screens: re-audit 2026-12-22) */
 const cb=$('#reportBtn');
-if(cb){cb.checked=S.prefs.reportBtn!==false;cb.addEventListener('change',e=>{D.savePrefs({reportBtn:e.target.checked});sync()})}
+if(cb){cb.checked=S.prefs.reportBtn!==false;cb.addEventListener('change',e=>{D.savePrefs({reportBtn:e.target.checked});D.helpSync&&D.helpSync()})}
+D.helpSync&&D.helpSync();
 
 /* ---------- «تسجيل سيئ؟»: while a shipped recording is heard and a few seconds after (Ammar, 2026-12-22) ----------
    Not for the device voice: nobody can re-record that. The report is an ordinary one of kind «audio»: target = the

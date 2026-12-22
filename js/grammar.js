@@ -50,7 +50,8 @@ function filter(q){
 const CATS=D.CATS;
 function renderWeak(){
   const box=$('#gr-weak');if(!box)return;const cats=D.weakCats?D.weakCats():[];
-  if(!cats.length){box.replaceChildren(h('p',{class:'hint',text:'لا أخطاء متكررة الآن. حين تتكرر أخطاء من نوع واحد في المحادثات والتمارين، تظهر هنا مع درس مركّز عليها.'}));return}
+  if(!cats.length){box.replaceChildren();box.hidden=true;return} // nothing to show: the hint read as the description of the whole page (re-audit 2026-12-22)
+  box.hidden=false;
   box.replaceChildren(h('h3',{style:'margin:0 0 8px',text:'قواعد تحتاجينها الآن'}),h('div',{class:'gt-weak'},...cats.map(([cat,v])=>h('div',{class:'wk'},
     h('b',{text:CATS[cat]||cat}),h('p',{class:'why',style:'margin:2px 0 6px',text:`${v.n} ${v.n===1?'خطأ':'أخطاء'} قيد التدريب`}),
     ...v.ex.slice(0,2).map(m=>h('div',{class:'pair',style:'font-size:15px'},de('del',m.wrong),h('span',{class:'arrow',text:'←'}),de('ins',m.right))),

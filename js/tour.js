@@ -3,7 +3,7 @@
    A tour starts only when its screen is really in use (the dictionary: after the first word is shown, not before). */
 (()=>{
 'use strict';
-const D=window.DT,{$,h,store}=D;
+const D=window.DT,{$,h,store,S}=D;
 const SEEN='dt_tours_v1';
 const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('[hidden]')};
 const q=s=>typeof s==='function'?s():document.querySelector(s);
@@ -13,8 +13,6 @@ const byText=(root,sel,re)=>[...document.querySelectorAll(root+' '+sel)].find(b=
 const TOURS={
   today:{ready:'#t-next .nx',steps:[
     ['#t-next .nx','خطوتكِ التالية في المسار: اضغطي هنا كل يوم وتابعي من حيث توقّفتِ.'],
-    ['#t-learn .nx','تعلّمي من أي محتوى: الصقي رابط فيديو أو مقالة، ويصبح درساً بمستواكِ.'],
-    ['#t-chal','تحديات اليوم: مهام صغيرة تمنحكِ نقاطاً. زر «ابدئي» يفتح التحدّي مباشرة.'],
     ['.bnav','الأقسام الأربعة: اليوم، أتعلّم، أراجع، وتقدّمي.']]},
   learnhub:{ready:'.lh-path',steps:[
     ['.lh-path','مساركِ: الوحدة التي تعملين عليها الآن.'],
@@ -25,7 +23,7 @@ const TOURS={
     ['#p-head','مستواكِ الحالي في المسار.'],
     ['#p-units .unit.cur .stepsrow','كل وحدة 6 خطوات بالترتيب: درس، محادثة، استماع، قراءة، كتابة، ثم اختبار قصير.'],
     ['#p-units .unit.locked','الوحدات التالية تُفتح عندما تكملين التي قبلها.']]},
-  chat:{ready:'#composer',steps:[
+  chat:{ready:'#v-chat .setup',steps:[
     ['#v-chat .chatmode','اختاري: محادثة مكتوبة، مكالمة صوتية، أو امتحان DTZ.'],
     ['#v-chat .setup','مستواكِ والموقف الذي تريدين التدرّب عليه، ثم «ابدئي محادثة».'],
     ['#composer','اكتبي هنا بالألمانية أو استخدمي الميكروفون. المدرّب يصحّح كل جملة.']]},
@@ -101,6 +99,12 @@ document.addEventListener('keydown',e=>{if(T&&e.key==='Escape'){e.preventDefault
 D.tour=start;D.tourEnd=end;
 
 /* ---------- when to start: the first time a screen is in use ---------- */
+/* At most one tour starts by itself per visit, so two never come in the first minute (re-audit 2026-12-22).
+   Before her first finished lesson only «اليوم» has one: the other screens wait until she has learned something. «؟» always works. */
+const ONCE='tourOnce';
+const learnedOnce=()=>S.scores.some(x=>x.course||x.grammar)||Object.keys(store.get('dt_start_v1',{})||{}).length>0
+  ||!!(D.loadPath&&(D.loadPath()||{units:[]}).units.some(u=>Object.keys(u.done||{}).length));
+const may=id=>{try{if(sessionStorage.getItem(ONCE))return false}catch{}return id==='today'||learnedOnce()};
 let tm=0;
 function check(){
   clearTimeout(tm);tm=setTimeout(()=>{
@@ -108,7 +112,8 @@ function check(){
     if(T||!$('#onb').hidden)return;
     const id=ctxNow();if(!id||!TOURS[id]||seen()[id])return;
     if(!vis(q(TOURS[id].ready)))return;
-    start(id);
+    if(!may(id))return;
+    if(start(id))try{sessionStorage.setItem(ONCE,'1')}catch{}
   },700);
 }
 new MutationObserver(check).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-view']});
@@ -116,10 +121,29 @@ new MutationObserver(check).observe(document.body,{childList:true,subtree:true,a
 /* ---------- «؟»: replay the tour of this screen (in the header, and in the dictionary sheets) ---------- */
 const qBtn=id=>h('button',{class:'tourq',type:'button','aria-label':'جولة تعريفية في هذه الشاشة',title:'جولة تعريفية في هذه الشاشة',text:'؟',
   onclick:()=>{const c=id||ctxNow();if(T)end(false);if(c&&TOURS[c])start(c,true)}});
-const hq=qBtn(null);hq.classList.add('gear');
-{const hb=$('.band .hbtns');if(hb)hb.prepend(hq)}
+/* the header «؟» is the one help place (re-audit 2026-12-22): a tour of this screen, and «أبلغي عن مشكلة هنا»
+   instead of a flag that lay over the content on the edge of every screen */
+const canReport=()=>!!D.feedback&&S.prefs.reportBtn!==false;
+const hq=h('button',{class:'tourq gear',type:'button','aria-haspopup':'menu','aria-expanded':'false','aria-label':'مساعدة',title:'مساعدة'},'؟');
+const hm=h('div',{class:'helpmenu',role:'menu',hidden:true});
+const hmClose=()=>{if(hm.hidden)return;hm.hidden=true;hq.setAttribute('aria-expanded','false')};
+hq.onclick=e=>{
+  e.stopPropagation();if(!hm.hidden){hmClose();return}
+  const c=ctxNow(),tour=c&&TOURS[c]&&!c.startsWith('#')?c:null;
+  const items=[];
+  if(tour)items.push(h('button',{type:'button',role:'menuitem',text:'جولة في هذه الشاشة',onclick:()=>{hmClose();if(T)end(false);start(tour,true)}}));
+  if(canReport())items.push(h('button',{type:'button',role:'menuitem',text:'أبلغي عن مشكلة هنا',onclick:()=>{hmClose();D.feedback.open()}}));
+  if(items.length===1&&tour){items[0].click();return}
+  if(!items.length)return;
+  hm.replaceChildren(...items);D.applyGender&&D.applyGender();
+  hm.hidden=false;hq.setAttribute('aria-expanded','true');items[0].focus();
+};
+document.addEventListener('click',e=>{if(!hm.contains(e.target))hmClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){e.stopPropagation();hmClose();hq.focus()}},true);
+{const hb=$('.band .hbtns');if(hb){hb.prepend(hq);hb.append(hm)}}
+D.helpSync=()=>syncQ();
 function syncQ(){
-  const c=ctxNow();hq.hidden=!(c&&TOURS[c]&&!c.startsWith('#'));
+  const c=ctxNow();hq.hidden=!(c&&TOURS[c]&&!c.startsWith('#'))&&!canReport();if(hq.hidden)hmClose();
   for(const id of['dictpop','dictsearch']){const top=document.querySelector('#'+id+' .sheet-top');if(top&&!top.querySelector('.tourq')){const b=qBtn('#'+id);top.querySelector('button')?top.querySelector('button').before(b):top.append(b)}}
 }
 syncQ();
