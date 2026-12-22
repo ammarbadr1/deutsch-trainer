@@ -5,8 +5,8 @@
 'use strict';
 const D=window.DT,{$,h,S,store,toast}=D,A=D.acct,Y=D.sync;
 const OFFER='dt_sync_offer';
-/* being built: only with ?dev in the address, or for somebody who is signed in already */
-const shown=()=>document.body.classList.contains('dev')||!!A.user();
+/* the one switch for everything about accounts, the parts in social.js too: false hides it again from whoever is not signed in */
+const OPEN=true,shown=()=>OPEN||document.body.classList.contains('dev')||!!A.user();
 const MSG={login:'البريد أو كلمة السر غير صحيحة.',weak:'كلمة السر ضعيفة. استخدمي 10 أحرف على الأقل.',email:'عنوان البريد غير صالح.',exists:'تعذّر إنشاء حساب بهذا البريد. إن كان لديكِ حساب، فسجّلي الدخول أو استعيدي كلمة السر.',
   many:'محاولات كثيرة. انتظري بضع دقائق ثم حاولي مرة أخرى.',network:'لا يوجد اتصال بالإنترنت. تقدّمكِ محفوظ على هذا الجهاز.',expired:'انتهت جلستكِ. سجّلي الدخول مرة أخرى.',unverified:'أكّدي بريدكِ أولاً.',taken:'هذا الاسم محجوز. جرّبي اسماً آخر.',
   name:'الاسم من 3 إلى 20 حرفاً: أحرف إنجليزية صغيرة وأرقام و _ ويبدأ بحرف.',full:'ذاكرة المتصفح ممتلئة، فلم نغيّر شيئاً على هذا الجهاز.',big:'تقدّمكِ أكبر من الحد المسموح للمزامنة. لم يُحذف شيء من جهازكِ.',newer:'حسابكِ محفوظ بنسخة أحدث من التطبيق. أعيدي تحميل الصفحة.',daily:'وصلتِ إلى الحد اليومي للطلبات. حاولي غداً.',off:'الدخول بحساب Google غير متاح الآن. استخدمي البريد وكلمة السر.',link:'لهذا البريد حساب بكلمة سر. ادخلي بها.',other:'هذا حساب Google آخر. اختاري الحساب الذي دخلتِ به.',again:'أكّدي أولاً أن الحساب لكِ.',
@@ -39,6 +39,7 @@ function form(kids,label,run,cls='btn'){
 let mailNow='';
 const NOTE=['بريدكِ وكلمة سر مشفّرة، عند خدمة Firebase من Google.','تقدّمكِ: الاسم والأهداف، الكلمات، الأخطاء، الدرجات، وأيام التدريب.','لا نحفظ مفتاح Gemini، ولا يرى أحد غيركِ من حسابكِ إلا ما تختارين إظهاره.','تستطيعين تنزيل بياناتكِ أو حذف الحساب نهائياً في أي وقت.'];
 const what=(first=NOTE[0])=>h('details',{},h('summary',{text:'ماذا نحفظ، وأين؟'}),h('ul',{},...[first,...NOTE.slice(1)].map(t=>h('li',{text:t}))));
+const policy=()=>h('p',{class:'why'},h('a',{href:D.shared.builtin.privacy,target:'_blank',rel:'noopener',text:'سياسة الخصوصية'}));
 const yes=()=>h('label',{class:'acts acok'},h('input',{type:'checkbox',required:true}),h('span',{text:'عمري 16 سنة أو أكثر، وأوافق على حفظ بريدي وبيانات التعلّم في حسابي.'}));
 const google=()=>A.google?h('div',{class:'acgoogle'},form([],'المتابعة بحساب Google',()=>A.goGoogle(),'btn ghost'),h('p',{class:'hint acor',text:'أو بالبريد وكلمة السر'})):null;
 /* a Google account has no password here: Google confirms who it is, and the same screen opens again */
@@ -46,7 +47,7 @@ const proof=(then,text)=>h('div',{},why(text),form([],'التأكيد بحساب
 /* first visit with Google: the account is made only after this yes */
 function newGoogle(email){
   view('إنشاء حساب',why('لا يوجد حساب بهذا البريد بعد. هل ننشئه؟'),h('p',{class:'why'},h('bdi',{dir:'ltr',text:email})),
-    form([yes(),what('بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.')],'أنشئي الحساب',async()=>{await A.agree();after()}),
+    form([yes(),policy(),what('بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.')],'أنشئي الحساب',async()=>{await A.agree();after()}),
     acts(btn('لا، شكراً',()=>{A.refuse().catch(()=>{});close()},'btn ghost')));
 }
 async function returned(){
@@ -58,7 +59,7 @@ async function returned(){
 function register(){
   const m=mail(mailNow),p=pass('كلمة السر (10 أحرف على الأقل)','new-password',{minlength:'10'});
   view('إنشاء حساب',why('الحساب اختياري ومجاني. فائدته أن تقدّمكِ لا يضيع، وأنكِ تجدينه على كل أجهزتكِ. كل الدروس تعمل بلا حساب.'),google(),
-    form([m,p,yes(),what()],'أنشئي الحساب',async()=>{mailNow=m.input.value.trim();if(p.input.value.length<10)throw{code:'weak'};await A.signUp(mailNow,p.input.value);after()}),
+    form([m,p,yes(),policy(),what()],'أنشئي الحساب',async()=>{mailNow=m.input.value.trim();if(p.input.value.length<10)throw{code:'weak'};await A.signUp(mailNow,p.input.value);after()}),
     acts(btn('لديّ حساب',signin,'btn ghost')));
 }
 function signin(){

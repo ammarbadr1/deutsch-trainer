@@ -1,7 +1,7 @@
 # Accounts
 
 The account is optional. A guest keeps every feature, and without a signed-in user the app sends no request to the account service.
-Status: built, hidden behind `?dev` (`shown()` in `js/accountui.js`). Design and order of the stages: `docs/superpowers/specs/2026-12-22-accounts-design.md`.
+Status: built, open to everybody (`OPEN` in `js/accountui.js`). Design and order of the stages: `docs/superpowers/specs/2026-12-22-accounts-design.md`.
 
 ## Files
 
@@ -92,7 +92,9 @@ Never uploaded: Gemini key, GitHub token, transcript key, the community library'
 5. Google Cloud, Credentials: the web key restricted to the sites' addresses and to Identity Toolkit, Token Service and Firestore.
 6. Privacy policy and publisher details on the site, linked from the registration screen. Legal review: age limit (16 is set), data processing terms with Google, storage region, retention.
 7. Fonts served from the site instead of Google Fonts.
-8. Then change `shown()` to `true`, bump `C` in `sw.js`, publish.
+8. Then `OPEN=true` in `js/accountui.js` (done 2026-12-22, dt-v162; `false` hides everything again from whoever is not signed in), bump `C` in `sw.js`, publish.
+
+`privacy.html` is the one privacy page for all apps, linked from the settings and from both ways to register. A new outside service or a new stored field must be added there; when the text changes in substance, also change `CONSENT` in `js/account.js`. It carries no postal address (the owner's decision) and has not been reviewed by a lawyer.
 
 ## Known limits of the free plan
 

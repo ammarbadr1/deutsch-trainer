@@ -17,7 +17,7 @@ export function loadPack(dir){
 
 const CONTENT=/^i18n(-data)?\.js$|^gender\.js$/;
 /* German that may stay in the engine: labels of the interface language, letter classes, field and file names */
-const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähle die Sprache der App$/,/^\(\^\|\[\^A-Za-z/,/^A-Za-zÄÖÜäöüß$/,/^de$/,/^deutsch-trainer-61b8e/ /* the shared Firebase project */,/^https:\/\/ammarbadr1\.github\.io\/deutsch-trainer\/auth\.html$/ /* the one return address for Google */,/\(\?<!\[A-Za-z/];
+const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähle die Sprache der App$/,/^\(\^\|\[\^A-Za-z/,/^A-Za-zÄÖÜäöüß$/,/^de$/,/^deutsch-trainer-61b8e/ /* the shared Firebase project */,/^https:\/\/ammarbadr1\.github\.io\/deutsch-trainer\/(auth|privacy)\.html$/ /* one return address for Google and one privacy page for all apps */,/\(\?<!\[A-Za-z/];
 const GERMAN=/\b(richtig|falsch|Schreib\w*|Antwort|Kapitel|Seiten|Inhalt|Was|Meine|Wer|der|die|das|und|ist|nicht|Gib|Niveau|eine[nmr]?|Erstelle|für|Lernerin\w*|deutsch\w*|Deutsch\w*|German)\b/;
 const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
