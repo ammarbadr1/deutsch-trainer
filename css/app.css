@@ -780,6 +780,12 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .abc-l .lat,.abc-c .lat{display:inline-block}
 .lat-text>div{margin:0 0 10px}
 .lat-text p{margin:0}
+/* the signs above and below the letters, on the alphabet page */
+.abc-sign p{margin:0 0 6px}
+.abc-sign-h{display:flex;align-items:baseline;gap:10px}
+.abc-sign-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.abc-sign-w .de{font-size:20px}
+.abc-sign-w .why{margin:0}
 /* lesson on letter shapes (js/letterforms.js) */
 .lf-word{font-size:24px;font-weight:700}
 .lf-big,.lf-big .lf-word{font-size:34px;font-weight:700;line-height:1.7;margin:4px 0}

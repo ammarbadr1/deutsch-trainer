@@ -153,6 +153,10 @@ function ex3(box){ // Buchstabieren: her own name, then spelled surnames
   quiz(qbox,3,shuffle(SURNAMES).slice(0,5),(q,w,done)=>typed(q,'اسمعي التهجئة واكتبي الاسم:',()=>w,v=>v.toLowerCase()===w.toLowerCase()||v.toLowerCase()===w.toLowerCase().replace(LANG.P.eszett,'ss'),()=>w,done),{again:()=>ex3(box)});
 }
 
+/* the signs above and below the letters, where a script has them (LANG.ABC_SIGNS): what each one does, with words to hear */
+const signs=S=>[h('h3',{text:S.title}),h('p',{class:'why',text:S.intro}),h('div',{class:'examples'},S.rows.map(([sign,name,text,words])=>h('div',{class:'exm abc-sign'},
+  h('div',{},h('p',{class:'abc-sign-h'},de('b',sign,'abc-big'),' ',de('b',name),' ',lat(name)),h('p',{text}),
+    words.map(([w,m])=>h('div',{class:'abc-sign-w'},D.sayBtn(w),de('b',w),lat(w),h('span',{class:'why',text:m})))))))];
 /* for js/letterforms.js */
 D.abcKit={quiz,choices,shuffle,sayLetter:l=>BY[l]&&sayL(BY[l])};
 D.alphabetOpen=(area,{back}={})=>{
@@ -169,6 +173,7 @@ D.alphabetOpen=(area,{back}={})=>{
     (()=>{const w=h('p',{class:'tip',hidden:true,role:'note',text:D.NO_DE_VOICE});D.noGermanVoice&&D.noGermanVoice().then(n=>{w.hidden=!n});return w})(),
     h('div',{class:'abc-grid'},ABC.map(card)),
     h('p',{class:'abc-cap'},h('span',{text:LANG.ABC_CAPS}),de('b',LANG.P.articleExample)),
+    LANG.ABC_SIGNS?signs(LANG.ABC_SIGNS):null,
     h('h3',{text:'حروف تُقرأ معاً'}),
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت مرتين، ثم الكلمة.'}),
     h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()||D.RTL?h('span',{text:x.ar}):null,
