@@ -385,7 +385,7 @@
  ],
  "محايد": [
   "neuter",
-  "neutral"
+  "sächlich"
  ],
  "ترجمات كلماتي": [
   "Translations of my words",
@@ -3163,5 +3163,25 @@
   "بريدكِ فقط من حساب Google، عند خدمة Firebase من Google. لا نأخذ اسمكِ ولا صورتكِ.": ["Only the email address of your Google account, with Google's Firebase service. We do not take your name or picture.", "Nur die E-Mail-Adresse deines Google-Kontos, beim Google-Dienst Firebase. Name und Bild übernehmen wir nicht."],
   "لا، شكراً": ["No, thank you", "Nein, danke"],
   "الدخول بحساب Google": ["Sign in with Google", "Anmelden mit Google"],
-  "لم يكتمل الدخول بحساب Google": ["Sign-in with Google was not completed", "Anmeldung mit Google nicht abgeschlossen"]
+  "لم يكتمل الدخول بحساب Google": ["Sign-in with Google was not completed", "Anmeldung mit Google nicht abgeschlossen"],
+  "جنس الكلمة": ["Gender of nouns", "Genus der Nomen"],
+  "بطاقات ملوّنة: لكل جنس لون": ["Coloured cards: one colour per gender", "Farbige Karten: eine Farbe pro Genus"],
+  "ما جنس هذه الكلمة؟": ["Which gender is this word?", "Welches Genus hat das Wort?"],
+  "الكلمة {0} من {1}": ["Word {0} of {1}", "Wort {0} von {1}"],
+  "مرة أخرى: كلمة أخطأتِ فيها": ["Once more: a word you got wrong", "Noch einmal: ein Wort, das falsch war"],
+  "كلمات تحتاج إلى تكرار:": ["Words to repeat:", "Wörter zum Wiederholen:"],
+  "جولة جديدة": ["New round", "Neue Runde"],
+  "اقرئي الكلمة ومعناها.": ["Read the word and its meaning.", "Lies das Wort und seine Bedeutung."],
+  "اختاري جنسها. لكل جنس لون ثابت في التطبيق كله، وبعد الإجابة ترين السبب.": ["Choose its gender. Each gender has its own colour, and after your answer you see the reason.", "Wähle das Genus. Jedes Genus hat seine eigene Farbe, und nach der Antwort siehst du den Grund."],
+  "الكلمات المنتهية بـ ‎-{0}‎ مؤنّثة دائماً تقريباً.": ["Words ending in -{0} are almost always feminine.", "Wörter auf -{0} sind fast immer feminin."],
+  "الكلمات المنتهية بـ ‎-{0}‎ (للتصغير) محايدة دائماً.": ["Words ending in -{0} (diminutives) are always neuter.", "Wörter auf -{0} (Verkleinerung) sind immer sächlich."],
+  "الكلمات المنتهية بـ ‎-{0}‎ محايدة غالباً.": ["Words ending in -{0} are mostly neuter.", "Wörter auf -{0} sind meist sächlich."],
+  "الكلمات المنتهية بـ ‎-{0}‎ مذكّرة.": ["Words ending in -{0} are masculine.", "Wörter auf -{0} sind maskulin."],
+  "الكلمات المنتهية بـ ‎-{0}‎ مؤنّثة غالباً.": ["Words ending in -{0} are mostly feminine.", "Wörter auf -{0} sind meist feminin."],
+  "المهن والأشخاص بالنهاية ‎-in‎ مؤنّثة.": ["Jobs and people ending in -in are feminine.", "Berufe und Personen auf -in sind feminin."],
+  "معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة.": ["Most words ending in -e are feminine.", "Die meisten Wörter auf -e sind feminin."],
+  "كثير من الكلمات المنتهية بـ ‎-er‎ مذكّرة.": ["Many words ending in -er are masculine.", "Viele Wörter auf -er sind maskulin."],
+  "في الكلمة المركّبة يحدّد الجزء الأخير الجنس: ‎{0}‎.": ["In a compound the last part decides the gender: {0}.", "Bei zusammengesetzten Wörtern bestimmt der letzte Teil das Genus: {0}."],
+  "كثير من الكلمات التي تبدأ بـ ‎Ge-‎ محايدة.": ["Many words beginning with Ge- are neuter.", "Viele Wörter mit Ge- am Anfang sind sächlich."],
+  "استثناء: معظم الكلمات المنتهية بـ ‎-e‎ مؤنّثة، أما هذه فلا.": ["An exception: most words ending in -e are feminine, but not this one.", "Eine Ausnahme: Die meisten Wörter auf -e sind feminin, dieses nicht."]
 }

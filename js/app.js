@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','stories','bridge','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','genus','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. reading → word map → back to the same text) ---- */
 const ACT={};let back=null,curView='',pillT=0;
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
@@ -27,9 +27,9 @@ D.goBack=goBack;
 /* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
 /* parts a language does not use (LANG.has in pack/lang.js) disappear from the menus */
 const VIEW_PART={exam:'exam',bridge:'bridge',pron:'pronlab',stories:'stories'};
-const hasView=v=>!VIEW_PART[v]||LANG.has[VIEW_PART[v]]!==false;D.hasView=hasView;
-for(const v of Object.keys(VIEW_PART))if(!hasView(v)){document.querySelectorAll(`.tabs [data-v=${v}],[data-go=${v}]`).forEach(b=>b.remove())}
-const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
+const hasView=v=>v==='genus'?!!LANG.GENUS:!VIEW_PART[v]||LANG.has[VIEW_PART[v]]!==false;D.hasView=hasView;
+for(const v of[...Object.keys(VIEW_PART),'genus'])if(!hasView(v)){document.querySelectorAll(`.tabs [data-v=${v}],[data-go=${v}]`).forEach(b=>b.remove())}
+const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "genus", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
@@ -60,6 +60,7 @@ function show(v,sub,opt={}){
   if(v==='path'&&D.pathShow)D.pathShow();
   if(v==='grammar'&&D.grammarShow)D.grammarShow();
   if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
+  if(v==='genus'&&D.genusShow)D.genusShow();
   if(v==='graph'&&D.graphShow)D.graphShow();
   if(v==='stories'&&D.storiesShow)D.storiesShow();
   if(v==='bridge'&&D.bridgeShow)D.bridgeShow(sub);
@@ -81,7 +82,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
    «القواعد» is the index of all lessons, reached from the path and from the link at the end. */
 const LH=[
   ['تكلّمي',[['chat','تكلّمي مع المدرّب','محادثة مكتوبة، مكالمة صوتية، أو تدريب على امتحان DTZ',1]]],
-  ['تدرّبي على مهارة',[['skills-listen','استماع',''],['skills-read','قراءة',''],['skills-write','كتابة',''],['pron','النطق','']]],
+  ['تدرّبي على مهارة',[['skills-listen','استماع',''],['skills-read','قراءة',''],['skills-write','كتابة',''],['pron','النطق',''],['genus','جنس الكلمة','بطاقات ملوّنة: لكل جنس لون']]],
   ['اقرئي واستكشفي',[['learn','من محتواكِ','درس من فيديو أو نص أو رابط من اختياركِ'],['yt','كتاب يوتيوب','فيديو ألماني ونصّه يتبع الكلام'],['song','تعلّمي مع أغنية','أغنية تختارينها، وكلماتها تتبع الغناء'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ',1],['bridge','تعابير لا تُترجم حرفياً','كيف يقول الألمان ما تقولينه بالعربية']]]];
 /* «مقترح لكِ»: two shortcuts that follow her goals */
 const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],citizen:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],cert:['skills-read','قراءة بمستوى الشهادة','نصوص وأسئلة مثل الامتحان'],
@@ -96,7 +97,7 @@ function learnHub(){
   $('#lh-body').replaceChildren(
     h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
     sg.length?h('div',{class:'lh-grp lh-sugg'},h('h3',{text:'مقترح لكِ'}),h('div',{class:'lh-grid'},sg.map(x=>card(...x)))):null,
-    ...LH.map(([g,xs],i)=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(xs.length===4?' lh-four':'')},xs.filter(x=>hasView(x[0])).map(x=>card(...x))))),
+    ...LH.map(([g,ys],i)=>[g,ys.filter(x=>hasView(x[0])),i]).map(([g,xs,i])=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(i===1?' lh-four':'')},xs.map(x=>card(...x))))),
     h('p',{class:'lh-more'},h('button',{type:'button',class:'linkbtn','data-lh':'grammar',text:'فهرس القواعد A1–C2 ←',onclick:()=>show('grammar')})));
   D.applyGender&&D.applyGender();
 }

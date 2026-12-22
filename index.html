@@ -53,6 +53,7 @@
   <button role="tab" data-v="chat" data-also="live exam" data-hub="learn" aria-selected="false">تكلّم</button>
   <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
   <button role="tab" data-v="pron" data-hub="learn" aria-selected="false">النطق</button>
+  <button role="tab" data-v="genus" data-hub="learn" aria-selected="false">جنس الكلمة</button>
   <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
   <button role="tab" data-v="book" data-sub="words" data-also="graph" data-hub="review" aria-selected="false">كلماتي<span class="n" id="n-words">0</span></button>
   <button role="tab" data-v="book" data-sub="mistakes" data-hub="review" aria-selected="false">أخطائي<span class="n" id="n-book">0</span></button>
@@ -233,6 +234,12 @@
   <div id="pl-area" class="s-area"></div>
 </section>
 
+<!-- ================= GENDER OF NOUNS ================= -->
+<section id="v-genus" hidden>
+  <div class="gn-head"><h2 class="h2">ما جنس هذه الكلمة؟</h2><label class="f">المستوى<select id="gn-level"></select></label></div>
+  <div id="gn-area"></div>
+</section>
+
 <!-- ================= KNOWLEDGE GRAPH ================= -->
 <section id="v-graph" hidden>
   <form class="keyrow" id="gr-form">
@@ -410,6 +417,7 @@
 
 <script src="pack/lang.js"></script>
 <script src="pack/prompts.js"></script>
+<script src="pack/genus-bank.js"></script>
 <script src="js/core.js"></script>
 <script src="js/flow.js"></script>
 <script src="js/i18n.js"></script>
@@ -442,6 +450,7 @@
 <script src="js/alphabet.js"></script>
 <script src="js/letterforms.js"></script>
 <script src="js/pronlab.js"></script>
+<script src="js/genus.js"></script>
 <script src="pack/pron-bank.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/memory.js"></script>

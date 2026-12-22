@@ -41,6 +41,9 @@ const TOURS={
   progress:{ready:'#g-area',steps:[
     ['#v-progress .subtabs','مستواكِ، نقاط ضعفكِ، إنجازاتكِ، وتقرير الشهر.'],
     ['.backup2','احفظي نسخة من تقدّمكِ في ملف من هنا.']]},
+  genus:{ready:'.gn-opts',steps:[
+    ['.gn-card','اقرئي الكلمة ومعناها.'],
+    ['.gn-opts','اختاري جنسها. لكل جنس لون ثابت في التطبيق كله، وبعد الإجابة ترين السبب.']]},
   '#dictpop':{ready:'#dictpop .ksenses li',steps:[
     ['#dictpop .sheet-top h3','الكلمة كما في المعجم، ولونها يدلّ على جنسها: der أو die أو das. وبزر ✎ تعدّلين الكلمة وتبحثين من جديد.'],
     ['#dictpop .ksenses li .kar','المعنى بالعربية.'],

@@ -9,7 +9,7 @@ const PARTS={
   main:['dt_profile_v1','dt_prefs_v1','dt_path_v1','dt_paths_v1','dt_start_v1','dt_abc_v1','dt_forms_v1','dt_units_done_v1','dt_units_log_v1','dt_comp_v1','dt_tours_v1','dt_claimed_v1','dt_friends_v1'],
   words:['dt_words_v1','dt_deleted_v1','dt_dictcards_v1','dt_lookups_v1','dt_srctexts_v1'],
   mistakes:['dt_mistakes_v1','dt_trfix_v1'],
-  activity:['dt_days_v1','dt_xp_v1','dt_scores_v1','dt_sounds_v1','dt_bank_seen_v1','dt_bridge_bank_seen_v1','dt_place_seen_v1','dt_pron_sent_v1'],
+  activity:['dt_days_v1','dt_xp_v1','dt_scores_v1','dt_sounds_v1','dt_bank_seen_v1','dt_bridge_bank_seen_v1','dt_place_seen_v1','dt_pron_sent_v1','dt_genus_v1'],
   content:['dt_lessons_v1','dt_stories_v1','dt_graph_v1','dt_bridge_v1']
 };
 /* stays on the device: secrets, sign-ins, caches, the place on a screen, and lists whose texts are only in this device's IndexedDB (dt_reads_v1) */
