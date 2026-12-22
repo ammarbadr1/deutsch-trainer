@@ -30,12 +30,21 @@ const words=t=>String(t||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').
 const within=(a,b)=>{const B=new Set(words(b)),A=words(a);return A.length>0&&A.every(w=>B.has(w))};
 
 /* ---------- search ---------- */
-const row=x=>({id:x.id,track:x.trackName||x.name||'',artist:x.artistName||'',dur:+x.duration||0,synced:!!x.syncedLyrics,raw:x.syncedLyrics||x.plainLyrics||''});
+const row=x=>({id:x.id,track:x.trackName||x.name||'',artist:x.artistName||'',dur:+x.duration||0,synced:!!x.syncedLyrics,times:[...String(x.syncedLyrics||'').matchAll(/^\s*\[(\d+):([\d.]+)\]\s*\S/gm)].map(m=>+m[1]*60+ +m[2]),raw:x.syncedLyrics||x.plainLyrics||''});
+/* people also file the times of one recording under another (the radio version's under «live»): such an entry is `odd`.
+   Seen when its last line comes after its own end, or when most entries with the same times have another length. */
+function odd(list){
+  const sig=x=>x.times.slice(0,5).map(t=>Math.round(t*2)).join(),by={};
+  for(const x of list)if(x.synced)(by[sig(x)]=by[sig(x)]||[]).push(x.dur);
+  for(const x of list){if(!x.synced)continue;const ds=by[sig(x)],near=d=>ds.filter(y=>Math.abs(y-d)<=3).length;
+    x.odd=x.times[x.times.length-1]>x.dur+1||ds.some(d=>near(d)>near(x.dur))}
+  return list;
+}
 /* best first: with times before without, then the length closest to the video's; the same song at the same length once */
 function rank(list,dur){
   const off=x=>dur?Math.abs(x.dur-dur):0,seen=new Set();
-  return list.filter(x=>x&&!x.instrumental&&(x.syncedLyrics||x.plainLyrics)).map(row)
-    .sort((a,b)=>(b.synced-a.synced)||(off(a)-off(b)))
+  return odd(list.filter(x=>x&&!x.instrumental&&(x.syncedLyrics||x.plainLyrics)).map(row))
+    .sort((a,b)=>(b.synced-a.synced)||(!!a.odd-!!b.odd)||(off(a)-off(b)))
     .filter(x=>{const k=[words(trimmed(x.track)||x.track).join(' '),words(x.artist).join(' '),Math.round(x.dur),x.synced].join('|');return seen.has(k)?false:seen.add(k)});
 }
 const search=async(q,dur=0)=>rank(await ask('search',{q})||[],dur);
@@ -43,8 +52,13 @@ const search=async(q,dur=0)=>rank(await ask('search',{q})||[],dur);
    and it is as long as the video; otherwise null and the learner chooses herself */
 async function match({title,channel,dur}){
   const g=guess(title,channel);if(!g.sure||!g.track||!g.artist||!dur||dur>900)return null;
-  const sure=x=>x.synced&&Math.abs(x.dur-dur)<=3&&within(trimmed(x.track)||x.track,title)&&within(x.artist.split(/\s*(?:,|&|;|\bfeat\b\.?|\bft\b\.?)\s*/i)[0],title+' '+channel);
+  const sure=x=>x.synced&&!x.odd&&Math.abs(x.dur-dur)<=3&&within(trimmed(x.track)||x.track,title)&&within(x.artist.split(/\s*(?:,|&|;|\bfeat\b\.?|\bft\b\.?)\s*/i)[0],title+' '+channel);
   return(await search(g.artist+' '+g.track,dur)).find(sure)||null;
+}
+/* the same song whatever its length: its words can be timed by the video's own subtitles (align) */
+async function same({title,channel}){
+  const g=guess(title,channel);if(!g.sure||!g.track||!g.artist)return null;
+  return(await search(g.artist+' '+g.track)).find(x=>within(trimmed(x.track)||x.track,title)&&within(x.artist.split(/\s*(?:,|&|;)\s*/)[0],title+' '+channel))||null;
 }
 const get=async id=>{const x=await ask('get/'+encodeURIComponent(id));return x&&(x.syncedLyrics||x.plainLyrics)?row(x):null};
 
@@ -64,5 +78,40 @@ function parse(raw){
   for(const c of cues){const t=Math.max(0,c.t+shift),p=S[S.length-1];if(!c.de){if(p&&p.e==null)p.e=t;continue}S.push({t,de:c.de})}
   return{timed:true,S};
 }
-D.lyrics={guess,search,match,get,parse};
+/* ---------- the times of the video's subtitles for the lines of a song (Ammar, 2026-12-22) ----------
+   L: [{t|null,de}] the song's lines · C: [{t,de}] the subtitles as they come (cut anywhere, automatic ones with mistakes).
+   Both become words; the longest common run of words, with a bonus for neighbours so that a chorus is not torn between
+   its repetitions, pairs them. A line takes the time of its first paired word; a line without any is placed between its
+   neighbours. → {T:[seconds], hit: how many lines were found} */
+const near=(a,b)=>{if(a===b)return true;if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y};
+function align(L,C){
+  C=C.filter(c=>c.t!=null&&c.de).sort((a,b)=>a.t-b.t);
+  const A=[],B=[];
+  L.forEach((x,i)=>words(x.de).forEach((w,k)=>A.push({w,i,k})));
+  C.forEach((c,j)=>{const ws=words(c.de),n=C[j+1]?C[j+1].t-c.t:4,d=Math.min(Math.max(n,.2),ws.length*.6+.5);ws.forEach((w,k)=>B.push({w,t:c.t+d*k/ws.length}))});
+  const n=A.length,m=B.length;if(!n||!m||n*m>9e6)return{T:null,hit:0};
+  /* best[a][b]: the best score of the first a and b words; run: the same when they end in a pair */
+  const W=m+1,best=new Float32Array((n+1)*W),run=new Float32Array((n+1)*W);
+  for(let a=1;a<=n;a++)for(let b=1;b<=m;b++){const p=a*W+b,q=p-W-1;
+    run[p]=near(A[a-1].w,B[b-1].w)?Math.max(best[q]+1,run[q]?run[q]+1.6:0):0;
+    best[p]=Math.max(best[p-1],best[p-W],run[p])}
+  const pair=new Array(n).fill(null);
+  for(let a=n,b=m,inRun=false;a>0&&b>0;){const p=a*W+b,q=p-W-1;
+    if(run[p]&&(inRun||run[p]===best[p])){pair[a-1]=b-1;inRun=run[q]>0&&run[q]+1.6>=best[q]+1;a--;b--;continue}
+    inRun=false;if(best[p-W]>=best[p-1])a--;else b--}
+  const cnt=L.map(()=>0),len=L.map(()=>0),T=L.map(()=>null);
+  A.forEach((x,a)=>{len[x.i]++;if(pair[a]==null)return;cnt[x.i]++;if(T[x.i]==null)T[x.i]=Math.max(0,B[pair[a]].t-x.k*.35)});
+  L.forEach((x,i)=>{if(cnt[i]<Math.max(1,len[i]*.4))T[i]=null});
+  let last=-1;T.forEach((t,i)=>{if(t==null)return;if(t<=last)T[i]=null;else last=t});
+  const hit=T.filter(t=>t!=null).length;if(!hit)return{T:null,hit:0};
+  /* the lines in between: by their own old times when they have some, else by length */
+  const size=i=>L[i].t!=null&&L[i+1]&&L[i+1].t!=null?Math.max(.1,L[i+1].t-L[i].t):L[i].de.length*.07+.6;
+  const f=T.findIndex(t=>t!=null);for(let i=f-1;i>=0;i--)T[i]=Math.max(0,T[i+1]-size(i));
+  for(let i=f+1;i<T.length;i++){if(T[i]!=null)continue;let e=i;while(e<T.length&&T[e]==null)e++;
+    let sum=0;for(let k=i-1;k<e;k++)sum+=size(k);const v=e<T.length?(T[e]-T[i-1])/sum:1;for(let k=i;k<e;k++)T[k]=T[k-1]+size(k-1)*v;i=e}
+  for(let i=1;i<T.length;i++)if(T[i]<=T[i-1])T[i]=T[i-1]+.05;
+  return{T:T.map(t=>Math.round(t*100)/100),hit};
+}
+D.lyrics={guess,search,match,same,get,parse,align};
 })();
