@@ -662,6 +662,7 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 /* a song's words (lyrics.js): the search box, its results, and the timing buttons under the text */
 .ytb-lyr{scroll-margin-top:calc(min(56.25vw,420px) + 80px)}
 .ytb-lyr input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+html[dir=rtl] .ytb-lyr input:placeholder-shown{direction:rtl}
 .ytb-hits{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .ytb-hit{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr;text-align:left;cursor:pointer}
 .ytb-hit:hover{border-color:var(--gold)}

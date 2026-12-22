@@ -82,13 +82,13 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
 const LH=[
   ['تكلّمي',[['chat','تكلّمي مع المدرّب','محادثة مكتوبة، مكالمة صوتية، أو تدريب على امتحان DTZ',1]]],
   ['تدرّبي على مهارة',[['skills-listen','استماع',''],['skills-read','قراءة',''],['skills-write','كتابة',''],['pron','النطق','']]],
-  ['اقرئي واستكشفي',[['learn','من محتواكِ','درس من فيديو أو نص أو رابط من اختياركِ'],['yt','كتاب يوتيوب','فيديو ألماني ونصّه يتبع الكلام'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ',1],['bridge','تعابير لا تُترجم حرفياً','كيف يقول الألمان ما تقولينه بالعربية']]]];
+  ['اقرئي واستكشفي',[['learn','من محتواكِ','درس من فيديو أو نص أو رابط من اختياركِ'],['yt','كتاب يوتيوب','فيديو ألماني ونصّه يتبع الكلام'],['song','تعلّمي مع أغنية','أغنية تختارينها، وكلماتها تتبع الغناء'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ',1],['bridge','تعابير لا تُترجم حرفياً','كيف يقول الألمان ما تقولينه بالعربية']]]];
 /* «مقترح لكِ»: two shortcuts that follow her goals */
 const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],citizen:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],cert:['skills-read','قراءة بمستوى الشهادة','نصوص وأسئلة مثل الامتحان'],
   work:['chat','مقابلة عمل','حوار مع المدرّب عن العمل',1],prof:['chat','لغة مهنتكِ','حوار مع المدرّب عن تخصّصكِ',1],study:['skills-write','كتابة','رسائل ونصوص قصيرة'],
   kids:['skills-read','رسائل المدرسة','اقرئي رسالة أو إعلاناً من الحياة اليومية'],office:['skills-read','رسائل رسمية','اقرئي رسالة من دائرة رسمية'],health:['chat','عند الطبيب','حوار عن المواعيد والأعراض',1],
   daily:['skills-listen','استماع يومي','حوار قصير من الحياة اليومية'],social:['live','مكالمة صوتية','تكلّمي بلا خوف مع المدرّب',1],speak:['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']};
-const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();const[a,b]=v.split('-');show(a,b)};
+const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();if(v==='song'&&D.songHome)return D.songHome();const[a,b]=v.split('-');show(a,b)};
 function learnHub(){
   const n=D.pathNext&&D.pathNext();
   const card=(v,t,d,k)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null);

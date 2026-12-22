@@ -2807,5 +2807,15 @@
  "البداية: أشكال الحروف": ["Getting started: letter shapes","Der Anfang: Buchstabenformen"],
  "أشكال الحروف": ["Letter shapes","Buchstabenformen"],
  "✓ أكملتِ «البداية: أشكال الحروف»": ["✓ You completed «Getting started: letter shapes»","✓ «Der Anfang: Buchstabenformen» geschafft"],
- "متى نستعمل كل شكل من أشكال الحرف؟": ["When is each shape of a letter used?","Wann benutzt man welche Form eines Buchstabens?"]
+ "متى نستعمل كل شكل من أشكال الحرف؟": ["When is each shape of a letter used?","Wann benutzt man welche Form eines Buchstabens?"],
+  "تعلّمي مع أغنية": ["Learn with a song", "Mit einem Lied lernen"],
+  "أغنية تختارينها، وكلماتها تتبع الغناء": ["A song you choose, its lyrics follow the singing", "Ein Lied deiner Wahl, der Text läuft mit"],
+  "اسم الأغنية أو رابطها": ["Song name or link", "Liedtitel oder Link"],
+  "اسم الأغنية أو رابطها من يوتيوب": ["Song name or YouTube link", "Liedtitel oder YouTube-Link"],
+  "اختاري الأغنية في يوتيوب، ثم انسخي رابطها («مشاركة» ← «نسخ الرابط») والصقيه هنا.": ["Choose the song on YouTube, copy its link (Share → Copy link) and paste it here.", "Wähle das Lied auf YouTube, kopiere den Link (Teilen → Link kopieren) und füge ihn hier ein."],
+  "ابحثي في يوتيوب": ["Search YouTube", "Auf YouTube suchen"],
+  "افتحي الأغنية": ["Open the song", "Lied öffnen"],
+  "← أغانيّ": ["← My songs", "← Meine Lieder"],
+  "اختاري أغنية من يوتيوب: كلماتها تظهر تحتها وتتبع الغناء سطراً سطراً، واضغطي على أي كلمة لترين معناها.": ["Choose a song on YouTube: its lyrics appear below and follow the singing line by line. Tap any word to see its meaning.", "Wähle ein Lied auf YouTube: Der Text erscheint darunter und läuft Zeile für Zeile mit. Tippe auf ein Wort, um die Bedeutung zu sehen."],
+  "أغانيّ": ["My songs", "Meine Lieder"]
 }
