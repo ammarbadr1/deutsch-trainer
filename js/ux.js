@@ -213,3 +213,6 @@ document.addEventListener('keydown',e=>{
 /* developer tools (voice studio, dictionary source) only with ?dev in the address; ?dev=0 turns it off */
 (()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){if(q.get('dev')==='0')localStorage.removeItem(window.DT.SK('dt_dev_v1'));else localStorage.setItem(window.DT.SK('dt_dev_v1'),'1')}
   document.body.classList.toggle('dev',localStorage.getItem(window.DT.SK('dt_dev_v1'))==='1')})();
+
+/* the service worker (sw.js); not in index.html, because its content policy allows no inline scripts */
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

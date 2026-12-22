@@ -111,5 +111,84 @@ service cloud.firestore {
       allow create: if newReport();
       allow read, update, delete: if false;
     }
+
+    // ---------- accounts (js/account.js, js/sync.js; docs/accounts.md). One account for all apps, so no prefix here ----------
+    // A real account: not the anonymous sign-in of the community library.
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function account(uid) { return get(/databases/$(database)/documents/accounts/$(uid)).data; }
+    // «sign out everywhere» sets validAfter: tokens of older sign-ins are refused from then on
+    function freshFor(acc) { return request.auth.token.auth_time >= acc.validAfter.toMillis() / 1000 - 1; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid && freshFor(account(uid)); }
+    function verified() { return request.auth.token.email_verified == true; }
+
+    match /accounts/{uid} {
+      // readable with an old sign-in too: the app finds out here that it was signed out
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['created','validAfter','status','consent'])
+        && request.resource.data.keys().hasAll(['created','validAfter','status','consent'])
+        && request.resource.data.created == request.time
+        && request.resource.data.validAfter is timestamp && request.resource.data.validAfter.toMillis() / 1000 <= request.auth.token.auth_time
+        && request.resource.data.status == 'active'
+        && request.resource.data.consent is string && request.resource.data.consent.size() <= 20;
+      allow update: if signedIn() && request.auth.uid == uid && freshFor(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['validAfter','status','consent'])
+        && (request.resource.data.validAfter == resource.data.validAfter || request.resource.data.validAfter == request.time)
+        && request.resource.data.status in ['active','deleting']
+        && request.resource.data.consent is string && request.resource.data.consent.size() <= 20;
+      allow delete: if signedIn() && request.auth.uid == uid && freshFor(resource.data);
+
+      // progress, one document per app and part: gzip of JSON
+      match /state/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && id.matches('[a-z]{2,10}_[a-z]{2,12}')
+          && request.resource.data.keys().hasOnly(['data','commits','updated'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000
+          && request.resource.data.commits is list && request.resource.data.commits.size() <= 20
+          && request.resource.data.updated == request.time;
+      }
+      match /devices/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && id.matches('[A-Za-z0-9]{16,40}')
+          && request.resource.data.keys().hasOnly(['name','last'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.last == request.time;
+      }
+    }
+
+    // A username belongs to whoever created its document first. It is taken and released together with the profile.
+    match /usernames/{name} {
+      allow get: if signedIn() && verified();
+      allow list: if false;
+      allow create: if owner(request.auth.uid) && verified()
+        && name.matches('[a-z][a-z0-9_]{2,19}')
+        && !(name in ['admin','administrator','support','moderator','official','system','deutsch_trainer','anonymous','null','undefined'])
+        && request.resource.data.keys().hasOnly(['uid','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.created == request.time
+        && getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username == name;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid && freshFor(account(request.auth.uid))
+        && (!existsAfter(/databases/$(database)/documents/profiles/$(request.auth.uid))
+          || getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username != name);
+    }
+    // Only its owner reads it for now; what others may see comes with the privacy settings (phase 3).
+    match /profiles/{uid} {
+      allow get: if owner(uid);
+      allow list: if false;
+      allow create, update: if owner(uid) && verified()
+        && request.resource.data.keys().hasOnly(['username','name','created'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.username is string
+        && request.resource.data.created == (resource == null ? request.time : resource.data.created)
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+      allow delete: if owner(uid)
+        && !existsAfter(/databases/$(database)/documents/usernames/$(resource.data.username));
+    }
   }
 }
