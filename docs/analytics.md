@@ -60,11 +60,5 @@ All numbers are worked out in `tools/analytics/totals.mjs`:
 
 ## Before it is switched on
 1. The owner's account: create it, put its uid into `owner()`.
-2. `privacy.html` says today that there is no tracking. Replace those three lines and add the section below (not reviewed by a lawyer).
+2. `privacy.html`: written on the branch (sections 1 and 15, summaries), not reviewed by a lawyer. It goes live together with the tracking, not before.
 3. Ammar's OK for the text of the question and for publishing. After the release, run the nightly job once by hand and check that the schedule runs.
-
-Draft for `privacy.html`:
-- ar: لا إعلانات. ونسجّل طريقة استخدام التطبيق فقط إذا وافقت، ويمكنك إيقاف ذلك وحذفه من الإعدادات.
-- en: No advertising. We record how the app is used only if you agree; you can stop and delete this in the settings.
-- de: Es gibt keine Werbung. Wie du die App benutzt, zeichnen wir nur auf, wenn du zustimmst.
-- de, own section: **Nutzungsaufzeichnung (nur mit Einwilligung).** Wenn du zustimmst, speichern wir unter einer Zufallsnummer, welche Bildschirme und Schaltflächen du benutzt, wo du in Lektionen aufhörst, Übungsergebnisse und Antwortzeiten, technische Fehler sowie App-Version, Geräteart (Telefon, Tablet, Computer), Oberflächensprache und Lernstand. Nicht gespeichert werden Name, E-Mail-Adresse, eingegebene Texte, Gespräche und Tonaufnahmen; mit deinem Konto wird nichts verknüpft. Zweck: Fehler und unverständliche Stellen finden. Rechtsgrundlage: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Speicherort: Google Firebase (Firestore), Region in der EU; Google verarbeitet dabei technisch bedingt deine IP-Adresse. Löschung: nach 90 Tagen; danach bleiben nur Tagessummen ohne Nummer, höchstens 24 Monate. Widerruf und Löschung jederzeit in den Einstellungen unter „Hilfe beim Verbessern der App“.
