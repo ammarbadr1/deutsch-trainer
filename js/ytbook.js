@@ -103,8 +103,14 @@ async function older(vid){
   return S.length?{title,S:S.sort((a,b)=>a.t-b.t)}:null;
 }
 
+/* the video can't play here (its owner forbids it): a clock with the player's methods takes its place, so the text still
+   runs while the song or video plays elsewhere (YouTube, a music app, another device) (Ammar, 2026-12-22) */
+const stopwatch=(onState,len)=>{let at=0,t0=0,on=false;const now=()=>on?at+(performance.now()-t0)/1000:at;
+  const set=(t,run)=>{at=Math.max(0,t);t0=performance.now();if(run!==on){on=run;onState(on?1:2)}};
+  return{clock:true,getCurrentTime:()=>{const t=now(),d=len();if(on&&d&&t>d)set(d,false);return t},getDuration:len,getPlayerState:()=>on?1:2,seekTo:t=>set(t,on),playVideo:()=>set(now(),true),pauseVideo:()=>set(now(),false)}};
+
 /* area: where to render; meta: {id,title,url,yt}; back(): leave; setTitle(t); toLesson(text) */
-D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
+D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={})=>{
   const vid=meta.yt,url='https://www.youtube.com/watch?v='+vid;
   let player=null,dur=0,S=[],raw=null,curI=-1;
   const pid='ytp-'+meta.id+'-'+Date.now().toString(36);
@@ -201,6 +207,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!!lrc||!canLib();if(lrc)libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';
     if(lrc)lyrStatus();
+    if(player&&player.clock)clockUI();
   }
   /* ---------- a song's words (lyrics.js). Only {id,shift} is kept: the words are fetched again at each opening,
      and they go neither into the library, nor into a shared link, nor into a lesson ---------- */
@@ -215,10 +222,10 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   }
   function useLyrics(x,{shift=0}={}){
     const r=D.lyrics.parse(x.raw);if(r.S.length<2)return false;const lrc={id:x.id,shift,track:x.track,artist:x.artist};
-    show(r.S,{untimed:!r.timed,lrc});if(saveTx)saveTx({lrc},r.S);return true;
+    show(r.S,{untimed:!r.timed,lrc});if(saveTx)saveTx({lrc},r.S);if(player&&player.clock)useTitle([x.artist,x.track].filter(Boolean).join(' – '));return true;
   }
   /* what the player says about the video; null when it does not load (or takes too long) */
-  const about=async(tries=32)=>{for(let n=0;n<tries&&txt.isConnected;n++){try{const v=player&&player.getVideoData&&player.getVideoData(),d=player&&player.getDuration&&player.getDuration();if(v&&v.title&&d)return{title:v.title,channel:v.author||'',dur:d}}catch{}await new Promise(r=>setTimeout(r,250))}return null};
+  const about=async(tries=32)=>{for(let n=0;n<tries&&txt.isConnected&&!(player&&player.clock);n++){try{const v=player&&player.getVideoData&&player.getVideoData(),d=player&&player.getDuration&&player.getDuration();if(v&&v.title&&d)return{title:v.title,channel:v.author||'',dur:d}}catch{}await new Promise(r=>setTimeout(r,250))}return null};
   /* a video whose title names a song: its words by themselves, only when song, artist and length all fit */
   async function autoLyrics(){
     if(!D.lyrics)return false;const v=await about();if(!v)return false;
@@ -234,7 +241,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   }
   /* choose the song by hand */
   async function showLyrics(){
-    const v=await about(player?8:1)||{title:meta.title==='YouTube'?'':meta.title||'',channel:'',dur:0};
+    const v=await about(player?8:1)||{title:(meta.title==='YouTube'?'':meta.title)||songName||'',channel:'',dur:0};
     const g=D.lyrics.guess(v.title,v.channel);
     const q=h('input',{type:'text',enterkeyhint:'search',dir:'auto',value:[g.artist,g.track].filter(Boolean).join(' '),placeholder:'اسم الأغنية والمغنّي','aria-label':'اسم الأغنية والمغنّي',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();find()}}});
     const out=h('div',{class:'ytb-hits',role:'status'});let run=0;
@@ -329,7 +336,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   requestAnimationFrame(tick);
 
   /* remember the place: every few seconds while playing, and on pause */
-  const savePos=()=>{try{if(!player||!player.getCurrentTime)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
+  const savePos=()=>{try{if(!player||!player.getCurrentTime||player.clock)return;const t=+player.getCurrentTime()||0,d=+player.getDuration()||dur||0;const all=store.get(POS_KEY,{});
     if(d&&t>d-15)delete all[vid];else if(t>5)all[vid]=Math.round(t);const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];store.set(POS_KEY,all)}catch{}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&txt.isConnected)savePos()});
   const posT=setInterval(()=>{if(!txt.isConnected){clearInterval(posT);D.mediaBusy=false;return}if(player&&player.getPlayerState&&player.getPlayerState()===1)savePos()},4000);
@@ -349,7 +356,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   const sheetOpen=()=>[...document.querySelectorAll('.sheet')].some(x=>!x.hidden&&x.id!=='onb');
   const mo=new MutationObserver(()=>{
     if(!txt.isConnected){mo.disconnect();return}
-    if(!player||!player.getPlayerState)return;
+    if(!player||!player.getPlayerState||player.clock)return; // the clock: the song goes on elsewhere
     if(sheetOpen()){if(!autoPaused&&player.getPlayerState()===1){autoPaused=true;player.pauseVideo()}}
     else if(autoPaused){autoPaused=false;
       if(tapT!=null&&player.seekTo){player.seekTo(Math.max(0,tapT-5),true);lastT=-1}
@@ -370,15 +377,34 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song}={})=>{
   ctl.replaceChildren(h('button',{class:'rb',type:'button','aria-label':'رجوع 10 ثوانٍ',title:'رجوع 10 ثوانٍ',onclick:()=>skip(-10)},ic('back')),pp,
     h('button',{class:'rb',type:'button','aria-label':'تقديم 10 ثوانٍ',title:'تقديم 10 ثوانٍ',onclick:()=>skip(10)},ic('fwd')),spd);
 
-  loadAPI().then(YT=>{
+  /* YouTube's error codes: 101/150 = the owner forbids playing outside YouTube, 100 = removed or private; the number of
+     the error is always shown, so a report tells what happened. Any other error gets one more try with a new player */
+  const clockUI=()=>{const timed=S.length&&S[0].t!=null;ctl.hidden=!timed;spd.hidden=true;const p=holder.querySelector('.ytb-how2');if(p)p.hidden=!timed;if(timed)hint.hidden=true};
+  function blocked(code){
+    try{player&&player.destroy&&player.destroy()}catch{}
+    const st=n=>{D.mediaBusy=n===1;ppUI(n)};
+    player=stopwatch(st,()=>S.length&&S[S.length-1].t!=null?endOf(S.length-1)+5:0);st(2);
+    holder.classList.add('off');
+    holder.replaceChildren(h('p',{class:'why'},h('span',{text:code===101||code===150?'صاحب الفيديو لا يسمح بعرضه خارج YouTube.':code===100?'هذا الفيديو محذوف أو خاص.':'تعذّر تشغيل الفيديو هنا.'}),h('bdi',{dir:'ltr',text:` (${code})`})),
+      h('p',{class:'why ytb-how2',hidden:true,text:'شغّليه في YouTube أو في أي مكان آخر، وحين تسمعين سطراً اضغطي النقطة بجانبه: يمشي النص معه من هناك.'}),
+      h('div',{class:'acts'},song&&other?h('button',{class:'btn',type:'button',text:'ابحثي عن نسخة أخرى',onclick:()=>other((meta.title!=='YouTube'&&meta.title)||songName||'')}):null,
+        h('a',{class:'mini',href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'})));
+    clockUI();
+    fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(url)).then(r=>r.ok?r.json():null).then(j=>{if(j&&txt.isConnected)useTitle(j.title)}).catch(()=>{});
+  }
+  let tries=0;
+  const start=YT=>{
     if(!txt.isConnected)return;
     if(!YT){holder.replaceChildren(h('p',{class:'why',text:'تعذّر تحميل مشغّل YouTube. يمكنكِ فتح الفيديو في YouTube والقراءة هنا.'}));return}
     /* resume where she stopped, 10 s earlier to find the thread again (Ammar, 2026-12-21) */
     const was=+(store.get(POS_KEY,{})[vid]||0),from=was>15?Math.floor(was-10):0;
     if(from)toast('نكمل من '+mmss(from));
-    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,...(from?{start:from}:{})},
+    player=new YT.Player(pid,{videoId:vid,playerVars:{playsinline:1,origin:location.origin,rel:0,modestbranding:1,...(from?{start:from}:{})},
       events:{onReady:()=>{ctl.hidden=false;playerTitle();try{if(ysp!==1)player.setPlaybackRate(ysp)}catch{}try{dur=player.getDuration()||0}catch{}if(dur&&raw&&raw.untimed)show(raw.S,{untimed:true,lrc:raw.lrc})},onStateChange:e=>{D.mediaBusy=e.data===1;ppUI(e.data);if(e.data===1)playerTitle();if(e.data===2||e.data===0)savePos()},
-        onError:()=>{ctl.hidden=true;holder.replaceChildren(h('p',{class:'why',text:'صاحب الفيديو لا يسمح بعرضه خارج YouTube. افتحيه في YouTube وتابعي النص هنا.'}));player=null}}});
-  });
+        onError:e=>{const code=e&&e.data;console.warn('YouTube error',code,vid);
+          if(![100,101,150].includes(code)&&!tries++){try{player.destroy()}catch{}player=null;holder.replaceChildren(h('div',{id:pid}));setTimeout(()=>start(YT),800);return}
+          blocked(code)}}});
+  };
+  loadAPI().then(start);
 };
 })();

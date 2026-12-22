@@ -21,7 +21,7 @@ This repository is the German app **and** the home of the engine. Another langua
 ## Before a release
 
 ```
-node tools/check-engine.mjs . tools/mini-pack ../english-trainer ../arabic-trainer
+node tools/check-engine.mjs . tools/mini-pack ../english-trainer ../arabic-trainer ../hebrew-trainer
 node tools/check-course.mjs
 ```
 
@@ -51,6 +51,12 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.ABC_SIGNS` | A section on the alphabet page that explains the signs above and below the letters, with words to hear. |
 | `LANG.COMBO_GAP` | Milliseconds between the parts when a card of «letters read together» plays (sound, sound, word). With it the device voice also says the whole sequence when there is no recording. |
 | `LANG.FORMS` | The lesson on letter shapes after the alphabet (`js/letterforms.js`): its texts, words and letter groups. Without it the lesson does not exist. |
+| `LANG.FORMS.hand` | Another kind of that lesson, for letters that stand apart (Hebrew): end forms and handwriting. The value is the handwriting font. |
+| `LANG.font` | The font of the taught script; `LANG.app.index.fonts` adds it to the Google Fonts link. |
+| `LANG.gendered` | The language speaks differently to a man and to a woman, so the app asks for the learner's gender in every interface language. |
+| `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 
-Its explanations come in two languages, written `'English‖Deutsch'` and split by `LANG.two()` in the pack. `tools/check-course.mjs` reports a string with only one half.
+Its explanations come in two languages, written `'English‖Deutsch'` and split by `LANG.two()` in the pack. `tools/check-course.mjs` reports a string with only one half. The Hebrew app (`ammarbadr1/hebrew-trainer`) has three, `'English‖Deutsch‖العربية'`, named in `LANG.PARTS`.
+
+The engine tells from `LANG.letters` whether the taught language is written in Arabic script (`D.ARS`). Only then must its words be kept apart from the Arabic source texts of the interface.
