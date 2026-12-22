@@ -2143,9 +2143,9 @@
   "Picked up where you left off",
   "Weiter, wo du aufgehört hast"
  ],
- "أصوات الإجابة: نغمة قصيرة عند الإجابة الصحيحة وأخرى عند الخطأ.": [
-  "Answer sounds: a short chime for a right answer and another for a mistake.",
-  "Antworttöne: ein kurzer Ton bei richtiger Antwort und ein anderer bei einem Fehler."
+ "أصوات الإجابة: نغمة عند الإجابة الصحيحة وأخرى عند الخطأ، ولحن قصير عند إنهاء مرحلة أو وحدة.": [
+  "Answer sounds: one for a right answer, one for a mistake, and a short tune when you finish a step or a unit.",
+  "Antworttöne: einer bei richtiger Antwort, einer bei einem Fehler und eine kurze Melodie am Ende eines Schritts oder einer Einheit."
  ],
  "السؤال {0} من {1}": [
   "Question {0} of {1}",

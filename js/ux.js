@@ -213,34 +213,3 @@ document.addEventListener('keydown',e=>{
 /* developer tools (voice studio, dictionary source) only with ?dev in the address; ?dev=0 turns it off */
 (()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){if(q.get('dev')==='0')localStorage.removeItem(window.DT.SK('dt_dev_v1'));else localStorage.setItem(window.DT.SK('dt_dev_v1'),'1')}
   document.body.classList.toggle('dev',localStorage.getItem(window.DT.SK('dt_dev_v1'))==='1')})();
-
-/* answer sounds (Ammar, 2026-12-21): a short rising chime when an answer is right, a low soft tone and a short buzz when it is wrong.
-   The app's own tones, made with WebAudio (no files). Heard from any exercise: an option or a row that turns right/wrong,
-   a verdict box, a fixed answer. Off in Settings («أصوات الإجابة»). */
-(()=>{
-  const D=window.DT,S=D.S;
-  const AC=window.AudioContext||window.webkitAudioContext;let ac=null;
-  const tone=(f0,f1,at,dur,type,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;
-    o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+dur);
-    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+0.015);g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
-    o.connect(g).connect(ac.destination);o.start(at);o.stop(at+dur+0.02)};
-  D.chime=(right,{force=false}={})=>{
-    if(!force&&S.prefs.sounds===false)return;if(!AC)return;
-    try{ac=ac||new AC();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+0.01;
-      if(right){tone(784,784,t,0.11,'triangle',0.16);tone(1175,1175,t+0.09,0.2,'triangle',0.14)}
-      else{tone(311,233,t,0.24,'sine',0.2);if(navigator.vibrate)try{navigator.vibrate(60)}catch{}}
-    }catch{}
-  };
-  /* collect what changed in one moment: a wrong anywhere wins (a wrong choice also lights the right option) */
-  let ok=0,no=0,t=0;
-  const flush=()=>{t=0;if(no)D.chime(false);else if(ok)D.chime(true);ok=no=0};
-  const mark=r=>{r?ok++:no++;if(!t)t=setTimeout(flush,40)};
-  const RIGHT=/(^|\s)(right|good)(\s|$)/,WRONG=/(^|\s)(wrong|shake)(\s|$)/;
-  new MutationObserver(ms=>{for(const m of ms){const el=m.target;
-    if(m.type==='attributes'){if(!el.isConnected||el.closest('[hidden]'))continue;const was=m.oldValue||'',now=el.className;if(typeof now!=='string')continue;
-      if(WRONG.test(now)&&!WRONG.test(was))mark(false);
-      else if(RIGHT.test(now)&&!RIGHT.test(was)&&!/fixme/.test(now))mark(true)}
-    else for(const n of m.addedNodes){if(n.nodeType!==1)continue;const v=n.matches('.verdict')?n:n.querySelector&&n.querySelector(':scope > .verdict');
-      if(v)mark(v.classList.contains('ok'))}}})
-  .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
-})();

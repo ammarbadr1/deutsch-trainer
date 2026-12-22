@@ -27,7 +27,7 @@ const row=(w,i,...more)=>h('div',{class:'exm'},h('div',{},mark(w[0],i),lat(w[0])
 function save(n,score){
   const s=st(),was=s.done;s.ex[n]=Math.max(s.ex[n]||0,score);
   s.done=was||E.every(k=>s.ex[k]!=null)&&E.reduce((a,k)=>a+s.ex[k],0)/E.length>=60;store.set(K,s);
-  if(s.done&&!was){D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: أشكال الحروف»')}
+  if(s.done&&!was){D.chime('done');D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: أشكال الحروف»')}
   D.emit&&D.emit();
 }
 /* a shape → its letter */

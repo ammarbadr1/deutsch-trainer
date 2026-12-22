@@ -75,7 +75,7 @@ const playBtn=(get,text='استمعي')=>h('button',{class:'mini abc-play',type:
 function saveEx(n,score){
   const s=st();s.ex[n]=Math.max(s.ex[n]||0,score);
   const was=s.done,E=[1,2,3,4,5];s.done=was||E.every(k=>s.ex[k]!=null)&&E.reduce((a,k)=>a+s.ex[k],0)/E.length>=60;store.set(K,s);
-  if(s.done&&!was){D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: الأبجدية»')}
+  if(s.done&&!was){D.chime('done');D.act&&D.act('path');D.gainXP&&D.gainXP(10);toast('✓ أكملتِ «البداية: الأبجدية»')}
   D.emit&&D.emit();
 }
 
