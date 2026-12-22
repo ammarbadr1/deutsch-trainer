@@ -991,11 +991,19 @@ body:not(.dev) .devonly{display:none!important}
 .exm-acts{display:flex;gap:6px;align-items:center;flex:none}
 .addone{min-width:40px;min-height:40px;font-size:20px;font-weight:700;padding:0}
 .addone[disabled]{opacity:1;color:var(--ok);border-color:var(--ok)}
+/* «تسجيل سيئ؟» (feedback.js): above the flag on the same edge, also over an open sheet, only while a recording is heard */
+#clipfb{position:fixed;z-index:60;inset-inline-end:0;bottom:calc(42% + 8px);max-width:min(80vw,260px)}
+#clipfb .cf-btn{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-inline-end:0;border-start-start-radius:12px;border-end-start-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgb(0 0 0 / .2)}
+#clipfb .cf-ask{display:grid;gap:6px;margin-inline-end:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgb(0 0 0 / .28)}
+#clipfb .cf-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#clipfb .cf-top .mini{min-width:44px;min-height:44px}
+#clipfb .cf-why{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}
+@media (max-height:600px){#clipfb:has(.cf-ask){bottom:8px;max-height:calc(100vh - 16px);overflow:auto}}
 /* «أبلغي عن مشكلة» (feedback.js): a small tab on the screen edge, the element picker bar and its ring */
 #fbbtn{position:fixed;z-index:28;inset-inline-end:0;top:58%;display:grid;place-items:center;width:34px;height:44px;padding:0;border:1px solid var(--line);border-inline-end:0;border-start-start-radius:10px;border-end-start-radius:10px;background:var(--card);color:var(--mut);opacity:.85;box-shadow:0 2px 8px rgb(0 0 0 / .15)}
 #fbbtn svg{width:18px;height:18px}
 #fbbtn:hover,#fbbtn:focus-visible{opacity:1;color:var(--ink)}
-body.fb-picking #fbbtn{display:none}
+body.fb-picking :is(#fbbtn,#clipfb){display:none}
 body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .fb-pickbar{position:fixed;z-index:31;inset-inline:12px;top:calc(10px + env(safe-area-inset-top));margin-inline:auto;max-width:520px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--gold);color:var(--gink);font-weight:700;box-shadow:0 4px 18px rgb(0 0 0 / .25)}
 .fb-pickbar .mini{color:var(--gink);background:#fff;border-color:#0002}

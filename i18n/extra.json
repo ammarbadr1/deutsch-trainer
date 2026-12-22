@@ -3489,5 +3489,12 @@
   "سياسة الخصوصية": ["Privacy policy", "Datenschutzerklärung"],
   "يعمل هذا بلا حساب: كل صديقة ترسل «كود التقدّم» الخاص بها (عبر واتساب مثلاً)، والأخرى تلصقه هنا. يتحدّث الترتيب كلما وصل كود جديد.": ["This works without an account: each friend sends their \"progress code\" (by WhatsApp, for example) and the other pastes it here. The ranking updates whenever a new code arrives.", "Das geht ohne Konto: Jede Person schickt ihren „Fortschrittscode“ (zum Beispiel per WhatsApp), und die andere fügt ihn hier ein. Die Rangliste ändert sich mit jedem neuen Code."],
   "المقارنة بالقيم المعتادة": ["compared with usual values", "Vergleich mit üblichen Werten"],
-  "▶ صوت الجهاز": ["▶ Device voice", "▶ Gerätestimme"]
+  "▶ صوت الجهاز": ["▶ Device voice", "▶ Gerätestimme"],
+  "تسجيل سيئ؟": ["Bad recording?", "Schlechte Aufnahme?"],
+  "ما مشكلة التسجيل؟": ["What is wrong with the recording?", "Was stimmt mit der Aufnahme nicht?"],
+  "نطق خاطئ": ["Wrong pronunciation", "Falsche Aussprache"],
+  "مقطوع أو ناقص": ["Cut off or incomplete", "Abgeschnitten oder unvollständig"],
+  "صوت ضعيف أو مشوّش": ["Too quiet or noisy", "Zu leise oder verrauscht"],
+  "سريع جداً": ["Too fast", "Zu schnell"],
+  "مشكلة أخرى": ["Something else", "Etwas anderes"]
 }

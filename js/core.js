@@ -408,8 +408,10 @@ const courseAudio=async(id,lines)=>{
 /* resolves true when the clip ended or was stopped, false when it could not play (then the caller uses the device voice) */
 const playClip=(url,{rate}={})=>new Promise(res=>{
   stopSpeak();const a=new Audio(url);clip=a;a.playbackRate=rate||speakRate();let started=false;
-  const end=ok=>{a.onended=a.onpause=a.onerror=null;if(clip===a)clip=null;res(ok)};
-  a.onplaying=()=>{started=true};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
+  /* dt:clip tells feedback.js which recording is heard, for «تسجيل سيئ؟» */
+  const tell=on=>dispatchEvent(new CustomEvent('dt:clip',{detail:{id:a,url,on,done:a.ended,rate:a.playbackRate}}));
+  const end=ok=>{a.onended=a.onpause=a.onerror=a.onplaying=null;if(clip===a)clip=null;if(started)tell(false);res(ok)};
+  a.onplaying=()=>{if(!started){started=true;tell(true)}};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
   a.play().catch(()=>end(false))});
 const clipRate=v=>{if(clip)clip.playbackRate=v};
 /* the speaker icon used for every «listen» button (Ammar, 2026-12-21): the icon replaces the word, the label stays for screen readers */

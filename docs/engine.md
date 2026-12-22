@@ -16,6 +16,7 @@ This repository is the German app **and** the home of the engine. Another langua
 - No text of the taught language in `js/`. Read it from `LANG.…` or `LANG.P.…`. `de` in class names, `lang="de"` and field names (`text_de`, `answer_de`) means «the language taught», not German; keep these names, saved data uses them.
 - A new setting or prompt is added to every pack, `tools/mini-pack` included.
 - `LANG.app.store` (prefix of everything saved on the device) and `LANG.app.col` (prefix of the database collections) must never change once an app is published. Write storage keys as `dt_…` in the code; `D.SK()` turns them into the app's own.
+- A shipped recording is played with `D.playClip` only: it shows «تسجيل سيئ؟» (`js/feedback.js`), with which the learner reports a bad recording.
 - Interface text stays written for German. `LANG.uiText` puts another language's name in at display time.
 
 ## The way back

@@ -62,6 +62,15 @@ async function flush(){
   }finally{flushing=false}
 }
 addEventListener('online',flush);setTimeout(flush,4000);
+/* a report with everything about the app and the device filled in */
+const report=o=>({qid:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10),hash:cut(location.hash,200),...o,
+  ver,lang:D.lang?D.lang():'ar',level:(S.profile||{}).level||'',ua:cut(navigator.userAgent,300),screen:`${innerWidth}x${innerHeight}@${devicePixelRatio||1}`,
+  app:/Capacitor|wv\)/.test(navigator.userAgent)||window.Capacitor?'apk':'web',clientTime:new Date().toISOString()});
+/* send now, or keep it in the queue */
+async function deliver(rep){
+  try{await send(rep);toast('وصل بلاغكِ، شكراً لكِ!')}
+  catch(e){const q=store.get(Q,[])||[];q.push(rep);store.set(Q,q.slice(-50));toast('لا اتصال الآن: سيُرسل البلاغ تلقائياً لاحقاً')}
+}
 
 /* ---------- picking an element ---------- */
 let picked=null,pickOn=false,hover=null;
@@ -120,14 +129,8 @@ function render(){
 async function submit(){
   text=($('#fb-text')||{}).value||text;
   if(!text.trim()&&!picked){toast('اكتبي جملة قصيرة عن المشكلة، أو حدّدي العنصر');return}
-  const p=S.profile||{};
-  const rep={qid:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10),kind,text:cut(text,2000),
-    view:ctx.view,sheet:ctx.sheet,hash:cut(location.hash,200),...(picked?describe(picked):{}),
-    ver,lang:D.lang?D.lang():'ar',level:p.level||'',ua:cut(navigator.userAgent,300),screen:`${innerWidth}x${innerHeight}@${devicePixelRatio||1}`,
-    app:/Capacitor|wv\)/.test(navigator.userAgent)||window.Capacitor?'apk':'web',clientTime:new Date().toISOString()};
-  close();
-  try{await send(rep);toast('وصل بلاغكِ، شكراً لكِ!')}
-  catch(e){const q=store.get(Q,[])||[];q.push(rep);store.set(Q,q.slice(-50));toast('لا اتصال الآن: سيُرسل البلاغ تلقائياً لاحقاً')}
+  const rep=report({kind,text:cut(text,2000),view:ctx.view,sheet:ctx.sheet,...(picked?describe(picked):{})});
+  close();await deliver(rep);
 }
 function open(){ctx=where();picked=null;render();sheet.hidden=false;btn.hidden=true;setTimeout(()=>{const t=$('#fb-text');if(t)t.focus()},50)}
 D.feedback={open,flush,send};
@@ -139,4 +142,36 @@ function sync(){btn.hidden=S.prefs.reportBtn===false||!sheet.hidden}
 sync();
 const cb=$('#reportBtn');
 if(cb){cb.checked=S.prefs.reportBtn!==false;cb.addEventListener('change',e=>{D.savePrefs({reportBtn:e.target.checked});sync()})}
+
+/* ---------- «تسجيل سيئ؟»: while a shipped recording is heard and a few seconds after (Ammar, 2026-12-22) ----------
+   Not for the device voice: nobody can re-record that. The report is an ordinary one of kind «audio»: target = the
+   recording heard last, targetText = all recordings of the same sequence (a combination plays three), text = the reason. */
+const AFTER=8000,JOIN=1500; /* ms: how long the button stays; a clip that follows within JOIN belongs to the same sequence */
+const REASONS=['نطق خاطئ','مقطوع أو ناقص','صوت ضعيف أو مشوّش','سريع جداً','مشكلة أخرى'];
+let seq=null,heard=null,endedAt=0,hideT=0;
+const cbox=document.body.appendChild(h('div',{id:'clipfb',hidden:true}));
+const cBtn=()=>h('button',{class:'cf-btn',type:'button','aria-expanded':'false',text:'تسجيل سيئ؟',onclick:ask});
+function cHide(){clearTimeout(hideT);cbox.hidden=true;cbox.replaceChildren()}
+const asking=()=>!!cbox.querySelector('.cf-ask');
+function ask(){
+  clearTimeout(hideT);const s={...seq,urls:[...seq.urls]}; /* what plays from now on does not change this report */
+  cbox.replaceChildren(h('div',{class:'cf-ask',role:'group','aria-label':'ما مشكلة التسجيل؟'},
+    h('div',{class:'cf-top'},h('b',{text:'ما مشكلة التسجيل؟'}),h('button',{class:'mini',type:'button','aria-label':'إغلاق',text:'×',onclick:cHide})),
+    ...REASONS.map(r=>h('button',{class:'cf-why',type:'button',text:r,onclick:()=>{cHide();
+      deliver(report({kind:'audio',text:`${r} (×${s.rate})`,view:s.view,sheet:s.sheet,target:cut(s.last,500),targetText:cut([...new Set(s.urls)].join(' '),2000)}))}}))));
+  cbox.querySelector('.cf-why').focus({preventScroll:true});
+}
+addEventListener('dt:clip',e=>{
+  const{id,url,on,done,rate}=e.detail;
+  if(on){
+    if(!seq||!endedAt||Date.now()-endedAt>JOIN)seq={urls:[]};
+    heard=id;endedAt=0;Object.assign(seq,where(),{last:url,rate});seq.urls.push(url);
+    if(S.prefs.reportBtn===false||asking())return;
+    clearTimeout(hideT);if(cbox.hidden||!cbox.firstChild){cbox.replaceChildren(cBtn());cbox.hidden=false}
+  }else if(id===heard){ /* not the late «pause» of a recording that another one replaced */
+    endedAt=done?Date.now():0; /* stopped by hand or by another recording: the next one starts a new sequence */
+    if(!asking()){clearTimeout(hideT);hideT=setTimeout(cHide,AFTER)}
+  }
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&asking()){e.stopPropagation();cHide()}},true);
 })();
