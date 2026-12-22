@@ -30,9 +30,10 @@ const reveal=()=>document.documentElement.classList.remove('i18n-pending');
 setTimeout(reveal,4000);
 
 const AR=/[؀-ۿ]/;const I=lang==='en'?0:1;
-let EX=new Map(),TPL=[],PFX=[];const cache=new Map();
+let own=null,EX=new Map(),TPL=[],PFX=[];const cache=new Map();
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function load(data){
+  cache.clear();own=null; // a text asked for before the data arrived is not known yet: ask again
   EX=new Map(Object.entries({...data.exact,...LANG.i18n}).map(([k,v])=>[k,v[I]??v[0]]));
   TPL=data.tpl.map(([k,en,de])=>{const parts=k.split(/\{(\d)\}/);let re='^';const order=[];for(let i=0;i<parts.length;i++){if(i%2){re+='([\\s\\S]*?)';order.push(+parts[i])}else re+=esc(parts[i]).replace(/ /g,'\\s+')}return{re:new RegExp(re+'$'),order,out:I?de:en}});
   PFX=[...EX.keys()].filter(k=>k.length>=3&&(/[:：·،(«]$|\s$/.test(k)||k.length>=6)).sort((a,b)=>b.length-a.length);
@@ -53,7 +54,9 @@ function tcore(c,depth=0){
   if(r!=null){r=r.replace(/،/g,',');if(lang==='de')r=r.replace(/\bvor (\d+) (Tage|Monate)\b/g,'vor $1 $2n')}
   cache.set(c,r);return r;
 }
-function tr(s){if(!s||!AR.test(s))return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];const c=s.trim().replace(/\s+/g,' ');const r=tcore(c);return r==null?s:lead+r+trail}
+/* a pack in the learner's languages (LANG.two): its explanations quote the language taught and are finished texts, never interface strings to translate */
+const ownText=c=>{if(!LANG.two||!D.COURSE)return false;if(!own){own=new Set();const w=v=>{if(typeof v==='string'){if(AR.test(v)&&/[A-Za-z]/.test(v))own.add(v.trim().replace(/\s+/g,' '))}else if(v&&typeof v==='object')Object.values(v).forEach(w)};[D.COURSE,D.COURSE_START,D.BANK].forEach(w)}return own.has(c)};
+function tr(s){if(!s||!AR.test(s))return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];const c=s.trim().replace(/\s+/g,' ');if(ownText(c))return s;const r=tcore(c);return r==null?s:lead+r+trail}
 D.t=LANG.uiText?s=>{const r=tr(s);return D.RTL&&r===s?s:LANG.uiText(r,lang)}:tr; // an explanation that quotes Arabic is not interface text
 
 const SKIP='.de,body [lang=de],[data-tl],script,style,textarea,code,[data-noi18n]';

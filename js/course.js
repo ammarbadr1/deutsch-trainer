@@ -45,7 +45,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   const g=L.grammar_box||{};
   const table=g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},
     h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),
-    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},deM('span',c)))))))):null;
+    h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr&&!(LANG.two&&!/[A-Za-z]/.test(c))?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},deM('span',c)))))))):null;
 
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
