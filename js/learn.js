@@ -120,6 +120,10 @@ function home(){
         h('button',{class:'btn ghost',type:'button',text:'اقرئيه كما هو',onclick:()=>{const v=inp.value.trim();if(v)readerStart(v);else inp.focus()}}),
         h('button',{class:'mini',type:'button',text:'أو اختاري ملفاً',onclick:()=>fileIn.click()})),fileIn,h('div',{id:'ln-file'}),
       h('p',{class:'hint',text:'الفيديو يجب أن يكون عاماً. المواقع التي تحتاج اشتراكاً لا يمكن قراءتها: الصقي نصها بدلاً من ذلك.'})),
+    /* YouTube and songs live here, not in the overview of «أتعلّم» (Ammar, 2026-12-23) */
+    h('div',{class:'ln-more'},
+      h('button',{class:'lh-card',type:'button',onclick:ytHome},h('b',{text:'كتاب يوتيوب'}),h('span',{text:'فيديو ألماني ونصّه يتبع الكلام'})),
+      h('button',{class:'lh-card',type:'button',onclick:()=>songHome()},h('b',{text:'تعلّمي مع أغنية'}),h('span',{text:'أغنية تختارينها، وكلماتها تتبع الغناء'}))),
     rs.length?h('div',{},h('h2',{class:'h2',text:'نصوصي المقروءة'}),h('div',{class:'weak reads'},rs.map(r=>h('div',{class:'wk'},de('b',r.title),
       h('p',{class:'why',style:'margin:4px 0',text:`${new Date(r.created).toLocaleDateString(D.locale?D.locale():'ar')} · ${r.words} كلمة`}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:r.yt?'شاهدي':'اقرئي',onclick:()=>D.readerOpen(r.id)}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);home()}})))))):null,

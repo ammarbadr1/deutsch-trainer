@@ -3682,5 +3682,13 @@
   "تمرين اختياري: جنس أهم كلمات الوحدة": ["Optional: the gender of the unit's key words", "Optional: Genus der wichtigsten Wörter der Einheit"],
   "تمرين اختياري لا يُحسب لإكمال الوحدة": ["Optional exercise, not needed to finish the unit", "Optionale Übung, für den Abschluss der Einheit nicht nötig"],
   "اختياري: ما جنس أهم {0} اسماً في هذه الوحدة؟": ["Optional: the gender of the {0} key nouns of this unit?", "Optional: Welches Genus haben die {0} wichtigsten Nomen dieser Einheit?"],
-  "تمرين جنس الكلمة": ["Gender exercise", "Genus-Übung"]
+  "تمرين جنس الكلمة": ["Gender exercise", "Genus-Übung"],
+  "محادثة مكتوبة، مكالمة صوتية، امتحان DTZ، أو تحليل نطقكِ": ["Written chat, voice call, DTZ exam, or a check of your pronunciation", "Schriftlicher Chat, Telefonat, DTZ-Prüfung oder Ausspracheanalyse"],
+  "فيديو يوتيوب، أغنية، نص أو رابط من اختياركِ": ["A YouTube video, a song, a text or a link of your choice", "Ein YouTube-Video, ein Lied, ein Text oder ein Link deiner Wahl"],
+  "اختاري: محادثة مكتوبة، مكالمة صوتية، امتحان DTZ، أو تدريب النطق.": ["Choose: written chat, voice call, DTZ exam, or pronunciation practice.", "Wähle: schriftlicher Chat, Telefonat, DTZ-Prüfung oder Aussprachetraining."],
+  "القائمة": ["List", "Liste"],
+  "خريطة المعاني": ["Meaning map", "Bedeutungskarte"],
+  "تمارين إضافية بمستواكِ": ["Extra practice at your level", "Zusätzliche Übungen auf deinem Niveau"],
+  "استماع، قراءة، كتابة، جنس الكلمة": ["Listening, reading, writing, noun gender", "Hören, Lesen, Schreiben, Genus"],
+  "جنس الكلمة: كلماتكِ المحفوظة": ["Noun gender: your saved words", "Genus: deine gespeicherten Wörter"]
 }
