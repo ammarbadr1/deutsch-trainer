@@ -3773,5 +3773,15 @@
   "الأساسي · بلغ الحد حتى {0}": ["Main · limit reached until {0}", "Haupt · Limit erreicht bis {0}"],
   "المفتاح المستخدم الآن: {0} من {1}": ["Key now in use: {0} of {1}", "Jetzt verwendeter Schlüssel: {0} von {1}"],
   "إضافة": ["Add", "Hinzufügen"],
-  "حذف المفتاح {0}": ["Delete key {0}", "Schlüssel {0} löschen"]
+  "حذف المفتاح {0}": ["Delete key {0}", "Schlüssel {0} löschen"],
+  "تمارين الاستماع": ["Listening exercises", "Hörübungen"],
+  "نصوص الدروس": ["Lesson texts", "Lektionstexte"],
+  "تعابير الدروس": ["Lesson expressions", "Ausdrücke der Lektionen"],
+  "تمارين الاستماع {0}": ["Listening exercises {0}", "Hörübungen {0}"],
+  "نصوص الدروس {0}": ["Lesson texts {0}", "Lektionstexte {0}"],
+  "تعابير الدروس {0}": ["Lesson expressions {0}", "Ausdrücke der Lektionen {0}"],
+  "النصوص": ["Texts", "Texte"],
+  "الاستماع": ["Listening", "Hören"],
+  "مسجّل من الكل. اضغطي على رقم لتري ما لم يُولَّد أبداً في هذا القسم.": ["Recorded out of all. Tap a number to see what was never generated in that section.", "Aufgenommen von allen. Tippe auf eine Zahl, um zu sehen, was in diesem Bereich nie erzeugt wurde."],
+  "لم يُولَّد أبداً في كل الأقسام: {0}": ["Never generated in all sections: {0}", "In allen Bereichen nie erzeugt: {0}"]
 }

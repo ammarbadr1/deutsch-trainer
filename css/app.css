@@ -872,7 +872,6 @@ ul.goals li,ul.rules li{margin:4px 0}
 .studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
 .studio-over table{width:100%;border-collapse:collapse;margin:0 0 8px}
 .studio-over :is(th,td){padding:4px 6px;text-align:start;border-bottom:1px solid light-dark(#e5e2da,#334155)}
-.studio-over .sum :is(th,td){font-weight:700;border-bottom:0}
 .studio-by{margin:4px 0 0;text-align:left;overflow-wrap:anywhere}
 .studio-player{display:grid;gap:8px;margin:8px 0}
 .studio-player[hidden]{display:none}
