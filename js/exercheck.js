@@ -150,7 +150,10 @@ D.verdictBox=v=>h('div',{class:'verdict '+(v.verdict==='learner_wrong'?'no':'ok'
   v.correct_de?de('div',v.correct_de,'gap'):null,v.explain_ar?h('p',{style:'margin:6px 0 0',text:v.explain_ar}):null,v.note_ar?h('p',{class:'why',style:'margin:6px 0 0;color:inherit',text:v.note_ar}):null);
 
 /* "dispute" button. get() returns the challengeAnswer input; apply(verdict) updates the item and the score. */
-D.disputeBtn=(get,apply,{sharedId}={})=>{
+/* shipped: the key was written and reviewed with the app, so Gemini does not judge it and the score stays; the learner reports it */
+D.disputeBtn=(get,apply,{sharedId,shipped}={})=>{
+  if(shipped&&D.fixed)return D.feedback&&D.feedback.open?h('button',{class:'mini dispute',type:'button',text:'أبلغي عن خطأ في السؤال',onclick:()=>{const q=get(),key=Array.isArray(q.options)?q.options[q.answer]:q.answer_de;
+    D.feedback.open(`${q.instr||''} ${q.prompt||''}\n✓ ${key||''}\n✎ ${(Array.isArray(q.options)?q.options[q.given]:q.given)||''}\n`)}}):h('span',{hidden:true});
   const label='اعترضي على التصحيح';
   const b=h('button',{class:'mini dispute',type:'button',text:label,onclick:async()=>{
     b.disabled=true;b.textContent='أعيد تقييم إجابتكِ…';

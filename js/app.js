@@ -500,7 +500,10 @@ function renderEval(r,x,el){
 }
 /* one conversation sets the speaking level only; the path level moves only when she says so */
 function placeOffer(lv){
-  const p=D.P(),pl=p.level||'A2';D.saveProfile({...p,skillLv:{...(p.skillLv||{}),speak:lv}});applyProfile();
+  const p=D.P(),pl=p.level||'A2';
+  if(D.fixed)return h('div',{class:'card lvoffer'},h('p',{style:'margin:0 0 4px',text:`يقدّر هذا الحوار مستوى محادثتكِ بـ ${lv}، ومساركِ الآن ${pl}.`}),
+    h('p',{class:'why',style:'margin:0',text:'هذا رأي Gemini فقط. مستوى المسار يحدّده اختبار المستوى واختبار الانتقال، ولا يغيّره أي حوار.'}));
+  D.saveProfile({...p,skillLv:{...(p.skillLv||{}),speak:lv}});applyProfile();
   if(lv===pl)return h('div',{class:'card lvoffer'},h('p',{style:'margin:0',text:`يؤكّد هذا الحوار مستوى مساركِ: ${lv}.`}));
   const box=h('div',{class:'card lvoffer'},
     h('p',{style:'margin:0 0 4px',text:`يقدّر هذا الحوار مستوى محادثتكِ بـ ${lv}، ومساركِ الآن ${pl}.`}),
@@ -634,13 +637,13 @@ const Q={q:null};
 function quizIntro(msg){
   const box=$('#r-quiz');box.replaceChildren();const n=D.openMistakes().length;
   if(!n){if(S.mistakes.size)box.append(h('p',{class:'why',text:'أتقنتِ كل أخطائكِ المحفوظة. تحدّثي أكثر لتظهر أخطاء جديدة.'}));return}
-  box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`لديكِ ${n} ${n===1?'خطأ':'أخطاء'} قيد التدريب. سيختار المدرّب حتى 5 منها ويصنع لكِ تمريناً لكل واحد.`}),msg?h('p',{class:'why',text:msg}):null,h('button',{class:'btn',type:'button',text:'ابدئي الاختبار',onclick:startQuiz})));
+  box.append(h('div',{class:'quiz'},h('p',{class:'task',text:`لديكِ ${n} ${n===1?'خطأ':'أخطاء'} قيد التدريب. ستكتبين حتى 5 منها بشكل صحيح.`}),msg?h('p',{class:'why',text:msg}):null,h('button',{class:'btn',type:'button',text:'ابدئي الاختبار',onclick:startQuiz})));
 }
 async function startQuiz(ev){
   const btn=ev.currentTarget;btn.disabled=true;btn.textContent='يجهّز التمارين …';
   const pick=D.openMistakes().slice(0,5);
   try{
-    const r=await D.ask(LANG.P.mistakeQuiz({D,pick}));
+    const r=D.fixed?{items:pick.map(m=>({id:m.id,task_ar:'اكتبي الجملة صحيحة',prompt_de:m.wrong,answer_de:m.right}))}:await D.ask(LANG.P.mistakeQuiz({D,pick}));
     const items=(r.items||[]).filter(i=>S.mistakes.has(i.id)&&i.answer_de);if(!items.length)throw{code:'empty'};
     Q.q={items,i:0,res:[]};renderQ();
   }catch(e){quizIntro(D.failMsg(e))}
@@ -657,7 +660,7 @@ function renderQ(){
   form.addEventListener('submit',async e=>{
     e.preventDefault();const ans=inp.value.trim();if(!ans||check.disabled)return;check.disabled=true;inp.disabled=true;check.textContent='…';
     const m0=S.mistakes.get(it.id);let v;
-    try{v=norm(ans)===norm(it.answer_de)?{correct:true,feedback_ar:'إجابة صحيحة تماماً.',model_answer:it.answer_de,better_de:''}:await D.ask(LANG.P.checkQuizAnswer({it,ans,m0}))}
+    try{v=norm(ans)===norm(it.answer_de)?{correct:true,feedback_ar:'إجابة صحيحة تماماً.',model_answer:it.answer_de,better_de:''}:D.fixed?{correct:false,feedback_ar:(m0&&m0.explain)||'',model_answer:it.answer_de}:await D.ask(LANG.P.checkQuizAnswer({it,ans,m0}))}
     catch(err){check.disabled=false;inp.disabled=false;check.textContent='تحقّقي';out.replaceChildren(h('p',{class:'why',text:D.failMsg(err)}));return}
     if(m0){const st=v.correct?(m0.streak||0)+1:0;D.updateMistake({...m0,streak:st,mastered:st>=2,last:Date.now()})}
     q.res.push(!!v.correct);form.hidden=true;

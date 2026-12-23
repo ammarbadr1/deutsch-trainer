@@ -14,7 +14,7 @@ before(async()=>{
 after(async()=>{await br?.close();srv?.close()});
 async function page(){
   const c=await br.newContext({viewport:{width:390,height:844},locale:'ar',serviceWorkers:'block'});await c.route(u=>new URL(u).hostname!=='127.0.0.1',r=>r.abort());
-  await c.addInitScript(()=>{localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_key','AIza'+'B'.repeat(35));
+  await c.addInitScript(()=>{localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_key',JSON.stringify('AIza'+'B'.repeat(35)));
     localStorage.setItem('dt_tours_v1',JSON.stringify({today:1,path:1,skills:1,learnhub:1}));
     localStorage.setItem('dt_profile_v1',JSON.stringify({name:'سامي',nameLat:'Sami',goals:['dtz'],needs:[],level:'A2',goalMin:10,gender:'m',other:'',prof:'',planSet:true}))});
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.checkQuestions&&DT.acctUI);return p;
@@ -54,9 +54,9 @@ test('the reviewer does not answer: the exercise is still there, marked as not r
 test('the right option does not stay in first place',async()=>{
   const p=await page(),at=new Set();for(let i=0;i<40;i++){const r=await run(p,[GOOD],[{i:0,right:[0]}]);at.add(r.questions[0].answer);assert.equal(r.marked[0],'müde')}assert.equal(at.size,3);
 });
-for(const reviewed of[true,false])test(`«مهارات», reading: ${reviewed?'reviewed before it is shown and shared':'not reviewed: shown, kept on this device'}`,async()=>{
+for(const reviewed of[true,false])test(`«مهارات», reading: ${reviewed?'reviewed before it is shown and shared':'not reviewed: shown, kept on this device'}`,async()=>{ // a pack without LANG.SHIPPED: Gemini may still write exercises there
   const p=await page();
-  await p.evaluate(([t,qs,fix,reviewed])=>{window.kinds=[];window.kept=[];DT.BANK={};DT.shared.enabled=()=>true;DT.shared.pick=async()=>null;DT.shared.keep=async(k,l,pool,d,o)=>{kept.push({q:d.questions.map(x=>x.q_de),personal:o.personal});return d};
+  await p.evaluate(([t,qs,fix,reviewed])=>{window.kinds=[];window.kept=[];DT.fixed=false;DT.BANK={};DT.shared.enabled=()=>true;DT.shared.pick=async()=>null;DT.shared.keep=async(k,l,pool,d,o)=>{kept.push({q:d.questions.map(x=>x.q_de),personal:o.personal});return d};
     DT.ask=async q=>{const rev=q.includes('"right"');kinds.push(rev?'review':'text');if(rev){if(!reviewed)throw new Error('429');return{items:[{i:0,right:[0,1],fix},{i:1,right:[0]}]}}return{title_de:'Umzug',text_de:t,translation_ar:'',glossary:[],questions:qs}};
     DT.show('skills');DT.skillsShow('read')},[TEXT,[LINA,GOOD],FIXED,reviewed]);
   await p.click('#s-go');await p.waitForSelector('#s-area .q .opt');

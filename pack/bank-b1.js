@@ -822,6 +822,18 @@ compRead:[
   {q_ar:'لمن كُتبت هذه النشرة أساساً؟',options_ar:['للزوّار الجدد الذين يريدون معرفة خدمات المكتبة','للموظفين الجدد في المكتبة','للكتّاب الذين يريدون نشر كتبهم'],answer:0,explain_ar:'النشرة تشرح كيف يحصل المرء على بطاقة المكتبة وكيف يستعير، وتبدأ بـ «Herzlich willkommen!».'},
   {q_ar:'متى يمكن تمديد مدة الاستعارة؟',options_ar:['إذا لم يحجز شخص آخر الكتاب أو الفيلم','دائماً ودون أي شرط','فقط عند الحضور شخصياً إلى المكتبة'],answer:0,explain_ar:'في النص: Wenn niemand anders das Medium reserviert hat, können Sie die Frist online oder telefonisch verlängern.'},
   {q_ar:'لماذا تذكر النشرة الركن اللغوي والمقهى اللغوي؟',options_ar:['لتشجّع متعلّمي الألمانية على استعمال المكتبة للتعلّم والكلام','لتعلن أن المكتبة تُغلق يوم الخميس','لتبيع برامج تعليمية للزوّار'],answer:0,explain_ar:'الركن فيه كتب بلغة ألمانية بسيطة وقواميس، والمقهى للكلام بالألمانية «in entspannter Atmosphäre».'}]}
+],
+/* tasks of the competency checks: speaking, and situations with a complication */
+speak:[
+  {id:"sb-b1-s1",task_ar:"احكي عن مرة ساعدكِ فيها شخص غريب، أو ساعدتِ فيها شخصاً غريباً.",task_de:"Erzählen Sie von einer Situation, in der Ihnen eine fremde Person geholfen hat oder in der Sie jemandem geholfen haben.",points_de:["Was ist passiert?", "Wie haben Sie sich gefühlt?", "Was haben Sie daraus gelernt?"]},
+  {id:"sb-b1-s2",task_ar:"هل يجب أن تُمنع الهواتف في المدارس؟ قولي رأيكِ.",task_de:"Sollten Handys in der Schule verboten sein? Sagen Sie Ihre Meinung.",points_de:["Was spricht für ein Verbot, was dagegen?", "Welche Erfahrungen haben Sie gemacht?", "Welche Lösung würden Sie vorschlagen?"]},
+  {id:"sb-b1-s3",task_ar:"احكي عن قرار مهم اتخذتِه.",task_de:"Erzählen Sie von einer wichtigen Entscheidung in Ihrem Leben.",points_de:["Welche Möglichkeiten hatten Sie?", "Warum haben Sie sich so entschieden?", "Würden Sie heute wieder so entscheiden?"]},
+  {id:"sb-b1-s4",task_ar:"عرّفي بعيد أو احتفال مهم في بلدكِ.",task_de:"Stellen Sie ein wichtiges Fest aus Ihrem Heimatland vor.",points_de:["Wann und warum wird es gefeiert?", "Wie bereitet man sich darauf vor?", "Was ist anders, wenn man es in Deutschland feiert?"]}
+],
+adapt:[
+  {id:"sb-b1-x1",situation_ar:"استأجرتِ دراجة لعطلة نهاية الأسبوع، وعند إعادتها يقول الموظف إن فيها خدشاً. هدفكِ: ألّا تدفعي ثمن ضرر لم تسببيه.",role_de:"Mitarbeiter eines Fahrradverleihs",goal_de:"keinen Schaden bezahlen, den sie nicht verursacht hat",complication_de:"Im Übergabeprotokoll steht nichts von einem Kratzer, aber sie hat bei der Abholung ein Foto gemacht.",opening_de:"So, da ist das Rad ja wieder. Moment mal, hier ist ein großer Kratzer. Der war vorher nicht da, oder?"},
+  {id:"sb-b1-x2",situation_ar:"سجّلتِ في دورة سباحة وتبدأ اليوم. هدفكِ: أن تشاركي فيها من اليوم.",role_de:"Mitarbeiterin an der Kasse im Schwimmbad",goal_de:"heute am Schwimmkurs teilnehmen",complication_de:"Der Kurs wurde in ein anderes Schwimmbad verlegt, die E-Mail dazu kam nie an.",opening_de:"Hallo! Haben Sie eine Eintrittskarte, oder möchten Sie zum Kurs?"},
+  {id:"sb-b1-x3",situation_ar:"يريد زميلكِ أن تتولّي عنه تنظيم حفلة الفريق. هدفكِ: أن تساعدي دون أن تتحمّلي كل العمل.",role_de:"ein Kollege, der das Teamfest organisieren soll",goal_de:"helfen, aber nicht alles allein übernehmen",complication_de:"Der Kollege fährt morgen in den Urlaub, und der Raum ist noch nicht gebucht.",opening_de:"Du, gut, dass ich dich sehe! Könntest du mir vielleicht mit dem Teamfest helfen?"}
 ]
 };
 })();

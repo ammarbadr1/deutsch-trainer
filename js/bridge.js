@@ -185,8 +185,10 @@ function bankSet(list,n){
   const i=lvIdx(),seen=store.get(BSEEN,[]);
   const fit=list.filter(x=>{const k=LV.indexOf(x.lv);return k>=0&&k<=i&&k>=i-1});
   const fresh=shuffle(fit.filter(x=>!seen.includes(x.id)));
-  if(fresh.length<n&&S.key||fit.length<n)return null;
-  const pick=[...fresh,...shuffle(fit.filter(x=>seen.includes(x.id)))].slice(0,n);
+  if(!D.fixed&&(fresh.length<n&&S.key||fit.length<n))return null;
+  /* shipped only: after the unseen ones the oldest seen, then the nearest other levels */
+  const again=D.fixed?[...fit.filter(x=>seen.includes(x.id)).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id)),...list.filter(x=>!fit.includes(x)).sort((a,b)=>Math.abs(LV.indexOf(a.lv)-i)-Math.abs(LV.indexOf(b.lv)-i))]:shuffle(fit.filter(x=>seen.includes(x.id)));
+  const pick=[...fresh,...again].slice(0,n);
   store.set(BSEEN,[...seen.filter(id=>!pick.some(x=>x.id===id)),...pick.map(x=>x.id)].slice(-400));
   return pick;
 }
@@ -236,7 +238,7 @@ async function defineMode(){
   /* her own words, defined by the local dictionary; Gemini only fills up a round the dictionary cannot */
   for(const w of mine){const base=w.de.replace(LANG.re.articleSp,'');const e=(await D.dictLookup(base).catch(()=>[]))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de&&!norm(s.de).includes(norm(base)));
     if(s)items.push({word:w.de,def_de:s.de,gap_de:s.ex&&new RegExp(base,'i').test(s.ex)?s.ex.replace(new RegExp(base,'i'),'___'):'',ar:w.ar})}
-  if(items.length<4&&S.key){try{const r=await D.ask(LANG.P.bridgeDefine({lvl,mine}),{temp:.5});const have=new Set(items.map(x=>bare(x.word)));items=[...items,...(r.items||[]).filter(x=>x.word&&x.def_de&&!have.has(bare(x.word)))].slice(0,6)}catch(e){toast(D.failMsg(e))}}
+  if(items.length<4&&S.key&&!D.fixed){try{const r=await D.ask(LANG.P.bridgeDefine({lvl,mine}),{temp:.5});const have=new Set(items.map(x=>bare(x.word)));items=[...items,...(r.items||[]).filter(x=>x.word&&x.def_de&&!have.has(bare(x.word)))].slice(0,6)}catch(e){toast(D.failMsg(e))}}
   area.lastChild.remove();
   if(!items.length){box.replaceChildren(h('div',{class:'empty',text:'أضيفي كلمات إلى بطاقاتكِ أو مفتاح Gemini أولاً.'}));return}
   let i=0,ok=0;

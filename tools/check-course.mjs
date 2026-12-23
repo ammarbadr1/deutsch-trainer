@@ -138,6 +138,7 @@ const checkQs=(w,qs,{min=4,ar=false}={})=>{
     else err(w,`question "${q.q_de}" has unknown type ${q.type}`);
   }};
 const TOPIC_IDS=(()=>{const c=fs.readFileSync(path.join(packRoot,'pack/lang.js'),'utf8');const m=c.match(/LANG\.TOPICS=\{([\s\S]*?)\n\};/);return m?new Set([...m[1].matchAll(/^\s*([a-z_]+):\[/gm)].map(x=>x[1])):null})();
+const shipped=/^LANG\.SHIPPED=true/m.test(fs.readFileSync(path.join(packRoot,'pack/lang.js'),'utf8'));
 const bankFiles=fs.readdirSync(path.join(packRoot,'pack')).filter(f=>/^bank-[a-c][12]\.js$/.test(f)&&(!only||f===`bank-${only}.js`));
 const allIds=new Set();
 for(const f of bankFiles){
@@ -161,7 +162,10 @@ for(const f of bankFiles){
   for(const x of B.write||[]){const w=`${f} write ${x.id||'?'}`;id(w,x);topic(w,x);if(!need.write.includes(x.kind))err(w,`kind must be ${need.write.join('|')}`);if(!x.situation_ar||!x.situation_de||(x.points_de||[]).length<3)err(w,'needs situation_ar, situation_de and 3+ points_de');genderWarn(w,x)}
   for(const x of B.comp||[]){const w=`${f} comp ${x.id||'?'}`;id(w,x);listen(w,x);checkQs(w,x.questions,{min:3,ar:true});genderWarn(w,x)}
   for(const x of B.compRead||[]){const w=`${f} compRead ${x.id||'?'}`;id(w,x);if(!x.title_de||!x.text_de)err(w,'needs title_de and text_de');checkQs(w,x.questions,{min:3,ar:true});genderWarn(w,x)}
+  for(const x of B.speak||[]){const w=`${f} speak ${x.id||'?'}`;id(w,x);if(!x.task_ar||!x.task_de||(x.points_de||[]).length!==3)err(w,'needs task_ar, task_de and 3 points_de');genderWarn(w,x)}
+  for(const x of B.adapt||[]){const w=`${f} adapt ${x.id||'?'}`;id(w,x);for(const k of['situation_ar','role_de','goal_de','complication_de','opening_de'])if(!x[k])err(w,`no ${k}`);genderWarn(w,x)}
   const n=k=>(B[k]||[]).length;
+  if(shipped)for(const[k,m]of[['speak',4],['adapt',3]])if(n(k)<m)err(f,`${k}: needs at least ${m} items (has ${n(k)}), Gemini writes no tasks here`);
   for(const[k,m]of[['listen',8],['read',8],['diktat',5],['write',8],['comp',3],['compRead',3]])if(n(k)<m)err(f,`${k}: needs at least ${m} items (has ${n(k)})`);
   /* the skills page uses a bank item when its topic matches: spread the topics */
   for(const k of['listen','read','write']){const ts=new Set((B[k]||[]).map(x=>x.topic));if(n(k)>=8&&ts.size<6)warn(f,`${k}: only ${ts.size} different topics, spread them wider`)}

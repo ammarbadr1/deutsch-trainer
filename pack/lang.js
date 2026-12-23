@@ -211,6 +211,11 @@ LANG.GRAMMAR={
  C1:[['Nominalstil und Verbalstil','الأسلوب الاسمي والفعلي'],['Erweiterte Partizipialattribute','الصفات الموسّعة باسم المفعول'],['Funktionsverbgefüge','التراكيب الفعلية الثابتة'],['Modalpartikeln (ja, doch, eben, halt)','أدوات التلوين في الكلام'],['Konjunktiv II der Vergangenheit','Konjunktiv II في الماضي'],['Textkohärenz und komplexe Konnektoren','ترابط النص وأدوات الربط المعقّدة'],['Subjektive Bedeutung der Modalverben','المعنى الذاتي للأفعال المساعدة'],['Register: formell und informell','المستوى الرسمي وغير الرسمي']],
  C2:[['Stilistische Feinheiten und Register','دقائق الأسلوب'],['Idiomatische Wendungen','التعابير الاصطلاحية'],['Wortbildung und Komposita','بناء الكلمات المركّبة'],['Rhetorische Mittel in der Argumentation','الأدوات البلاغية في الحِجاج'],['Fachsprachliche Strukturen','تراكيب اللغة المتخصّصة'],['Ironie und Implikatur','السخرية والمعنى الضمني'],['Komplexe Satzgefüge','الجمل المركّبة المعقّدة'],['Textsortenmerkmale','خصائص أنواع النصوص']]
 };
+/* Ammar, 2026-12-23: Gemini has no say in the learning path. Lessons, exercises, tests and tasks come only from pack/;
+   a mark by Gemini never moves a level or a step. See docs/engine.md. */
+LANG.SHIPPED=true;
+/* the course lessons that train a kind of mistake (js/drill.js) */
+LANG.CAT_LESSONS={artikel:['a1-2','a1-7','a1-8','b1-6'],kasus:['a1-3','a2-2','a2-3','b1-8'],verb:['a1-1','a1-5','a2-1','a2-8','b1-1','b1-3','b1-4','b2-1','c1-5'],wortstellung:['a1-4','a1-6','a2-4','a2-5','b1-2','b1-7','b2-5','b2-8','c1-6','c2-7'],praeposition:['a2-3','b1-8','b2-7']};
 LANG.CATDE={artikel:'Artikel (der, die, das) und Genus',kasus:'Akkusativ und Dativ',verb:'Verbkonjugation und Zeitformen',wortstellung:'Wortstellung (Verb an Position 2, Verb am Ende im Nebensatz)',praeposition:'Präpositionen und ihre Kasus',wortschatz:'passende Wörter und Wendungen',rechtschreibung:'Rechtschreibung und Großschreibung',woertlich:'Denken auf Deutsch statt wörtlich aus dem Arabischen übersetzen (typische Lehnübersetzungen und ihre natürlichen deutschen Entsprechungen)',andere:'häufige Fehler'};
 LANG.PRON=/^(ich|du|er|sie|es|man|wir|ihr)\s+(\p{L}+)(.*)$/iu;
 

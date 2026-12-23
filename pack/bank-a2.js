@@ -857,6 +857,18 @@ compRead:[
   {q_ar:'لماذا كتبت شركة التأمين الصحي هذه الرسالة؟',options_ar:['لأنها تحتاج إلى صورة من أجل بطاقة صحية جديدة','لأن على Frau Rahimi أن تدفع مبلغاً','لأن البطاقة القديمة لم تعد صالحة من اليوم'],answer:0,explain_ar:'«Sie bekommen bald eine neue Karte. Dafür brauchen wir ein aktuelles Foto von Ihnen».'},
   {q_ar:'ماذا يجب أن يُكتب على ظهر الصورة؟',options_ar:['الاسم ورقم التأمين','العنوان ورقم الهاتف','تاريخ الميلاد فقط'],answer:0,explain_ar:'«Schreiben Sie bitte Ihren Namen und Ihre Versichertennummer auf die Rückseite des Fotos».'},
   {q_ar:'حتى متى يمكن استخدام البطاقة القديمة؟',options_ar:['حتى نهاية السنة','حتى 30 نوفمبر','ثلاثة أسابيع فقط'],answer:0,explain_ar:'«Ihre alte Karte können Sie bis zum Ende des Jahres weiter benutzen». 30 نوفمبر هو آخر موعد لإرسال الصورة.'}]}
+],
+/* tasks of the competency checks: speaking, and situations with a complication */
+speak:[
+  {id:"sb-a2-s1",task_ar:"احكي عن نهاية أسبوع جميلة.",task_de:"Erzählen Sie von einem schönen Wochenende.",points_de:["Wo waren Sie, und wer war dabei?", "Was haben Sie gemacht?", "Warum war es schön?"]},
+  {id:"sb-a2-s2",task_ar:"احكي كيف تتعلّمين الألمانية.",task_de:"Erzählen Sie, wie Sie Deutsch lernen.",points_de:["Seit wann lernen Sie Deutsch?", "Was ist leicht und was ist schwer?", "Was hilft Ihnen am meisten?"]},
+  {id:"sb-a2-s3",task_ar:"قارني بين مدينتين تعرفينهما.",task_de:"Vergleichen Sie zwei Städte, die Sie kennen.",points_de:["Welche Stadt ist größer, ruhiger oder billiger?", "Was kann man dort machen?", "Wo möchten Sie lieber wohnen und warum?"]},
+  {id:"sb-a2-s4",task_ar:"احكي عن هدية لا تنسينها.",task_de:"Erzählen Sie von einem Geschenk, das Sie nicht vergessen.",points_de:["Was war das für ein Geschenk?", "Von wem haben Sie es bekommen und wann?", "Warum ist es Ihnen wichtig?"]}
+],
+adapt:[
+  {id:"sb-a2-x1",situation_ar:"اشتريتِ سترة، وفي البيت رأيتِ ثقباً فيها. هدفكِ: أن تستبدليها أو تستعيدي نقودكِ.",role_de:"Verkäufer in einem Kleidergeschäft",goal_de:"die Jacke umtauschen oder das Geld zurückbekommen",complication_de:"Sie hat den Kassenzettel nicht dabei, und die Größe ist ausverkauft.",opening_de:"Guten Tag, was kann ich für Sie tun?"},
+  {id:"sb-a2-x2",situation_ar:"أنتِ في محطة القطار، وفاتكِ القطار الأخير المباشر. هدفكِ: أن تصلي الليلة إلى مدينتكِ.",role_de:"Mitarbeiterin an der Information im Bahnhof",goal_de:"heute noch nach Hause kommen",complication_de:"Es gibt nur noch eine Verbindung mit einem Ersatzbus, der in fünf Minuten an einer anderen Haltestelle abfährt.",opening_de:"Guten Abend, wohin möchten Sie denn?"},
+  {id:"sb-a2-x3",situation_ar:"دعوتِ صديقاً إلى العشاء الليلة. هدفكِ: أن تتفقا على الوقت والطعام.",role_de:"ein Freund, der zum Essen eingeladen ist",goal_de:"Uhrzeit und Essen für heute Abend absprechen",complication_de:"Er isst kein Fleisch und möchte spontan zwei Kinder mitbringen.",opening_de:"Hallo! Ich freue mich schon auf heute Abend. Wann soll ich kommen?"}
 ]
 };
 })();

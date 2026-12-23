@@ -733,6 +733,18 @@ compRead:[
  questions:[ca('لماذا تكتب Frau Becker هذه الرسالة؟',['لأنها مريضة، وغداً معلّم آخر وغرفة أخرى','لأن الدورة لا تقام غداً','لأنها تدعو المشاركين إلى حفلة'],'«ich bin leider krank … Aber es gibt Unterricht: Herr Schulz kommt für mich.» والدرس في غرفة أخرى.'),
   ca('أين يكون الدرس غداً؟',['في الغرفة 5 في الطابق الأرضي','في الغرفة 12','في بيت Frau Becker'],'«Wir sind in Raum 5 im Erdgeschoss.»'),
   ca('ماذا يُحضر المشاركون معهم؟',['الكتاب والواجب المنزلي','القاموس والدفتر','ورقة الاختبار'],'«Bitte bringen Sie Ihr Buch und die Hausaufgaben mit.»')]}
+],
+/* tasks of the competency checks: speaking, and situations with a complication */
+speak:[
+  {id:"sb-a1-s1",task_ar:"تكلّمي عن يوم عادي في حياتكِ.",task_de:"Sprechen Sie über einen normalen Tag.",points_de:["Wann stehen Sie auf?", "Was machen Sie am Vormittag und am Nachmittag?", "Was machen Sie am Abend gern?"]},
+  {id:"sb-a1-s2",task_ar:"تكلّمي عن الأكل والشرب.",task_de:"Sprechen Sie über Essen und Trinken.",points_de:["Was essen Sie zum Frühstück?", "Was kochen Sie gern?", "Wo kaufen Sie ein?"]},
+  {id:"sb-a1-s3",task_ar:"تكلّمي عن شخص مهم في حياتكِ.",task_de:"Sprechen Sie über eine Person, die wichtig für Sie ist.",points_de:["Wer ist die Person, und wie alt ist sie?", "Wo wohnt sie, und was macht sie?", "Was machen Sie zusammen?"]},
+  {id:"sb-a1-s4",task_ar:"تكلّمي عن بيتكِ وعن الحي الذي تسكنين فيه.",task_de:"Sprechen Sie über Ihre Wohnung und Ihre Straße.",points_de:["Wie viele Zimmer hat die Wohnung?", "Welches Zimmer mögen Sie am liebsten?", "Was gibt es in Ihrer Straße?"]}
+],
+adapt:[
+  {id:"sb-a1-x1",situation_ar:"أنتِ في مخبز وتريدين شراء أربعة أرغفة صغيرة وقهوة. هدفكِ: أن تطلبي وتدفعي.",role_de:"Verkäuferin in einer Bäckerei",goal_de:"vier Brötchen und einen Kaffee kaufen und bezahlen",complication_de:"Es gibt nur noch zwei Brötchen, und die Kartenzahlung funktioniert nicht.",opening_de:"Guten Morgen! Was möchten Sie?"},
+  {id:"sb-a1-x2",situation_ar:"تصلين إلى فندق ومعكِ حجز لليلتين. هدفكِ: أن تحصلي على مفتاح الغرفة.",role_de:"Mitarbeiter an der Hotelrezeption",goal_de:"den Zimmerschlüssel für zwei Nächte bekommen",complication_de:"Im Computer steht die Reservierung nur für eine Nacht.",opening_de:"Guten Abend, willkommen! Wie ist Ihr Name, bitte?"},
+  {id:"sb-a1-x3",situation_ar:"تركتِ مظلّتكِ في مقهى أمس. هدفكِ: أن تستعيديها.",role_de:"Kellner in einem Café",goal_de:"den Regenschirm zurückbekommen",complication_de:"Es liegen drei Regenschirme da, sie muss ihren genau beschreiben.",opening_de:"Hallo! Kann ich Ihnen helfen?"}
 ]
 };
 })();

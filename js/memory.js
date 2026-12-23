@@ -108,7 +108,8 @@ async function start(list,o={}){
   for(const y of q.filter(y=>y.k==='w'&&D.glossBad(y.x))){const r=await D.glossRight(y.x).catch(()=>null);y.x={...y.x,ar:r?r.ar:'',def:y.x.def||r&&r.def||''};if(!r)y.mode='flash'}
   for(const x of q.filter(x=>x.mode==='cloze'))x.cloze=await dictCloze(x.x).catch(()=>null)||undefined;
   /* then gap sentences someone already has (this device, then the shared library); Gemini writes only the rest, once for everyone */
-  await sharedCloze(q.filter(x=>x.mode==='cloze'&&!x.cloze));
+  if(D.fixed)for(const x of q)if(x.mode==='cloze'&&!x.cloze&&x.k==='w')x.cloze=D.shippedCloze(x.x.de)||undefined;
+  if(!D.fixed)await sharedCloze(q.filter(x=>x.mode==='cloze'&&!x.cloze));
   if(!S.key)for(const x of q)if(x.mode==='cloze'&&!x.cloze||x.mode==='use')x.mode=x.k==='m'?'fix':'recall';
   for(const x of q)if(x.mode==='cloze'&&!x.cloze)x.mode='recall';
   if(sess&&sess.q===q)renderQ();
