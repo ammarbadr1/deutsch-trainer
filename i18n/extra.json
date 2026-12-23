@@ -3726,5 +3726,18 @@
   "نموذج التوليد الجديد": ["Model for new recordings", "Modell für neue Aufnahmen"],
   "يُستعمل للتوليد الجديد فقط. القائمة تعرض كل تسجيل موجود أياً كان النموذج الذي ولّده.": ["Used for new recordings only. The list shows every existing recording, whichever model made it.", "Nur für neue Aufnahmen. Die Liste zeigt jede vorhandene Aufnahme, egal welches Modell sie erzeugt hat."],
   "لا تسجيلات في هذا العرض.": ["No recordings in this view.", "Keine Aufnahmen in dieser Ansicht."],
-  "تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.": ["The list of published recordings could not be loaded, so what is missing is unknown for now. Check the connection and open the studio again.", "Die Liste der veröffentlichten Aufnahmen konnte nicht geladen werden; was fehlt, ist gerade unbekannt. Prüfe die Verbindung und öffne das Studio erneut."]
+  "تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.": ["The list of published recordings could not be loaded, so what is missing is unknown for now. Check the connection and open the studio again.", "Die Liste der veröffentlichten Aufnahmen konnte nicht geladen werden; was fehlt, ist gerade unbekannt. Prüfe die Verbindung und öffne das Studio erneut."],
+  "جرّبي طلباً واحداً": ["Try one request", "Eine Anfrage testen"],
+  "تمرينان في كل طلب": ["Two exercises in each request", "Zwei Übungen pro Anfrage"],
+  "يُقصّ التسجيل بعد وصوله إلى تمرينين. الفاصل أوضح مع gemini-3.8 وما بعده.": ["The recording is then cut into two exercises. The pause is clearer with gemini-3.8 and later.", "Die Aufnahme wird danach in zwei Übungen geschnitten. Die Pause ist ab gemini-3.8 deutlicher."],
+  "استمعي حول الفاصل": ["Listen around the pause", "Rund um die Pause anhören"],
+  "هذا هو الفاصل": ["This is the pause", "Das ist die Pause"],
+  "لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.": ["I found no clear pause. Delete this recording and generate both exercises again.", "Keine deutliche Pause gefunden. Lösche diese Aufnahme und erzeuge beide Übungen neu."],
+  "التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.": ["The cut is uncertain. Listen around each pause and choose the right one; no new request is needed.", "Der Schnitt ist unsicher. Hör dir jede Pause an und wähle die richtige, ohne neue Anfrage."],
+  "التسجيل كاملاً": ["Whole recording", "Ganze Aufnahme"],
+  "احذفي التسجيل": ["Delete the recording", "Aufnahme löschen"],
+  "لا شيء لتوليده الآن. تسجيلات أدناه تنتظر مراجعة التقطيع.": ["Nothing to generate now. Recordings below are waiting for their cut to be checked.", "Jetzt nichts zu erzeugen. Unten warten Aufnahmen auf die Prüfung des Schnitts."],
+  "طلب {0} من {1}: {2} + {3}…": ["Request {0} of {1}: {2} + {3}…", "Anfrage {0} von {1}: {2} + {3}…"],
+  "تعذّر توليد التمرينين": ["The two exercises could not be generated", "Die beiden Übungen konnten nicht erzeugt werden"],
+  "الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.": ["Alphabet and lesson expressions: one request for dozens of clips.", "Alphabet und Ausdrücke der Lektion: eine Anfrage für Dutzende Clips."]
 }
