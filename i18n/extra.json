@@ -3744,5 +3744,15 @@
   "اخترتِ النص نفسه لمقطعين غير متجاورين": ["You chose the same text for two clips that are not neighbours", "Du hast denselben Text für zwei nicht benachbarte Abschnitte gewählt"],
   "أعيدي التقطيع تلقائياً": ["Cut again automatically", "Automatisch neu schneiden"],
   "أُعيد التقطيع وحُفظ، بلا طلب جديد.": ["Cut again and saved, without a new request.", "Neu geschnitten und gespeichert, ohne neue Anfrage."],
-  "أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.": ["Cut again. Check it by ear, then save it.", "Neu geschnitten. Prüfe es beim Anhören und speichere es dann."]
+  "أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.": ["Cut again. Check it by ear, then save it.", "Neu geschnitten. Prüfe es beim Anhören und speichere es dann."],
+  "موضع التسجيل": ["Position in the recording", "Position in der Aufnahme"],
+  "تأخير 5 ثوانٍ": ["Back 5 seconds", "5 Sekunden zurück"],
+  "تقديم 5 ثوانٍ": ["Forward 5 seconds", "5 Sekunden vor"],
+  "الترقية تعيد توليد النصوص نفسها بالنموذج المختار. يبقى القديم على الموقع حتى ترفعي الجديد، ويمكنكِ سماع الاثنين قبل ذلك.": ["Upgrading generates the same texts again with the chosen model. The old recording stays on the website until you upload the new one, and you can hear both before that.", "Beim Aufwerten werden dieselben Texte mit dem gewählten Modell neu erzeugt. Die alte Aufnahme bleibt auf der Website, bis du die neue hochlädst; vorher kannst du beide anhören."],
+  "ترقية الأقدم ({0})، الطلبات: {1}": ["Upgrade older ones ({0}), requests: {1}", "Ältere aufwerten ({0}), Anfragen: {1}"],
+  "بنموذج أقل من المختار ({0})": ["Made by a lesser model than the chosen one ({0})", "Mit einem schwächeren Modell als dem gewählten ({0})"],
+  "النص": ["Text", "Text"],
+  "استمعي للجديد": ["Hear the new one", "Neue anhören"],
+  "استمعي للمنشور": ["Hear the published one", "Veröffentlichte anhören"],
+  "احذفي الجديد": ["Delete the new one", "Neue löschen"]
 }

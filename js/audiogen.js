@@ -18,6 +18,8 @@ const PREF_MODELS=['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'];
 /* the alphabet page: the newest voices first; the course audio keeps its model, so its published clips stay current */
 const ABC_MODELS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview',...PREF_MODELS];
 const GH_KEY='dt_gh_v1';
+/* which model is the better one: the newer version, then pro over flash over flash-lite; 0 for a stand-in or an unknown one */
+const rank=m=>{const v=((m||'').match(/gemini-(\d+(?:\.\d+)?)/)||[])[1];return v?+v*10+(/lite/.test(m)?0:/pro/.test(m)?2:1):0};
 
 /* ---------- same helpers as tools/tts-listening.mjs ---------- */
 const sha1=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -368,8 +370,8 @@ async function open(){
   let models=[];try{models=await listModels()}catch(e){box.replaceChildren(h('p',{class:'why',text:'تعذّر جلب النماذج: '+D.failMsg(e)}));return}
   if(!models.length){box.replaceChildren(h('p',{class:'why',text:'مفتاحكِ لا يتيح أي نموذج لتحويل النص إلى صوت (TTS).'}));return}
   const pref=PREF_MODELS.find(m=>models.includes(m))||models[0];
-  const abcPref=ABC_MODELS.find(m=>models.includes(m))||pref;let model=pref,abcModel=abcPref;
-  const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===pref?'':null})));
+  const abcPref=ABC_MODELS.find(m=>models.includes(m))||pref;let model=abcPref,abcModel=abcPref;
+  const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===abcPref?'':null})));
   const lvSel=h('select',{},h('option',{value:'',text:'كل المستويات'}),LEVELS.map(l=>h('option',{value:l,text:l.toUpperCase()})),h('option',{value:'abc',text:'الأبجدية'}),h('option',{value:'start',text:'درس الضمائر'}));
   const delay=h('input',{type:'number',min:'0',max:'120',value:'8',dir:'ltr',style:'width:5em'});
   const status=h('p',{class:'hint',role:'status'});const list=h('div',{class:'studio-list'});
@@ -383,9 +385,31 @@ async function open(){
   const requests=xs=>{const p=plan(xs);return p.batches.length+p.pairs.length+p.single.length};
   /* recorded, but the cut waits for a check by ear: not asked for again */
   let waiting=new Set();const pairBox=h('input',{type:'checkbox'}),tryBtn=h('button',{class:'btn ghost',type:'button',text:'جرّبي طلباً واحداً',hidden:true});
+  const pairScope=()=>lvSel.value?[lvSel.value]:LEVELS;
+  /* good recordings made by a lesser model than the one chosen now */
+  let older=[];const upBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),upHint=h('p',{class:'hint',hidden:true,text:'الترقية تعيد توليد النصوص نفسها بالنموذج المختار. يبقى القديم على الموقع حتى ترفعي الجديد، ويمكنكِ سماع الاثنين قبل ذلك.'});
   const pairRow=h('label',{class:'studio-mark'},pairBox,h('span',{text:'تمرينان في كل طلب'})),pairHint=h('p',{class:'hint',text:'يُقصّ التسجيل بعد وصوله إلى تمرينين. الفاصل أوضح مع gemini-3.8 وما بعده.'});
-  const marked=new Set();let playing=0;
-  let all=[],stop=false,busy=false;const player=new Audio();window.addEventListener('dt:quiet',()=>{playing=0;player.pause();allBtn.textContent='استمعي للكل'});
+  const marked=new Set(),openText=new Set();let playing=0;
+  let all=[],stop=false,busy=false;
+  /* one player for the whole studio: the words to be said, and moving inside the recording to check them */
+  const player=new Audio(),clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;let blobUrl='',ended=null;
+  const seek=h('input',{type:'range',min:'0',max:'1',step:'0.05',value:'0',dir:'ltr','aria-label':'موضع التسجيل'}),timeEl=h('span',{class:'why',dir:'ltr'}),nowTitle=h('b',{}),nowText=h('div',{class:'studio-text'});
+  const jump=n=>{if(isFinite(player.duration))player.currentTime=Math.min(player.duration,Math.max(0,player.currentTime+n))};
+  const playBtn=h('button',{class:'mini',type:'button',text:'إيقاف مؤقت',onclick:()=>player.paused?player.play().catch(()=>toast('تعذّر التشغيل')):player.pause()});
+  const bar=h('div',{class:'exm studio-player',hidden:true},nowTitle,nowText,h('div',{class:'studio-seek',dir:'ltr'},seek,timeEl),
+    h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'تأخير 5 ثوانٍ',onclick:()=>jump(-5)}),playBtn,h('button',{class:'mini',type:'button',text:'تقديم 5 ثوانٍ',onclick:()=>jump(5)})));
+  const tick=()=>{const d=isFinite(player.duration)?player.duration:0;seek.max=String(d||1);seek.value=String(player.currentTime);timeEl.textContent=`${clock(player.currentTime)} / ${clock(d)}`;playBtn.textContent=player.paused?'تشغيل':'إيقاف مؤقت'};
+  for(const e of['timeupdate','loadedmetadata','durationchange','play','pause','ended','seeked'])player.addEventListener(e,tick);
+  seek.oninput=()=>{if(isFinite(player.duration))player.currentTime=+seek.value};
+  const linesEl=lines=>lines.map(l=>h('p',{class:'de',lang:'de',dir:'ltr'},lines.length>1||l.speaker!=='Beispiel'&&l.speaker!=='Alphabet'?h('b',{text:l.speaker+': '}):null,h('span',{text:l.de})));
+  /* what the clip must say; letters and sounds are asked for in another spelling than the one shown */
+  const textOf=it=>it.group&&it.say!==it.lines.map(l=>l.de).join(' ')?[...it.lines,{speaker:'TTS',de:it.say}]:it.lines;
+  const start=(src,title,lines)=>{if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';if(src instanceof Blob)src=blobUrl=URL.createObjectURL(src);
+    nowTitle.textContent=title;nowText.replaceChildren(...linesEl(lines));bar.hidden=false;player.src=src;return player.play()};
+  /* a pause by hand does not end «استمعي للكل»; only the end of the clip or stopAll does */
+  const stopAll=()=>{playing=0;player.pause();allBtn.textContent='استمعي للكل';if(ended)ended()};
+  const hear=(src,title,lines)=>{stopAll();start(src,title,lines).catch(e=>{if(!e||e.name!=='AbortError')toast('تعذّر التشغيل')})};
+  window.addEventListener('dt:quiet',stopAll);
   const say=t=>{status.textContent=t};
   const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد',temp:'صوت مؤقت (Piper)، سيُستبدل',stale:'مسجّل لنص قديم، يلزم توليده',none:'لم يُولَّد أبداً'};
   const LV={abc:'الأبجدية',start:'درس الضمائر'},lvName=l=>LV[l]||l.toUpperCase();
@@ -406,38 +430,43 @@ async function open(){
     const n=k=>inLv.filter(it=>info[it.id].st===k).length;
     viewSel.replaceChildren(h('option',{value:'',text:'كل التسجيلات'}),...['none','stale','temp','local','site'].filter(k=>k==='none'||n(k)||want==='st:'+k).map(k=>h('option',{value:'st:'+k,text:`${LABEL[k]} (${n(k)})`})),
       ...[...new Set([...Object.keys(by),...(want.startsWith('m:')?[want.slice(2)]:[])])].map(m=>h('option',{value:'m:'+m,text:`${m} (${by[m]||0})`})));
+    const up=inLv.filter(it=>info[it.id].up).length;if(up||want==='up')viewSel.append(h('option',{value:'up',text:`بنموذج أقل من المختار (${up})`}));
     viewSel.value=want;
   }
   async function draw(view=viewSel.value){
     const abcView=HAND(lvSel.value);modelSel.value=abcView?abcModel:model;
-    all=await items(model,abcModel);pairRow.hidden=pairHint.hidden=!lvSel.value||abcView;pairBox.checked=pairLv.has(lvSel.value);tryBtn.hidden=true;
+    all=await items(model,abcModel);pairRow.hidden=pairHint.hidden=abcView;pairBox.checked=pairScope().every(l=>pairLv.has(l));tryBtn.hidden=upBtn.hidden=upHint.hidden=true;
     const mf=await siteManifest();
     if(!mf){overview.replaceChildren();list.replaceChildren();say('تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.');return null}
     const saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));const raws=saved.filter(c=>/^raw:/.test(c.id));drawRaw(raws);waiting=new Set(raws.filter(c=>c.pair&&!c.sure).flatMap(c=>c.ids));
-    const info={},st={},oldSet={};for(const it of all){const r=info[it.id]=recorded(it,local[it.id],mf[it.id]);st[it.id]=r.st;
+    const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);st[it.id]=r.st;
+      r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
     const inLv=all.filter(it=>!lvSel.value||it.lv===lvSel.value);drawOverview(info);drawViews(inLv,info,view);
-    const shown=inLv.filter(it=>!view||(view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
+    const shown=inLv.filter(it=>!view||(view==='up'?info[it.id].up:view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
     const count=k=>inLv.filter(it=>st[it.id]===k).length,need=inLv.filter(it=>MISSING.includes(st[it.id]));
     const n=requests(need);tryBtn.hidden=busy||!plan(need.filter(it=>!waiting.has(it.id))).pairs.length;
+    older=inLv.filter(it=>info[it.id].up&&!waiting.has(it.id));upBtn.hidden=upHint.hidden=busy||!older.length;upBtn.textContent=`ترقية الأقدم (${older.length})، الطلبات: ${requests(older)}`;
     say(n<need.length?`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد في ${n} طلبات فقط.`
       :`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد.`);
     for(const id of marked)if(!inLv.some(it=>it.id===id))marked.delete(id);
     const redoText=()=>{redoBtn.hidden=!marked.size||busy;redoBtn.textContent=`أعيدي توليد المحدّد (${marked.size})`};redoText();
-    allBtn.hidden=!abcView;const src=it=>{const{rec}=info[it.id];return rec.mp3?URL.createObjectURL(rec.mp3):rec.file};
+    const src=rec=>rec.mp3||rec.file,name=it=>it.group?it.title_ar:`${it.level} · ${it.title_ar}`;allBtn.hidden=!shown.some(it=>info[it.id].rec);
     /* the whole list by ear: each row is marked while it plays, a tap on «أعيدي» collects the bad ones for one request */
-    allBtn.onclick=async()=>{if(playing){playing=0;player.pause();allBtn.textContent='استمعي للكل';return}
+    allBtn.onclick=async()=>{if(playing){stopAll();return}
       const me=playing=Date.now();allBtn.textContent='إيقاف';
-      for(const it of shown){if(st[it.id]==='none')continue;if(playing!==me)return;const row=list.querySelector(`[data-id="${it.id}"]`);if(!row)break;
-        row.classList.add('now');row.scrollIntoView({block:'nearest'});player.src=src(it);
-        await new Promise(r=>{player.onended=player.onerror=player.onpause=r;player.play().catch(r)});await sleep(350);row.classList.remove('now')}
+      for(const it of shown){if(!info[it.id].rec)continue;if(playing!==me)return;const row=list.querySelector(`[data-id="${it.id}"]`);if(!row)break;
+        row.classList.add('now');row.scrollIntoView({block:'nearest'});
+        await new Promise(res=>{ended=player.onended=player.onerror=res;start(src(info[it.id].rec),name(it),textOf(it)).catch(res)});ended=player.onended=player.onerror=null;row.classList.remove('now');if(playing===me)await sleep(350)}
       if(playing===me){playing=0;allBtn.textContent='استمعي للكل'}};
     list.replaceChildren(...(shown.length?[]:[h('p',{class:'hint',text:'لا تسجيلات في هذا العرض.'})]),...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
       h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries((info[it.id].rec||{}).voices||it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
-        info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null),
+        info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null,
+        h('details',{open:openText.has(it.id)?'':null,ontoggle:e=>openText[e.target.open?'add':'delete'](it.id)},h('summary',{text:'النص'}),h('div',{class:'studio-text'},linesEl(textOf(it))))),
       h('div',{class:'acts',style:'margin:0'},
-        st[it.id]!=='none'?h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>{playing=0;allBtn.textContent='استمعي للكل';player.src=src(it);player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
-        st[it.id]==='local'&&HAND(it.lv)?h('button',{class:'mini',type:'button',text:'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
+        info[it.id].rec?h('button',{class:'mini spk',type:'button',text:info[it.id].pub?'استمعي للجديد':'استمعي',onclick:()=>hear(src(info[it.id].rec),name(it),textOf(it))}):null,
+        info[it.id].pub?h('button',{class:'mini spk',type:'button',text:'استمعي للمنشور',onclick:()=>hear(info[it.id].pub.file,`${name(it)} (${info[it.id].pub.model||'?'})`,textOf(it))}):null,
+        st[it.id]==='local'&&(HAND(it.lv)||info[it.id].pub)?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
         HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
           :h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
     pubBtn.disabled=!count('local')&&!Object.values(st).includes('local');
@@ -449,7 +478,7 @@ async function open(){
       const box=h('div');const show=()=>{
         const sel=r.segs.map((_,i)=>h('select',{dir:'ltr','aria-label':'المقطع '+(i+1)},h('option',{value:'',text:'تجاهلي'}),its.map((it,k)=>h('option',{value:it.id,text:it.title_ar,selected:k===(r.map?r.map[i]:i)?'':null}))));
         box.replaceChildren(h('p',{class:'hint',text:'إن قُسم نص واحد إلى مقطعين متتاليين، اختاري النص نفسه لكليهما، فيُحفظان معاً.'}),h('div',{class:'studio-list'},sel.map((x,i)=>h('div',{class:'acts',style:'margin:0'},h('b',{text:String(i+1)}),
-          h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:async()=>{player.src=URL.createObjectURL(await mp3(piece(r.pcm,r.rate,r.segs,i),r.rate,true));player.play().catch(()=>toast('تعذّر التشغيل'))}}),x,
+          h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:async()=>{const it=its.find(y=>y.id===x.value);hear(await mp3(piece(r.pcm,r.rate,r.segs,i),r.rate,true),'المقطع '+(i+1),it?textOf(it):[])}}),x,
           /* everything after this piece moves one place: for one piece too many or one missing */
           h('button',{class:'mini',type:'button',text:'التالي منه بالترتيب',onclick:()=>{const from=its.findIndex(it=>it.id===x.value);sel.slice(i+1).forEach((y,k)=>{y.value=(its[(from<0?its.findIndex(it=>it.id===(sel[i-1]||{}).value):from)+1+k]||{}).id||''})}})))),
           h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'احفظي التقطيع',onclick:async()=>{
@@ -468,18 +497,18 @@ async function open(){
   const madeBy=(its,r)=>Promise.all(its.map(async it=>it&&r.model?{...it,model:r.model,key:await it.keyOf(r.model)}:it));
   /* two exercises in one recording: hear the likely pauses and take the one between the exercises */
   function pairReview(r){
-    const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),clock=n=>{const t=Math.round(n/r.rate);return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
-    const play=async(a,b)=>{player.src=URL.createObjectURL(await mp3(r.pcm.slice(Math.max(0,a),b),r.rate,false));player.play().catch(()=>toast('تعذّر التشغيل'))};
-    const show=()=>box.replaceChildren(h('div',{class:'studio-list'},r.cuts.length?r.cuts.map(([a,b])=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(a)}),
-        h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:()=>play(a-4*r.rate,b+4*r.rate)}),
+    const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),title=its.filter(Boolean).map(it=>it.title_ar).join(' + '),all2=its.flatMap(it=>it?it.lines:[]),edge=[its[0]&&its[0].lines.at(-1),its[1]&&its[1].lines[0]].filter(Boolean);
+    const play=async(a,b,lines)=>hear(await mp3(r.pcm.slice(Math.max(0,a),b),r.rate,false),title,lines);
+    const show=()=>box.replaceChildren(h('div',{class:'studio-list'},r.cuts.length?r.cuts.map(([a,b])=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(a/r.rate)}),
+        h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:()=>play(a-4*r.rate,b+4*r.rate,edge)}),
         h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:async()=>{await savePair(await madeBy(its,r),r,[a,b]);await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.'})));
-    return h('div',{class:'exm'},h('b',{text:its.filter(Boolean).map(it=>it.title_ar).join(' + ')}),
+    return h('div',{class:'exm'},h('b',{text:title}),
       r.sure?null:h('p',{class:'why',text:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
-      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length)}),
+      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length,all2)}),
         r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}})),box);
   }
   async function run(list0,force){
-    if(busy)return;busy=true;redoBtn.hidden=true;playing=0;player.pause();allBtn.textContent='استمعي للكل';stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0;
+    if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0;
     try{
       const st=await draw();if(!st)return;let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id])&&!waiting.has(it.id));
       if(!todo.length){say(waiting.size?'لا شيء لتوليده الآن. تسجيلات أدناه تنتظر مراجعة التقطيع.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
@@ -506,7 +535,8 @@ async function open(){
     }finally{busy=false;if(all.length){const t=status.textContent;await draw();status.textContent=t}runBtn.hidden=false;stopBtn.hidden=true;redoBtn.hidden=!marked.size}
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
-  pairBox.onchange=()=>{pairLv[pairBox.checked?'add':'delete'](lvSel.value);draw()};
+  pairBox.onchange=()=>{for(const l of pairScope())pairLv[pairBox.checked?'add':'delete'](l);draw()};
+  upBtn.onclick=()=>run(older,true);
   /* one request first, to hear the result before the others are spent */
   tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id])&&!waiting.has(it.id))).pairs[0];if(p)run(p)};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
@@ -533,7 +563,7 @@ async function open(){
     pairRow,pairHint,
     h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
     h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
-    h('div',{class:'acts'},runBtn,tryBtn,redoBtn,stopBtn,allBtn),status,rawBox,list,
+    h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,stopBtn,allBtn),upHint,status,rawBox,bar,list,
     h('h3',{text:'الرفع إلى الموقع',style:'margin:16px 0 4px'}),
     h('p',{class:'hint',text:'يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.'}),
     h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener',text:'أنشئي رمزاً على GitHub ↗'}),
