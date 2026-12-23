@@ -78,8 +78,10 @@ function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[]
   return parts.flatMap(p=>{const ws=p.split(/\s+/);if(ws.length<=words*1.6)return[p];const out=[];for(let i=0;i<ws.length;i+=words)out.push(ws.slice(i,i+words).join(' '));return out})}
 
 /* ---------------- lesson generation ---------------- */
+/* the exercise level of the skill the content trains (a video: listening; text, page, file: reading) */
+const lvFor=t=>D.skillLevel(t==='youtube'||t==='yt'||t==='song'?'listen':'read');
 async function makeLesson(src,shared=false){
-  const lvl=D.P().level||'A2';const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
+  const lvl=lvFor(src.type);const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
   const r=await D.ask(LANG.P.contentLesson({D,shared,lvl,src,gram}),{temp:.4,neutral:shared,deep:true});
   if(shared&&Array.isArray(r.exercises)&&D.checkExercises)try{r.exercises=(await D.checkExercises(r.exercises,{level:lvl,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}
   return r;
@@ -155,7 +157,7 @@ function fail(e){if(left())return;if(e&&e.code==='no_key'){home();D.needKey();re
 async function fromLink(u,seg){
   if(!S.key){D.needKey();return}
   const yt=ytNorm(u);
-  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,D.P().level||'A2');if(left())return;if(hit){openShared(hit);return}}catch{}}
+  if(D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const hit=await D.shared.get('learn',`${yt||u}|${seg||''}|0${LK()}`,lvFor(yt?'youtube':'web'));if(left())return;if(hit){openShared(hit);return}}catch{}}
   busy(yt?'أشاهد الفيديو وأفرّغ كلامه… (قد يستغرق دقيقة)':'أقرأ الصفحة…');
   try{const x=yt?await fromYouTube(yt,seg):await fromUrl(u,seg);if(left())return;if(failedExtract(x)){if(!yt)return readerBlocked(u);throw{code:'empty',message:'لم أجد محتوى كافياً'}}
     await fromText({type:yt?'youtube':/\.pdf($|\?)/i.test(u)?'pdf':'web',title:x.title||u,text:x.text,lang:x.lang,url:yt||u,seg,more:x.more})}
@@ -194,11 +196,11 @@ async function fromText(src){
   const pub0=isPublic(src);
   if(parts.length>1||!pub0)await idb.put(srcKey,{...src,parts});
   /* a pasted text or a file: someone may already have shared a lesson for exactly this text */
-  if(!pub0&&D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const fp=await textKey(parts[0],0);const hit=await D.shared.get('learn',fp,D.P().level||'A2');if(left())return;if(hit){openShared(hit,{srcKey,partCount:parts.length,title:src.title});return}}catch{}}
+  if(!pub0&&D.shared&&D.shared.enabled()){busy('أبحث في مكتبة المجتمع…');try{const fp=await textKey(parts[0],0);const hit=await D.shared.get('learn',fp,lvFor(src.type));if(left())return;if(hit){openShared(hit,{srcKey,partCount:parts.length,title:src.title});return}}catch{}}
   busy(parts.length>1?`المحتوى طويل، قسّمته إلى ${parts.length} أجزاء. أجهّز درس الجزء الأول…`:'أجهّز الدرس بمستواكِ…');
   const pub=isPublic(src);
   try{const lesson=await makeLesson({...src,text:parts[0]},pub);
-    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:D.P().level||'A2',part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
+    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:lvFor(src.type),part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
     if(pub)shareLesson(l);
     saveLessons([...lessons(),l]);if(left()){ready();return}cur=l;D.act('read');D.gainXP(5);renderLesson(l);
   }catch(e){fail(e)}
@@ -255,7 +257,7 @@ function ytHome(){
     mine.length?h('div',{},h('h2',{class:'h2',text:'فيديوهاتي'}),h('div',{class:'weak reads'},mine.map(r=>h('div',{class:'wk'},de('b',r.title),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'شاهدي',onclick:()=>{r.ytHome=true;renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);ytHome()}})))))):null);
   fetch('yt/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{if(!list.length||view!=='yt')return;
-    const lv=D.P().level;list=list.slice().sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
+    const lv=lvFor('youtube');list=list.slice().sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
     lib.replaceChildren(h('h2',{class:'h2',text:'فيديوهات جاهزة'}),h('div',{class:'weak reads'},list.map(v=>h('div',{class:'wk'},de('b',v.title),
       h('p',{class:'why',style:'margin:4px 0',text:[v.level,v.min?v.min+' د':'' ,v.about_ar||''].filter(Boolean).join(' · ')}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'شاهدي',onclick:()=>ytStart(v.id,v.title,true)}))))));D.applyGender&&D.applyGender()});
@@ -283,7 +285,7 @@ function songHome(again){
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>{r.ytHome='song';renderReader(r,'')}}),h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveReads(reads().filter(x=>x.id!==r.id));idb.del('read_'+r.id);songHome()}})))))):null);
   /* songs the owner shared (ytbook.js, libForm): with their times, without the words */
   fetch('yt/songs.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(list=>{list=list.filter(v=>v&&v.id&&v.lrc);if(!list.length||view!=='song')return;
-    const lv=D.P().level;list.sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
+    const lv=lvFor('song');list.sort((x,y)=>(x.level===lv?0:1)-(y.level===lv?0:1));
     lib.replaceChildren(h('h2',{class:'h2',text:'أغانٍ مختارة'}),h('div',{class:'weak reads'},list.map(v=>h('div',{class:'wk'},de('b',v.title),
       h('p',{class:'why',style:'margin:4px 0',text:[v.level,v.min?v.min+' د':'',v.about_ar||''].filter(Boolean).join(' · ')}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'استمعي',onclick:()=>ytStart(v.id,v.title,'song',{S:[],lrc:v.lrc})}))))));D.applyGender&&D.applyGender()});

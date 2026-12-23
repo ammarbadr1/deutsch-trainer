@@ -3690,5 +3690,22 @@
   "خريطة المعاني": ["Meaning map", "Bedeutungskarte"],
   "تمارين إضافية بمستواكِ": ["Extra practice at your level", "Zusätzliche Übungen auf deinem Niveau"],
   "استماع، قراءة، كتابة، جنس الكلمة": ["Listening, reading, writing, noun gender", "Hören, Lesen, Schreiben, Genus"],
-  "جنس الكلمة: كلماتكِ المحفوظة": ["Noun gender: your saved words", "Genus: deine gespeicherten Wörter"]
+  "جنس الكلمة: كلماتكِ المحفوظة": ["Noun gender: your saved words", "Genus: deine gespeicherten Wörter"],
+  "مستوياتي": ["My levels", "Meine Niveaus"],
+  "مستوى المسار:": ["Path level:", "Lernpfadniveau:"],
+  "يتغيّر فقط باختبار الانتقال أو اختبار تحديد المستوى أو عندما تختارين ذلك بنفسكِ، لا من تمرين واحد.": ["It changes only with the level-up test, the placement test, or when you choose it yourself, never from a single exercise.", "Es ändert sich nur durch den Aufstiegstest, den Einstufungstest oder deine eigene Wahl, nie durch eine einzelne Übung."],
+  "المهارة": ["Skill", "Fertigkeit"],
+  "الكفاءة": ["Competence", "Kompetenz"],
+  "التمارين": ["Exercises", "Übungen"],
+  "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو صعوبة ما يُعرض عليكِ: يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.": ["Competence estimates your ability in each skill from tests and exercises. The exercise level is how hard your exercises are: it goes up after 3 results above 85% and down after 3 results below 45%.", "Die Kompetenz schätzt dein Können in jeder Fertigkeit aus Tests und Übungen. Das Übungsniveau ist die Schwierigkeit deiner Übungen: Es steigt nach 3 Ergebnissen über 85 % und sinkt nach 3 Ergebnissen unter 45 %."],
+  "يؤكّد هذا الحوار مستوى مساركِ: {0}.": ["This conversation confirms your path level: {0}.", "Dieses Gespräch bestätigt dein Lernpfadniveau: {0}."],
+  "يقدّر هذا الحوار مستوى محادثتكِ بـ {0}، ومساركِ الآن {1}.": ["This conversation puts your speaking at {0}; your path is at {1}.", "Dieses Gespräch schätzt dein Sprechen auf {0}; dein Lernpfad ist auf {1}."],
+  "ضبطتُ تمارين المحادثة على {0}. مستوى المسار لا يتغيّر من نشاط واحد إلا إذا اخترتِ ذلك.": ["I set your speaking exercises to {0}. The path level never changes from one activity unless you choose it.", "Ich habe deine Sprechübungen auf {0} gestellt. Das Lernpfadniveau ändert sich durch eine einzelne Aktivität nur, wenn du es wählst."],
+  "انقلي مساري إلى {0}": ["Move my path to {0}", "Meinen Lernpfad auf {0} setzen"],
+  "أبقي مساري على {0}": ["Keep my path at {0}", "Lernpfad auf {0} lassen"],
+  "مساركِ الآن {0}.": ["Your path is now {0}.", "Dein Lernpfad ist jetzt {0}."],
+  "مساركِ الآن {0}": ["Your path is now {0}", "Dein Lernpfad ist jetzt {0}"],
+  "يبقى مساركِ {0}.": ["Your path stays at {0}.", "Dein Lernpfad bleibt auf {0}."],
+  "مستوى التمرين:": ["Exercise level:", "Übungsniveau:"],
+  "مساركِ {0}: صعوبة التمارين تتبع نتائجكِ في كل مهارة": ["Your path is {0}: exercise difficulty follows your results in each skill", "Dein Lernpfad ist {0}: Die Schwierigkeit folgt deinen Ergebnissen in jeder Fertigkeit"]
 }

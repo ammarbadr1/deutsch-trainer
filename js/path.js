@@ -589,10 +589,22 @@ D.progressShow=sub=>{
     chal:chalView,friends:friendsView,report:reportView})[gtab]();
   D.navChanged&&D.navChanged();
 };
+/* «مستوياتي»: the three levels side by side, each with what moves it (path level never moves from one activity) */
+function levelsCard(){
+  const p=D.P(),pl=p.level||'A2',cs=D.compSummary?D.compSummary():[];
+  const comp=id=>{const x=cs.find(c=>c.id===id);return x&&x.conf>0?x.fmt:'—'};
+  return h('div',{class:'card lvls'},
+    h('h3',{text:'مستوياتي',style:'margin:0 0 4px'}),
+    h('p',{class:'lv-path'},h('span',{text:'مستوى المسار: '}),h('b',{class:'de',text:pl})),
+    h('p',{class:'why',style:'margin:0 0 8px',text:'يتغيّر فقط باختبار الانتقال أو اختبار تحديد المستوى أو عندما تختارين ذلك بنفسكِ، لا من تمرين واحد.'}),
+    h('table',{class:'lv-tab'},h('thead',{},h('tr',{},h('th',{text:'المهارة'}),h('th',{text:'الكفاءة'}),h('th',{text:'التمارين'}))),
+      h('tbody',{},Object.entries(SKILLS).map(([k,t])=>{const e=D.skillLevel(k);return h('tr',{},h('th',{text:t}),h('td',{class:'de',text:comp(k)}),h('td',{class:'de'+(e!==pl?' diff':''),text:e}))}))),
+    h('p',{class:'why',style:'margin:8px 0 0',text:'الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو صعوبة ما يُعرض عليكِ: يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.'}));
+}
 function compView(){
   const a=$('#g-area'),comp=h('div',{id:'g-comp'});
   const cn=D.compNext&&D.compNext();
-  a.replaceChildren(cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go})):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
+  a.replaceChildren(levelsCard(),cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go})):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
     h('p',{class:'why',style:'margin:0 0 6px',text:'أخطاؤكِ المتكرّرة وأضعف مهاراتكِ، مع تمرين مركّز على كل منها.'}),
     h('button',{class:'linkbtn','data-g':'weak',type:'button',text:'نقاط ضعفي ←',onclick:()=>D.progressShow('weak')})));
   D.compShow&&D.compShow(comp);D.applyGender&&D.applyGender();

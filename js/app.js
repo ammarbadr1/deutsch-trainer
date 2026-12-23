@@ -495,9 +495,20 @@ function renderEval(r,x,el){
   for(const c of cs)D.addMistake(c);
   if(typeof r.score==='number')D.addScore('speak',r.score,{exam:x.id});
   D.act('exam');
-  if(x.id==='place'&&/^(A1|A2|B1|B2)$/.test(r.level)){const p=D.P();D.saveProfile({...p,level:r.level});applyProfile();toast('تمّ ضبط مستواكِ على '+r.level)}
-  else if(x.id==='place'&&r.level==='unter A2'){const p=D.P();D.saveProfile({...p,level:'A1'});applyProfile();toast('تمّ ضبط مستواكِ على A1')}
+  if(x.id==='place'){const lv=r.level==='unter A2'?'A1':/^(A1|A2|B1|B2)$/.test(r.level)?r.level:null;if(lv)el.append(placeOffer(lv))}
   scrollEnd(el);
+}
+/* one conversation sets the speaking level only; the path level moves only when she says so */
+function placeOffer(lv){
+  const p=D.P(),pl=p.level||'A2';D.saveProfile({...p,skillLv:{...(p.skillLv||{}),speak:lv}});applyProfile();
+  if(lv===pl)return h('div',{class:'card lvoffer'},h('p',{style:'margin:0',text:`يؤكّد هذا الحوار مستوى مساركِ: ${lv}.`}));
+  const box=h('div',{class:'card lvoffer'},
+    h('p',{style:'margin:0 0 4px',text:`يقدّر هذا الحوار مستوى محادثتكِ بـ ${lv}، ومساركِ الآن ${pl}.`}),
+    h('p',{class:'why',style:'margin:0 0 8px',text:'ضبطتُ تمارين المحادثة على '+lv+'. مستوى المسار لا يتغيّر من نشاط واحد إلا إذا اخترتِ ذلك.'}),
+    h('div',{class:'acts'},
+      h('button',{class:'btn',type:'button',text:`انقلي مساري إلى ${lv}`,onclick:()=>{const q=D.P();D.saveProfile({...q,level:lv});if(D.buildPath)D.buildPath(true);applyProfile();D.emit();box.replaceChildren(h('p',{style:'margin:0',text:`مساركِ الآن ${lv}.`}));toast(`مساركِ الآن ${lv}`)}}),
+      h('button',{class:'btn ghost',type:'button',text:`أبقي مساري على ${pl}`,onclick:()=>box.replaceChildren(h('p',{style:'margin:0',text:`يبقى مساركِ ${pl}.`}))})));
+  return box;
 }
 D.renderEval=renderEval;
 $('#end').addEventListener('click',()=>{if(C.busy)return;if(C.exam)evaluateExam();else summary()});

@@ -1312,3 +1312,13 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .pextra .stepsrow{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pextra .step{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 .pextra .step .sl{flex:none}
+/* «مستوياتي»: path level, competency and exercise level side by side */
+.lvls .lv-path{margin:0;font-size:17px}
+.lvls .lv-path b{direction:ltr;unicode-bidi:isolate}
+.lv-tab{width:100%;border-collapse:collapse;font-size:15px}
+.lv-tab th,.lv-tab td{padding:8px 6px;border-bottom:1px solid var(--line,#e5e0d5);text-align:start}
+.lv-tab thead th{font-size:13px;opacity:.75;font-weight:600}
+.lv-tab td{direction:ltr;unicode-bidi:isolate;text-align:center}
+.lv-tab thead th:not(:first-child){text-align:center}
+.lv-tab td.diff{font-weight:700}
+.lvoffer{margin-top:10px}

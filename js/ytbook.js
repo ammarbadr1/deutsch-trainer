@@ -166,7 +166,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   function libForm(){
     const sg=isSong();if(sg&&raw.untimed){toast('هذه الكلمات بلا توقيت. زامنيها أولاً ثم أضيفيها.');return}
     const ti=h('input',{type:'text',dir:'auto',value:sg?[raw.lrc.artist,raw.lrc.track].filter(Boolean).join(' – '):meta.title&&meta.title!=='YouTube'?meta.title:'','aria-label':sg?'عنوان الأغنية':'عنوان الفيديو'});
-    const lv=h('select',{'aria-label':'المستوى'},D.LV.map(l=>h('option',{value:l,text:l})));lv.value=D.P().level||'A2';
+    const lv=h('select',{'aria-label':'المستوى'},D.LV.map(l=>h('option',{value:l,text:l})));lv.value=D.skillLevel('listen');
     const ab=h('input',{type:'text',dir:'rtl',placeholder:sg?'عن ماذا تتكلّم الأغنية؟ (اختياري)':'عن ماذا يتكلّم الفيديو؟ (اختياري)','aria-label':'وصف قصير'});
     const tok=D.ghToken()?null:h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'github_pat_…','aria-label':'رمز GitHub'});
     const st=h('p',{class:'hint',role:'status'});

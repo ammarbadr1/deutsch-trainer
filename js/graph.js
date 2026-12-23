@@ -14,7 +14,7 @@ async function enrich(word,force){
   const gram=(D.GRAMMAR_ALL||[]).map(x=>x[0]).join(' | ');
   let ground='';try{const es=D.dictLookup?await D.dictLookup(word):[];if(es.length){const lines=[];for(const e of es.slice(0,2))for(const p of e.parts||[])for(const s of(p.senses||[]).slice(0,6))lines.push(`- [${p.pos}${p.genus?', '+p.genus:''}${p.plural?', Pl. '+p.plural:''}] ${s.de||''} = ${s.ar||''}${s.ex?' (Bsp.: '+s.ex+')':''}`);ground=LANG.P.graphFacts({lines})}}catch{}
   const gen=shared=>D.ask(LANG.P.graph({word,D,ground,gram}),{temp:.3,neutral:shared});
-  const r=D.shared?await D.shared.cached('graph',norm(word),D.P().level||'A2',gen,{title:word}):await gen(false);
+  const r=D.shared?await D.shared.cached('graph',norm(word),D.skillLevel('read'),gen,{title:word}):await gen(false);
   const node={...r,lemma:r.lemma||word,enriched:true,created:(g.words[id]&&g.words[id].created)||Date.now(),updated:Date.now()};
   const g2=G();g2.words[k(node.lemma)]=node;if(k(node.lemma)!==id&&!g2.words[id])g2.words[id]={alias:k(node.lemma)};saveG(g2);D.gainXP(1);D.emit();
   return node;
@@ -85,7 +85,7 @@ function drawMap(box,focus){
   box.append(svg,h('div',{class:'legend gl'},h('span',{class:'lg syn',text:'مرادف'}),h('span',{class:'lg ant',text:'ضدّ'}),h('span',{class:'lg fam',text:'عائلة الكلمة'}),h('span',{class:'lg gram',text:'قاعدة'}),h('span',{class:'lg top',text:'موضوع'})));
 }
 function grammarLesson(point){
-  const o={grammar:point,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس من خريطة الكلمات',onDone:()=>{}};
+  const o={grammar:point,level:D.skillLevel('read'),topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس من خريطة الكلمات',onDone:()=>{}};
   if(D.overView()==='graph'){D.overLesson(o);return}
   D.show('path');setTimeout(()=>D.lessonView($('#p-area'),o),0);
 }

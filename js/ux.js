@@ -135,11 +135,12 @@ if(!$('#v-today').hidden)D.todayCard();
 const lvLines=[];
 function levelLine(sel){
   const lab=sel&&sel.closest('label');if(!lab||lab.dataset.lvline)return;lab.dataset.lvline='1';
-  const val=h('b',{class:'lv-v de'});
+  const val=h('b',{class:'lv-v de'}),hint=h('span',{class:'hint'});
   const line=h('div',{class:'lvline'},
-    h('span',{text:'مستواكِ:'}),val,h('span',{class:'hint',text:'يتكيّف تلقائياً مع أدائكِ'}),
+    h('span',{text:'مستوى التمرين:'}),val,hint,
     h('button',{type:'button',class:'linkbtn',text:'غيّري',onclick:()=>{lab.hidden=false;line.hidden=true;sel.focus()}}));
-  const sync=()=>{const o=sel.selectedOptions&&sel.selectedOptions[0];val.textContent=o?o.textContent:''};
+  const sync=()=>{const o=sel.selectedOptions&&sel.selectedOptions[0];val.textContent=o?o.textContent:'';const pl=D.S.profile&&D.P().level;
+    hint.textContent=pl&&sel.value&&sel.value!==pl?`مساركِ ${pl}: صعوبة التمارين تتبع نتائجكِ في كل مهارة`:'يتكيّف تلقائياً مع أدائكِ'};
   lab.before(line);lab.hidden=true;
   sel.addEventListener('change',()=>{sync();lab.hidden=true;line.hidden=false;const b=line.querySelector('.linkbtn');if(b)b.focus()});
   new MutationObserver(sync).observe(sel,{childList:true});
