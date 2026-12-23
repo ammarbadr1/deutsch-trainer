@@ -3659,5 +3659,208 @@
   },
   "seconds": 70.1,
   "made": "2026-12-23T15:41:40.165Z"
+ },
+ "b2-1-t1": {
+  "file": "audio/b2/b2-1-t1.mp3",
+  "text": "88150417",
+  "key": "223e6fde79732641e44919916c3baa1c1bda82a8",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Herr Wagner": "Charon",
+   "Lina": "Kore"
+  },
+  "seconds": 49.6,
+  "made": "2026-12-23T15:43:40.221Z"
+ },
+ "b2-2-t1": {
+  "file": "audio/b2/b2-2-t1.mp3",
+  "text": "c08b8649",
+  "key": "92aff03c655138ada058f9bc5b51dc5f1eab7cc8",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 54.5,
+  "made": "2026-12-23T15:45:14.911Z"
+ },
+ "b2-3-t1": {
+  "file": "audio/b2/b2-3-t1.mp3",
+  "text": "9dd88ab3",
+  "key": "fddf72d4d4f234b8d5fb4b5dde7390e4b22cdb78",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Tom": "Puck",
+   "Frau Krüger": "Kore"
+  },
+  "seconds": 55.9,
+  "made": "2026-12-23T15:47:10.006Z"
+ },
+ "b2-4-t1": {
+  "file": "audio/b2/b2-4-t1.mp3",
+  "text": "3bfe6b09",
+  "key": "484cde48d37f2d4daed9fccd6d1ab814348fe85f",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Beraterin": "Autonoe",
+   "Samira": "Leda"
+  },
+  "seconds": 55.7,
+  "made": "2026-12-23T15:45:42.207Z"
+ },
+ "b2-5-t1": {
+  "file": "audio/b2/b2-5-t1.mp3",
+  "text": "fdd5f675",
+  "key": "94a1368f5898e997b81832a4402d8ae0cd8de691",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Frau Becker": "Aoede",
+   "Lina": "Kore"
+  },
+  "seconds": 54.6,
+  "made": "2026-12-23T15:46:09.366Z"
+ },
+ "b2-6-t1": {
+  "file": "audio/b2/b2-6-t1.mp3",
+  "text": "64cd8960",
+  "key": "0c96d318ef803ee7b97e80277cf860e9d0d3f9e1",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Tom": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 47.1,
+  "made": "2026-12-23T15:47:10.954Z"
+ },
+ "b2-7-t1": {
+  "file": "audio/b2/b2-7-t1.mp3",
+  "text": "791a4f7e",
+  "key": "a71b2f8a25680d8c6b35ea3abf5bea8048c8a7c4",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Herr Wagner": "Charon",
+   "Lina": "Kore"
+  },
+  "seconds": 52.4,
+  "made": "2026-12-23T15:43:41.001Z"
+ },
+ "b2-8-t1": {
+  "file": "audio/b2/b2-8-t1.mp3",
+  "text": "31c63a2c",
+  "key": "096d3816dabe342143ac671323350cccd02a2782",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Frau Yıldız": "Gacrux",
+   "Tom": "Puck"
+  },
+  "seconds": 58,
+  "made": "2026-12-23T15:46:37.278Z"
+ },
+ "c1-1-t1": {
+  "file": "audio/c1/c1-1-t1.mp3",
+  "text": "3e82f116",
+  "key": "8c0ca3bcdf54d21bf8cb3fc7edf69101966939cc",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Frau Becker": "Aoede",
+   "Lina": "Kore"
+  },
+  "seconds": 67.6,
+  "made": "2026-12-23T15:49:49.797Z"
+ },
+ "c1-2-t1": {
+  "file": "audio/c1/c1-2-t1.mp3",
+  "text": "c49919f3",
+  "key": "aa8e0888034706ab4fde09ed31b7fa31e8d4470f",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 73.9,
+  "made": "2026-12-23T15:50:41.112Z"
+ },
+ "c1-3-t1": {
+  "file": "audio/c1/c1-3-t1.mp3",
+  "text": "6a5923e4",
+  "key": "0c43f42a84d20e07023fb184f0739e1cf1c604f7",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Frau Krüger": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 60.4,
+  "made": "2026-12-23T15:51:38.479Z"
+ },
+ "c1-4-t1": {
+  "file": "audio/c1/c1-4-t1.mp3",
+  "text": "9b32e6ee",
+  "key": "68bbe1480ea143587a56c64d816da794284e5c72",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Lina": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 48.3,
+  "made": "2026-12-23T15:51:39.457Z"
+ },
+ "c1-5-t1": {
+  "file": "audio/c1/c1-5-t1.mp3",
+  "text": "7d174df9",
+  "key": "c9e7915aafd976a933e2e7682fbf131d872ab3bf",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Kai": "Sadaltager",
+   "Tom": "Puck"
+  },
+  "seconds": 52.2,
+  "made": "2026-12-23T15:52:18.604Z"
+ },
+ "c1-6-t1": {
+  "file": "audio/c1/c1-6-t1.mp3",
+  "text": "dd361835",
+  "key": "7abd948a952e3e0c35e837d957b7f5753b451b6e",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Lina": "Kore"
+  },
+  "seconds": 71.4,
+  "made": "2026-12-23T15:53:15.864Z"
+ },
+ "c1-7-t1": {
+  "file": "audio/c1/c1-7-t1.mp3",
+  "text": "9e86a3dc",
+  "key": "9b6ed6815e4210aef9855f0b1658f8cbc434699a",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Lina": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 54.5,
+  "made": "2026-12-23T15:53:43.516Z"
+ },
+ "c1-8-t1": {
+  "file": "audio/c1/c1-8-t1.mp3",
+  "text": "af8886ef",
+  "key": "c6b6633111cbe5d36b699a0ad44b7ea897b0776d",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Frau Becker": "Aoede",
+   "Lina": "Kore"
+  },
+  "seconds": 13.2,
+  "made": "2026-12-23T15:49:50.951Z"
+ },
+ "c1-8-t4": {
+  "file": "audio/c1/c1-8-t4.mp3",
+  "text": "ec612c94",
+  "key": "afef3a7353e3e0978e781551a21cd1cf688a1281",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 15.4,
+  "made": "2026-12-23T15:50:42.361Z"
  }
 }
