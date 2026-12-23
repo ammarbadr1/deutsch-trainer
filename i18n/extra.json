@@ -3834,5 +3834,6 @@
   "لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ، والحدّ اليومي يتجدّد عند منتصف الليل بتوقيت كاليفورنيا.": ["All free models have stopped for now. What was made is saved; the daily limit starts again at midnight California time.", "Alle kostenlosen Modelle haben vorerst gestoppt. Erzeugtes ist gespeichert; das Tageslimit beginnt um Mitternacht kalifornischer Zeit neu."],
   "لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.": ["Not replaced: the model available now is lower than the one of the existing recording.", "Nicht ersetzt: Das jetzt verfügbare Modell ist schwächer als das der vorhandenen Aufnahme."],
   "توقّف {0}، المتابعة بالنموذج {1}…": ["{0} has stopped, going on with {1}…", "{0} hat gestoppt, weiter mit {1}…"],
-  "توقّف {0}، المتابعة بالنموذج {1}": ["{0} has stopped, going on with {1}", "{0} hat gestoppt, weiter mit {1}"]
+  "توقّف {0}، المتابعة بالنموذج {1}": ["{0} has stopped, going on with {1}", "{0} hat gestoppt, weiter mit {1}"],
+  "الدرس: {0}": ["Lesson: {0}", "Lektion: {0}"]
 }

@@ -62,6 +62,16 @@ Helpers at the top of the content file:
 - `Q(...)` / `TF(...)` — comprehension questions. Same rule: correct option first.
 - Mark the part that matters for the rule with `[[…]]` in `grammar_box.rows` and `examples` (at most two marks per cell).
 
+## Lessons between units (`D.COURSE_EXTRA.<LEVEL>`)
+
+Some subjects return (recognition of a degree, flat viewing, broken heating). A lesson on a new subject keeps two such units apart, so the learner does not meet the same subject twice in a row (Ammar, 2026-12-23). It has the lesson schema above plus:
+
+- `id`: `<level>-x<n>`; `after`: the number of the unit it follows; `listen` inside the lesson.
+- `grammar`: the exact grammar of a unit up to `after`; the lesson practises it again with new examples, it does not introduce it.
+- It is not a unit: it never locks one, and unit numbers and saved paths stay as they are. Its result is kept in `dt_start_v1`.
+
+`LANG.REPEATS` in `pack/lang.js` lists bank exercises whose situation was already used at a lower level; the skills page never shows two of them in a row. Add an id there when a new exercise returns to a known situation.
+
 ## Listening schema (one per unit, the path's «استماع» step)
 
 A **new** situation (not the lesson text) that uses the unit's grammar. Alternate between `dialog` (8–10 lines, a woman and a man) and `announce` (voicemail or announcement like DTZ Hören, with concrete times, places, numbers).

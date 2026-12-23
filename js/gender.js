@@ -57,7 +57,7 @@ const skip=n=>{const p=n.parentElement;return!p||p.closest('.de,[lang=de],[data-
 let trans=null;const isTrans=s=>{if(!LANG.two||!D.COURSE)return false;
   if(!trans){trans=new Set();const add=x=>typeof x==='string'&&trans.add(x.trim());const w=v=>{if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(w);return}
     if(v.de!=null)add(v.ar);if(v.q_de!=null)add(v.q_ar);add(v.translation_ar);if(v.firstAr)(v.rows||[]).forEach(r=>add(r[0]));Object.values(v).forEach(w)};
-    w(D.COURSE);w(D.COURSE_START);w(D.BANK)}
+    w(D.COURSE);w(D.COURSE_START);w(D.COURSE_EXTRA);w(D.BANK)}
   return trans.has(s.trim())};
 const conv=s=>{if(isTrans(s))return s;const u=LANG.uiText?LANG.uiText(s,'ar'):s;return isMale()?masc(u):u};
 const on=()=>isMale()||!!LANG.uiText;

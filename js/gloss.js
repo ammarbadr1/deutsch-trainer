@@ -42,7 +42,7 @@ const stems=s=>new Set(plain(noParens(s)||s).split(/[\s،؛;/,.]+/).map(x=>x.rep
 const script=s=>/[\u0621-\u064A]/.test(s)?'a':'l';
 let course=null;
 const courseWords=()=>{if(course)return course;const out=[];
-  for(const ls of Object.values(D.COURSE||{}))for(const L of ls||[]){if(!L)continue;for(const w of(L.listen&&L.listen.words)||[])out.push(w);for(const c of L.chunks||[])out.push({...c,kind:'p'})}
+  for(const ls of[...Object.values(D.COURSE||{}),...Object.values(D.COURSE_EXTRA||{})])for(const L of ls||[]){if(!L)continue;for(const w of(L.listen&&L.listen.words)||[])out.push(w);for(const c of L.chunks||[])out.push({...c,kind:'p'})}
   return course=out.filter(w=>w&&w.de&&w.ar&&!/[.!?؟…]/.test(w.ar))};
 /* the options of «ما معناها؟»: [{t, ok}]. Wrong ones are meanings of other words of the same kind that share nothing with the
    right one: her own words first, then words of the lessons. */
