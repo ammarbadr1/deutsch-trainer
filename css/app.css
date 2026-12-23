@@ -1322,3 +1322,6 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .lv-tab thead th:not(:first-child){text-align:center}
 .lv-tab td.diff{font-weight:700}
 .lvoffer{margin-top:10px}
+/* competency checks: folded; one suggested check at most sits above (competency.js D.compNext) */
+.ctests{margin:16px 0 0}
+.ctests>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:18px}

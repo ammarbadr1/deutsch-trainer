@@ -54,6 +54,9 @@ D.compShow=el=>{box=el||box;if(box)overview()};
 /* the one suggested action of «تقدّمي» (path.js): a check never done (reading first, it is the shortest), else the weakest one
    last checked more than two weeks ago; null when every map is fresh */
 D.compNext=()=>{
+  /* rationed: no check is suggested before her first finished unit, nor for 14 days after «لاحقاً» (pref compLater) */
+  const units=store.get('dt_units_done_v1',0)>=1||((store.get('dt_path_v1',{units:[]}).units)||[]).some(u=>u.complete);
+  if(!units||(S.prefs.compLater||0)>Date.now())return null;
   const c=load(),ord=['read','listen','write','speak','adapt'].map(id=>DIMS.find(x=>x.id===id)).filter(Boolean);
   const never=ord.find(x=>!c.dims[x.id].checks.length);
   const label=x=>({read:'اختبري القراءة (3 دقائق)',listen:'اختبري الاستماع (3 دقائق)',write:'اختبري الكتابة (5 دقائق)',speak:'اختبري التحدّث (5 دقائق)',adapt:'اختبري موقفاً جديداً (5 دقائق)'})[x.id];
@@ -71,15 +74,15 @@ function overview(){up=null;
     h('p',{style:'opacity:.85',text:'تقيس قدرتكِ الفعلية على استخدام اللغة، لا عدد الأيام أو النقاط. تتغيّر فقط عندما تؤدّين مهمة لغوية: تمرين أو اختبار كفاءة.'})))
    :h('div',{class:'lvlhero'},h('div',{class:'lv de',text:'?'}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:'لم نقِس كفاءتكِ بعد'}),
     h('p',{style:'opacity:.85',text:'المستوى الذي اخترتِه في البداية نقطة انطلاق فقط. ستظهر كفاءتكِ هنا بعد أول تمرين أو اختبار قصير.'}),
-    h('p',{class:'hint',style:'margin:6px 0 0;color:inherit;opacity:.85',text:'ابدئي بالاختبار المقترح أعلى الصفحة.'}))),
+    D.compNext()?h('p',{class:'hint',style:'margin:6px 0 0;color:inherit;opacity:.85',text:'ابدئي بالاختبار المقترح أعلى الصفحة.'}):null)),
     any?grid(c):null,
-    h('h3',{text:'اختبارات الكفاءة',style:'margin:16px 0 6px'}),
+    h('details',{class:'ctests'},h('summary',{},h('b',{text:'اختبارات الكفاءة'})),
     h('p',{class:'why',text:'مهام قصيرة (3–6 دقائق) تقيس الأداء الحقيقي. يُنصح بإعادتها كل أسبوعين تقريباً لتبقى الخريطة دقيقة.'}),
     h('div',{class:'weak'},DIMS.map(x=>{const d=c.dims[x.id];const last=d.checks[d.checks.length-1];const days=last?Math.round((Date.now()-last.t)/864e5):null;
       return h('div',{class:'wk'},h('div',{class:'acts',style:'margin:0;justify-content:space-between;align-items:baseline'},h('b',{text:x.t}),h('span',{class:'de badge',text:known(d)?fmt(d.theta):'—'})),
         h('p',{class:'why',style:'margin:4px 0',text:x.d}),
         h('p',{class:'hint',style:'margin:0',text:last?`آخر اختبار: ${days?'قبل '+D.n(days,'yawm'):'اليوم'} · الثقة في التقدير: ${CONF_AR(confidence(d))}`:d.seed?'لم تُختبَر بعد':'لم تُختبَر بعد · التقدير من التمارين فقط'}),
-        h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:last&&days<14?'أعيدي الاختبار':'اختبري الآن',onclick:()=>RUN[x.id]()})))})),
+        h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:last&&days<14?'أعيدي الاختبار':'اختبري الآن',onclick:()=>RUN[x.id]()})))}))),
     any?history(c):null);
 }
 function grid(c){

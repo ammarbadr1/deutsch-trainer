@@ -604,7 +604,8 @@ function levelsCard(){
 function compView(){
   const a=$('#g-area'),comp=h('div',{id:'g-comp'});
   const cn=D.compNext&&D.compNext();
-  a.replaceChildren(levelsCard(),cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go})):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
+  a.replaceChildren(levelsCard(),cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go}),
+    h('button',{class:'linkbtn',type:'button',text:'لاحقاً',onclick:()=>{D.savePrefs({compLater:Date.now()+14*864e5});compView()}}))):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
     h('p',{class:'why',style:'margin:0 0 6px',text:'أخطاؤكِ المتكرّرة وأضعف مهاراتكِ، مع تمرين مركّز على كل منها.'}),
     h('button',{class:'linkbtn','data-g':'weak',type:'button',text:'نقاط ضعفي ←',onclick:()=>D.progressShow('weak')})));
   D.compShow&&D.compShow(comp);D.applyGender&&D.applyGender();
