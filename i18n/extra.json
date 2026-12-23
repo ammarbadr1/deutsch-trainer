@@ -3754,5 +3754,8 @@
   "النص": ["Text", "Text"],
   "استمعي للجديد": ["Hear the new one", "Neue anhören"],
   "استمعي للمنشور": ["Hear the published one", "Veröffentlichte anhören"],
-  "احذفي الجديد": ["Delete the new one", "Neue löschen"]
+  "احذفي الجديد": ["Delete the new one", "Neue löschen"],
+  "وُلّد، ينتظر مراجعة التقطيع": ["Generated, its cut needs checking", "Erzeugt, Schnitt noch zu prüfen"],
+  "وُلّد، ينتظر مراجعة التقطيع ({0})": ["Generated, its cut needs checking ({0})", "Erzeugt, Schnitt noch zu prüfen ({0})"],
+  "لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.": ["Nothing to generate: what is left was generated already and waits below for its cut to be checked.", "Nichts zu erzeugen: Der Rest wurde schon erzeugt und wartet unten auf die Prüfung des Schnitts."]
 }
