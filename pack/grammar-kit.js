@@ -20,7 +20,7 @@ const Q={g:'أكملي الجملة.|Ergänze den Satz.|Complete the sentence.',
 /* the same question keeps its id when others are added around it, so that saved progress stays right */
 const hash=s=>{let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x.toString(36)};
 G.unit=(level,index,spec)=>{
-  const c=G.concepts.find(c=>c.units.some(u=>u[0]===level&&u[1]===index)),u=`${level.toLowerCase()}-${index+1}`,id=c.grammar_id,own={},skills=[],cards={},errors={},activities=[];
+  const c=G.concepts.find(c=>c.units.some(u=>u[0]===level&&u[1]===index)),u=`${level.toLowerCase()}-${typeof index==='number'?index+1:index}`,id=c.grammar_id,own={},skills=[],cards={},errors={},activities=[];
   /* skills: key → [name, kinds of knowledge (r u c s), rule, {needs}] or the id of a skill shared by several rules */
   for(const[k,s]of Object.entries(spec.skills)){if(typeof s==='string'){own[k]=s;const old=G.skills.find(x=>x.skill_id===s);if(spec.dims&&spec.dims[k])old.dims=[...spec.dims[k]].map(d=>DIM[d]);continue}
     const[name,dims,rule,x={}]=s;own[k]=`${id}.${k}`;skills.push({skill_id:own[k],name:T(name),dims:[...dims].map(d=>DIM[d]),rule:T(rule),...(spec.cards[k]?{card:`${u}:${k}`}:{}),...(x.needs?{needs:x.needs}:{})})}

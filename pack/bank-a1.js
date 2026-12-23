@@ -747,4 +747,36 @@ adapt:[
   {id:"sb-a1-x3",situation_ar:"تركتِ مظلّتكِ في مقهى أمس. هدفكِ: أن تستعيديها.",role_de:"Kellner in einem Café",goal_de:"den Regenschirm zurückbekommen",complication_de:"Es liegen drei Regenschirme da, sie muss ihren genau beschreiben.",opening_de:"Hallo! Kann ich Ihnen helfen?"}
 ]
 };
+
+/* ---------- reading for the units on a new subject (D.COURSE_EXTRA): one each, id '<lesson id>-read' ---------- */
+{const W=(de,ar)=>({de,ar}),mc=(q_de,q_ar,options_de,explain_ar)=>({type:'mc',q_de,q_ar,options_de,answer:0,explain_ar}),tf=(q_de,q_ar,answer,explain_ar)=>({type:'tf',q_de,q_ar,answer,explain_ar});
+D.BANK.A1.extraRead=[
+{id:'a1-x1-read',kind:'email',title_de:'Winter in Hamburg',
+ text_de:'Liebe Lina,\nwie geht es dir? Ich bin jetzt in Hamburg. Hier ist es sehr kalt. Heute sind es nur null Grad, und es schneit!\nIch habe einen Mantel, aber ich brauche einen Schal. Am Samstag gehe ich in die Stadt und kaufe den Schal. Meine Schuhe sind auch alt.\nMein Sohn Karim mag den Schnee. Er spielt jeden Tag im Park. Er trägt eine Mütze und eine rote Jacke.\nIm Mai ist es hier warm. Dann besuchst du uns, ja?\nViele Grüße\nNadia',
+ translation_ar:'Lina العزيزة، كيف حالكِ؟ أنا الآن في هامبورغ. الطقس هنا بارد جداً. اليوم الحرارة صفر فقط، والثلج يتساقط! عندي معطف، لكنني أحتاج إلى وشاح. يوم السبت أذهب إلى المدينة وأشتري الوشاح. حذائي قديم أيضاً. ابني كريم يحب الثلج. يلعب كل يوم في الحديقة. يلبس قبعة وسترة حمراء. في أيار يكون الطقس هنا دافئاً. عندها تزوريننا، أليس كذلك؟ مع التحيات، Nadia',
+ glossary:[W('es schneit','يتساقط الثلج'),W('der Schal','الوشاح'),W('die Schuhe','الحذاء (جمع)'),W('der Schnee','الثلج'),W('die Mütze','القبعة الصوفية'),W('besuchen','يزور')],
+ questions:[mc('Wie ist das Wetter in Hamburg?','كيف الطقس في هامبورغ؟',['Es schneit.','Es regnet.','Es ist warm.'],'«Heute sind es nur null Grad, und es schneit!»'),
+  mc('Was kauft Nadia am Samstag?','ماذا تشتري Nadia يوم السبت؟',['einen Schal','einen Mantel','eine Mütze'],'«… und kaufe den Schal.»'),
+  mc('Was macht Karim jeden Tag?','ماذا يفعل كريم كل يوم؟',['Er spielt im Park.','Er geht in die Stadt.','Er besucht Lina.'],'«Er spielt jeden Tag im Park.»'),
+  tf('Karim mag den Schnee.','كريم يحب الثلج.',true,'«Mein Sohn Karim mag den Schnee.»'),
+  tf('Nadia hat keinen Mantel.','ليس عند Nadia معطف.',false,'«Ich habe einen Mantel.»')]},
+{id:'a1-x2-read',kind:'info',title_de:'Internet im Café Blau',
+ text_de:'Willkommen im Café Blau!\nHaben Sie ein Handy oder einen Computer? Bei uns ist das Internet kostenlos.\nWie heißt das WLAN? Es heißt „Cafe-Blau“.\nWie ist das Passwort? Das Passwort ist „kuchen7“. Alle Buchstaben sind klein.\nIst Ihr Handy leer? Kein Problem! Eine Steckdose ist am Fenster.\nGeht das Internet nicht? Fragen Sie bitte Herrn Lang. Er arbeitet heute hier.\nWann haben wir offen? Von Montag bis Samstag, von 8 bis 18 Uhr.\nViel Spaß!',
+ translation_ar:'أهلاً بكم في مقهى Blau! هل عندكم هاتف أو كمبيوتر؟ الإنترنت عندنا مجاني. ما اسم الشبكة؟ اسمها „Cafe-Blau“. ما كلمة السر؟ كلمة السر هي „kuchen7“. كل الأحرف صغيرة. هل بطارية هاتفكم فارغة؟ لا مشكلة! يوجد مقبس كهرباء عند النافذة. الإنترنت لا يعمل؟ اسألوا Herr Lang من فضلكم. هو يعمل هنا اليوم. متى نفتح؟ من الاثنين إلى السبت، من الساعة 8 إلى 18. وقتاً ممتعاً!',
+ glossary:[W('kostenlos','مجاني'),W('das Passwort','كلمة السر'),W('der Buchstabe','الحرف'),W('leer','فارغ'),W('die Steckdose','مقبس الكهرباء'),W('das Fenster','النافذة')],
+ questions:[mc('Wie heißt das WLAN?','ما اسم الشبكة؟',['Cafe-Blau','kuchen7','Herr Lang'],'«Es heißt „Cafe-Blau“.»'),
+  mc('Wo ist die Steckdose?','أين مقبس الكهرباء؟',['am Fenster','an der Tür','am Computer'],'«Eine Steckdose ist am Fenster.»'),
+  mc('Wer arbeitet heute im Café?','من يعمل اليوم في المقهى؟',['Herr Lang','Frau Blau','Herr Fenster'],'«Fragen Sie bitte Herrn Lang. Er arbeitet heute hier.»'),
+  tf('Das Internet kostet Geld.','الإنترنت مقابل مال.',false,'«Bei uns ist das Internet kostenlos.»'),
+  tf('Das Café hat am Samstag offen.','المقهى مفتوح يوم السبت.',true,'«Von Montag bis Samstag …»')]},
+{id:'a1-x3-read',kind:'info',title_de:'Unser Tag in Hamburg',
+ text_de:'Hallo liebe Gruppe,\nam Samstag fahren wir nach Hamburg. Hier ist das Programm:\n7:00 Uhr: Der Bus fährt ab. Bitte kommen Sie pünktlich!\n10:30 Uhr: Wir kommen in Hamburg an.\n11:00 Uhr: Wir sehen den Hafen an.\n13:00 Uhr: Wir essen zusammen Fisch oder Suppe.\n15:00 Uhr: Sie haben frei. Sie können einkaufen oder ein Museum besuchen.\n18:00 Uhr: Der Bus fährt zurück.\nBringen Sie bitte Wasser und eine Jacke mit. Am Hafen ist es oft kalt.\nMöchten Sie mitkommen? Dann rufen Sie mich bitte bis Donnerstag an.\nFrau Becker',
+ translation_ar:'مرحباً أيتها المجموعة العزيزة، يوم السبت نسافر إلى هامبورغ. هذا هو البرنامج: 7:00 تنطلق الحافلة. احضروا في الموعد من فضلكم! 10:30 نصل إلى هامبورغ. 11:00 نتفرّج على الميناء. 13:00 نأكل معاً سمكاً أو حساء. 15:00 وقت حرّ. يمكنكم التسوّق أو زيارة متحف. 18:00 تعود الحافلة. أحضروا معكم ماء وسترة من فضلكم. الطقس عند الميناء بارد غالباً. تريدون المجيء معنا؟ اتصلوا بي إذاً حتى يوم الخميس من فضلكم. Frau Becker',
+ glossary:[W('pünktlich','في الموعد'),W('der Hafen','الميناء'),W('frei haben','يكون عنده وقت حرّ'),W('zurückfahren','يعود (بوسيلة نقل)'),W('mitbringen','يُحضر معه'),W('anrufen','يتصل بالهاتف')],
+ questions:[mc('Wann kommt die Gruppe in Hamburg an?','متى تصل المجموعة إلى هامبورغ؟',['um 10:30 Uhr','um 7:00 Uhr','um 13:00 Uhr'],'«10:30 Uhr: Wir kommen in Hamburg an.»'),
+  mc('Was macht die Gruppe um 11 Uhr?','ماذا تفعل المجموعة في الساعة 11؟',['Sie sieht den Hafen an.','Sie isst zusammen Fisch.','Sie besucht ein Museum.'],'«11:00 Uhr: Wir sehen den Hafen an.»'),
+  mc('Was bringen die Leute mit?','ماذا يُحضر الناس معهم؟',['Wasser und eine Jacke','Fisch und Suppe','ein Buch und Wasser'],'«Bringen Sie bitte Wasser und eine Jacke mit.»'),
+  tf('Um 15 Uhr fährt der Bus zurück.','تعود الحافلة في الساعة 15.',false,'في الساعة 18؛ أما الساعة 15 فبداية الوقت الحرّ.'),
+  tf('Man ruft Frau Becker bis Donnerstag an.','يتصل الناس بـ Frau Becker حتى يوم الخميس.',true,'«… rufen Sie mich bitte bis Donnerstag an.»')]}
+]}
 })();

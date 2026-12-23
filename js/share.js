@@ -45,7 +45,7 @@ function findCourse(id){
   for(const src of[D.COURSE||{},D.COURSE_START||{},D.COURSE_EXTRA||{}])for(const lv in src)for(const L of src[lv]||[])if(L&&L.id===id)return{L,level:lv};
   return null;
 }
-const BANK_KIND={read:'read',unitRead:'read',compRead:'read',listen:'listen',comp:'listen',diktat:'diktat',write:'write'};
+const BANK_KIND={read:'read',unitRead:'read',extraRead:'read',compRead:'read',listen:'listen',comp:'listen',diktat:'diktat',write:'write'};
 function findBank(id){
   for(const lv in D.BANK||{})for(const cat in D.BANK[lv]){const xs=D.BANK[lv][cat];if(!Array.isArray(xs))continue;const x=xs.find(y=>y&&y.id===id);if(x)return{x,level:lv,kind:BANK_KIND[cat]||'read'}}
   return null;

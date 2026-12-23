@@ -47,7 +47,7 @@ GLE.graph=pack=>{
 function validate(pack,G){
   const E=[],dup=(a,k,w)=>{const s=new Set();for(const x of a||[]){if(!x[k])E.push(`${w} without ${k}`);else if(s.has(x[k]))E.push(`${w} ${x[k]} is there twice`);s.add(x[k])}};
   dup(pack.concepts,'grammar_id','concept');dup(pack.skills,'skill_id','skill');
-  const rank=c=>LEVELS.indexOf(c.level)*100+(c.units&&c.units[0]?c.units[0][1]:0);
+  const rank=c=>LEVELS.indexOf(c.level)*100+(c.units&&c.units[0]?+c.units[0][1]||0:0);
   for(const c of G.concepts.values()){
     if(!LEVELS.includes(c.level))E.push(`concept ${c.grammar_id}: unknown level ${c.level}`);
     if(!c.name||!Object.keys(c.name).length)E.push(`concept ${c.grammar_id}: no name`);

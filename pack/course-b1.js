@@ -442,7 +442,7 @@ D.COURSE.B1.forEach((x,i)=>{x.listen=LISTEN[i]});
    their numbers and saved paths stay as they are; the result is kept in dt_start_v1 (js/path.js) ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.B1=[
-{id:'b1-x1',after:3,grammar:'Relativsätze',minutes:15,
+{id:'b1-x1',after:3,topic:'freizeit',grammar:'Relativsätze',minutes:15,
  title_de:'Ein Tag im Museum',title_ar:'يوم في المتحف',
  context_ar:'يوم الأحد يزور Tom وLina متحفاً للفن. موظّفة المتحف Frau Sommer تشرح لهما لوحة كبيرة.',
  goals_ar:['أن تفهمي حديثاً عن لوحة في متحف.','أن تصفي أشخاصاً وأشياء بجمل موصولة.','أن تقولي رأيكِ في لوحة وتذكري السبب.'],
@@ -489,7 +489,7 @@ D.COURSE_EXTRA.B1=[
    TF('Die Fotografin war damals 22 Jahre alt.','كان عمر المصوّرة آنذاك 22 سنة.',true),TF('Das Café ist länger geöffnet als das Museum.','المقهى مفتوح مدة أطول من المتحف.',false,'المقهى حتى 17، والمتحف حتى 18.')],
   words:[{de:'die Fotografin',ar:'المصوّرة'},{de:'der Marktplatz',ar:'ساحة السوق'},{de:'die Zeitung',ar:'الجريدة'},{de:'das Erdgeschoss',ar:'الطابق الأرضي'}]}},
 
-{id:'b1-x2',after:5,grammar:'Infinitiv mit zu',minutes:15,
+{id:'b1-x2',after:5,topic:'wohnung',grammar:'Infinitiv mit zu',minutes:15,
  title_de:'Energie sparen zu Hause',title_ar:'توفير الطاقة في البيت',
  context_ar:'فاتورة الكهرباء عند Samira ارتفعت هذه السنة. تطلب من Tom، وهو كهربائي، نصائح سهلة لتوفير الطاقة.',
  goals_ar:['أن تفهمي نصائح لتوفير الطاقة في البيت.','أن تقدّمي نصائح وتتحدّثي عن خططكِ بصيغة zu + المصدر.','أن تتحدّثي عن عاداتكِ في البيت.'],
@@ -537,7 +537,7 @@ D.COURSE_EXTRA.B1=[
    TF('Das Sofa soll direkt vor der Heizung stehen.','يجب أن تكون الأريكة أمام المدفأة مباشرة.',false,'هذا خطأ شائع، كما يقول Herr Seidel.'),TF('Die Beratung ist mittwochs.','المشورة يوم الأربعاء.',true)],
   words:[{de:'die Heizung',ar:'التدفئة، المدفأة'},{de:'lüften',ar:'يهوّي'},{de:'die Wärme',ar:'الدفء، الحرارة'},{de:'die Beratung',ar:'المشورة'}]}},
 
-{id:'b1-x3',after:7,grammar:'Präteritum regelmäßiger und unregelmäßiger Verben',minutes:15,
+{id:'b1-x3',after:7,topic:'brief',grammar:'Präteritum regelmäßiger und unregelmäßiger Verben',minutes:15,
  title_de:'Vorsicht, Betrug!',title_ar:'احتيال على الإنترنت',
  context_ar:'زميل Lina في الصيدلية، Jan، كاد يقع ضحية رسالة احتيال. يكتب قصته في منتدى على الإنترنت ليحذّر الآخرين.',
  goals_ar:['أن تفهمي تقريراً عن محاولة احتيال.','أن تحكي ما حدث بصيغة Präteritum.','أن تعرفي التصرّف الصحيح عند وصول رسالة مشبوهة.'],

@@ -439,7 +439,7 @@ D.COURSE.C2.forEach((x,i)=>{x.listen=LISTEN[i]});
 /* ---------- lessons between units (D.COURSE_EXTRA, see docs/course-guide.md): new topics that keep returning subjects apart ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.C2=[
-{id:'c2-x1',after:1,grammar:'Stilistische Feinheiten und Register',minutes:15,
+{id:'c2-x1',after:1,topic:'freizeit',grammar:'Stilistische Feinheiten und Register',minutes:15,
  title_de:'Eine Kurzgeschichte lesen',title_ar:'قراءة قصة قصيرة',
  context_ar:'في نادي القراءة تناقش Lina وSamira وFrau Becker قصة قصيرة جداً بعنوان «Der Schirm». الكلمات فيها بسيطة، لكن المعنى بين السطور.',
  goals_ar:['أن تلاحظي أثر اختيار الكلمات في نص أدبي.','أن تميّزي بين صوت الراوي وصوت الشخصيات.','أن تشرحي تفسيراً بأدلّة من النص.'],
@@ -487,7 +487,7 @@ D.COURSE_EXTRA.C2=[
    TF('Am Ende sieht Herr Adam dieselbe Frau wieder.','في النهاية يرى Herr Adam المرأة نفسها.',false,'شابة تُفرغ صناديق: ساكنة جديدة على ما يبدو.'),TF('Die Erzählerin sagt ausdrücklich, was mit der Frau geschehen ist.','تقول الراوية صراحة ما الذي حدث للمرأة.',false,'النص يترك ذلك مفتوحاً.')],
   words:[{de:'gegenüber',ar:'في الجهة المقابلة'},{de:'ausschließen',ar:'يستبعد'},{de:'zögern',ar:'يتردّد'},{de:'warum auch immer',ar:'لسبب غير معروف'}]}},
 
-{id:'c2-x2',after:4,grammar:'Rhetorische Mittel in der Argumentation',minutes:15,
+{id:'c2-x2',after:4,topic:'meinung',grammar:'Rhetorische Mittel in der Argumentation',minutes:15,
  title_de:'Was darf Forschung?',title_ar:'أخلاقيات العلم',
  context_ar:'في أمسية مفتوحة في الجامعة تلقي الباحثة Dr. Nora Feld كلمة قصيرة عن حدود البحث العلمي. هذا جزء من كلمتها.',
  goals_ar:['أن تفهمي بناء خطاب مقنع.','أن تميّزي بين الحجّة والأداة البلاغية التي تحملها.','أن تعرضي موقفكِ من مسألة أخلاقية بحجج مقنعة.'],
@@ -534,7 +534,7 @@ D.COURSE_EXTRA.C2=[
    TF('Prof. Hagen würde an der Studie nichts ändern.','لن يغيّر Prof. Hagen شيئاً في الدراسة.',false,'سيوضّح الأمر للمارّة فوراً.'),TF('Die Passanten konnten ihre Daten löschen lassen.','كان بإمكان المارّة طلب حذف بياناتهم.',true)],
   words:[{de:'der Passant',ar:'المارّ في الشارع'},{de:'Der Zweck heiligt die Mittel.',ar:'الغاية تبرّر الوسيلة.'},{de:'verfälschen',ar:'يحرّف (نتيجة)'},{de:'die Ungewissheit',ar:'الحيرة، عدم اليقين'}]}},
 
-{id:'c2-x3',after:7,grammar:'Komplexe Satzgefüge',minutes:15,
+{id:'c2-x3',after:7,topic:'frei',grammar:'Komplexe Satzgefüge',minutes:15,
  title_de:'Als die Mauer fiel',title_ar:'ليلة سقوط الجدار',
  context_ar:'في أمسية في مكتبة الحي تحكي Frau Becker عن ليلة التاسع من تشرين الثاني 1989، حين سقط جدار برلين. كانت طالبة في برلين الغربية.',
  goals_ar:['أن تتابعي شهادة تاريخية بجمل متداخلة.','أن تربطي بين أحداث متزامنة ومتعاقبة في جملة واحدة.','أن تميّزي بين الذكرى الشخصية والواقعة التاريخية.'],

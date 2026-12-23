@@ -340,7 +340,7 @@ D.COURSE.A2.forEach((x,i)=>{x.listen=LISTEN[i]});
 /* ---------- lessons between units (D.COURSE_EXTRA, see docs/course-guide.md): new topics that keep returning subjects apart ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.A2=[
-{id:'a2-x1',after:1,grammar:'Perfekt mit haben und sein',minutes:15,
+{id:'a2-x1',after:1,topic:'alltag',grammar:'Perfekt mit haben und sein',minutes:15,
  title_de:'Feste im Jahr',title_ar:'أعياد السنة',
  context_ar:'في الاستراحة تتكلّم Lina وTom عن الأعياد. Lina احتفلت قبل أيام بعيد الفطر، وTom يحكي عن عيد الميلاد في بولندا.',
  goals_ar:['أن تفهمي حديثاً عن الأعياد.','أن تحكي بصيغة Perfekt كيف احتفلتِ.','أن تقولي عبارات التهنئة بالعيد.'],
@@ -387,7 +387,7 @@ D.COURSE_EXTRA.A2=[
    TF('Anna hat um Mitternacht das Feuerwerk gesehen.','شاهدت Anna الألعاب النارية في منتصف الليل.',false,'نامت في العاشرة.'),TF('Karim und Anna wollen am Samstag feiern.','يريد كريم وAnna الاحتفال يوم السبت.',true)],
   words:[{de:'Silvester',ar:'ليلة رأس السنة'},{de:'das Feuerwerk',ar:'الألعاب النارية'},{de:'der Balkon',ar:'الشرفة'},{de:'mitbringen',ar:'يُحضر معه'}]}},
 
-{id:'a2-x2',after:3,grammar:'Wechselpräpositionen (in, auf, an …)',minutes:15,
+{id:'a2-x2',after:3,topic:'nachbarn',grammar:'Wechselpräpositionen (in, auf, an …)',minutes:15,
  title_de:'Wohin kommt der Müll?',title_ar:'فرز القمامة',
  context_ar:'Lina تقف في الفناء أمام حاويات القمامة الملوّنة ولا تعرف أين ترمي أشياءها. جارها Herr Scholz يساعدها.',
  goals_ar:['أن تفهمي كيف تُفرز القمامة في ألمانيا.','أن تسألي أين يوضع شيء ما.','أن تعرفي الفرق بين Wohin وWo في هذا الموضوع.'],
@@ -435,7 +435,7 @@ D.COURSE_EXTRA.A2=[
    TF('Die Müllabfuhr kommt jetzt am Mittwoch.','تأتي شاحنة القمامة الآن يوم الأربعاء.',true),TF('Man darf Fahrräder vor die Tonnen stellen.','يُسمح بوضع الدراجات أمام الحاويات.',false,'طلب مسؤول المبنى عدم فعل ذلك.')],
   words:[{de:'der Hausmeister',ar:'مسؤول المبنى'},{de:'der Hof',ar:'الفناء'},{de:'der Keller',ar:'القبو'},{de:'die Batterie',ar:'البطارية'}]}},
 
-{id:'a2-x3',after:6,grammar:'Komparativ und Superlativ',minutes:15,
+{id:'a2-x3',after:6,topic:'verkehr',grammar:'Komparativ und Superlativ',minutes:15,
  title_de:'Meer oder Berge?',title_ar:'البحر أم الجبال؟',
  context_ar:'Lina وSamira تريدان السفر معاً في الصيف، لكن Samira تحب البحر وLina تحب الجبال.',
  goals_ar:['أن تقارني بين مكانين للإجازة.','أن تقولي ما هو الأفضل عندكِ ولماذا.','أن تصلي إلى قرار مشترك مع شخص آخر.'],

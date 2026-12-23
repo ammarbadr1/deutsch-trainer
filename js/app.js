@@ -101,7 +101,7 @@ function learnHub(){
   const n=D.pathNext&&D.pathNext();
   const kindOf=v=>({'skills-listen':'listen','skills-read':'read','skills-write':'write',chat:'chat'})[v];
   const card=(v,t,d,k)=>{const o=kindOf(v)&&D.pathOpenFor&&D.pathOpenFor(kindOf(v));
-    return h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,o?h('span',{class:'lh-pathtag',text:'يُحسب للوحدة '+(o.i+1)}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null)};
+    return h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,o?h('span',{class:'lh-pathtag',text:'يُحسب للوحدة '+o.no}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null)};
   const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&hasView(x[0])&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
   $('#lh-body').replaceChildren(
     h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
@@ -204,7 +204,7 @@ function renderNext(){
   }else box.replaceChildren(
     D.sessionDoneCard&&D.sessionDoneCard(),
     n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,n.prev?`أكملتِ قبلها: ${n.prev}.`:'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go,goalBar())
-     :!(D.pathStarted&&D.pathStarted())?card('مساري · الوحدة 1','ابدئي مساركِ التعليمي','أول درس قصير الآن، ثم 8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي الدرس الأول',()=>D.goNextLesson(),goalBar())
+     :!(D.pathStarted&&D.pathStarted())?card('مساري · الوحدة 1','ابدئي مساركِ التعليمي','أول درس قصير الآن، ثم وحدات قصيرة لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي الدرس الأول',()=>D.goNextLesson(),goalBar())
      :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path'),goalBar()));
   let cont=$('#t-cont');if(!cont){cont=h('div',{id:'t-cont',class:'t-cont'});box.after(cont)}
   const r=D.resumeItems?D.resumeItems():{};

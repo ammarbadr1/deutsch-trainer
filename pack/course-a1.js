@@ -420,7 +420,7 @@ D.COURSE_START.A1=[
 /* ---------- lessons between units (D.COURSE_EXTRA, see docs/course-guide.md): new topics that keep returning subjects apart ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.A1=[
-{id:'a1-x1',after:3,grammar:'Akkusativ (den, einen)',minutes:15,
+{id:'a1-x1',after:3,topic:'freizeit',grammar:'Akkusativ (den, einen)',minutes:15,
  title_de:'Wie ist das Wetter?',title_ar:'كيف الطقس؟',
  context_ar:'هذا أول شتاء لـ Lina في برلين. هي تريد الخروج مع Samira، لكن الطقس بارد جداً.',
  goals_ar:['أن تتكلّمي عن الطقس والفصول.','أن تقولي ماذا تلبسين وماذا تحتاجين.','أن تستعملي den وeinen مع الملابس.'],
@@ -467,7 +467,7 @@ D.COURSE_EXTRA.A1=[
    TF('In Berlin regnet es am Vormittag.','في برلين تمطر قبل الظهر.',true),TF('Morgen schneit es in Berlin.','غداً يتساقط الثلج في برلين.',false,'غداً تأتي الشمس.')],
   words:[{de:'das Wetter',ar:'الطقس'},{de:'die Sonne',ar:'الشمس'},{de:'der Regen',ar:'المطر'},{de:'der Schnee',ar:'الثلج'}]}},
 
-{id:'a1-x2',after:4,grammar:'W-Fragen und Ja/Nein-Fragen',minutes:15,
+{id:'a1-x2',after:4,topic:'alltag',grammar:'W-Fragen und Ja/Nein-Fragen',minutes:15,
  title_de:'Mein neues Handy',title_ar:'هاتفي الجديد',
  context_ar:'Lina عندها هاتف جديد. هي في مدرسة اللغة، والإنترنت لا يعمل بعد. Tom يساعدها.',
  goals_ar:['أن تسألي عن الإنترنت وكلمة السر.','أن تكتبي عنوان بريد إلكتروني وتقرئيه.','أن تستعملي أسئلة W وأسئلة نعم/لا.'],
@@ -515,7 +515,7 @@ D.COURSE_EXTRA.A1=[
    TF('Omar hat eine Bibliothekskarte.','عند عمر بطاقة مكتبة.',true),TF('Das Internet kostet Geld.','الإنترنت مقابل مال.',false,'إنه مجاني: kostenlos.')],
   words:[{de:'die Bibliothek',ar:'المكتبة العامة'},{de:'die Karte',ar:'البطاقة'},{de:'die Nummer',ar:'الرقم'},{de:'kostenlos',ar:'مجاني'}]}},
 
-{id:'a1-x3',after:6,grammar:'Trennbare Verben',minutes:15,
+{id:'a1-x3',after:6,topic:'verkehr',grammar:'Trennbare Verben',minutes:15,
  title_de:'Ein Wochenende in Hamburg',title_ar:'عطلة في هامبورغ',
  context_ar:'Lina وSamira تخطّطان لأول رحلة إلى هامبورغ. تتكلّمان عن برنامج يوم السبت.',
  goals_ar:['أن تفهمي برنامج رحلة قصيرة.','أن تتكلّمي عن مواعيد بأفعال منفصلة.','أن تقترحي نشاطاً على صديقة.'],

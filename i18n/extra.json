@@ -5919,9 +5919,9 @@
   "My path · Unit 1",
   "Mein Pfad · Einheit 1"
  ],
- "أول درس قصير الآن، ثم 8 وحدات لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.": [
-  "A short first lesson now, then 8 units per level: grammar, conversation, listening, reading and writing.",
-  "Jetzt eine kurze erste Lektion, dann 8 Einheiten pro Niveau: Grammatik, Gespräch, Hören, Lesen und Schreiben."
+ "أول درس قصير الآن، ثم وحدات قصيرة لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.": [
+  "A short first lesson now, then short units at every level: grammar, conversation, listening, reading and writing.",
+  "Jetzt eine kurze erste Lektion, dann kurze Einheiten auf jedem Niveau: Grammatik, Gespräch, Hören, Lesen und Schreiben."
  ],
  "ابدئي الدرس الأول": [
   "Start the first lesson",
@@ -7203,5 +7203,23 @@
  "يفحص التطبيق هنا صيغة القاعدة فقط، لا بقية النص.": ["Here the app checks only this rule, not the rest of the text.", "Hier prüft die App nur diese Regel, nicht den restlichen Text."],
  "راجعي القواعد ({0})": ["Review grammar ({0})", "Grammatik wiederholen ({0})"],
  "أسئلة جديدة في مواقف جديدة. تحتاجين 60% لإكمال الدرس.": ["New questions in new situations. You need 60% to complete the lesson.", "Neue Fragen in neuen Situationen. Für die Lektion brauchst du 60 %."],
- "تدرّبي على هذه المهارة:": ["Practise this skill:", "Übe diese Fertigkeit:"]
+ "تدرّبي على هذه المهارة:": ["Practise this skill:", "Übe diese Fertigkeit:"],
+ "كيف الطقس؟": ["How is the weather?", "Wie ist das Wetter?"],
+ "هاتفي الجديد": ["My new phone", "Mein neues Handy"],
+ "عطلة في هامبورغ": ["A weekend in Hamburg", "Ein Wochenende in Hamburg"],
+ "أعياد السنة": ["Holidays of the year", "Feste im Jahr"],
+ "فرز القمامة": ["Sorting the rubbish", "Wohin kommt der Müll?"],
+ "البحر أم الجبال؟": ["Sea or mountains?", "Meer oder Berge?"],
+ "يوم في المتحف": ["A day at the museum", "Ein Tag im Museum"],
+ "توفير الطاقة في البيت": ["Saving energy at home", "Energie sparen zu Hause"],
+ "احتيال على الإنترنت": ["Online fraud", "Vorsicht, Betrug!"],
+ "المدينة وتغيّر المناخ": ["The city and climate change", "Die Stadt im Klimawandel"],
+ "كشف الأخبار الكاذبة": ["Spotting fake news", "Stimmt das wirklich?"],
+ "السفر وحماية البيئة": ["Travel and the environment", "Reisen ohne schlechtes Gewissen?"],
+ "نقد مسرحي": ["A theatre review", "Eine Theaterkritik"],
+ "السكان يشاركون في القرار": ["Citizens have a say", "Bürger reden mit"],
+ "الذكاء الاصطناعي في حياتنا": ["AI in everyday life", "KI im Alltag"],
+ "قراءة قصة قصيرة": ["Reading a short story", "Eine Kurzgeschichte lesen"],
+ "أخلاقيات العلم": ["The ethics of science", "Was darf Forschung?"],
+ "ليلة سقوط الجدار": ["The night the Wall fell", "Als die Mauer fiel"]
 }

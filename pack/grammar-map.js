@@ -32,6 +32,7 @@ U('wenn','A2',4,'!weil-dass','','konjunktiv-ii');
 U('komparativ','A2',5,'praesens','','zweiteilige-konnektoren');
 U('reflexiv','A2',6,'!akkusativ dativ','','verben-praepositionen');
 U('praeteritum-sein-haben','A2',7,'!modalverben','perfekt','praeteritum');
+concepts.push({grammar_id:'verbtypen',name:T('الأفعال النظامية والشاذة والمنفصلة','Regelmäßige, unregelmäßige und trennbare Verben'),level:'A2',units:[['A2','x4']]});rel('verbtypen','!praesens !trennbare-verben perfekt','partizip-ii','praeteritum passiv-praesens'); // the unit a2-x4 (D.COURSE_EXTRA)
 /* ---------- B1 ---------- */
 U('praeteritum','B1',0,'!praesens praeteritum-sein-haben perfekt','','passiv-perfekt-modal');
 U('relativsaetze','B1',1,'!akkusativ !dativ weil-dass','','partizipialattribute');
@@ -39,6 +40,7 @@ U('konjunktiv-ii','B1',2,'!modalverben praeteritum-sein-haben','wenn werden-prae
 U('passiv-praesens','B1',3,'!werden-praesens !partizip-ii !akkusativ:kasus.akkusativ.object,satz.subject !satzklammer praesens dativ','perfekt zustandspassiv','passiv-perfekt-modal nominalisierung',{ready:true,
   about:T('المبني للمجهول في الحاضر: نتكلّم عمّا يحدث للشيء، لا عن الشخص الذي يفعله.','Vorgangspassiv im Präsens: Im Mittelpunkt steht, was mit einer Sache passiert, nicht wer es tut.'),
   goals:[T('أن تقولي ما يحدث لشيء دون ذكر من يفعله.','Du sagst, was mit einer Sache passiert, ohne die Person zu nennen.'),T('أن تكوّني الجملة بـ werden والتصريف الثالث.','Du bildest den Satz mit werden und Partizip II.'),T('أن تفرّقي بين «يُصلَّح الآن» و«صار مُصلَّحاً».','Du unterscheidest «wird repariert» und «ist repariert».')],
+  core:['passiv.present.formation','passiv.communicative.usage'],
   skills:['passiv.communicative.usage','passiv.present.formation','passiv.werden.conjugation','passiv.partizip_ii.formation','passiv.subject.transformation','passiv.word_order','passiv.agent.von','passiv.vorgang_vs_zustand'],
   review_with:['werden-praesens','partizip-ii','akkusativ']});
 X('zustandspassiv','B1','حالة بعد انتهاء الفعل (Zustandspassiv)','Zustandspassiv','!partizip-ii','passiv-praesens','partizipien-adjektiv');

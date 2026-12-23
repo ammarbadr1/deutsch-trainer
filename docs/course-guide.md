@@ -62,13 +62,14 @@ Helpers at the top of the content file:
 - `Q(...)` / `TF(...)` — comprehension questions. Same rule: correct option first.
 - Mark the part that matters for the rule with `[[…]]` in `grammar_box.rows` and `examples` (at most two marks per cell).
 
-## Lessons between units (`D.COURSE_EXTRA.<LEVEL>`)
+## Units on a new subject (`D.COURSE_EXTRA.<LEVEL>`)
 
 Some subjects return (recognition of a degree, flat viewing, broken heating). A lesson on a new subject keeps two such units apart, so the learner does not meet the same subject twice in a row (Ammar, 2026-12-23). It has the lesson schema above plus:
 
-- `id`: `<level>-x<n>`; `after`: the number of the unit it follows; `listen` inside the lesson.
+- `id`: `<level>-x<n>`; `after`: the number of the grammar unit it follows; `topic`: a `TOPICS` id (the unit's conversation); `listen` inside the lesson.
 - `grammar`: the exact grammar of a unit up to `after`; the lesson practises it again with new examples, it does not introduce it.
-- It is not a unit: it never locks one, and unit numbers and saved paths stay as they are. Its result is kept in `dt_start_v1`.
+- To the learner it is a unit like the others (Ammar, 2026-12-24): the same card, numbering, steps, test and optional gender exercise. So it also needs a reading text, `D.BANK.<LEVEL>.extraRead` with the id `<lesson id>-read` (fields like `unitRead`), and `node tools/course-genus.mjs` after a change. The number shown is its place in the path, not `after`.
+- `js/path.js` (`fit`) puts it into every saved path; progress in the other units stays. A learner who has already started a later unit is not led back to it, but can open it.
 
 `LANG.REPEATS` in `pack/lang.js` lists bank exercises whose situation was already used at a lower level; the skills page never shows two of them in a row. Add an id there when a new exercise returns to a known situation.
 

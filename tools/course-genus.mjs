@@ -11,7 +11,7 @@ globalThis.window={DT:{},LANG:{}};globalThis.self=window;globalThis.LANG=window.
 const load=f=>{const p=root+f;if(fs.existsSync(p))(0,eval)(fs.readFileSync(p,'utf8'))};
 for(const l of LV){load(`pack/course-${l.toLowerCase()}.js`);load(`pack/bank-${l.toLowerCase()}.js`)}
 load('pack/genus-bank.js');
-const C=window.DT.COURSE,B=window.DT.BANK||{},G=window.LANG.GENUS;
+const C=window.DT.COURSE,X=window.DT.COURSE_EXTRA||{},B=window.DT.BANK||{},G=window.LANG.GENUS;
 /* the dictionary: lower-case form → nouns with one gender */
 /* checked by hand: «Word=gender:meaning» decides, «-Word» leaves it out */
 const HAND=fs.readFileSync(root+'tools/course-genus-ar.txt','utf8').split('\n').filter(l=>l&&l[0]!=='#');
@@ -45,7 +45,7 @@ function unit(l,i,u){
   for(const x of(u.listen&&u.listen.words)||[])taught(x.de,x.ar);
   for(const x of u.chunks||[])taught(x.de,x.ar);
   for(const x of u.text||[])add(x.de,2);
-  const r=((B[l]||{}).unitRead||[])[i];if(r)add(r.text_de,2);
+  const r=i==null?((B[l]||{}).extraRead||[]).find(x=>x.id===u.id+'-read'):((B[l]||{}).unitRead||[])[i];if(r)add(r.text_de,2);
   for(const x of[...(u.exercises||[]),...(u.test||[])])add([x.prompt_de,x.answer_de,...(x.options||[]),...(x.options_de||[])].join(' . '),1);
   for(const x of(u.listen&&u.listen.lines)||[])add(x.de,1);
   for(const x of u.questions||[])add([x.q_de,...(x.options_de||[])].join(' . '),1);
@@ -55,7 +55,7 @@ function unit(l,i,u){
     .map(([n])=>{const x=OK.get(n);if(!x)unchecked.add(n);return`${x?x.g:noun.get(n).g}:${n}=${(x?x.ar:mean.get(n)||noun.get(n).ar).replace(/[;=]/g,' ')}`});
 }
 const out={},unchecked=new Set();let few=[];
-for(const l of LV)(C[l]||[]).forEach((u,i)=>{const xs=unit(l,i,u);out[u.id]=xs.join(';');if(xs.length<N)few.push(u.id+' '+xs.length)});
+for(const l of LV)[...(C[l]||[]).map((u,i)=>[u,i]),...(X[l]||[]).map(u=>[u,null])].forEach(([u,i])=>{const xs=unit(l,i,u);out[u.id]=xs.join(';');if(xs.length<N)few.push(u.id+' '+xs.length)});
 fs.writeFileSync(root+'pack/course-genus.js',`/* course-genus.js — the 20 most important nouns of each unit of the learning path, for the optional exercise «جنس الكلمة»
    at the end of a unit (js/path.js, js/genus.js). Made by tools/course-genus.mjs from the units and the dictionary (Wiktionary
    contributors, CC BY-SA 4.0); do not edit by hand. 'gender:Word=meaning;…' per unit. */
