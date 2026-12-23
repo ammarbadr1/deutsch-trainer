@@ -281,16 +281,26 @@ function pairRequest(model,list,voices,old){
     generationConfig:{responseModalities:['AUDIO'],speechConfig}};
 }
 const wordsOf=it=>it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
-/* the pause between the two: near the place the word counts give, and clearly longer than the pauses between the lines.
+/* The pause between the two. A line can hold a pause as long as this one, so the lines of both are laid along the stretches of
+   sound (how long each should last) and every pause gets a cost: how badly the lines fit with the border there, less its length.
+   Checked on the published Gemini clips, put together with pauses of 0.5 to 1.6 s.
    cuts: the likely pauses, best first, as [end of the first, start of the second]; from, to: where the sound begins and ends */
 function cutPair(pcm,rate,list){
-  const{fr,en,peak}=energy(pcm,rate);
-  const segs=stretches(en,peak*.02,20,4);if(!segs.length)return{cuts:[],sure:false,from:0,to:pcm.length};
-  const from=segs[0][0],to=segs[segs.length-1][1],[w1,w2]=list.map(wordsOf),want=from+(to-from)*w1/(w1+w2);
-  const gaps=segs.slice(1).map((x,i)=>({a:segs[i][1],b:x[0],n:x[0]-segs[i][1]})),off=g=>Math.abs((g.a+g.b)/2-want)/(to-from);
-  const cuts=gaps.filter(g=>off(g)<=.2).sort((x,y)=>y.n-x.n).slice(0,5),[c,d]=cuts;
-  const sure=!!c&&c.n>=90&&(!d||c.n>=d.n*1.35)&&(c.a-from)>=w1*20&&(to-c.b)>=w2*20; /* at least 0.2 s a word: nothing was left out */
-  return{cuts:cuts.map(g=>[g.a*fr,g.b*fr]),sure,from:from*fr,to:to*fr};
+  const{fr,en,peak}=energy(pcm,rate),segs=stretches(en,peak*.02,14,4),m=segs.length,T=list.flatMap(it=>it.lines.map(l=>l.de)),n1=list[0].lines.length,INF=Infinity;
+  if(!m)return{cuts:[],sure:false,from:0,to:pcm.length};
+  const from=segs[0][0],to=segs[m-1][1],gap=segs.slice(1).map((x,i)=>x[0]-segs[i][1]);
+  const size=t=>[...t.matchAll(/\p{L}|\p{N}/gu)].reduce((n,[c])=>n+(/\p{N}/u.test(c)?4:1),3),stops=T.map(inside),w=T.map((t,k)=>size(t)+stops[k]*4),unit=(to-from)/(w.reduce((x,y)=>x+y,0)+T.length*6);
+  const fit=(a,b,k)=>{let long=0;for(let i=a;i<b;i++)if(gap[i]>30)long++;return 3*Math.log((segs[b][1]-segs[a][0]+15)/(w[k]*unit+15))**2+.3*Math.max(0,long-stops[k])},edge=i=>.5*Math.max(0,1-gap[i]/50);
+  let f=Array(m+1).fill(INF),g=Array(m+1).fill(INF);f[0]=0;g[m]=0; /* f: the first exercise ends before stretch e; g: the second begins there */
+  for(let k=0;k<n1;k++){const n=Array(m+1).fill(INF);for(let e=k+1;e<=m;e++)for(let a=Math.max(k,e-25);a<e;a++)if(f[a]<INF)n[e]=Math.min(n[e],f[a]+fit(a,e-1,k)+(a?edge(a-1):0));f=n}
+  for(let k=T.length-1;k>=n1;k--){const n=Array(m+1).fill(INF);for(let a=0;a<m;a++)for(let e=a+1;e<=Math.min(m,a+25);e++)if(g[e]<INF)n[a]=Math.min(n[a],g[e]+fit(a,e-1,k)+(e<m?edge(e-1):0));g=n}
+  const cuts=gap.map((n,i)=>({a:segs[i][1],b:segs[i+1][0],n,c:f[i+1]+g[i+1]-2*Math.min(n,200)/100})).filter(x=>x.c<INF).sort((x,y)=>x.c-y.c).slice(0,5);
+  /* sure: clearly the best one, and also the longest pause near the place the word counts give */
+  const[w1,w2]=list.map(wordsOf),want=from+(to-from)*w1/(w1+w2),[c,d]=cuts,longest=Math.max(0,...segs.slice(1).map((x,i)=>Math.abs((segs[i][1]+x[0])/2-want)<=(to-from)*.2?gap[i]:0));
+  const sure=!!c&&c.n>=80&&c.n>=longest&&(!d||d.c-c.c>.5)&&(c.a-from)>=w1*20&&(to-c.b)>=w2*20; /* at least 0.2 s a word: nothing was left out */
+  /* fewer than five fit the lines: the longest pauses near the middle place are offered too */
+  const more=gap.map((n,i)=>({a:segs[i][1],b:segs[i+1][0],n})).filter(x=>Math.abs((x.a+x.b)/2-want)<=(to-from)*.2&&!cuts.some(y=>y.a===x.a)).sort((x,y)=>y.n-x.n).slice(0,5-cuts.length);
+  return{cuts:[...cuts,...more].map(x=>[x.a*fr,x.b*fr]),sure,from:from*fr,to:to*fr,v:2};
 }
 async function savePair(list,raw,[a,b]){
   const segs=[[raw.from,a],[b,raw.to]];
@@ -411,7 +421,7 @@ async function open(){
   const hear=(src,title,lines)=>{stopAll();start(src,title,lines).catch(e=>{if(!e||e.name!=='AbortError')toast('تعذّر التشغيل')})};
   window.addEventListener('dt:quiet',stopAll);
   const say=t=>{status.textContent=t};
-  const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد',temp:'صوت مؤقت (Piper)، سيُستبدل',stale:'مسجّل لنص قديم، يلزم توليده',none:'لم يُولَّد أبداً'};
+  const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد',temp:'صوت مؤقت (Piper)، سيُستبدل',stale:'مسجّل لنص قديم، يلزم توليده',none:'لم يُولَّد أبداً',wait:'وُلّد، ينتظر مراجعة التقطيع'};
   const LV={abc:'الأبجدية',start:'درس الضمائر'},lvName=l=>LV[l]||l.toUpperCase();
   const viewSel=h('select',{}),overview=h('div',{class:'studio-over'});
   const modelOf=r=>r.rec?r.rec.model||'?':'';
@@ -428,7 +438,7 @@ async function open(){
   function drawViews(inLv,info,want){
     const by={};for(const it of inLv){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
     const n=k=>inLv.filter(it=>info[it.id].st===k).length;
-    viewSel.replaceChildren(h('option',{value:'',text:'كل التسجيلات'}),...['none','stale','temp','local','site'].filter(k=>k==='none'||n(k)||want==='st:'+k).map(k=>h('option',{value:'st:'+k,text:`${LABEL[k]} (${n(k)})`})),
+    viewSel.replaceChildren(h('option',{value:'',text:'كل التسجيلات'}),...['none','wait','stale','temp','local','site'].filter(k=>k==='none'||n(k)||want==='st:'+k).map(k=>h('option',{value:'st:'+k,text:`${LABEL[k]} (${n(k)})`})),
       ...[...new Set([...Object.keys(by),...(want.startsWith('m:')?[want.slice(2)]:[])])].map(m=>h('option',{value:'m:'+m,text:`${m} (${by[m]||0})`})));
     const up=inLv.filter(it=>info[it.id].up).length;if(up||want==='up')viewSel.append(h('option',{value:'up',text:`بنموذج أقل من المختار (${up})`}));
     viewSel.value=want;
@@ -438,14 +448,18 @@ async function open(){
     all=await items(model,abcModel);pairRow.hidden=pairHint.hidden=abcView;pairBox.checked=pairScope().every(l=>pairLv.has(l));tryBtn.hidden=upBtn.hidden=upHint.hidden=true;
     const mf=await siteManifest();
     if(!mf){overview.replaceChildren();list.replaceChildren();say('تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.');return null}
-    const saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));const raws=saved.filter(c=>/^raw:/.test(c.id));drawRaw(raws);waiting=new Set(raws.filter(c=>c.pair&&!c.sure).flatMap(c=>c.ids));
-    const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);st[it.id]=r.st;
+    const saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));const raws=saved.filter(c=>/^raw:/.test(c.id));
+    /* recordings left unclear by the first version of cutPair: tried once more, without a request */
+    for(const x of raws)if(x.pair&&!x.sure&&x.v!==2){const its=x.ids.map(id=>all.find(it=>it.id===id));if(its.some(it=>!it))continue;
+      Object.assign(x,cutPair(x.pcm,x.rate,its));if(x.sure){await savePair(await madeBy(its,x),x,x.cuts[0]);for(const id of x.ids)local[id]=await db.get(id)}await db.put(x)}
+    raws.sort((x,y)=>!!x.sure-!!y.sure);drawRaw(raws);waiting=new Set(raws.filter(c=>!c.sure).flatMap(c=>c.ids));
+    const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
     const inLv=all.filter(it=>!lvSel.value||it.lv===lvSel.value);drawOverview(info);drawViews(inLv,info,view);
     const shown=inLv.filter(it=>!view||(view==='up'?info[it.id].up:view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
     const count=k=>inLv.filter(it=>st[it.id]===k).length,need=inLv.filter(it=>MISSING.includes(st[it.id]));
-    const n=requests(need);tryBtn.hidden=busy||!plan(need.filter(it=>!waiting.has(it.id))).pairs.length;
+    const n=requests(need);tryBtn.hidden=busy||!plan(need).pairs.length;
     older=inLv.filter(it=>info[it.id].up&&!waiting.has(it.id));upBtn.hidden=upHint.hidden=busy||!older.length;upBtn.textContent=`ترقية الأقدم (${older.length})، الطلبات: ${requests(older)}`;
     say(n<need.length?`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد في ${n} طلبات فقط.`
       :`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد.`);
@@ -464,15 +478,18 @@ async function open(){
         info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null,
         h('details',{open:openText.has(it.id)?'':null,ontoggle:e=>openText[e.target.open?'add':'delete'](it.id)},h('summary',{text:'النص'}),h('div',{class:'studio-text'},linesEl(textOf(it))))),
       h('div',{class:'acts',style:'margin:0'},
+        st[it.id]==='wait'?h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:()=>showRaw(it.id)}):null,
         info[it.id].rec?h('button',{class:'mini spk',type:'button',text:info[it.id].pub?'استمعي للجديد':'استمعي',onclick:()=>hear(src(info[it.id].rec),name(it),textOf(it))}):null,
         info[it.id].pub?h('button',{class:'mini spk',type:'button',text:'استمعي للمنشور',onclick:()=>hear(info[it.id].pub.file,`${name(it)} (${info[it.id].pub.model||'?'})`,textOf(it))}):null,
         st[it.id]==='local'&&(HAND(it.lv)||info[it.id].pub)?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
         HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
-          :h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
+          :st[it.id]==='wait'?null:h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
     pubBtn.disabled=!count('local')&&!Object.values(st).includes('local');
     return st;
   }
   /* recordings kept from the last requests: each piece can be heard and given to its letter or word by hand */
+  const dropBtn=r=>r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}});
+  const showRaw=id=>{const e=[...rawBox.children].find(x=>x.dataset.ids.split(' ').includes(id));if(!e)return;e.querySelector('[data-review]').click();e.scrollIntoView({block:'center'})};
   function drawRaw(raws){
     rawBox.replaceChildren(...raws.map(r=>{const its=r.ids.map(id=>all.find(it=>it.id===id)).filter(Boolean);if(!its.length)return null;if(r.pair)return pairReview(r);
       const box=h('div');const show=()=>{
@@ -486,12 +503,12 @@ async function open(){
             const map=sel.map(x=>its.findIndex(y=>y.id===x.value)),used=joined(r.segs,map).map(x=>x.k).filter(k=>k>=0);
             if(new Set(used).size!==used.length){toast('اخترتِ النص نفسه لمقطعين غير متجاورين');return}
             await saveCut(await madeBy(its,r),{...r,map});await db.put({...r,map,sure:true});await draw();toast('حُفظ التقطيع')}})))};
-      return h('div',{class:'exm'},h('b',{text:`${its[0].unit}: تسجيل من ${its.length} مقطعاً`}),
+      return h('div',{class:'exm','data-ids':r.ids.join(' ')},h('b',{text:`${its[0].unit}: تسجيل من ${its.length} مقطعاً`}),
         r.sure?null:h('p',{class:'why',text:r.map||r.segs.length===its.length?'التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.':`وجدتُ ${r.segs.length} مقطعاً بدل ${its.length}. استمعي وحدّدي لكل مقطع حرفه أو كلمته، بلا طلب جديد.`}),
-        h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),
+        h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),
           h('button',{class:'mini',type:'button',text:'أعيدي التقطيع تلقائياً',onclick:async()=>{
             const n={...r,map:null,...cutList(r.pcm,r.rate,its.map(it=>it.say))};if(n.sure)await saveCut(await madeBy(its,r),n);await db.put(n);await draw();
-            toast(n.sure?'أُعيد التقطيع وحُفظ، بلا طلب جديد.':'أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.')}})),box)}).filter(Boolean));
+            toast(n.sure?'أُعيد التقطيع وحُفظ، بلا طلب جديد.':'أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.')}}),dropBtn(r)),box)}).filter(Boolean));
   }
   /* saved under the model that made the recording, not the one chosen now (older recordings do not name it) */
   const madeBy=(its,r)=>Promise.all(its.map(async it=>it&&r.model?{...it,model:r.model,key:await it.keyOf(r.model)}:it));
@@ -502,16 +519,16 @@ async function open(){
     const show=()=>box.replaceChildren(h('div',{class:'studio-list'},r.cuts.length?r.cuts.map(([a,b])=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(a/r.rate)}),
         h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:()=>play(a-4*r.rate,b+4*r.rate,edge)}),
         h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:async()=>{await savePair(await madeBy(its,r),r,[a,b]);await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.'})));
-    return h('div',{class:'exm'},h('b',{text:title}),
+    return h('div',{class:'exm','data-ids':r.ids.join(' ')},h('b',{text:title}),
       r.sure?null:h('p',{class:'why',text:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
-      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length,all2)}),
-        r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}})),box);
+      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length,all2)}),
+        dropBtn(r)),box);
   }
   async function run(list0,force){
-    if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0;
+    if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0,toShow='';
     try{
-      const st=await draw();if(!st)return;let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id])&&!waiting.has(it.id));
-      if(!todo.length){say(waiting.size?'لا شيء لتوليده الآن. تسجيلات أدناه تنتظر مراجعة التقطيع.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
+      const st=await draw();if(!st)return;let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id]));
+      if(!todo.length){const w=all.find(it=>(!lvSel.value||it.lv===lvSel.value)&&st[it.id]==='wait');toShow=w&&w.id;say(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
       /* the alphabet page: a few requests for all of it, cut at the pauses (one request per clip would hit the daily free limit) */
       const p=plan(todo),batches=[...p.batches,...p.pairs];todo=p.single;let unclear=0;
       for(let i=0;i<batches.length&&!stop;i++){const b=batches[i];
@@ -532,13 +549,13 @@ async function open(){
         await draw();if(i<todo.length-1&&!stop)await sleep(Math.max(+delay.value||0,it.lv==='start'&&batches.length+todo.length>3?21:0)*1000);
       }
       if(unclear)unclearMsg();else if(!/حدّ اليوم|لا يتيح النموذج/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
-    }finally{busy=false;if(all.length){const t=status.textContent;await draw();status.textContent=t}runBtn.hidden=false;stopBtn.hidden=true;redoBtn.hidden=!marked.size}
+    }finally{busy=false;if(all.length){const t=status.textContent;await draw();status.textContent=t;if(toShow)showRaw(toShow)}runBtn.hidden=false;stopBtn.hidden=true;redoBtn.hidden=!marked.size}
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
   pairBox.onchange=()=>{for(const l of pairScope())pairLv[pairBox.checked?'add':'delete'](l);draw()};
   upBtn.onclick=()=>run(older,true);
   /* one request first, to hear the result before the others are spent */
-  tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id])&&!waiting.has(it.id))).pairs[0];if(p)run(p)};
+  tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id]))).pairs[0];if(p)run(p)};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
   modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=viewSel.onchange=()=>draw();
   pubBtn.onclick=async()=>{
