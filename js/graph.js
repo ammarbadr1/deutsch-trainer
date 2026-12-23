@@ -65,7 +65,7 @@ function layout(nodes,edges,W,H){
 const EDGE_STYLE={syn:['var(--ok)',''],ant:['var(--red)','5 4'],fam:['var(--mut)',''],gram:['#1f7a4d','2 3'],topic:['#e0a800','2 3'],idiom:['var(--mut)','1 3']};
 function drawMap(box,focus){
   const{nodes,edges}=neighborhood(focus);box.replaceChildren();
-  if(!nodes.length){{const link=[...document.querySelectorAll('#v-graph button')].find(b=>/اربط/.test(b.textContent));
+  if(!nodes.length){{const link=$('#gr-all');
     box.append(S.words.size&&link?D.emptyBox('الخريطة فارغة بعد. اربطي كلماتكِ المحفوظة لتظهر معانيها وعائلاتها.','اربطي كلماتي',()=>link.click(),'graph')
       :D.emptyBox('الخريطة فارغة بعد. احفظي كلمات من المعجم، وتظهر هنا مع الكلمات المرتبطة بها.','افتحي المعجم',()=>D.dictSearch(),'graph'));return};return}
   const W=Math.max(320,box.clientWidth||360),H=Math.min(520,Math.max(320,W*.8));
@@ -85,9 +85,12 @@ function drawMap(box,focus){
   box.append(svg,h('div',{class:'legend gl'},h('span',{class:'lg syn',text:'مرادف'}),h('span',{class:'lg ant',text:'ضدّ'}),h('span',{class:'lg fam',text:'عائلة الكلمة'}),h('span',{class:'lg gram',text:'قاعدة'}),h('span',{class:'lg top',text:'موضوع'})));
 }
 function grammarLesson(point){
-  D.show('path');setTimeout(()=>D.lessonView($('#p-area'),{grammar:point,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس من خريطة الكلمات',onDone:()=>{}}),0);
+  const o={grammar:point,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس من خريطة الكلمات',onDone:()=>{}};
+  if(D.overView()==='graph'){D.overLesson(o);return}
+  D.show('path');setTimeout(()=>D.lessonView($('#p-area'),o),0);
 }
-function topicChat(tp){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${tp}"]`))t.value=tp;D.startChat&&D.startChat()}
+function topicChat(tp){if(D.overView()==='graph'){toast(TOPICS[tp]?TOPICS[tp][0]:tp);return} // over a lesson: no chat about something else
+  D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${tp}"]`))t.value=tp;D.startChat&&D.startChat()}
 
 /* ---------- word card ---------- */
 function card(n){
@@ -105,7 +108,7 @@ function card(n){
     (n.collocations||[]).length?h('div',{},h('h4',{text:'تركيبات شائعة'}),h('div',{class:'words'},n.collocations.map(c=>h('span',{class:'chip de',text:c})))):null,
     (n.idioms||[]).length?h('div',{},h('h4',{text:'تعابير'}),h('div',{class:'examples'},n.idioms.map(i=>h('div',{class:'exm'},h('div',{},de('div',i.de),h('div',{class:'why',style:'margin:0',text:i.ar})),D.sayBtn(i.de))))):null,
     (n.grammar||[]).length?h('div',{},h('h4',{text:'مرتبطة بالقواعد'}),h('div',{class:'examples'},n.grammar.map(gr=>h('div',{class:'exm'},h('div',{},de('b',gr.point_de),h('div',{class:'why',style:'margin:0',text:gr.ar}),gr.example_de?de('div',gr.example_de):null),h('button',{class:'mini',type:'button',text:'درس',onclick:()=>grammarLesson(gr.point_de)}))))):null,
-    (n.topics||[]).filter(t=>TOPICS[t]).length?h('div',{},h('h4',{text:'السياقات'}),h('div',{class:'words'},n.topics.filter(t=>TOPICS[t]).map(t=>h('button',{class:'mini',type:'button',text:TOPICS[t][0]+' ←  محادثة',onclick:()=>topicChat(t)})))):null,
+    (n.topics||[]).filter(t=>TOPICS[t]).length?h('div',{},h('h4',{text:'السياقات'}),h('div',{class:'words'},n.topics.filter(t=>TOPICS[t]).map(t=>D.overView()==='graph'?h('span',{class:'chip',text:TOPICS[t][0]}):h('button',{class:'mini',type:'button',text:TOPICS[t][0]+' ←  محادثة',onclick:()=>topicChat(t)})))):null,
     n.tip_ar?h('p',{class:'tip',text:'💡 '+n.tip_ar}):null,
     h('div',{class:'acts'},saved?h('span',{class:'badge m',text:'في بطاقاتي'}):h('button',{class:'btn',type:'button',text:'أضيفيها لبطاقاتي',onclick:e=>{D.addWord({de:full(n),ar:meaning});e.currentTarget.disabled=true;e.currentTarget.textContent='أُضيفت ✓'}}),
       h('button',{class:'btn ghost',type:'button',text:'تحديث المعلومات',onclick:()=>explore(n.lemma,true)})));
@@ -114,7 +117,7 @@ function card(n){
 /* ---------- views ---------- */
 let focusWord=null;
 async function explore(word,force){
-  inQuiz=false;D.show('graph');const box=$('#gr-card');const map=$('#gr-map');
+  inQuiz=false;D.over('graph','خريطة الكلمة');const box=$('#gr-card');const map=$('#gr-map');
   const n0=get(word);if(n0&&n0.enriched&&!force){focusWord=n0;render();return}
   if(!S.key){D.needKey();return}
   box.replaceChildren(h('div',{class:'typing',text:`أبني خريطة «${word}»…`}));

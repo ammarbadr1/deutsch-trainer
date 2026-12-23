@@ -73,11 +73,12 @@ D.pathNext=()=>{
   const k=p.order.indexOf(s),prev=p.order.slice(0,k).reverse().find(x=>u.done[x]);
   return{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,title:`${STEP_AR[s]}: ${u.grammar[1]}`,where:`الوحدة ${u.i+1} · الخطوة ${k+1} من ${p.order.length}`,prev:prev?STEP_AR[prev]:'',go:()=>{D.show('path');launch(u.id,s)}}};
 
-function completeStep(unitId,step,score){
+function completeStep(unitId,step,score,{stay=false}={}){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
   D.trk('step_done',{unit:unitId,step,score});
   if(first){D.chime('done');D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
+  if(stay)return; // done inside a lesson: nothing starts by itself, she is still in it
   /* «جلسة اليوم» waits for this step: it leads on to its summary instead (session.js) */
   if(D.sessionStepDone&&D.sessionStepDone(STEP_AR[step]))return;
   /* unit session: a step started from the path leads straight to the unit's next step */
@@ -167,7 +168,7 @@ D.pathOpenFor=kind=>{
   const p=loadPath(),u=curUnit(p);if(!u||u.done[kind]||!p.order.includes(kind))return null;
   return{unit:u.id,i:u.i,level:p.level,label:`«${STEP_AR[kind]}» في الوحدة ${u.i+1}`};
 };
-function credit(o,kind,score){completeStep(o.unit,kind,score);D.trk('path_credit',{unit:o.unit,step:kind});toast(`✓ حُسب لمساركِ: ${o.label}`)}
+function credit(o,kind,score){completeStep(o.unit,kind,score,{stay:document.body.dataset.view!=='skills'&&D.inLesson()});D.trk('path_credit',{unit:o.unit,step:kind});toast(`✓ حُسب لمساركِ: ${o.label}`)}
 /* a free conversation at her path level: 8 sentences count as the unit's conversation step */
 const freeChat={n:0,good:0,unit:''};
 D.onChatSentence=good=>{
@@ -312,10 +313,10 @@ async function lessonView(area,{grammar,level,topic,title,extra='',onDone,varian
       r.exercises=ck.items.map(D.exClean);for(const f of ck.trans||[])if(tl[f.i])tl[f.i].ar=f.ar;r.trchk=1}catch(e){console.warn(e)}return r});
     const r=preset||await (D.shared?D.shared.cached('lesson',`${grammar}|${topic}${extra?'|'+extra:''}`,level,gen,{title:grammar,personal:!!extra,variant}):gen(false));
     if(!area.isConnected||!area.dataset.busy)return; // she went back meanwhile
-    const view=area.closest('section');const vid=view?view.id.replace('v-',''):'path';let resBox=null;
+    const view=area.closest('section');const vid=view?view.id.replace('v-',''):area.closest('.sheet')?'':'path';let resBox=null;
     const mk=marker();const table=(r.table||[]).some(t=>hasMark(t.de))?(r.table||[]):autoMark(r.table||[]);
     for(const x of r.exercises||[]){for(const k of['prompt_de','answer_de'])if(x[k])x[k]=unmark(x[k]);if(Array.isArray(x.options))x.options=x.options.map(unmark)}
-    D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));D.trk('lesson_start',{id:'ai'});
+    vid&&D.activityStart&&D.activityStart(vid,'درس: '+(r.title_ar||grammar));D.trk('lesson_start',{id:'ai'});
     const trEls=[],trans=r.trchk?[]:[...table,...(r.examples||[])].map(x=>({de:unmark(x.de),ar:x.ar})); // library lessons arrive already checked // checked with the exercises, in the same review
     area.replaceChildren(D.sharedBadge?D.sharedBadge(r):null,D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind:'lesson',level,title:r.title_ar||grammar,data:r,meta:{g:grammar,t:topic}}))):null,h('div',{class:'task-card'},h('p',{class:'why',text:title||'درس',style:'margin:0'}),h('h3',{text:r.title_ar||grammar}),de('p',grammar,'why'),h('p',{text:r.explain_ar||''}),
       table.length?h('div',{class:'examples rtable'},table.map((t,i)=>h('div',{class:'exm'},h('div',{},mk('div',t.de),trEls[i]=trLine(t)),D.sayBtn(unmark(t.de))))):null,
@@ -327,7 +328,7 @@ async function lessonView(area,{grammar,level,topic,title,extra='',onDone,varian
           h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'درس آخر بتمارين جديدة',onclick:()=>lessonView(area,{grammar,level,topic,title,extra,onDone,back,variant:D.shared?D.shared.nextVariant('lesson',`${grammar}|${topic}`):0})}),back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):h('button',{class:'btn',type:'button',text:'رجوع إلى المسار',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}})));
         if(rev&&resBox&&resBox.isConnected){resBox.replaceWith(box);resBox=box;D.reviseScore('grammar',rev.prev.sc,sc);D.gainXP(Math.round(sc/20)-Math.round(rev.prev.sc/20));if(sc>rev.prev.sc)onDone&&onDone(sc);return}
         area.append(box);resBox=box;
-        D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));D.trk('lesson_done',{id:'ai',score:sc});onDone&&onDone(sc);
+        vid&&D.activityDone&&D.activityDone(vid);D.addScore('grammar',sc,{grammar});D.gainXP(Math.round(sc/20));D.trk('lesson_done',{id:'ai',score:sc});onDone&&onDone(sc);
       },{level,set:'ai',rule:r.tip_ar||String(r.explain_ar||'').split(/[.!؟]/)[0],sharedId:r._shared&&r._shared.id,trans,onTrans:fx=>fx.forEach(f=>trEls[f.i]&&trEls[f.i].fix(f.ar,f.problem))}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
   delete area.dataset.busy;

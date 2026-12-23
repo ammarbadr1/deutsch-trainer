@@ -44,6 +44,7 @@ function show(v,sub,opt={}){
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
   if(curView&&(curView!==v||!keep))D.quiet();
   if((v==='chat'||v==='live')&&D.talkHome)D.talkHome({end:false}); // a lesson was using it (js/talk.js)
+  D.overHome&&D.overHome(); // or a sheet over it (js/over.js)
   D.navEnter(v,opt);
   curView=v;document.body.dataset.view=v;D.viewSeq=(D.viewSeq||0)+1;
   D.track?.screen(v,sub,opt.user?'tab':opt.nav||opt.restore?'back':'link');
@@ -972,7 +973,7 @@ D.openSource=word=>{
   const s=store.get(SRCK,{})[w.src.h];if(!s){toast('النص الأصلي لم يعد محفوظاً');return}
   const pop=$('#srcpop')||document.body.appendChild(h('div',{id:'srcpop',class:'sheet',role:'dialog','aria-modal':'true','aria-label':'النص الأصلي',onclick:ev=>{if(ev.target.id==='srcpop')pop.hidden=true}}));
   const close=()=>pop.hidden=true;
-  const ref=s.ref;const can=ref&&((ref.t==='learn'&&D.learnOpen)||(ref.t==='read'&&D.readerOpen)||(ref.t==='story'&&D.storyOpen));
+  const ref=s.ref;const can=ref&&!D.inLesson()&&((ref.t==='learn'&&D.learnOpen)||(ref.t==='read'&&D.readerOpen)||(ref.t==='story'&&D.storyOpen));
   const body=de('div',s.text,'text srctext');
   pop.replaceChildren(h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{text:'النص الأصلي'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     h('p',{class:'why',style:'margin:0'},h('b',{text:s.title||''}),' · ',new Date(w.src.t||s.t).toLocaleDateString(D.locale?D.locale():'ar')),
@@ -1066,7 +1067,7 @@ function dictSearch(pre=''){
 D.dictSearch=dictSearch;
 /* «بطاقاتي (n)»: the dictionary words due now (promotes today's dose first) */
 function dictCardsBtn(cls='btn ghost'){
-  if(!D.dictCards||!D.memDictList)return null;D.dictCards.promote();const n=D.memDictList().length;
+  if(!D.dictCards||!D.memDictList||D.inLesson&&D.inLesson())return null;D.dictCards.promote();const n=D.memDictList().length;
   return h('button',{class:cls,type:'button',text:`بطاقاتي (${n})`,disabled:!n,onclick:()=>{for(const id of['dictsearch','dictpop'])if($('#'+id))$('#'+id).hidden=true;show('review','cards');if(!D.memStartDict())toast('لا بطاقات مستحقة الآن')}})}
 D.dictCardsBtn=dictCardsBtn;
 document.addEventListener('click',e=>{if(e.target.closest('[data-dict]'))dictSearch()});

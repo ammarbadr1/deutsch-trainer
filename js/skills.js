@@ -147,12 +147,12 @@ function questions(qs,onDone,opts={}){
   return wrap;
 }
 D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
-function result(score,label,extra){
+function result(score,label,extra,again=true){
   const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
-    h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
+    again&&h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
 }
-function finish(skill,score,meta){D.activityDone&&D.activityDone('skills');D.addScore(skill,score,{...meta,lvl:$('#s-level').value});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
+function finish(skill,score,meta){if(!meta.inside&&D.activityDone)D.activityDone('skills');D.addScore(skill,score,{lvl:$('#s-level').value,...meta});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
 function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
 
@@ -235,18 +235,22 @@ async function genWrite(lvl,topic,kind){const my=job;
   const r=fromBank('write',lvl,kind)||await D.ask(LANG.P.writeTask({D,lvl,shape,topic}));if(my!==job)return;
   renderWrite(r,lvl);
 }
-function renderWrite(r,lvl){
+/* the writing task of a lesson, inside the lesson (Ammar, 2026-12-23): the lesson shows the task, this is the place to write and the correction */
+D.writeBlock=(r,lvl,onDone)=>{const box=h('div',{class:'s-area writein'});renderWrite(r,lvl,box,onDone);return box};
+function renderWrite(r,lvl,inside,onDone){
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl]||[40,80];const kind=r.kind||'custom';
-  ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');const a=$('#s-area');a.replaceChildren();
+  const a=inside||$('#s-area');
+  if(!inside){ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');a.replaceChildren()}
   const key='dt_draft_'+D.hid(r.situation_de||'');
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:LANG.P.writeHere,'aria-label':'نصّكِ'});
   ta.value=store.get(key,'');
-  const wc=h('div',{class:'wc'});const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} كلمة · المطلوب تقريباً ${len[0]}–${len[1]}`;store.set(key,ta.value)};ta.addEventListener('input',upd);upd();
-  a.append(h('div',{class:'task-card'},h('h3',{text:'المهمة'}),h('p',{text:r.situation_ar||'',style:'margin:0 0 6px'}),de('p',r.situation_de||'','why'),h('ul',{},(r.points_de||[]).map(p=>de('li',p)))),
+  const wc=h('div',{class:'wc'});const upd=e=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} كلمة · المطلوب تقريباً ${len[0]}–${len[1]}`;if(e)store.set(key,ta.value)};ta.addEventListener('input',upd);upd();
+  a.append(...[inside?null:h('div',{class:'task-card'},h('h3',{text:'المهمة'}),h('p',{text:r.situation_ar||'',style:'margin:0 0 6px'}),de('p',r.situation_de||'','why'),h('ul',{},(r.points_de||[]).map(p=>de('li',p)))),
     (r.useful||[]).length?h('details',{},h('summary',{text:'عبارات مفيدة'}),h('div',{class:'gloss'},r.useful.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})))):null,
-    h('div',{class:'writer'},ta,wc));
+    h('div',{class:'writer'},ta,wc)].filter(Boolean));
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي نصّي',onclick:async()=>{
     const txt=ta.value.trim();if(txt.split(/\s+/).length<Math.min(10,len[0])){toast('اكتبي أكثر قليلاً أولاً');return}
+    if(inside){if(!S.key){D.needKey(a);return}if(D.CTX.step==='write'){D.CTX.unit=null;D.CTX.step=null}} // not the step she came from earlier
     btn.disabled=true;btn.textContent='يصحّح…';
     try{
       const c=await D.ask(LANG.P.writeCheck({lvl,D,r,txt}));
@@ -254,11 +258,11 @@ function renderWrite(r,lvl){
       const crit=h('div',{class:'crit'},(c.criteria||[]).map(x=>h('div',{class:'crow'},h('b',{text:x.name_ar}),h('div',{class:'bar'},h('i',{style:`width:${(x.score||0)/5*100}%`})),h('span',{text:`${x.score}/5`}),x.comment_ar?h('p',{text:x.comment_ar}):null)));
       const{card,cs}=D.fixCard({corrections:c.corrections,better:c.better,praise_ar:c.praise_ar});
       for(const m of cs)D.addMistake(m);if(D.memUsage)D.memUsage(txt,cs);
-      a.append(result(Math.round(c.score||0),c.praise_ar,crit),(c.tips_ar||[]).length?h('ul',{},c.tips_ar.map(t=>h('li',{text:t}))):null,card,
+      a.append(result(Math.round(c.score||0),c.praise_ar,crit,!inside),(c.tips_ar||[]).length?h('ul',{},c.tips_ar.map(t=>h('li',{text:t}))):null,card,
         h('h3',{text:'نصّكِ بعد التصحيح',style:'margin:0'}),h('div',{class:'text de'},c.corrected_text||''),
         h('details',{},h('summary',{text:'نموذج إجابة'}),h('div',{class:'text de'},c.model_answer||''),D.sayBtn(c.model_answer||'','استمعي للنموذج')));
       for(const w of r.useful||[])D.addWord(w,'p');
-      finish('write',Math.round(c.score||0),{kind});store.set(key,'');
+      finish('write',Math.round(c.score||0),inside?{kind,lvl,inside:true}:{kind});store.set(key,'');if(onDone)onDone();
     }catch(e){btn.disabled=false;btn.textContent='صحّحي نصّي';toast(D.failMsg(e))}
   }});
   a.append(btn);

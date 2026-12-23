@@ -54,7 +54,7 @@ D.keyCard=()=>{const c=keyCard();setTimeout(()=>D.applyGender&&D.applyGender(),0
 /* where: the screen to put the card in (default: the screen on display). quiet: no scrolling and no focus (when a screen opens) */
 D.needKey=(where,{quiet=false}={})=>{
   if(S.key)return;
-  const sec=where||document.querySelector('main > section:not([hidden])');if(!sec)return;
+  const sec=where||D.overTop&&D.overTop()||document.querySelector('main > section:not([hidden])');if(!sec)return;
   let c=sec.querySelector(':scope > .needkey');
   const mini=quiet&&keySnoozed();
   if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet,mini}); // shown: the card came with the screen, nothing was tapped yet; mini: only the one-line reminder

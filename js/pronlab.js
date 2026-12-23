@@ -93,7 +93,7 @@ async function geminiAnalyze(text,wavB64,an,lvl){
 let tab='analyze',target='',last=null;
 D.pronLabShow=(sub,text)=>{if(sub)tab=sub;if(text)target=text;for(const b of document.querySelectorAll('[data-pl]'))b.setAttribute('aria-pressed',b.dataset.pl===tab);({analyze:analyzeView,sounds:soundsView,ear:earView})[tab]()};
 for(const b of document.querySelectorAll('[data-pl]'))b.addEventListener('click',()=>D.pronLabShow(b.dataset.pl));
-D.pronLab=text=>{D.show('pron');D.pronLabShow('analyze',text)};
+D.pronLab=text=>{D.over('pron','النطق');D.pronLabShow('analyze',text)};
 const area=()=>$('#pl-area');
 let up=null; // back.js: how to leave the open sound or game
 D.inner.pron=()=>up;

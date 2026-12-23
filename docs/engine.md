@@ -23,6 +23,10 @@ This repository is the German app **and** the home of the engine. Another langua
 
 `js/back.js` owns «رجوع»: the button at the top of every screen and the phone's back button do the same. Do not add back buttons inside a screen. A module whose screen opens something inside itself (an exercise, a story) registers how to leave it: `D.inner.<view> = () => null | {fn, n}`. Sheets need nothing. Anything prepared with a wait must check that she has not gone back before it draws. Use `history.replaceState(history.state, …)`, never `null`.
 
+## The learner stays inside the lesson
+
+Rule (Ammar, 2026-12-23): nothing in a lesson moves her to another section. Never call `D.show()` from a lesson or from anything it opens. An activity of the lesson runs in its card (`D.talkBox`, `D.writeBlock`); a side trip (word map, pronunciation, another grammar lesson) opens over it with `D.over(view, title)` or `D.overLesson(opts)` (`js/over.js`), and closes to the same place. What makes no sense there (her review cards, the source of a word) is left out when `D.inLesson()`. `tests/stay.test.mjs` checks it.
+
 ## Chat and call inside a lesson
 
 A lesson never sends her to «تكلّم»: `D.talkBox({id, topic, labels, prep})` (`js/talk.js`) gives the two buttons, and the chat or the call opens below them. There is one chat and one call in the app; their elements are moved into the lesson and back, so look them up by id and never by `#v-chat …` or `#v-live …`. «رجوع» closes the talk first, then the lesson. Another card of the lesson ends a call; a written chat waits.

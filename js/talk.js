@@ -33,6 +33,7 @@ async function open(o,mode,host,paint){
     if(mode==='chat')await D.chatEnd();else D.liveEnd(); // what ran before ends on its own screen
     if(cur||!host.isConnected)return;
     if(o.prep)o.prep();
+    if(D.CTX.step==='chat'){D.CTX.unit=null;D.CTX.step=null} // not the unit's own conversation
     D.TOPICS[o.id]=o.topic();
     if(!sel.querySelector(`option[value="${o.id}"]`))sel.prepend(h('option',{value:o.id,text:D.TOPICS[o.id][0]}));
     sel.value=o.id;

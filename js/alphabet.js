@@ -212,7 +212,7 @@ D.alphabetOpen=(area,{back}={})=>{
     h('p',{class:'hint',text:'اضغطي على البطاقة: تسمعين الصوت مرتين، ثم الكلمة.'}),
     h('div',{class:'abc-combos'},COMBOS.map(x=>h('button',{type:'button',class:'abc-c',onclick:()=>sayCombo(x)},de('b',x.c),arUI()||D.RTL?h('span',{text:x.ar}):null,
       h('span',{class:'abc-ex1'},markCombo(x.c,x.words[0].de),' ',lat(x.words[0].de),' ',h('small',{text:meaning(x.words[0])}))))),
-    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>D.show('pron')})),
+    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'تدرّبي على الأصوات الصعبة في صفحة النطق',onclick:()=>{if(D.over('pron','النطق'))D.pronLabShow()}})),
     h('h3',{text:'تمارين'}),
     h('div',{class:'acts'},exBtn(1,'كل الحروف: اسمعي واختاري'),exBtn(4,'حروف تُقرأ معاً: اسمعي واختاري'),exBtn(5,'أكملي الكلمة'),exBtn(2,'إملاء الحروف'),exBtn(3,'التهجئة')),
     exBox));

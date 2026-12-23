@@ -89,7 +89,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
     sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
-      h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),
+      D.writeBlock({...L.write,kind:'lesson'},level))):h('span'),
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),D.talkBox({id:key,labels:{chat:'محادثة مكتوبة',live:'مكالمة صوتية'},topic:()=>[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})]}))):h('span'),
     sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
   if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key,share:{course:L,title:L.title_ar,level}});else area.scrollIntoView({block:'start'});
