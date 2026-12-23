@@ -1297,3 +1297,11 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .talkin .setup{padding:0;border:0;background:none;display:block}
 .talkin .setup>:not(.row),.talkin .setup:not(:has(.row)){display:none}
 .cards:has(.lsec:not([hidden]) .talkin:not([hidden])) .fc-nav{position:static}
+/* «تمارين إضافية» at the end of «مساري» (js/path.js extraPractice); YouTube and songs inside «من محتواكِ» (js/learn.js) */
+.pextra summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-height:44px}
+.pextra summary small{opacity:.8}
+.pextra .stepsrow{margin-top:10px}
+.ln-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}
+.pextra .stepsrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pextra .step{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.pextra .step .sl{flex:none}

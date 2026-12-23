@@ -128,7 +128,9 @@ function pathShow(){
       h('span',{class:'sn',text:u.scores.genus!=null?'✓':'+'}),h('span',{class:'sl',text:'تمرين اختياري: جنس أهم كلمات الوحدة'}),u.scores.genus!=null?h('small',{class:'de',text:u.scores.genus+'%'}):null));
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:nDone?`${nDone} من ${p.order.length}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
+    if(isCur&&!review)list.append(extraPractice(p)); // right under the unit she is on
   });
+  if(!list.querySelector('.pextra'))list.append(extraPractice(p));
   if(!cu&&!review)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
   if(!area.dataset.keep)area.replaceChildren();
 }
@@ -345,6 +347,15 @@ function courseTest(C){
     const o=shuffle([x.de,...others.map(y=>y.de)]);return{type:'mc',q_ar:`اختاري التعبير الذي يعني: «${x.ar}»`,options:o,answer:o.indexOf(x.de),explain_ar:`${x.de} = ${x.ar}`}}).filter(Boolean):[];
   return shuffle([...g,...voc]);
 }
+/* «تمارين إضافية»: the skills and «جنس الكلمة» moved here from the overview of «أتعلّم» (Ammar, 2026-12-23). Closed at first; a skill
+   that fills the open step of the current unit says so (D.pathOpenFor) */
+function extraPractice(p){
+  const xs=[['skills-listen','استماع','listen'],['skills-read','قراءة','read'],['skills-write','كتابة','write'],['genus','جنس الكلمة: كلماتكِ المحفوظة','']].filter(([v])=>D.hasView(v.split('-')[0]));
+  const d=h('details',D.S.prefs.pathExtra?{class:'unit pextra',open:true}:{class:'unit pextra'},h('summary',{},h('b',{text:'تمارين إضافية بمستواكِ'}),h('small',{text:'استماع، قراءة، كتابة، جنس الكلمة'})),
+    h('div',{class:'stepsrow'},xs.map(([v,t,k])=>{const o=k&&D.pathOpenFor&&D.pathOpenFor(k);
+      return h('button',{type:'button',class:'step',onclick:()=>{const[a,b]=v.split('-');D.show(a,b)}},h('span',{class:'sl',text:t}),o?h('small',{text:`يُحسب للوحدة ${o.i+1}`}):null)})));
+  d.addEventListener('toggle',()=>D.savePrefs({pathExtra:d.open}));
+  return d}
 /* the optional exercise «جنس الكلمة» on the unit's 20 most important nouns (Ammar, 2026-12-23): after the steps, it does not count
    for the unit; its best score is kept in scores.genus */
 function genusOf(u,p){const C=D.genusUnit&&D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}

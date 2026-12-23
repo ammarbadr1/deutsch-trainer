@@ -135,6 +135,7 @@
     <button class="mini" type="button" data-go="chat" aria-pressed="true">محادثة مكتوبة</button>
     <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
     <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
   </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="level" class="lvl"></select></label>
@@ -185,6 +186,7 @@
     <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
     <button class="mini" type="button" data-go="live" aria-pressed="true">مكالمة صوتية</button>
     <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
   </div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="l-level" class="lvl"></select></label>
@@ -228,6 +230,12 @@
 
 <!-- ================= PRONUNCIATION LAB ================= -->
 <section id="v-pron" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="true">النطق</button>
+  </div>
   <div class="subtabs">
     <button class="mini" data-pl="analyze" aria-pressed="true">تحليل نطقي</button>
     <button class="mini" data-pl="sounds" aria-pressed="false">أصواتي</button>
@@ -254,6 +262,7 @@
 
 <!-- ================= KNOWLEDGE GRAPH ================= -->
 <section id="v-graph" hidden>
+  <div class="subtabs" role="group" aria-label="كلماتي"><button class="mini" type="button" data-go="book-words" aria-pressed="false">القائمة</button><button class="mini" type="button" data-go="graph" aria-pressed="true">خريطة المعاني</button></div>
   <form class="keyrow" id="gr-form">
     <input id="gr-in" class="de" dir="ltr" lang="de" placeholder="Bank, gehen, schön …" aria-label="كلمة ألمانية">
     <button class="btn" type="submit">استكشفي</button>
@@ -273,6 +282,7 @@
     <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
     <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
     <button class="mini" type="button" data-go="exam" aria-pressed="true">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
   </div>
   <h2 class="h2" style="margin-top:0">محاكاة امتحان DTZ الشفهي (A2–B1)</h2>
   <p class="why">الامتحان الحقيقي ثلاثة أجزاء مع ممتحِنَين وشريك. هنا يلعب المدرّب دور الممتحِن والشريك. لا تصحيح أثناء الامتحان، والتقييم في النهاية.</p>
@@ -307,13 +317,13 @@
     <div id="book"></div>
   </div>
   <div id="b-words" hidden>
+    <div class="subtabs" role="group" aria-label="كلماتي"><button class="mini" type="button" data-go="book-words" aria-pressed="true">القائمة</button><button class="mini" type="button" data-go="graph" aria-pressed="false">خريطة المعاني</button></div>
     <p class="hint">كل كلمة هنا تظهر <mark class="kw">مميّزة هكذا</mark> أينما وردت في نصوص التطبيق، حتى بصيغها المختلفة (ging ← gehen).</p>
     <form class="howbox" id="addWord">
       <input id="aw-de" class="de" dir="ltr" lang="de" placeholder="der Termin" aria-label="الكلمة بالألمانية">
       <input id="aw-ar" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية">
       <button class="btn" type="submit">أضيفي</button>
     </form>
-    <div class="acts" style="margin:8px 0"><button class="btn ghost" type="button" data-go="graph">شبكة كلماتي</button></div>
     <div id="words"></div>
   </div>
 </section>
