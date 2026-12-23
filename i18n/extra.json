@@ -3783,5 +3783,8 @@
   "النصوص": ["Texts", "Texte"],
   "الاستماع": ["Listening", "Hören"],
   "مسجّل من الكل. اضغطي على رقم لتري ما لم يُولَّد أبداً في هذا القسم.": ["Recorded out of all. Tap a number to see what was never generated in that section.", "Aufgenommen von allen. Tippe auf eine Zahl, um zu sehen, was in diesem Bereich nie erzeugt wurde."],
-  "لم يُولَّد أبداً في كل الأقسام: {0}": ["Never generated in all sections: {0}", "In allen Bereichen nie erzeugt: {0}"]
+  "لم يُولَّد أبداً في كل الأقسام: {0}": ["Never generated in all sections: {0}", "In allen Bereichen nie erzeugt: {0}"],
+  "تمارين الاستماع: كل المستويات": ["Listening exercises: all levels", "Hörübungen: alle Niveaus"],
+  "نصوص الدروس: كل المستويات": ["Lesson texts: all levels", "Lektionstexte: alle Niveaus"],
+  "تعابير الدروس: كل المستويات": ["Lesson expressions: all levels", "Ausdrücke der Lektionen: alle Niveaus"]
 }

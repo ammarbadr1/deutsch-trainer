@@ -334,20 +334,23 @@ async function loadModels(){
 
 /* ---------- speech out ---------- */
 const speakRate=()=>{const r=+S.prefs.rate;return r>0?r:1}; // «سرعة التحدث» in settings, for every default reading
-const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>LANG.voiceRe.test(v.lang))}catch{return[]}};
+/* the best voice first: a natural one before a plain one, the small «compact» and eSpeak ones last. Voices that need the internet
+   count for nothing without it. The device's own order decides between equals */
+const voiceRank=v=>/compact|espeak/i.test(v.name)?0:v.localService===false&&navigator.onLine===false?0:/natural|neural|premium|enhanced|erweitert|online|network|wavenet/i.test(v.name)?3:/google|siri/i.test(v.name)?2:1;
+const deVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>LANG.voiceRe.test(v.lang)).map((v,i)=>[v,voiceRank(v),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])}catch{return[]}};
 /* true when the device lists voices but none is German: it then reads German with another voice (often Arabic) */
 const noGermanVoice=()=>new Promise(res=>{try{if(!('speechSynthesis'in window))return res(false);const chk=()=>{const all=speechSynthesis.getVoices();return all.length?!all.some(v=>LANG.voiceRe.test(v.lang)):null};
   const r=chk();if(r!==null)return res(r);const t=setTimeout(()=>res(chk()===true),2000);speechSynthesis.addEventListener('voiceschanged',()=>{clearTimeout(t);res(chk()===true)},{once:true})}catch{res(false)}});
 const NO_DE_VOICE=LANG.NO_DE_VOICE;
 /* dialogue voices: each speaker keeps one sound; a male/female German voice when the device has one, otherwise the
-   same voice at a lower (man) or higher (woman) pitch, a little apart for two speakers of the same gender */
+   same voice a little lower (man) or higher (woman), because a strong change sounds like a machine (Ammar, 2026-12-23), a little apart for two speakers of the same gender */
 const MALE_V=LANG.MALE_V,FEMALE_V=LANG.FEMALE_V;
 const voiceCast=()=>{const m=new Map();return(name,g)=>{
   const k=String(name||'-');if(k==='-'||k==='')return{voice:'',pitch:1};if(m.has(k))return m.get(k);
   const used=[...m.values()];if(g!=='m'&&g!=='f')g=used.filter(u=>u.g==='f').length>used.filter(u=>u.g==='m').length?'m':'f';
   const vs=deVoices().filter(v=>(g==='m'?MALE_V:FEMALE_V).test(v.name)&&!(g==='m'&&FEMALE_V.test(v.name)));
   const v=vs.find(v=>!used.some(u=>u.voice===v.name))||vs[0]||null;const same=used.filter(u=>u.g===g).length;
-  const pitch=Math.round(((v&&!used.some(u=>u.voice===v.name)?1:g==='m'?.72:1.18)+(same?(same%2?-.1:.1):0))*100)/100;
+  const pitch=Math.round(((v&&!used.some(u=>u.voice===v.name)?1:g==='m'?.88:1.08)+(same?(same%2?-.05:.05):0))*100)/100;
   const r={voice:v?v.name:'',pitch,g};m.set(k,r);return r}};
 async function playDialogue(lines,{rate,cast=voiceCast(),gap=350,stop=()=>false}={}){
   const here=stillHere();

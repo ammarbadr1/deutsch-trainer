@@ -396,7 +396,7 @@ async function open(){
   const abcPref=ABC_MODELS.find(m=>models.includes(m))||pref;let model=abcPref,abcModel=abcPref;
   const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===abcPref?'':null})));
   const KINDS=[['','تمارين الاستماع'],['t-','نصوص الدروس'],['p-','تعابير الدروس']],SECTIONS=['start','abc',...KINDS.flatMap(([k])=>LEVELS.map(l=>k+l))];
-  const lvSel=h('select',{},h('option',{value:'',text:'كل الأقسام'}),KINDS.map(([k,name])=>h('optgroup',{label:name},LEVELS.map(l=>h('option',{value:k+l,text:`${name} ${l.toUpperCase()}`})))),h('option',{value:'abc',text:'الأبجدية'}),h('option',{value:'start',text:'درس الضمائر'}));
+  const lvSel=h('select',{},h('option',{value:'',text:'كل الأقسام'}),KINDS.map(([k,name])=>h('optgroup',{label:name},h('option',{value:'*'+k,text:`${name}: كل المستويات`}),LEVELS.map(l=>h('option',{value:k+l,text:`${name} ${l.toUpperCase()}`})))),h('option',{value:'abc',text:'الأبجدية'}),h('option',{value:'start',text:'درس الضمائر'}));
   const delay=h('input',{type:'number',min:'0',max:'120',value:'8',dir:'ltr',style:'width:5em'});
   const status=h('p',{class:'hint',role:'status'});const list=h('div',{class:'studio-list'});
   const runBtn=h('button',{class:'btn',type:'button',text:'ولّدي الناقص'}),stopBtn=h('button',{class:'btn ghost',type:'button',text:'إيقاف',hidden:true});
@@ -409,7 +409,9 @@ async function open(){
   const requests=xs=>{const p=plan(xs);return p.batches.length+p.pairs.length+p.single.length};
   /* recorded, but the cut waits for a check by ear: not asked for again */
   let waiting=new Set();const pairBox=h('input',{type:'checkbox'}),tryBtn=h('button',{class:'btn ghost',type:'button',text:'جرّبي طلباً واحداً',hidden:true});
-  const pairScope=()=>lvSel.value?[lvSel.value]:PAIRED;
+  /* the chosen section; «*t-» is one kind in all levels */
+  const secs=()=>{const v=lvSel.value;return!v?SECTIONS:v[0]==='*'?LEVELS.map(l=>v.slice(1)+l):[v]},inSec=it=>secs().includes(it.lv);
+  const pairScope=()=>secs().filter(l=>PAIRED.includes(l));
   /* good recordings made by a lesser model than the one chosen now */
   let older=[];const upBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),upHint=h('p',{class:'hint',hidden:true,text:'الترقية تعيد توليد النصوص نفسها بالنموذج المختار. يبقى القديم على الموقع حتى ترفعي الجديد، ويمكنكِ سماع الاثنين قبل ذلك.'});
   const pairRow=h('label',{class:'studio-mark'},pairBox,h('span',{text:'تمرينان في كل طلب'})),pairHint=h('p',{class:'hint',text:'يُقصّ التسجيل بعد وصوله إلى تمرينين. الفاصل أوضح مع gemini-3.8 وما بعده.'});
@@ -443,7 +445,8 @@ async function open(){
   function drawOverview(info){
     const go=(l,v)=>{lvSel.value=l;draw(v)},of=l=>all.filter(it=>it.lv===l),none=xs=>xs.filter(it=>info[it.id].st==='none').length;
     /* recorded of all; a cell with something missing is a button that lists it */
-    const cell=l=>{const xs=of(l),k=none(xs),t=`${xs.length-k}/${xs.length}`;return h('td',{},!xs.length?'':k?h('button',{class:'mini',type:'button',dir:'ltr',text:t,onclick:()=>go(l,'st:none')}):h('span',{dir:'ltr',text:t+' ✓'}))};
+    const short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,''),tally=xs=>{const m={};for(const it of xs){const k=modelOf(info[it.id]);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>rank(b[0])-rank(a[0])).map(([k,n])=>h('div',{class:'why studio-model',dir:'ltr',title:k,text:`${n} · ${short(k)}`}))};
+    const cell=l=>{const xs=of(l),k=none(xs),t=`${xs.length-k}/${xs.length}`;return h('td',{},!xs.length?'':k?h('button',{class:'mini',type:'button',dir:'ltr',text:t,onclick:()=>go(l,'st:none')}):h('span',{dir:'ltr',text:t+' ✓'}),tally(xs))};
     const miss=none(all),rest=['abc','start'].filter(l=>of(l).length);
     const by={};for(const it of all){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
     overview.replaceChildren(h('table',{},h('thead',{},h('tr',{},['المستوى','الاستماع','النصوص','التعابير'].map(t=>h('th',{scope:'col',text:t})))),h('tbody',{},LEVELS.map(l=>h('tr',{},h('th',{scope:'row',text:l.toUpperCase()}),KINDS.map(([k])=>cell(k+l)))),rest.map(l=>h('tr',{},h('th',{scope:'row',text:LV[l]}),cell(l),h('td'),h('td'))))),
@@ -462,7 +465,7 @@ async function open(){
   }
   async function draw(view=viewSel.value){
     const abcView=HAND(lvSel.value);modelSel.value=abcView?abcModel:model;
-    all=await items(model,abcModel);pairRow.hidden=pairHint.hidden=!!lvSel.value&&!PAIRED.includes(lvSel.value);pairBox.checked=pairScope().every(l=>pairLv.has(l));tryBtn.hidden=upBtn.hidden=upHint.hidden=true;
+    all=await items(model,abcModel);pairRow.hidden=pairHint.hidden=!pairScope().length;pairBox.checked=pairScope().every(l=>pairLv.has(l));tryBtn.hidden=upBtn.hidden=upHint.hidden=true;
     const mf=await siteManifest();
     if(!mf){overview.replaceChildren();list.replaceChildren();say('تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.');return null}
     const saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));const raws=saved.filter(c=>/^raw:/.test(c.id));
@@ -473,7 +476,7 @@ async function open(){
     const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
-    const inLv=all.filter(it=>!lvSel.value||it.lv===lvSel.value);drawOverview(info);drawViews(inLv,info,view);
+    const inLv=all.filter(inSec);drawOverview(info);drawViews(inLv,info,view);
     const shown=inLv.filter(it=>!view||(view==='up'?info[it.id].up:view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
     const count=k=>inLv.filter(it=>st[it.id]===k).length,need=inLv.filter(it=>MISSING.includes(st[it.id]));
     const n=requests(need);tryBtn.hidden=busy||!plan(need).pairs.length;
@@ -544,8 +547,8 @@ async function open(){
   async function run(list0,force){
     if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0,toShow='';
     try{
-      const st=await draw();if(!st)return;let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id]));
-      if(!todo.length){const w=all.find(it=>(!lvSel.value||it.lv===lvSel.value)&&st[it.id]==='wait');toShow=w&&w.id;say(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
+      const st=await draw();if(!st)return;let todo=list0||all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]));
+      if(!todo.length){const w=all.find(it=>inSec(it)&&st[it.id]==='wait');toShow=w&&w.id;say(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
       /* the alphabet page: a few requests for all of it, cut at the pauses (one request per clip would hit the daily free limit) */
       const p=plan(todo),batches=[...p.batches,...p.pairs];todo=p.single;let unclear=0;
       for(let i=0;i<batches.length&&!stop;i++){const b=batches[i];
@@ -572,7 +575,7 @@ async function open(){
   pairBox.onchange=()=>{for(const l of pairScope())pairLv[pairBox.checked?'add':'delete'](l);draw()};
   upBtn.onclick=()=>run(older,true);
   /* one request first, to hear the result before the others are spent */
-  tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id]))).pairs[0];if(p)run(p)};
+  tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]))).pairs[0];if(p)run(p)};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
   modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=viewSel.onchange=()=>draw();
   pubBtn.onclick=async()=>{
