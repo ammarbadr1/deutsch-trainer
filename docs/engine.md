@@ -52,6 +52,21 @@ node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m
 
 The English app is in `ammarbadr1/english-trainer` (private). Its GitHub workflow builds it from `main` of this repository every 3 hours, after the same two checks: `node tools/check-engine.mjs ../english-trainer` and `node tools/check-course.mjs ../english-trainer`. A new `LANG.*` key used by the engine must be added there too, or its site stays on the last good version.
 
+## Nothing on the learning path depends on Gemini (`LANG.SHIPPED`)
+
+Ammar, 2026-12-23: Gemini must have no way to interfere with the course of the app. With `LANG.SHIPPED` (`D.fixed` in the code) these rules hold:
+
+- Lessons, practice, tests, focus lessons, mistake quizzes, gap sentences and competency tasks come from `pack/`. `js/drill.js` builds focus lessons from the learner's own mistakes and the exercises of the matching course lessons (`LANG.CAT_LESSONS`).
+- A mark given by Gemini is feedback only. `D.aiMark(skill, extra)` recognises it; it changes no level, opens no unit and completes no step. The writing step is complete when the text has the required length, the conversation step after the required number of sentences, also when Gemini fails or there is no key.
+- Gemini cannot overrule a shipped question. The button under it sends a report instead (`shipped:true`).
+- Gemini stays for conversation, correcting the learner's own writing and speech, lessons from the learner's own content, and words the dictionary lacks.
+
+A new feature must follow them; `tests/shipped.test.mjs` checks them with a played Gemini. A pack without the switch behaves as before.
+
+## Comprehension questions written by Gemini
+
+Every request that writes a text with questions passes them through `D.checkQuestions(text, questions, {level, neutral})` (`js/exercheck.js`) before they are shown or shared. The reviewer sees the text and the options but not the key and names every option that fits; a question with none, two or another right option is replaced or dropped, then the options are mixed. Without an answer from the reviewer the exercise is still shown, but it stays on the device. The pack supplies `LANG.P.reviewQuestions` (optional: without it nothing is reviewed) and the rule for writing options (`QUESTION_RULE` in the German pack).
+
 ## Meanings of saved words
 
 `js/gloss.js` decides whether a saved text is a meaning at all, finds the right one and picks the wrong options of «ما معناها؟». Never build options from `S.words` directly; use `D.glossOptions`. Requests to Gemini that return the meaning of a word are sent with `neutral:true`: the note on how to address the learner made it write sentences to her instead. A wrong Arabic meaning in the dictionary goes into `tools/dict-fixes.json`, then run `node tools/dict-fix.mjs`; it also writes `dict/fixed.json`, by which cards saved with the wrong meaning are recognised.
@@ -79,6 +94,8 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.GENUS.course` | Optional, in `pack/genus-lesson.js`: the second tab of that exercise, «القواعد المتقدّمة» (`js/genuslesson.js`). Short lessons `{id, lv, t, d, steps}`; a step is a rule (`k:'rule'` with `sure`, five examples or more, exceptions with their reason, `src` the source) or an exercise (`w`, `sort`, `q`, `odd`, `fix`, `gap`, described at the top of the pack file). The progress is saved by lesson `id` and step, so ids must not change. `LANG.GENUS.extra` lists the nouns asked there as single words, for the list of mistakes. Figures in the German rules come from `tools/genus-stats.mjs`. |
 | `LANG.gendered` | The language speaks differently to a man and to a woman, so the app asks for the learner's gender in every interface language. |
 | `LANG.isVerb(word)` | Optional: the word looks like a verb. In the review the wrong options are then meanings of verbs too (`js/gloss.js`). |
+| `LANG.SHIPPED` | The bank and the course are complete enough that Gemini writes no exercises (see above). Needs `speak` and `adapt` in every bank. |
+| `LANG.CAT_LESSONS` | For each mistake category the course lessons that practise it: `{kasus:['a1-3',…]}`. Used by the focus lessons (`js/drill.js`). |
 | `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
 | `LANG.GRAM` | Grammar map and lessons for the Grammar Learning Engine (`docs/grammar-engine.md`). Without it the units keep their old grammar cards. |
 | `D.COURSE_EXTRA` | In `pack/course-<level>.js`: lessons between two units (`after`), see `docs/course-guide.md`. |

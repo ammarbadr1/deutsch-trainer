@@ -118,13 +118,15 @@ function resultView(dim,theta,lines){
     lines||null,h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'خريطة الكفاءة',onclick:overview})));
   area().lastChild.scrollIntoView({block:'center'});
 }
+/* the tasks of the checks are shipped (D.BANK.<level>.speak, .write, .adapt); Gemini writes one only for a pack without them */
+const shipTask=(cat,lv)=>D.bankPick?D.bankPick(cat,lv,'',''):null;
 const need=()=>{if(!S.key){D.needKey();return false}return true};
 
 /* 1) speaking: 60–90 s spontaneous monologue, local fluency metrics + Gemini rubric */
 async function speakCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار التحدّث');if(!D.rec){toast('افتحي تبويب النطق مرة واحدة أولاً');return}
   const lv=curLv('speak');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موضوعاً…'}));
-  let task;try{task=await D.ask(LANG.P.compSpeakTask({D,lv}),{temp:.9})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
+  let task;try{task=shipTask('speak',lv)||await D.ask(LANG.P.compSpeakTask({D,lv}),{temp:.9})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const time=h('span',{class:'calltime de',text:'0 s'}),status=h('p',{class:'callstate',text:'خذي 20 ثانية للتفكير، ثم اضغطي وتكلّمي دون توقّف طويل'});
   const rec=h('button',{class:'callbtn rec',type:'button','aria-label':'ابدئي التسجيل'},h('span',{class:'dot'}));
   a.replaceChildren(back(),head('اختبار التحدّث بطلاقة','تتكلّمين 60–90 ثانية بشكل عفوي. لا قراءة ولا كتابة مسبقة: نقيس الطلاقة والدقّة والمدى اللغوي والترابط.'),
@@ -162,7 +164,8 @@ async function staged(dim,kept){
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
     const old=kept;kept=null;if(!old)st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
-    try{r=old&&old.r||bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+    try{r=old&&old.r||bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7});
+      if(!r._id&&!old)r.questions=(await D.checkQuestions(r.text_de||(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),r.questions,{level:st.L})).questions}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
     box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n} (4 مراحل كحدّ أقصى)`}));
     D.rest.at({k:'comp:'+dim,kind:'comp',title:dim==='listen'?'اختبار فهم المتحدّثين الأصليين':'اختبار فهم المقروء',d:{dim,st:{...st},r}});
     let t0=Date.now();
@@ -184,7 +187,7 @@ async function staged(dim,kept){
         if(n>=2&&ok===n){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<4){st.L=LV[i+1];return stage()}return done()}
         if(ok>=Math.ceil(n/2)&&ok>0){st.res[st.L]='part';return done()}
         st.res[st.L]='fail';if(i>0&&!LV.slice(0,i).some(l=>st.res[l])&&st.n<4){st.L=LV[i-1];return stage()}return done()});
-    },{text:dim==='listen'?(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'):r.text_de,level:st.L}));
+    },{shipped:!!r._id,text:dim==='listen'?(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'):r.text_de,level:st.L}));
   }
   function done(){
     const passed=LV.filter(l=>st.res[l]==='pass'),part=LV.filter(l=>st.res[l]==='part');
@@ -201,7 +204,7 @@ D.rest.kind('comp',d=>{D.show('progress');D.progressShow&&D.progressShow('comp')
 /* writing: level-targeted task, CEFR rubric */
 async function writeCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكتابة');const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));
-  let t;try{t=await D.ask(LANG.P.compWriteTask({D,lv,nx}),{temp:.8})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
+  let t;try{t=shipTask('write',lv)||await D.ask(LANG.P.compWriteTask({D,lv,nx}),{temp:.8})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',rows:'9','aria-label':'نصّكِ'});const wc=h('div',{class:'wc'});ta.addEventListener('input',()=>wc.textContent=(ta.value.trim()?ta.value.trim().split(/\s+/).length:0)+' كلمة');
   const btn=h('button',{class:'btn',type:'button',text:'قيّمي مستواي',onclick:async()=>{const txt=ta.value.trim();if(txt.split(/\s+/).length<25){toast('اكتبي 25 كلمة على الأقل');return}btn.disabled=true;btn.textContent='…';
     try{const r=await D.ask(LANG.P.compWriteRate({t,txt}),{temp:.1});
@@ -215,7 +218,7 @@ async function writeCheck(){
 async function adaptCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار المواقف الجديدة');const lv=curLv('adapt');const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز موقفاً جديداً…'}));
   const practiced=[...new Set(S.scores.map(s=>s.topic).filter(Boolean))].join(', ');
-  let sc;try{sc=await D.ask(LANG.P.compAdaptTask({D,practiced,lv}),{temp:1})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
+  let sc;try{sc=shipTask('adapt',lv)||await D.ask(LANG.P.compAdaptTask({D,practiced,lv}),{temp:1})}catch(e){if(gone())return;a.replaceChildren(back(),h('div',{class:'empty',text:D.failMsg(e)}));return}if(gone())return;
   const turns=[{r:'o',t:sc.opening_de}];const log=h('div',{class:'log'});const inp=h('textarea',{class:'de',dir:'ltr',lang:'de',rows:'2',spellcheck:'false','aria-label':'ردّكِ'});
   const send=h('button',{class:'btn',type:'button',text:'أرسلي'});
   const say=(r,t)=>{log.append(h('div',{class:'msg '+(r==='o'?'coach':'me')},de('div',t)));if(r==='o')D.speak(t,{rate:1})};

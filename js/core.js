@@ -145,8 +145,10 @@ const RANKS=[[0,'مبتدئة'],[100,'متعلّمة نشيطة'],[300,'متحد
 const rank=()=>{let r=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(S.xp>=RANKS[i][0]){r=RANKS[i];next=RANKS[i+1]||null}}return{name:r[1],from:r[0],next}};
 const scoreHooks=[];const onScore=f=>scoreHooks.push(f);
 function skillLevel(skill){const p=P();return(p.skillLv&&p.skillLv[skill])||p.level||'A2'}
+/* a mark Gemini gave, or one on content Gemini wrote, never moves a level or a step of the path (Ammar, 2026-12-23; LANG.SHIPPED) */
+const aiMark=(skill,s)=>!!LANG.SHIPPED&&(skill==='write'||skill==='speak'||!!(s&&(s.ai||s.story||s.lesson||s.bridge)));
 function adapt(skill){
-  if(!S.profile)return null;const lv=skillLevel(skill);const xs=S.scores.filter(s=>s.skill===skill&&s.lvl===lv&&!s.pron).slice(-3);
+  if(!S.profile||aiMark(skill))return null;const lv=skillLevel(skill);const xs=S.scores.filter(s=>s.skill===skill&&s.lvl===lv&&!s.pron&&!aiMark(skill,s)).slice(-3);
   if(xs.length<3)return null;const i=LV.indexOf(lv);let to=null;
   if(xs.every(s=>s.score>=85)&&i<LV.length-1)to=LV[i+1];
   else if(xs.every(s=>s.score<45)&&i>0)to=LV[i-1];
@@ -544,7 +546,7 @@ function importAll(obj){
   emit();return n;
 }
 
-window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
+window.DT={fixed:!!LANG.SHIPPED,aiMark,SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
   RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,

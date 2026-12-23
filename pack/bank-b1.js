@@ -230,8 +230,233 @@ listen:[
   {type:'mc',q_de:'Wie erklärte Tom Karim danach die Arbeit?',q_ar:'كيف صار Tom يشرح العمل لـ Karim بعد ذلك؟',options_de:['mit kleinen Zeichnungen','mit Videos aus dem Internet','auf Polnisch'],answer:0,explain_ar:'تذكّر Tom زميله القديم الذي شرح له mit kleinen Zeichnungen، و«machte es genauso».'},
   {type:'tf',q_de:'Am Anfang stellte Karim viele Fragen.',q_ar:'في البداية كان Karim يطرح أسئلة كثيرة.',answer:false,explain_ar:'في القصة: In den ersten Wochen sprach Karim fast nie … nickte er nur.'},
   {type:'tf',q_de:'Tom bemerkte den Fehler mit dem Kabel rechtzeitig.',q_ar:'لاحظ Tom خطأ السلك في الوقت المناسب.',answer:true,explain_ar:'في القصة: Zum Glück bemerkte Tom den Fehler, bevor jemand den Strom einschaltete.'}],
- words:[{de:'der/die Auszubildende (Azubi)',ar:'المتدرّب المهني / المتدرّبة المهنية'},{de:'betreuen',ar:'يشرف على / يرعى'},{de:'nicken',ar:'يهزّ رأسه (موافقاً)'},{de:'stolz',ar:'فخور'}]}
-],
+ words:[{de:'der/die Auszubildende (Azubi)',ar:'المتدرّب المهني / المتدرّبة المهنية'},{de:'betreuen',ar:'يشرف على / يرعى'},{de:'nicken',ar:'يهزّ رأسه (موافقاً)'},{de:'stolz',ar:'فخور'}]},
+
+{id:'sb-b1-l9',kind:'story',topic:'alltag',title_ar:'في الجوارب أمام الباب',
+ lines:[
+  {speaker:'Erzählerin',gender:'f',de:'Es war Sonntagmorgen, halb acht. Pavel wollte nur schnell den Müll hinunterbringen.'},
+  {speaker:'Erzählerin',gender:'f',de:'Er trug eine Schlafanzughose und Socken. Als er die Tonne zumachte, hörte er oben ein leises Klick. Seine Wohnungstür war zugefallen, und der Schlüssel lag auf dem Küchentisch.'},
+  {speaker:'Erzählerin',gender:'f',de:'Sein Handy auch. Pavel klingelte bei der Nachbarin, Frau Eberle. Sie öffnete, sah seine Socken und lachte laut.'},
+  {speaker:'Erzählerin',gender:'f',de:'Sie wollte den Schlüsseldienst anrufen, aber am Sonntag hätte das sehr viel gekostet. Da hatte Pavel eine Idee: Seine Schwester hatte einen Ersatzschlüssel.'},
+  {speaker:'Erzählerin',gender:'f',de:'Leider wohnte sie am anderen Ende der Stadt. Also saß Pavel zwei Stunden in Frau Eberles Küche, trank Kakao und hörte Geschichten von früher.'},
+  {speaker:'Erzählerin',gender:'f',de:'Seit diesem Tag liegt ein Schlüssel von Pavel bei Frau Eberle. Und jeden Sonntag bringt er auch ihren Müll hinunter.'}],
+ translation_ar:'كان صباح الأحد، السابعة والنصف. أراد Pavel فقط أن يُنزل القمامة بسرعة. كان يرتدي بنطال بيجاما وجوارب. عندما أغلق الحاوية سمع فوق نقرة خفيفة. انغلق باب شقته، والمفتاح على طاولة المطبخ. وهاتفه أيضاً. قرع Pavel جرس الجارة Frau Eberle. فتحت ورأت جواربه وضحكت بصوت عالٍ. أرادت الاتصال بخدمة الأقفال، لكن ذلك يوم الأحد كان سيكلّف كثيراً جداً. عندها خطرت لـ Pavel فكرة: عند أخته مفتاح احتياطي. للأسف كانت تسكن في الطرف الآخر من المدينة. فجلس Pavel ساعتين في مطبخ Frau Eberle وشرب الكاكاو وسمع قصصاً من الماضي. منذ ذلك اليوم يوجد مفتاح من Pavel عند Frau Eberle. وكل يوم أحد يُنزل قمامتها أيضاً.',
+ questions:[
+  {type:'mc',q_de:'Warum ruft Pavel nicht den Schlüsseldienst?',q_ar:'لماذا لا يطلب Pavel خدمة الأقفال؟',options_de:['Es wäre zu teuer.','Es dauert zu lange.','Es gibt sonntags keinen.'],answer:0,explain_ar:'«am Sonntag hätte das sehr viel gekostet»'},
+  {type:'mc',q_de:'Wie kommt Pavel wieder in seine Wohnung?',q_ar:'كيف يعود Pavel إلى شقته؟',options_de:['mit dem Schlüssel seiner Schwester','mit dem Schlüssel von Frau Eberle','durch das offene Küchenfenster'],answer:0,explain_ar:'«Seine Schwester hatte einen Ersatzschlüssel.» والمفتاح عند Frau Eberle وُضع بعد ذلك اليوم.'},
+  {type:'tf',q_de:'Pavel und Frau Eberle helfen sich jetzt gegenseitig.',q_ar:'صار Pavel و Frau Eberle يساعد أحدهما الآخر.',answer:true,explain_ar:'عندها مفتاحه، وهو يُنزل قمامتها كل يوم أحد.'},
+  {type:'tf',q_de:'Pavel hatte sein Handy dabei.',q_ar:'كان هاتف Pavel معه.',answer:false,explain_ar:'«der Schlüssel lag auf dem Küchentisch. Sein Handy auch.»'}],
+ words:[{de:'der Müll',ar:'القمامة'},{de:'zufallen (die Tür)',ar:'ينغلق (الباب)'},{de:'der Schlüsseldienst',ar:'خدمة فتح الأقفال'},{de:'der Ersatzschlüssel',ar:'المفتاح الاحتياطي'}]},
+
+{id:'sb-b1-l10',kind:'dialog',topic:'termin',title_ar:'موعد قراءة العدّاد',
+ lines:[
+  {speaker:'Frau Mertens',gender:'f',de:'Firma Wärmedienst, Mertens, guten Tag.'},
+  {speaker:'Herr Sahin',gender:'m',de:'Guten Tag, Sahin. Im Hausflur hängt ein Zettel, dass Sie am Donnerstag die Heizungen ablesen. Da bin ich aber auf der Arbeit.'},
+  {speaker:'Frau Mertens',gender:'f',de:'Kein Problem. Ist vielleicht jemand anders zu Hause? Der Kollege kommt zwischen acht und zehn Uhr.'},
+  {speaker:'Herr Sahin',gender:'m',de:'Nein, meine Frau ist auch weg. Könnten Sie nicht am Abend kommen?'},
+  {speaker:'Frau Mertens',gender:'f',de:'Abends leider nicht. Es gibt aber einen zweiten Termin, am Samstag, dem 14., von neun bis elf.'},
+  {speaker:'Herr Sahin',gender:'m',de:'Das geht. Muss ich etwas vorbereiten?'},
+  {speaker:'Frau Mertens',gender:'f',de:'Bitte stellen Sie keine Möbel vor die Heizkörper. Der Kollege muss überall herankommen.'},
+  {speaker:'Herr Sahin',gender:'m',de:'In Ordnung. Und was wäre, wenn ich auch diesen Termin verpasse?'},
+  {speaker:'Frau Mertens',gender:'f',de:'Dann schätzen wir Ihren Verbrauch, und das wird oft teurer.'},
+  {speaker:'Herr Sahin',gender:'m',de:'Dann bin ich ganz sicher da!'}],
+ translation_ar:'Frau Mertens: شركة Wärmedienst، معك Mertens، مرحباً. — Herr Sahin: مرحباً، Sahin. في مدخل البيت ورقة تقول إنكم تقرؤون عدّادات التدفئة يوم الخميس. لكنني أكون في العمل. — Frau Mertens: لا مشكلة. هل ربما يكون شخص آخر في البيت؟ يأتي الزميل بين الثامنة والعاشرة. — Herr Sahin: لا، زوجتي أيضاً خارج البيت. ألا يمكنكم المجيء مساءً؟ — Frau Mertens: مساءً لا للأسف. لكن يوجد موعد ثانٍ يوم السبت 14 من التاسعة إلى الحادية عشرة. — Herr Sahin: هذا مناسب. هل يجب أن أحضّر شيئاً؟ — Frau Mertens: من فضلك لا تضع أثاثاً أمام المدافئ. يجب أن يصل الزميل إلى كل مكان. — Herr Sahin: حسناً. وماذا لو فاتني هذا الموعد أيضاً؟ — Frau Mertens: عندها نقدّر استهلاككم، وهذا يصبح أغلى غالباً. — Herr Sahin: إذن سأكون موجوداً بكل تأكيد!',
+ questions:[
+  {type:'mc',q_de:'Warum ruft Herr Sahin an?',q_ar:'لماذا يتصل Herr Sahin؟',options_de:['Er kann am Donnerstag nicht.','Seine Heizung funktioniert nicht.','Seine Rechnung ist zu hoch.'],answer:0,explain_ar:'«Da bin ich aber auf der Arbeit.»'},
+  {type:'mc',q_de:'Worum bittet Frau Mertens?',q_ar:'ماذا تطلب Frau Mertens؟',options_de:['die Heizkörper frei zu lassen','die Heizung auszumachen','die Zahlen selbst zu notieren'],answer:0,explain_ar:'«Bitte stellen Sie keine Möbel vor die Heizkörper.»'},
+  {type:'tf',q_de:'Der neue Termin ist am Samstagvormittag.',q_ar:'الموعد الجديد قبل ظهر السبت.',answer:true,explain_ar:'«am Samstag, dem 14., von neun bis elf»'},
+  {type:'tf',q_de:'Wer keinen Termin wahrnimmt, zahlt meistens weniger.',q_ar:'من لا يحضر أي موعد يدفع أقلّ غالباً.',answer:false,explain_ar:'«Dann schätzen wir Ihren Verbrauch, und das wird oft teurer.»'}],
+ words:[{de:'die Heizung ablesen',ar:'يقرأ عدّاد التدفئة'},{de:'der Heizkörper',ar:'المدفأة (الجسم المشعّ)'},{de:'schätzen',ar:'يقدّر'},{de:'der Verbrauch',ar:'الاستهلاك'}]},
+
+{id:'sb-b1-l11',kind:'dialog',topic:'amt',title_ar:'شهادة ميلاد للطفلة',
+ lines:[
+  {speaker:'Standesbeamtin',gender:'f',de:'Guten Morgen und herzlichen Glückwunsch! Sie möchten die Geburt anmelden?'},
+  {speaker:'Herr Haile',gender:'m',de:'Ja, unsere Tochter ist vor vier Tagen geboren. Das Krankenhaus hat uns diesen Bogen gegeben.'},
+  {speaker:'Standesbeamtin',gender:'f',de:'Sehr gut. Dann brauche ich noch Ihre Pässe und die Heiratsurkunde.'},
+  {speaker:'Herr Haile',gender:'m',de:'Hier sind die Pässe. Die Heiratsurkunde ist aus Äthiopien. Die Übersetzung ist noch nicht fertig.'},
+  {speaker:'Standesbeamtin',gender:'f',de:'Dann kann ich die Geburtsurkunde heute noch nicht ausstellen. Aber ich gebe Ihnen eine vorläufige Bescheinigung.'},
+  {speaker:'Herr Haile',gender:'m',de:'Reicht die für das Kindergeld?'},
+  {speaker:'Standesbeamtin',gender:'f',de:'Den Antrag können Sie schon stellen. Die Urkunde reichen Sie dann nach.'},
+  {speaker:'Herr Haile',gender:'m',de:'Gut. Und wie viele Urkunden bekommen wir später?'},
+  {speaker:'Standesbeamtin',gender:'f',de:'Einige bekommen Sie kostenlos, zum Beispiel für das Kindergeld und für das Elterngeld. Weitere kosten eine Gebühr.'},
+  {speaker:'Herr Haile',gender:'m',de:'Vielen Dank. Ich komme wieder, sobald ich die Übersetzung habe.'}],
+ translation_ar:'Standesbeamtin: صباح الخير وتهانينا القلبية! تريد تسجيل ولادة؟ — Herr Haile: نعم، وُلدت ابنتنا قبل أربعة أيام. أعطانا المستشفى هذه الورقة. — Standesbeamtin: جيد جداً. أحتاج أيضاً إلى جوازي سفركما ووثيقة الزواج. — Herr Haile: هذان الجوازان. وثيقة الزواج من إثيوبيا. الترجمة ليست جاهزة بعد. — Standesbeamtin: إذن لا أستطيع إصدار شهادة الميلاد اليوم. لكنني أعطيك إفادة مؤقّتة. — Herr Haile: هل تكفي من أجل إعانة الأطفال؟ — Standesbeamtin: يمكنك تقديم الطلب من الآن. والشهادة تقدّمها لاحقاً. — Herr Haile: جيد. وكم شهادة نحصل عليها لاحقاً؟ — Standesbeamtin: بعضها تحصلون عليه مجاناً، مثلاً لإعانة الأطفال ولإعانة الوالدين. وما زاد عليه رسم. — Herr Haile: شكراً جزيلاً. أعود حالما تكون عندي الترجمة.',
+ questions:[
+  {type:'mc',q_de:'Was fehlt Herrn Haile noch?',q_ar:'ماذا ينقص Herr Haile بعد؟',options_de:['eine Übersetzung','ein Pass','ein Bogen vom Krankenhaus'],answer:0,explain_ar:'«Die Übersetzung ist noch nicht fertig.»'},
+  {type:'mc',q_de:'Was bekommt er heute?',q_ar:'علامَ يحصل اليوم؟',options_de:['eine vorläufige Bescheinigung','eine Geburtsurkunde','das erste Kindergeld'],answer:0,explain_ar:'«ich gebe Ihnen eine vorläufige Bescheinigung»'},
+  {type:'tf',q_de:'Er muss mit dem Kindergeldantrag warten.',q_ar:'يجب أن ينتظر لتقديم طلب إعانة الأطفال.',answer:false,explain_ar:'«Den Antrag können Sie schon stellen.»'},
+  {type:'tf',q_de:'Einige Urkunden kosten nichts.',q_ar:'بعض الشهادات لا تكلّف شيئاً.',answer:true,explain_ar:'«Einige bekommen Sie kostenlos.»'}],
+ words:[{de:'die Geburtsurkunde',ar:'شهادة الميلاد'},{de:'ausstellen',ar:'يُصدر (وثيقة)'},{de:'vorläufig',ar:'مؤقّت'},{de:'nachreichen',ar:'يقدّم لاحقاً'}]},
+
+{id:'sb-b1-l12',kind:'dialog',topic:'brief',title_ar:'رسالة من شركة الإنترنت',
+ lines:[
+  {speaker:'Silvia',gender:'f',de:'Emre, was schaust du so böse?'},
+  {speaker:'Emre',gender:'m',de:'Ich habe meinen Internetvertrag gekündigt, und jetzt schreiben sie, dass er noch bis März läuft. Dabei ziehe ich im November um!'},
+  {speaker:'Silvia',gender:'f',de:'Zeig mal den Brief. Aha, du hast nicht geschrieben, dass du umziehst. Deshalb gilt die normale Frist.'},
+  {speaker:'Emre',gender:'m',de:'Macht das einen Unterschied?'},
+  {speaker:'Silvia',gender:'f',de:'Ja. Wenn es in der neuen Wohnung kein Internet von dieser Firma gibt, kommst du früher aus dem Vertrag.'},
+  {speaker:'Emre',gender:'m',de:'Und wie erfahre ich das?'},
+  {speaker:'Silvia',gender:'f',de:'Hier unten steht eine Nummer. Ruf an und gib ihnen die neue Adresse, dann prüfen sie das.'},
+  {speaker:'Emre',gender:'m',de:'Und wenn es dort Internet gibt?'},
+  {speaker:'Silvia',gender:'f',de:'Dann nimmst du den Vertrag einfach mit und zahlst dasselbe wie bisher.'},
+  {speaker:'Emre',gender:'m',de:'Das wäre auch in Ordnung. Ich dachte schon, ich müsste zweimal zahlen.'}],
+ translation_ar:'Silvia: Emre، لماذا تنظر بهذا الغضب؟ — Emre: ألغيت عقد الإنترنت، والآن يكتبون أنه يستمرّ حتى مارس. مع أنني أنتقل في نوفمبر! — Silvia: أرني الرسالة. آها، لم تكتب أنك ستنتقل. لذلك تسري المهلة العادية. — Emre: هل هناك فرق؟ — Silvia: نعم. إذا لم يكن في الشقة الجديدة إنترنت من هذه الشركة، تخرج من العقد أبكر. — Emre: وكيف أعرف ذلك؟ — Silvia: هنا في الأسفل رقم. اتصل وأعطهم العنوان الجديد، عندها يتحقّقون. — Emre: وإذا كان هناك إنترنت؟ — Silvia: عندها تأخذ العقد معك ببساطة وتدفع المبلغ نفسه كما في السابق. — Emre: هذا مقبول أيضاً. ظننت أنني سأدفع مرتين.',
+ questions:[
+  {type:'mc',q_de:'Was hat Emre im Kündigungsbrief vergessen?',q_ar:'ماذا نسي Emre في رسالة الإلغاء؟',options_de:['seinen Umzug zu erwähnen','seine alte Adresse zu nennen','den Brief zu unterschreiben'],answer:0,explain_ar:'«du hast nicht geschrieben, dass du umziehst»'},
+  {type:'mc',q_de:'Wann kann er früher aus dem Vertrag?',q_ar:'متى يخرج من العقد أبكر؟',options_de:['wenn es dort kein Netz der Firma gibt','wenn er noch zwei Monate bezahlt','wenn er einen Nachmieter findet'],answer:0,explain_ar:'«Wenn es in der neuen Wohnung kein Internet von dieser Firma gibt …»'},
+  {type:'tf',q_de:'Er soll bei der Firma anrufen.',q_ar:'عليه أن يتصل بالشركة.',answer:true,explain_ar:'«Ruf an und gib ihnen die neue Adresse.»'},
+  {type:'tf',q_de:'Wenn er den Vertrag mitnimmt, wird es teurer.',q_ar:'إذا أخذ العقد معه يصبح أغلى.',answer:false,explain_ar:'«… zahlst dasselbe wie bisher»'}],
+ words:[{de:'kündigen',ar:'يلغي عقداً'},{de:'die Frist',ar:'المهلة'},{de:'prüfen',ar:'يتحقّق'},{de:'mitnehmen',ar:'يأخذ معه'}]},
+
+{id:'sb-b1-l13',kind:'dialog',topic:'wohnung',title_ar:'غرفة في سكن مشترك',
+ lines:[
+  {speaker:'Jule',gender:'f',de:'Hi, du bist Ivan, oder? Komm rein! Das hier wäre dein Zimmer, vierzehn Quadratmeter.'},
+  {speaker:'Ivan',gender:'m',de:'Schön hell. Und wie viele Leute wohnen hier?'},
+  {speaker:'Jule',gender:'f',de:'Mit dir wären wir vier. Wir kochen oft zusammen, aber niemand muss.'},
+  {speaker:'Ivan',gender:'m',de:'Das klingt nett. Ich arbeite manchmal nachts als Pfleger. Ist es tagsüber ruhig?'},
+  {speaker:'Jule',gender:'f',de:'Meistens schon. Nur Tim übt nachmittags Gitarre. Mit ihm könnte man aber reden.'},
+  {speaker:'Ivan',gender:'m',de:'Und wie macht ihr das mit dem Putzen?'},
+  {speaker:'Jule',gender:'f',de:'Es gibt einen Plan, jede Woche ist jemand anders dran. Wer es vergisst, kauft Eis für alle.'},
+  {speaker:'Ivan',gender:'m',de:'Ha, gute Regel! Kann ich hier meine Adresse anmelden?'},
+  {speaker:'Jule',gender:'f',de:'Natürlich. Wir sprechen heute Abend noch mit zwei anderen und melden uns morgen bei dir.'},
+  {speaker:'Ivan',gender:'m',de:'Alles klar. Ich würde sehr gern einziehen.'}],
+ translation_ar:'Jule: أهلاً، أنت Ivan، صحيح؟ ادخل! هذه ستكون غرفتك، أربعة عشر متراً مربّعاً. — Ivan: مضيئة وجميلة. وكم شخصاً يسكن هنا؟ — Jule: معك نكون أربعة. نطبخ كثيراً معاً، لكن لا أحد ملزم. — Ivan: هذا يبدو لطيفاً. أعمل أحياناً ليلاً ممرّضاً. هل المكان هادئ نهاراً؟ — Jule: في الغالب نعم. فقط Tim يتدرّب بعد الظهر على الغيتار. لكن يمكن التحدّث معه. — Ivan: وكيف تفعلون بالنسبة إلى التنظيف؟ — Jule: توجد خطّة، كل أسبوع دور شخص آخر. من ينسى يشتري المثلّجات للجميع. — Ivan: ها، قاعدة جيدة! هل يمكنني تسجيل عنواني هنا؟ — Jule: طبعاً. نتحدّث مساء اليوم مع اثنين آخرين ونتواصل معك غداً. — Ivan: تمام. أودّ كثيراً أن أسكن هنا.',
+ questions:[
+  {type:'mc',q_de:'Warum fragt Ivan, ob es tagsüber ruhig ist?',q_ar:'لماذا يسأل Ivan هل المكان هادئ نهاراً؟',options_de:['Er arbeitet manchmal nachts.','Er lernt für eine Prüfung.','Er spielt selbst Gitarre.'],answer:0,explain_ar:'«Ich arbeite manchmal nachts als Pfleger.»'},
+  {type:'mc',q_de:'Was passiert, wenn jemand das Putzen vergisst?',q_ar:'ماذا يحدث إذا نسي أحد التنظيف؟',options_de:['Er kauft Eis für alle.','Er kocht für alle.','Er putzt zwei Wochen lang.'],answer:0,explain_ar:'«Wer es vergisst, kauft Eis für alle.»'},
+  {type:'tf',q_de:'Ivan bekommt das Zimmer sofort.',q_ar:'يحصل Ivan على الغرفة فوراً.',answer:false,explain_ar:'«Wir sprechen heute Abend noch mit zwei anderen.»'},
+  {type:'tf',q_de:'Man kann mitkochen, wenn man möchte.',q_ar:'يمكن المشاركة في الطبخ لمن يريد.',answer:true,explain_ar:'«Wir kochen oft zusammen, aber niemand muss.»'}],
+ words:[{de:'der Quadratmeter',ar:'المتر المربّع'},{de:'tagsüber',ar:'نهاراً'},{de:'dran sein',ar:'يكون دوره'},{de:'einziehen',ar:'يسكن (ينتقل إلى مسكن)'}]},
+
+{id:'sb-b1-l14',kind:'dialog',topic:'elternabend',title_ar:'قلق قبل رحلة الصف',
+ lines:[
+  {speaker:'Herr Kowalski',gender:'m',de:'Frau Sanli, schön, dass Sie kommen konnten. Es geht um die Klassenfahrt. Aylin hat gesagt, sie fährt nicht mit.'},
+  {speaker:'Frau Sanli',gender:'f',de:'Ja, sie hat noch nie fünf Tage ohne uns geschlafen. Sie hat Angst, dass sie Heimweh bekommt.'},
+  {speaker:'Herr Kowalski',gender:'m',de:'Das verstehe ich gut. Wissen Sie, das geht vielen Kindern so, sie sagen es nur nicht.'},
+  {speaker:'Frau Sanli',gender:'f',de:'Dürfte sie uns abends anrufen?'},
+  {speaker:'Herr Kowalski',gender:'m',de:'Handys bleiben zu Hause, aber mit meinem Telefon könnte sie jederzeit anrufen. Außerdem darf sie sich aussuchen, mit wem sie im Zimmer ist.'},
+  {speaker:'Frau Sanli',gender:'f',de:'Das würde ihr helfen. Sie ist am liebsten mit Lotte zusammen.'},
+  {speaker:'Herr Kowalski',gender:'m',de:'Dann machen wir das so. Und falls das Geld ein Problem ist: Es gibt einen Zuschuss.'},
+  {speaker:'Frau Sanli',gender:'f',de:'Danke, das brauchen wir nicht. Ich spreche heute mit Aylin und sage Ihnen am Freitag Bescheid.'}],
+ translation_ar:'Herr Kowalski: Frau Sanli، جميل أنك استطعت المجيء. الموضوع رحلة الصف. قالت Aylin إنها لن تسافر معنا. — Frau Sanli: نعم، لم تنم من قبل خمسة أيام بدوننا. تخاف أن تشتاق إلى البيت. — Herr Kowalski: أفهم ذلك جيداً. كثير من الأطفال يشعرون بهذا، لكنهم لا يقولونه. — Frau Sanli: هل يُسمح لها أن تتصل بنا مساءً؟ — Herr Kowalski: الهواتف تبقى في البيت، لكن يمكنها الاتصال من هاتفي في أي وقت. كما يُسمح لها أن تختار مع من تكون في الغرفة. — Frau Sanli: هذا سيساعدها. تحبّ أكثر شيء أن تكون مع Lotte. — Herr Kowalski: إذن نفعل ذلك. وإذا كان المال مشكلة: توجد مساعدة مالية. — Frau Sanli: شكراً، لا نحتاج إليها. أتحدّث اليوم مع Aylin وأخبرك يوم الجمعة.',
+ questions:[
+  {type:'mc',q_de:'Warum möchte Aylin nicht mitfahren?',q_ar:'لماذا لا تريد Aylin السفر؟',options_de:['Sie hat Angst vor Heimweh.','Sie hat Streit mit Lotte.','Sie darf ihr Handy nicht mitnehmen.'],answer:0,explain_ar:'«Sie hat Angst, dass sie Heimweh bekommt.»'},
+  {type:'mc',q_de:'Was schlägt der Lehrer vor?',q_ar:'ماذا يقترح المعلّم؟',options_de:['Aylin wählt ihre Zimmerpartnerin.','Aylin fährt nur zwei Tage mit.','Aylins Mutter kommt auch mit.'],answer:0,explain_ar:'«darf sie sich aussuchen, mit wem sie im Zimmer ist»'},
+  {type:'tf',q_de:'Die Familie braucht Geld für die Fahrt.',q_ar:'تحتاج العائلة إلى مال للرحلة.',answer:false,explain_ar:'«Danke, das brauchen wir nicht.»'},
+  {type:'tf',q_de:'Aylin könnte auf der Fahrt zu Hause anrufen.',q_ar:'يمكن لـ Aylin الاتصال بالبيت أثناء الرحلة.',answer:true,explain_ar:'«mit meinem Telefon könnte sie jederzeit anrufen»'}],
+ words:[{de:'die Klassenfahrt',ar:'رحلة الصف'},{de:'das Heimweh',ar:'الحنين إلى البيت'},{de:'sich aussuchen',ar:'يختار لنفسه'},{de:'der Zuschuss',ar:'المساعدة المالية'}]},
+
+{id:'sb-b1-l15',kind:'dialog',topic:'bewerbung',title_ar:'مقابلة لوظيفة الاستقبال',
+ lines:[
+  {speaker:'Frau Adler',gender:'f',de:'Herr Osei, erzählen Sie kurz: Warum möchten Sie an unserer Rezeption arbeiten?'},
+  {speaker:'Herr Osei',gender:'m',de:'Ich habe drei Jahre lang im Restaurant gearbeitet. Der Kontakt mit Gästen macht mir Spaß, aber ich möchte mehr organisieren.'},
+  {speaker:'Frau Adler',gender:'f',de:'Verstehe. Stellen Sie sich vor, ein Gast beschwert sich nachts, weil es im Nachbarzimmer laut ist. Was würden Sie tun?'},
+  {speaker:'Herr Osei',gender:'m',de:'Zuerst würde ich mich entschuldigen und nebenan freundlich um Ruhe bitten. Wenn das nicht hilft, würde ich dem Gast ein anderes Zimmer anbieten.'},
+  {speaker:'Frau Adler',gender:'f',de:'Sehr gut. Haben Sie schon mit einem Buchungssystem gearbeitet?'},
+  {speaker:'Herr Osei',gender:'m',de:'Noch nicht. Aber im Restaurant habe ich die Reservierungen am Computer gemacht. Ich lerne so etwas schnell.'},
+  {speaker:'Frau Adler',gender:'f',de:'Wir zeigen Ihnen alles in der ersten Woche. Haben Sie noch Fragen?'},
+  {speaker:'Herr Osei',gender:'m',de:'Ja, wie oft müsste ich nachts arbeiten?'},
+  {speaker:'Frau Adler',gender:'f',de:'Ungefähr viermal im Monat. Wir melden uns bis Mittwoch.'}],
+ translation_ar:'Frau Adler: Herr Osei، احكِ باختصار: لماذا تريد العمل في الاستقبال عندنا؟ — Herr Osei: عملت ثلاث سنوات في مطعم. التعامل مع الضيوف يمتعني، لكنني أريد أن أنظّم أكثر. — Frau Adler: مفهوم. تخيّل أن ضيفاً يشتكي ليلاً لأن الغرفة المجاورة صاخبة. ماذا كنت ستفعل؟ — Herr Osei: أولاً أعتذر وأطلب من الجيران الهدوء بلطف. إذا لم ينفع ذلك، أعرض على الضيف غرفة أخرى. — Frau Adler: جيد جداً. هل عملت من قبل بنظام حجوزات؟ — Herr Osei: ليس بعد. لكنني كنت في المطعم أسجّل الحجوزات على الحاسوب. أتعلّم مثل هذا بسرعة. — Frau Adler: نريك كل شيء في الأسبوع الأول. هل عندك أسئلة أخرى؟ — Herr Osei: نعم، كم مرة سيكون عليّ العمل ليلاً؟ — Frau Adler: نحو أربع مرات في الشهر. نتواصل معك حتى يوم الأربعاء.',
+ questions:[
+  {type:'mc',q_de:'Warum möchte Herr Osei die Stelle wechseln?',q_ar:'لماذا يريد Herr Osei تغيير وظيفته؟',options_de:['Er will mehr organisieren.','Er will weniger Gäste sehen.','Er will nur nachts arbeiten.'],answer:0,explain_ar:'«ich möchte mehr organisieren»'},
+  {type:'mc',q_de:'Was würde er bei einer Beschwerde zuerst tun?',q_ar:'ماذا يفعل أولاً عند شكوى؟',options_de:['sich entschuldigen','das Zimmer wechseln','die Chefin holen'],answer:0,explain_ar:'«Zuerst würde ich mich entschuldigen.» تغيير الغرفة إن لم ينفع ذلك.'},
+  {type:'tf',q_de:'Er kennt das Buchungssystem schon.',q_ar:'يعرف نظام الحجوزات.',answer:false,explain_ar:'«Noch nicht.»'},
+  {type:'tf',q_de:'Die Stelle hat auch Nachtdienste.',q_ar:'في الوظيفة مناوبات ليلية أيضاً.',answer:true,explain_ar:'«Ungefähr viermal im Monat.»'}],
+ words:[{de:'die Rezeption',ar:'الاستقبال'},{de:'sich beschweren',ar:'يشتكي'},{de:'anbieten',ar:'يعرض'},{de:'die Buchung',ar:'الحجز'}]},
+
+{id:'sb-b1-l16',kind:'dialog',topic:'beruf',title_ar:'تسليم المناوبة في المستشفى',
+ lines:[
+  {speaker:'Schwester Nadja',gender:'f',de:'Hallo Lukas, gut, dass du da bist. Ich gebe dir schnell die Übergabe.'},
+  {speaker:'Pfleger Lukas',gender:'m',de:'Ja, gern. Wie geht es Frau Reuter in Zimmer 9?'},
+  {speaker:'Schwester Nadja',gender:'f',de:'Besser. Das Fieber ist seit heute Mittag weg. Sie soll aber noch viel trinken und hat kaum etwas gegessen.'},
+  {speaker:'Pfleger Lukas',gender:'m',de:'Gut, ich achte darauf. Und der neue Patient?'},
+  {speaker:'Schwester Nadja',gender:'f',de:'Herr Engel, Zimmer 11. Er wurde heute am Knie operiert. Er darf erst morgen aufstehen, auch wenn er es schon dreimal versucht hat!'},
+  {speaker:'Pfleger Lukas',gender:'m',de:'Oje. Hat er Schmerzen?'},
+  {speaker:'Schwester Nadja',gender:'f',de:'Um 20 Uhr bekommt er noch eine Tablette. Bitte frag ihn vorher, wie stark die Schmerzen sind.'},
+  {speaker:'Pfleger Lukas',gender:'m',de:'Mache ich. Sonst noch etwas?'},
+  {speaker:'Schwester Nadja',gender:'f',de:'Die Tochter von Frau Reuter ruft um sieben an. Sie möchte mit dem Arzt sprechen, nicht mit uns.'},
+  {speaker:'Pfleger Lukas',gender:'m',de:'Alles klar. Schönen Feierabend!'}],
+ translation_ar:'Schwester Nadja: مرحباً Lukas، جيد أنك هنا. أسلّمك المناوبة بسرعة. — Pfleger Lukas: نعم، تفضّلي. كيف حال Frau Reuter في الغرفة 9؟ — Schwester Nadja: أفضل. ذهبت الحرارة منذ ظهر اليوم. لكن عليها أن تشرب كثيراً، وبالكاد أكلت شيئاً. — Pfleger Lukas: حسناً، أنتبه إلى ذلك. والمريض الجديد؟ — Schwester Nadja: Herr Engel، الغرفة 11. أُجريت له اليوم عملية في الركبة. لا يُسمح له بالنهوض إلا غداً، حتى إن كان قد حاول ثلاث مرات! — Pfleger Lukas: يا إلهي. هل عنده آلام؟ — Schwester Nadja: في الساعة 20 يأخذ قرصاً آخر. اسأله من فضلك قبل ذلك عن شدّة الألم. — Pfleger Lukas: سأفعل. هل من شيء آخر؟ — Schwester Nadja: ابنة Frau Reuter تتصل في السابعة. تريد التحدّث مع الطبيب، لا معنا. — Pfleger Lukas: تمام. مساءً سعيداً!',
+ questions:[
+  {type:'mc',q_de:'Was ist bei Frau Reuter noch ein Problem?',q_ar:'ما المشكلة الباقية عند Frau Reuter؟',options_de:['Sie isst sehr wenig.','Sie hat hohes Fieber.','Sie steht zu früh auf.'],answer:0,explain_ar:'«hat kaum etwas gegessen»؛ الحرارة ذهبت، والذي يحاول النهوض هو Herr Engel.'},
+  {type:'mc',q_de:'Was soll Lukas vor 20 Uhr tun?',q_ar:'ماذا على Lukas أن يفعل قبل الساعة 20؟',options_de:['nach den Schmerzen fragen','die Tochter anrufen','Herrn Engel beim Aufstehen helfen'],answer:0,explain_ar:'«Bitte frag ihn vorher, wie stark die Schmerzen sind.»'},
+  {type:'tf',q_de:'Herr Engel darf heute noch nicht aufstehen.',q_ar:'لا يُسمح لـ Herr Engel بالنهوض اليوم.',answer:true,explain_ar:'«Er darf erst morgen aufstehen.»'},
+  {type:'tf',q_de:'Die Tochter möchte mit Lukas sprechen.',q_ar:'تريد الابنة التحدّث مع Lukas.',answer:false,explain_ar:'«Sie möchte mit dem Arzt sprechen, nicht mit uns.»'}],
+ words:[{de:'die Übergabe',ar:'تسليم المناوبة'},{de:'operieren',ar:'يُجري عملية'},{de:'aufstehen',ar:'ينهض'},{de:'achten auf',ar:'ينتبه إلى'}]},
+
+{id:'sb-b1-l17',kind:'announce',topic:'anerkennung',title_ar:'نصيحة إذاعية: لا تنتظر',
+ lines:[
+  {speaker:'Moderatorin',gender:'f',de:'Willkommen bei „Arbeit und Beruf“. Heute geht es um eine Frage, die uns viele Hörer stellen: Wann soll man mit der Anerkennung beginnen?'},
+  {speaker:'Moderatorin',gender:'f',de:'Unsere Expertin sagt: so früh wie möglich, am besten schon vor der Reise nach Deutschland. Den Antrag kann man nämlich auch aus dem Ausland stellen.'},
+  {speaker:'Moderatorin',gender:'f',de:'Der häufigste Fehler ist, dass Unterlagen fehlen. Dann bleibt der Antrag liegen, und man verliert Monate.'},
+  {speaker:'Moderatorin',gender:'f',de:'Lassen Sie sich deshalb von der Hochschule oder Schule genau bestätigen, welche Fächer Sie hatten und wie viele Stunden.'},
+  {speaker:'Moderatorin',gender:'f',de:'Noch ein Tipp: Schicken Sie nie Originale mit der Post, sondern beglaubigte Kopien.'},
+  {speaker:'Moderatorin',gender:'f',de:'Wer wenig verdient, kann für die Kosten finanzielle Hilfe beantragen. Tun Sie das aber, bevor Sie die Übersetzungen bezahlen!'},
+  {speaker:'Moderatorin',gender:'f',de:'Alle Adressen finden Sie auf unserer Internetseite.'}],
+ translation_ar:'أهلاً بكم في برنامج «العمل والمهنة». نتحدّث اليوم عن سؤال يطرحه علينا كثير من المستمعين: متى يبدأ المرء بإجراءات الاعتراف؟ تقول خبيرتنا: في أبكر وقت ممكن، والأفضل قبل السفر إلى ألمانيا. فالطلب يمكن تقديمه من الخارج أيضاً. أكثر الأخطاء شيوعاً هو نقص الأوراق. عندها يبقى الطلب معلّقاً ويخسر المرء أشهراً. لذلك اطلبوا من الجامعة أو المدرسة إفادة دقيقة بالمواد التي درستموها وعدد الساعات. نصيحة أخرى: لا ترسلوا الأصول أبداً بالبريد، بل نسخاً مصدّقة. من يكسب قليلاً يمكنه طلب مساعدة مالية للتكاليف. لكن افعلوا ذلك قبل أن تدفعوا ثمن الترجمات! كل العناوين تجدونها على موقعنا.',
+ questions:[
+  {type:'mc',q_de:'Was ist der häufigste Fehler?',q_ar:'ما أكثر الأخطاء شيوعاً؟',options_de:['Es fehlen Papiere.','Man wählt das falsche Amt.','Man spricht zu wenig Deutsch.'],answer:0,explain_ar:'«Der häufigste Fehler ist, dass Unterlagen fehlen.»'},
+  {type:'mc',q_de:'Wann soll man finanzielle Hilfe beantragen?',q_ar:'متى تُطلب المساعدة المالية؟',options_de:['vor dem Bezahlen der Übersetzungen','nach der Antwort vom Amt','nach der Reise nach Deutschland'],answer:0,explain_ar:'«bevor Sie die Übersetzungen bezahlen»'},
+  {type:'tf',q_de:'Den Antrag kann man nur in Deutschland stellen.',q_ar:'لا يمكن تقديم الطلب إلا في ألمانيا.',answer:false,explain_ar:'«auch aus dem Ausland»'},
+  {type:'tf',q_de:'Originale soll man nicht mit der Post schicken.',q_ar:'لا تُرسل الأصول بالبريد.',answer:true,explain_ar:'«Schicken Sie nie Originale mit der Post.»'}],
+ words:[{de:'der Antrag',ar:'الطلب'},{de:'die Unterlagen (Pl.)',ar:'الأوراق / المستندات'},{de:'beglaubigt',ar:'مصدّق'},{de:'beantragen',ar:'يقدّم طلباً للحصول على'}]},
+
+{id:'sb-b1-l18',kind:'story',topic:'praesentation',title_ar:'عرض: هل الفطور ضروري؟',
+ lines:[
+  {speaker:'Yara',gender:'f',de:'Hallo zusammen! Ich spreche heute über das Frühstück. Zuerst erzähle ich von meiner Erfahrung, dann von der Situation in meiner Heimat, und am Ende sage ich meine Meinung.'},
+  {speaker:'Yara',gender:'f',de:'Früher habe ich morgens nie gegessen, weil ich lieber länger geschlafen habe. Um elf hatte ich dann so großen Hunger, dass ich Schokolade gekauft habe.'},
+  {speaker:'Yara',gender:'f',de:'In meiner Heimat Tunesien frühstückt man eher kurz, mit Brot, Olivenöl und Kaffee. Am Wochenende sitzt die ganze Familie aber lange am Tisch.'},
+  {speaker:'Yara',gender:'f',de:'Ein Vorteil vom Frühstück ist, dass man sich besser konzentrieren kann. Ein Nachteil ist natürlich, dass man früher aufstehen muss.'},
+  {speaker:'Yara',gender:'f',de:'Ich finde nicht, dass jeder frühstücken muss. Wer morgens keinen Hunger hat, sollte aber etwas Gesundes mitnehmen.'},
+  {speaker:'Yara',gender:'f',de:'Seit ich das mache, kaufe ich keine Schokolade mehr. Na ja, fast keine. Danke fürs Zuhören!'}],
+ translation_ar:'مرحباً بكم جميعاً! أتحدّث اليوم عن الفطور. أولاً أحكي عن تجربتي، ثم عن الوضع في وطني، وفي النهاية أقول رأيي. سابقاً لم أكن آكل صباحاً أبداً، لأنني كنت أفضّل النوم مدة أطول. في الحادية عشرة كنت أجوع كثيراً فأشتري الشوكولاتة. في وطني تونس الفطور قصير غالباً، خبز وزيت زيتون وقهوة. لكن في عطلة نهاية الأسبوع تجلس العائلة كلها طويلاً إلى المائدة. من مزايا الفطور أن المرء يركّز بشكل أفضل. ومن العيوب طبعاً أنه يجب الاستيقاظ أبكر. لا أرى أن الفطور واجب على الجميع. لكن من لا يجوع صباحاً ينبغي أن يأخذ معه شيئاً صحّياً. منذ أن فعلت ذلك لم أعد أشتري الشوكولاتة. حسناً، تقريباً. شكراً على الإصغاء!',
+ questions:[
+  {type:'mc',q_de:'Warum hat Yara früher nicht gefrühstückt?',q_ar:'لماذا لم تكن Yara تفطر سابقاً؟',options_de:['Sie wollte länger schlafen.','Sie wollte abnehmen.','Sie mochte kein Brot.'],answer:0,explain_ar:'«weil ich lieber länger geschlafen habe»'},
+  {type:'mc',q_de:'Was ist Yaras Meinung?',q_ar:'ما رأي Yara؟',options_de:['Nicht jeder muss frühstücken.','Alle sollten früh aufstehen.','Schokolade ist kein Problem.'],answer:0,explain_ar:'«Ich finde nicht, dass jeder frühstücken muss.»'},
+  {type:'tf',q_de:'In Tunesien frühstückt man am Wochenende länger.',q_ar:'في تونس يطول الفطور في عطلة نهاية الأسبوع.',answer:true,explain_ar:'«Am Wochenende sitzt die ganze Familie aber lange am Tisch.»'},
+  {type:'tf',q_de:'Yara spricht nur über Vorteile.',q_ar:'تتحدّث Yara عن المزايا فقط.',answer:false,explain_ar:'«Ein Nachteil ist natürlich, dass man früher aufstehen muss.»'}],
+ words:[{de:'die Erfahrung',ar:'التجربة'},{de:'sich konzentrieren',ar:'يركّز'},{de:'der Vorteil',ar:'الميزة'},{de:'der Nachteil',ar:'العيب'}]},
+
+{id:'sb-b1-l19',kind:'dialog',topic:'meinung',title_ar:'نقداً أم بالبطاقة؟',
+ lines:[
+  {speaker:'Nico',gender:'m',de:'Gisela, der Bäcker nimmt jetzt nur noch Karte. Endlich! Ich habe nie Münzen dabei.'},
+  {speaker:'Gisela',gender:'f',de:'Ich finde das gar nicht gut. Meine Mutter ist 84, sie hat immer bar bezahlt.'},
+  {speaker:'Nico',gender:'m',de:'Aber mit Karte geht es doch schneller, und niemand muss mehr Kleingeld zählen.'},
+  {speaker:'Gisela',gender:'f',de:'Schon. Aber wenn das Internet nicht funktioniert, bekommst du gar kein Brot.'},
+  {speaker:'Nico',gender:'m',de:'Das passiert vielleicht einmal im Jahr.'},
+  {speaker:'Gisela',gender:'f',de:'Außerdem merke ich mit Bargeld besser, wie viel ich ausgebe. Mit Karte kaufe ich immer zu viel.'},
+  {speaker:'Nico',gender:'m',de:'Da hast du recht, das geht mir auch so. Trotzdem möchte ich nicht zurück.'},
+  {speaker:'Gisela',gender:'f',de:'Ich will die Karte ja nicht verbieten. Jeder sollte selbst wählen können.'},
+  {speaker:'Nico',gender:'m',de:'Damit könnte ich leben. Komm, ich lade dich auf ein Brötchen ein.'},
+  {speaker:'Gisela',gender:'f',de:'Gern. Mit Karte, nehme ich an?'}],
+ translation_ar:'Nico: Gisela، الخبّاز صار يقبل البطاقة فقط. أخيراً! لا تكون معي نقود معدنية أبداً. — Gisela: لا أجد هذا جيداً إطلاقاً. أمي عمرها 84، وكانت دائماً تدفع نقداً. — Nico: لكن بالبطاقة الأمر أسرع، ولا أحد يحتاج إلى عدّ الفكّة. — Gisela: صحيح. لكن إذا لم يعمل الإنترنت لا تحصل على خبز إطلاقاً. — Nico: هذا يحدث ربما مرة في السنة. — Gisela: كما أنني مع النقود ألاحظ أفضل كم أصرف. بالبطاقة أشتري دائماً أكثر من اللازم. — Nico: أنت محقّة، وأنا كذلك. رغم ذلك لا أريد العودة إلى الوراء. — Gisela: لا أريد منع البطاقة. ينبغي أن يستطيع كل شخص أن يختار بنفسه. — Nico: هذا يمكنني قبوله. تعالي، أدعوك إلى خبزة. — Gisela: بكل سرور. بالبطاقة، على ما أظنّ؟',
+ questions:[
+  {type:'mc',q_de:'Was stört Gisela am Bezahlen mit Karte?',q_ar:'ما الذي يزعج Gisela في الدفع بالبطاقة؟',options_de:['Sie gibt dabei zu viel aus.','Sie muss lange warten.','Sie vergisst ihre Geheimzahl.'],answer:0,explain_ar:'«Mit Karte kaufe ich immer zu viel.»'},
+  {type:'mc',q_de:'Welche Lösung findet Gisela gut?',q_ar:'أي حلّ تراه Gisela جيداً؟',options_de:['Jeder darf selbst wählen.','Alle zahlen nur noch bar.','Ältere Leute bekommen Hilfe.'],answer:0,explain_ar:'«Jeder sollte selbst wählen können.»'},
+  {type:'tf',q_de:'Beim Bäcker kann man noch mit Münzen bezahlen.',q_ar:'ما زال يمكن الدفع عند الخبّاز بالنقود المعدنية.',answer:false,explain_ar:'«der Bäcker nimmt jetzt nur noch Karte»'},
+  {type:'tf',q_de:'Auch Nico kauft mit Karte manchmal zu viel.',q_ar:'Nico أيضاً يشتري بالبطاقة أحياناً أكثر من اللازم.',answer:true,explain_ar:'«das geht mir auch so»'}],
+ words:[{de:'das Bargeld',ar:'النقود'},{de:'das Kleingeld',ar:'الفكّة'},{de:'ausgeben',ar:'يصرف'},{de:'verbieten',ar:'يمنع'}]},
+
+{id:'sb-b1-l20',kind:'dialog',topic:'uni',title_ar:'تدريب مهني أم جامعة؟',
+ lines:[
+  {speaker:'Mutter',gender:'f',de:'Deniz, hast du die Bewerbung für die Universität endlich abgeschickt?'},
+  {speaker:'Deniz',gender:'m',de:'Mama, darüber wollte ich mit dir sprechen. Ich möchte lieber eine Ausbildung zum Tischler machen.'},
+  {speaker:'Mutter',gender:'f',de:'Tischler? Aber du hast doch so gute Noten!'},
+  {speaker:'Deniz',gender:'m',de:'Eben. Mit Abitur kann ich die Ausbildung sogar verkürzen. Und ich verdiene vom ersten Tag an Geld.'},
+  {speaker:'Mutter',gender:'f',de:'Dein Vater und ich haben hart gearbeitet, damit du studieren kannst.'},
+  {speaker:'Deniz',gender:'m',de:'Das weiß ich, und ich bin euch dankbar. Aber im Praktikum war ich zum ersten Mal richtig glücklich. Ich habe einen Stuhl gebaut!'},
+  {speaker:'Mutter',gender:'f',de:'Und wenn du es später bereust?'},
+  {speaker:'Deniz',gender:'m',de:'Dann kann ich immer noch Architektur studieren. Mit der Erfahrung wäre ich sogar besser vorbereitet.'},
+  {speaker:'Mutter',gender:'f',de:'Hm. So habe ich das noch nicht gesehen. Zeigst du mir den Stuhl?'},
+  {speaker:'Deniz',gender:'m',de:'Du sitzt darauf, Mama.'}],
+ translation_ar:'Mutter: Deniz، هل أرسلت طلب الجامعة أخيراً؟ — Deniz: ماما، أردت أن أتحدّث معك في هذا. أفضّل أن أتعلّم مهنة النجارة. — Mutter: نجّار؟ لكن علاماتك جيدة جداً! — Deniz: بالضبط. مع شهادة الثانوية يمكنني حتى اختصار مدة التدريب. وأكسب المال من اليوم الأول. — Mutter: أبوك وأنا عملنا بجدّ لكي تستطيع أن تدرس في الجامعة. — Deniz: أعرف ذلك وأنا ممتنّ لكما. لكنني في التدريب العملي كنت سعيداً حقاً لأول مرة. صنعت كرسياً! — Mutter: وإذا ندمت لاحقاً؟ — Deniz: عندها يمكنني أن أدرس الهندسة المعمارية. ومع الخبرة سأكون حتى أفضل استعداداً. — Mutter: همم. لم أنظر إلى الأمر هكذا من قبل. هل تريني الكرسي؟ — Deniz: أنت جالسة عليه يا ماما.',
+ questions:[
+  {type:'mc',q_de:'Warum will Deniz Tischler werden?',q_ar:'لماذا يريد Deniz أن يصبح نجّاراً؟',options_de:['Das Praktikum hat ihn glücklich gemacht.','Seine Noten sind für die Uni zu schlecht.','Sein Vater ist auch Tischler.'],answer:0,explain_ar:'«im Praktikum war ich zum ersten Mal richtig glücklich»'},
+  {type:'mc',q_de:'Was könnte Deniz später noch machen?',q_ar:'ماذا يمكن أن يفعل Deniz لاحقاً؟',options_de:['Architektur studieren','das Abitur nachholen','eine Firma übernehmen'],answer:0,explain_ar:'«Dann kann ich immer noch Architektur studieren.»'},
+  {type:'tf',q_de:'Mit Abitur kann die Ausbildung kürzer sein.',q_ar:'مع الثانوية يمكن أن يكون التدريب أقصر.',answer:true,explain_ar:'«Mit Abitur kann ich die Ausbildung sogar verkürzen.»'},
+  {type:'tf',q_de:'Die Mutter lehnt den Plan am Ende streng ab.',q_ar:'ترفض الأم الخطّة في النهاية بشدّة.',answer:false,explain_ar:'«So habe ich das noch nicht gesehen. Zeigst du mir den Stuhl?»'}],
+ words:[{de:'der Tischler',ar:'النجّار'},{de:'verkürzen',ar:'يختصر (المدة)'},{de:'bereuen',ar:'يندم على'},{de:'dankbar',ar:'ممتنّ'}]}],
 
 /* ---------- skills: reading ---------- */
 read:[
@@ -321,8 +546,139 @@ read:[
   {type:'mc',q_de:'Warum schlug die Beraterin die Ausbildung als Erzieher vor?',q_ar:'لماذا اقترحت المستشارة التدريب ليصبح مربّياً؟',options_de:['Er kann gut erklären und arbeitet gern mit Kindern.','Er hatte schon in einer Kita gearbeitet.','Die Ausbildung dauert nur ein paar Wochen.'],answer:0,explain_ar:'قالت: Sie können gut erklären, und Sie arbeiten gern mit Kindern.'},
   {type:'mc',q_de:'Wo arbeitet Yusuf während der Ausbildung?',q_ar:'أين يعمل Yusuf أثناء التدريب؟',options_de:['in einer Kita','in einem Lager','in einer Grundschule'],answer:0,explain_ar:'في النص: den anderen Teil arbeitet er in einer Kita.'},
   {type:'tf',q_de:'In Yusufs Klasse sind nur junge Leute.',q_ar:'في صفّ Yusuf شباب فقط.',answer:false,explain_ar:'في النص: … aber auch zwei andere Erwachsene.'},
-  {type:'tf',q_de:'Zuerst hatte Yusuf Angst vor der Ausbildung.',q_ar:'في البداية كان Yusuf خائفاً من التدريب.',answer:true,explain_ar:'في النص: Yusuf hatte Angst. Mit 34 Jahren noch einmal in die Schule gehen?'}]}
-],
+  {type:'tf',q_de:'Zuerst hatte Yusuf Angst vor der Ausbildung.',q_ar:'في البداية كان Yusuf خائفاً من التدريب.',answer:true,explain_ar:'في النص: Yusuf hatte Angst. Mit 34 Jahren noch einmal in die Schule gehen?'}]},
+
+{id:'sb-b1-r9',kind:'info',topic:'alltag',title_de:'Besser schlafen – was wirklich hilft',
+ text_de:'Viele Menschen liegen abends lange wach. Oft liegt es nicht an einer Krankheit, sondern an kleinen Gewohnheiten.\nGehen Sie möglichst immer zur gleichen Zeit ins Bett, auch am Wochenende. Ihr Körper gewöhnt sich dann an diesen Rhythmus. Trinken Sie nach 16 Uhr keinen Kaffee mehr. Auch Alkohol ist keine gute Idee: Man schläft zwar schneller ein, wacht aber nachts häufiger auf.\nDas Schlafzimmer sollte dunkel und eher kühl sein. Legen Sie das Handy in ein anderes Zimmer und kaufen Sie sich lieber einen einfachen Wecker.\nWenn Sie nach zwanzig Minuten noch wach sind, stehen Sie auf und lesen Sie etwas Ruhiges. Wer im Bett liegt und auf die Uhr schaut, wird nur nervös.\nSchlafen Sie länger als einen Monat schlecht? Dann sollten Sie mit Ihrem Arzt sprechen.',
+ translation_ar:'كثير من الناس يبقون مساءً مستيقظين طويلاً في السرير. غالباً لا يكون السبب مرضاً، بل عادات صغيرة.\nاذهبوا إلى السرير في الوقت نفسه دائماً قدر الإمكان، حتى في عطلة نهاية الأسبوع. عندها يعتاد جسمكم هذا الإيقاع. لا تشربوا القهوة بعد الساعة 16. والكحول أيضاً ليس فكرة جيدة: صحيح أن المرء ينام أسرع، لكنه يستيقظ ليلاً مرات أكثر.\nيُفضّل أن تكون غرفة النوم مظلمة وأقرب إلى البرودة. ضعوا الهاتف في غرفة أخرى واشتروا منبّهاً بسيطاً بدلاً منه.\nإذا بقيتم مستيقظين بعد عشرين دقيقة، انهضوا واقرؤوا شيئاً هادئاً. من يبقى في السرير وينظر إلى الساعة يتوتّر فقط.\nهل تنامون نوماً سيّئاً منذ أكثر من شهر؟ إذن عليكم التحدّث مع طبيبكم.',
+ glossary:[{de:'wach liegen',ar:'يبقى مستيقظاً في السرير'},{de:'die Gewohnheit',ar:'العادة'},{de:'sich gewöhnen an',ar:'يعتاد على'},{de:'einschlafen',ar:'يغفو / ينام'},{de:'aufwachen',ar:'يستيقظ'},{de:'der Wecker',ar:'المنبّه'}],
+ questions:[
+  {type:'mc',q_de:'Was ist laut Text oft der Grund für schlechten Schlaf?',q_ar:'ما سبب النوم السيّئ غالباً حسب النص؟',options_de:['bestimmte Gewohnheiten','eine unbekannte Krankheit','zu wenig Bewegung'],answer:0,explain_ar:'«Oft liegt es nicht an einer Krankheit, sondern an kleinen Gewohnheiten.»'},
+  {type:'mc',q_de:'Was passiert, wenn man abends Alkohol trinkt?',q_ar:'ماذا يحدث إذا شرب المرء الكحول مساءً؟',options_de:['Man wacht nachts öfter auf.','Man schläft später ein.','Man schläft morgens länger.'],answer:0,explain_ar:'«Man schläft zwar schneller ein, wacht aber nachts häufiger auf.»'},
+  {type:'mc',q_de:'Was soll man tun, wenn man nach 20 Minuten nicht schläft?',q_ar:'ماذا يفعل المرء إذا لم ينم بعد 20 دقيقة؟',options_de:['aufstehen und lesen','im Bett ruhig warten','das Handy benutzen'],answer:0,explain_ar:'«stehen Sie auf und lesen Sie etwas Ruhiges»'},
+  {type:'tf',q_de:'Am Wochenende darf man ruhig viel später ins Bett gehen.',q_ar:'في عطلة نهاية الأسبوع لا بأس بالذهاب إلى السرير متأخراً كثيراً.',answer:false,explain_ar:'«immer zur gleichen Zeit …, auch am Wochenende»'},
+  {type:'tf',q_de:'Nach einem Monat mit schlechtem Schlaf sollte man zum Arzt gehen.',q_ar:'بعد شهر من النوم السيّئ ينبغي الذهاب إلى الطبيب.',answer:true,explain_ar:'«Schlafen Sie länger als einen Monat schlecht? Dann sollten Sie mit Ihrem Arzt sprechen.»'}]},
+
+{id:'sb-b1-r10',kind:'email',topic:'nachbarn',title_de:'Fahrräder im Hausflur',
+ text_de:'Liebe Nachbarn,\nin letzter Zeit stehen immer mehr Fahrräder und Kinderwagen unten im Hausflur. Gestern konnte der Rettungsdienst mit der Trage kaum vorbeikommen, als Herr Wolter aus dem vierten Stock ins Krankenhaus gebracht wurde. Zum Glück geht es ihm inzwischen besser.\nIch weiß, dass der Fahrradkeller voll ist und das Licht dort seit Wochen nicht funktioniert. Deshalb möchte ich niemandem einen Vorwurf machen, sondern eine Lösung finden.\nMein Vorschlag: Am Samstag um 10 Uhr räumen wir den Keller gemeinsam auf. Alte Räder, die niemandem mehr gehören, bringe ich danach zum Recyclinghof. Wer sein Rad behalten möchte, hängt bitte bis Freitag einen Zettel mit seinem Namen daran.\nUm das Licht kümmert sich die Hausverwaltung, das hat sie mir versprochen.\nKinderwagen dürfen natürlich weiterhin unter der Treppe stehen.\nViele Grüße\nJürgen Paulsen, Erdgeschoss links',
+ translation_ar:'الجيران الأعزاء،\nفي الفترة الأخيرة تقف دراجات وعربات أطفال أكثر فأكثر في مدخل البيت. أمس بالكاد استطاع المسعفون المرور بالنقّالة عندما نُقل Herr Wolter من الطابق الرابع إلى المستشفى. لحسن الحظ صارت حاله أفضل الآن.\nأعرف أن قبو الدراجات ممتلئ وأن الضوء هناك لا يعمل منذ أسابيع. لذلك لا أريد أن ألوم أحداً، بل أن أجد حلّاً.\nاقتراحي: يوم السبت في الساعة 10 نرتّب القبو معاً. الدراجات القديمة التي لم تعد لأحد آخذها بعد ذلك إلى مركز إعادة التدوير. من يريد الاحتفاظ بدراجته يعلّق عليها من فضله حتى يوم الجمعة ورقة باسمه.\nالضوء تتولّاه إدارة العقار، وقد وعدتني بذلك.\nعربات الأطفال يجوز طبعاً أن تبقى تحت الدرج.\nتحيات كثيرة\nJürgen Paulsen، الطابق الأرضي يساراً',
+ glossary:[{de:'der Hausflur',ar:'مدخل البيت / الممرّ'},{de:'der Rettungsdienst',ar:'خدمة الإسعاف'},{de:'die Trage',ar:'النقّالة'},{de:'der Vorwurf',ar:'اللوم'},{de:'aufräumen',ar:'يرتّب'},{de:'behalten',ar:'يحتفظ بـ'}],
+ questions:[
+  {type:'mc',q_de:'Welches Problem gab es gestern?',q_ar:'ما المشكلة التي حدثت أمس؟',options_de:['Der Rettungsdienst hatte wenig Platz.','Ein Fahrrad wurde gestohlen.','Herr Wolter ist im Flur gestürzt.'],answer:0,explain_ar:'«Gestern konnte der Rettungsdienst mit der Trage kaum vorbeikommen.» ولا يذكر النص سقوطاً.'},
+  {type:'mc',q_de:'Was soll man bis Freitag tun, wenn man sein Rad behalten will?',q_ar:'ماذا يفعل حتى الجمعة من يريد الاحتفاظ بدراجته؟',options_de:['einen Namenszettel anhängen','das Rad in die Wohnung tragen','Herrn Paulsen anrufen'],answer:0,explain_ar:'«hängt bitte bis Freitag einen Zettel mit seinem Namen daran»'},
+  {type:'mc',q_de:'Wer repariert das Licht im Keller?',q_ar:'من يهتمّ بضوء القبو؟',options_de:['die Hausverwaltung','Herr Paulsen','alle Nachbarn zusammen'],answer:0,explain_ar:'«Um das Licht kümmert sich die Hausverwaltung.»'},
+  {type:'tf',q_de:'Kinderwagen dürfen im Haus unter der Treppe bleiben.',q_ar:'يجوز أن تبقى عربات الأطفال تحت الدرج.',answer:true,explain_ar:'«Kinderwagen dürfen natürlich weiterhin unter der Treppe stehen.»'},
+  {type:'tf',q_de:'Herr Paulsen ist auf bestimmte Nachbarn wütend.',q_ar:'Herr Paulsen غاضب من جيران معيّنين.',answer:false,explain_ar:'«möchte ich niemandem einen Vorwurf machen»'}]},
+
+{id:'sb-b1-r11',kind:'story',topic:'verkehr',title_de:'Vier Fremde im Auto',
+ text_de:'Der letzte Zug nach Dresden war ausgefallen, und Nuria musste am nächsten Morgen zu einer Prüfung. In einer App fand sie eine Mitfahrgelegenheit: Abfahrt um 19 Uhr, ein Platz frei.\nAm Steuer saß ein älterer Mann, der kaum ein Wort sagte. Hinten saßen ein Student und eine Frau mit einem Käsekuchen auf den Knien. Die erste halbe Stunde hörte man nur das Radio.\nDann standen sie im Stau. Die Frau seufzte, nahm den Deckel ab und fragte: „Hat jemand einen Löffel?“ Niemand hatte einen. Also aßen sie mit den Fingern, sogar der Fahrer. Eigentlich war der Kuchen für ihre Schwester bestimmt.\nNach zwei Stunden kannte Nuria die Namen der drei Enkel des Fahrers, und der Student fragte sie den Prüfungsstoff ab.\nAls sie um Mitternacht ankam, wünschten ihr drei Menschen Glück, die sie am Nachmittag noch nicht gekannt hatte. Und sie bestand.',
+ translation_ar:'أُلغي آخر قطار إلى دريسدن، وكان على Nuria أن تقدّم امتحاناً في صباح اليوم التالي. وجدت في تطبيق فرصة للسفر مع آخرين بالسيارة: الانطلاق في الساعة 19، ومكان واحد فارغ.\nجلس خلف المقود رجل كبير في السنّ بالكاد قال كلمة. وفي الخلف جلس طالب وامرأة على ركبتيها كعكة جبن. في نصف الساعة الأولى لم يُسمع إلا المذياع.\nثم وقفوا في ازدحام. تنهّدت المرأة ورفعت الغطاء وسألت: «هل مع أحدكم ملعقة؟» لم تكن مع أحد. فأكلوا بأصابعهم، حتى السائق. في الأصل كانت الكعكة لأختها.\nبعد ساعتين كانت Nuria تعرف أسماء أحفاد السائق الثلاثة، وكان الطالب يسألها في مادة الامتحان.\nعندما وصلت عند منتصف الليل، تمنّى لها الحظّ ثلاثة أشخاص لم تكن تعرفهم بعد الظهر. ونجحت.',
+ glossary:[{de:'ausfallen',ar:'يُلغى'},{de:'die Mitfahrgelegenheit',ar:'فرصة السفر مع آخرين بالسيارة'},{de:'das Steuer',ar:'المقود'},{de:'der Stau',ar:'الازدحام المروري'},{de:'seufzen',ar:'يتنهّد'},{de:'bestehen (eine Prüfung)',ar:'ينجح (في امتحان)'}],
+ questions:[
+  {type:'mc',q_de:'Warum fährt Nuria nicht mit dem Zug?',q_ar:'لماذا لا تسافر Nuria بالقطار؟',options_de:['Er fällt aus.','Er ist zu teuer.','Er ist schon voll.'],answer:0,explain_ar:'«Der letzte Zug nach Dresden war ausgefallen.»'},
+  {type:'mc',q_de:'Wann ändert sich die Stimmung im Auto?',q_ar:'متى يتغيّر الجوّ في السيارة؟',options_de:['als sie den Kuchen teilen','als sie das Radio anmachen','als sie in Dresden ankommen'],answer:0,explain_ar:'في الازدحام أكلوا الكعكة معاً، وبعدها بدأ الحديث.'},
+  {type:'mc',q_de:'Wie hilft der Student Nuria?',q_ar:'كيف يساعد الطالب Nuria؟',options_de:['Er übt mit ihr für die Prüfung.','Er bringt sie zur Prüfung.','Er sucht ihr ein Hotel.'],answer:0,explain_ar:'«der Student fragte sie den Prüfungsstoff ab»'},
+  {type:'tf',q_de:'Der Kuchen war von Anfang an für die Mitfahrer gedacht.',q_ar:'كانت الكعكة من البداية للمسافرين.',answer:false,explain_ar:'«Eigentlich war der Kuchen für ihre Schwester bestimmt.»'},
+  {type:'tf',q_de:'Nuria hat die Prüfung geschafft.',q_ar:'نجحت Nuria في الامتحان.',answer:true,explain_ar:'«Und sie bestand.»'}]},
+
+{id:'sb-b1-r12',kind:'info',topic:'arzt',title_de:'Vorsorge: Zum Arzt, bevor es wehtut',
+ text_de:'Viele Menschen gehen erst zum Arzt, wenn sie Schmerzen haben. Dabei kann man manche Krankheiten schon früh erkennen, lange bevor man etwas merkt. Je früher sie entdeckt werden, desto besser kann man sie behandeln.\nAb 35 Jahren können gesetzlich Versicherte regelmäßig einen allgemeinen Gesundheits-Check machen lassen. Die Krankenkasse bezahlt ihn. Der Arzt misst den Blutdruck, untersucht Blut und Urin und fragt nach Krankheiten in der Familie.\nVor der Blutabnahme sollten Sie meistens nichts essen. Fragen Sie in der Praxis nach, wenn Sie den Termin vereinbaren. Wasser dürfen Sie trinken.\nNotieren Sie vorher, welche Medikamente Sie nehmen, und bringen Sie Ihren Impfpass mit. Die Ergebnisse bespricht der Arzt einige Tage später mit Ihnen.\nÜbrigens: Manche Krankenkassen belohnen die Teilnahme mit einem Bonus.',
+ translation_ar:'كثير من الناس لا يذهبون إلى الطبيب إلا عندما يشعرون بألم. مع أن بعض الأمراض يمكن اكتشافها مبكراً، قبل أن يلاحظ المرء شيئاً بوقت طويل. وكلما اكتُشفت أبكر، أمكن علاجها بشكل أفضل.\nابتداءً من عمر 35 سنة يمكن للمؤمَّن عليهم في التأمين القانوني إجراء فحص صحي عام بانتظام. تدفعه شركة التأمين الصحي. يقيس الطبيب ضغط الدم ويفحص الدم والبول ويسأل عن الأمراض في العائلة.\nقبل سحب الدم يجب غالباً ألّا تأكلوا شيئاً. اسألوا العيادة عند حجز الموعد. الماء يُسمح لكم بشربه.\nسجّلوا قبل ذلك الأدوية التي تأخذونها، وأحضروا دفتر التطعيم. النتائج يناقشها الطبيب معكم بعد بضعة أيام.\nبالمناسبة: بعض شركات التأمين تكافئ المشاركة بمكافأة.',
+ glossary:[{de:'die Vorsorge',ar:'الوقاية / الفحص الوقائي'},{de:'erkennen',ar:'يكتشف / يتعرّف على'},{de:'behandeln',ar:'يعالج'},{de:'der Blutdruck',ar:'ضغط الدم'},{de:'die Blutabnahme',ar:'سحب الدم'},{de:'belohnen',ar:'يكافئ'}],
+ questions:[
+  {type:'mc',q_de:'Warum ist Vorsorge laut Text wichtig?',q_ar:'لماذا الفحص الوقائي مهمّ حسب النص؟',options_de:['Man findet Krankheiten früher.','Man hat weniger Schmerzen.','Man bekommt schneller Termine.'],answer:0,explain_ar:'«Je früher sie entdeckt werden, desto besser kann man sie behandeln.»'},
+  {type:'mc',q_de:'Wer bezahlt den Gesundheits-Check ab 35?',q_ar:'من يدفع الفحص الصحي ابتداءً من 35؟',options_de:['die Krankenkasse','der Patient','der Arbeitgeber'],answer:0,explain_ar:'«Die Krankenkasse bezahlt ihn.»'},
+  {type:'mc',q_de:'Was sollte man vorher aufschreiben?',q_ar:'ماذا ينبغي أن يُكتب قبل الموعد؟',options_de:['seine Medikamente','seine Mahlzeiten','seinen Blutdruck'],answer:0,explain_ar:'«Notieren Sie vorher, welche Medikamente Sie nehmen.»'},
+  {type:'tf',q_de:'Vor der Blutabnahme darf man auch kein Wasser trinken.',q_ar:'قبل سحب الدم لا يجوز شرب الماء أيضاً.',answer:false,explain_ar:'«Wasser dürfen Sie trinken.»'},
+  {type:'tf',q_de:'Der Arzt möchte wissen, ob es in der Familie Krankheiten gibt.',q_ar:'يريد الطبيب أن يعرف هل توجد أمراض في العائلة.',answer:true,explain_ar:'«… fragt nach Krankheiten in der Familie»'}]},
+
+{id:'sb-b1-r13',kind:'info',topic:'apotheke',title_de:'Wohin mit alten Medikamenten?',
+ text_de:'In fast jedem Haushalt liegen Tabletten, die niemand mehr braucht. Wir erklären, was Sie damit tun sollten.\nBitte werfen Sie Medikamente niemals in die Toilette oder ins Waschbecken. Die Stoffe gelangen sonst ins Wasser und schaden Fischen und anderen Tieren. In den meisten Städten gehören alte Medikamente in den normalen Hausmüll, denn der wird verbrannt. Achten Sie aber darauf, dass Kinder sie nicht in der Tonne finden. Am besten wickeln Sie sie in Zeitungspapier ein.\nEinige Apotheken nehmen alte Arzneimittel freiwillig zurück. Sie sind dazu jedoch nicht verpflichtet, fragen Sie also vorher.\nDamit weniger übrig bleibt: Lagern Sie Medikamente trocken und kühl, also nicht im Badezimmer. Schreiben Sie bei Augentropfen auf die Packung, wann Sie sie geöffnet haben. Und nehmen Sie nie Tabletten, die einem anderen Menschen verschrieben wurden.',
+ translation_ar:'في كل بيت تقريباً توجد أقراص لم يعد أحد يحتاج إليها. نشرح لكم ما ينبغي فعله بها.\nمن فضلكم لا ترموا الأدوية أبداً في المرحاض أو المغسلة. وإلا تصل المواد إلى الماء وتضرّ بالأسماك وحيوانات أخرى. في معظم المدن مكان الأدوية القديمة هو النفايات المنزلية العادية، لأنها تُحرق. لكن انتبهوا إلى ألّا يجدها الأطفال في الحاوية. الأفضل أن تلفّوها بورق الجرائد.\nبعض الصيدليات تستردّ الأدوية القديمة طوعاً. لكنها ليست ملزمة بذلك، فاسألوا أولاً.\nلكي يبقى أقلّ: احفظوا الأدوية في مكان جافّ وبارد، أي ليس في الحمّام. اكتبوا على علبة قطرة العين متى فتحتموها. ولا تأخذوا أبداً أقراصاً وُصفت لشخص آخر.',
+ glossary:[{de:'der Haushalt',ar:'الأسرة / البيت'},{de:'das Waschbecken',ar:'المغسلة'},{de:'schaden',ar:'يضرّ'},{de:'verbrennen',ar:'يحرق'},{de:'verpflichtet sein',ar:'يكون ملزماً'},{de:'lagern',ar:'يخزّن'}],
+ questions:[
+  {type:'mc',q_de:'Wohin gehören alte Medikamente meistens?',q_ar:'أين مكان الأدوية القديمة غالباً؟',options_de:['in den Hausmüll','in die Toilette','in den Papiermüll'],answer:0,explain_ar:'«gehören alte Medikamente in den normalen Hausmüll». ورق الجرائد للّفّ فقط.'},
+  {type:'mc',q_de:'Warum soll man sie einwickeln?',q_ar:'لماذا يجب لفّها؟',options_de:['damit Kinder sie nicht finden','damit sie trocken bleiben','damit sie besser brennen'],answer:0,explain_ar:'«Achten Sie aber darauf, dass Kinder sie nicht in der Tonne finden.»'},
+  {type:'mc',q_de:'Was soll man auf Augentropfen schreiben?',q_ar:'ماذا يُكتب على قطرة العين؟',options_de:['wann man sie geöffnet hat','wann man sie gekauft hat','wem sie verschrieben wurden'],answer:0,explain_ar:'«wann Sie sie geöffnet haben»'},
+  {type:'tf',q_de:'Alle Apotheken müssen alte Medikamente zurücknehmen.',q_ar:'يجب على كل الصيدليات أن تستردّ الأدوية القديمة.',answer:false,explain_ar:'«Sie sind dazu jedoch nicht verpflichtet.»'},
+  {type:'tf',q_de:'Das Badezimmer ist kein guter Ort für Medikamente.',q_ar:'الحمّام ليس مكاناً جيداً للأدوية.',answer:true,explain_ar:'«trocken und kühl, also nicht im Badezimmer»'}]},
+
+{id:'sb-b1-r14',kind:'email',topic:'termin',title_de:'Besichtigung vor Ihrem Umzug',
+ text_de:'Sehr geehrte Frau Horvat,\nvielen Dank für Ihre Anfrage. Damit wir Ihnen einen festen Preis nennen können, möchten wir uns Ihre Wohnung vorher ansehen. Das dauert etwa eine halbe Stunde und ist für Sie kostenlos.\nWir könnten am Mittwoch zwischen 17 und 19 Uhr oder am Samstagvormittag vorbeikommen. Falls Ihnen beides nicht passt, gibt es auch eine andere Möglichkeit: Sie filmen alle Zimmer mit dem Handy und schicken uns das Video. Vergessen Sie dabei bitte den Keller und den Balkon nicht.\nAußerdem brauchen wir noch zwei Informationen: Gibt es in der neuen Wohnung einen Aufzug? Und sollen wir die Küche ab- und wieder aufbauen?\nBitte beachten Sie, dass Termine am Monatsende schnell ausgebucht sind. Wenn Sie uns bis Freitag zusagen, halten wir den 30. für Sie frei.\nMit freundlichen Grüßen\nMilos Jansen, Umzüge Jansen',
+ translation_ar:'السيدة Horvat المحترمة،\nشكراً جزيلاً على استفسارك. لكي نستطيع أن نذكر لك سعراً ثابتاً، نودّ أن نرى شقتك قبل ذلك. يستغرق هذا نحو نصف ساعة وهو مجاني لك.\nيمكننا أن نأتي يوم الأربعاء بين الساعة 17 و19 أو قبل ظهر السبت. إذا لم يناسبك الاثنان، توجد إمكانية أخرى: تصوّرين كل الغرف بالهاتف وترسلين إلينا الفيديو. لا تنسي من فضلك القبو والشرفة.\nونحتاج أيضاً إلى معلومتين: هل يوجد مصعد في الشقة الجديدة؟ وهل نفكّ المطبخ ونركّبه من جديد؟\nانتبهي من فضلك إلى أن المواعيد في نهاية الشهر تُحجز بسرعة. إذا أكّدت لنا حتى يوم الجمعة، نحتفظ لك بيوم 30.\nمع أطيب التحيات\nMilos Jansen، شركة النقل Jansen',
+ glossary:[{de:'die Anfrage',ar:'الاستفسار'},{de:'die Besichtigung',ar:'المعاينة'},{de:'ein fester Preis',ar:'سعر ثابت'},{de:'vorbeikommen',ar:'يمرّ على'},{de:'abbauen',ar:'يفكّ'},{de:'ausgebucht',ar:'محجوز بالكامل'}],
+ questions:[
+  {type:'mc',q_de:'Warum möchte die Firma die Wohnung sehen?',q_ar:'لماذا تريد الشركة رؤية الشقة؟',options_de:['um den Preis zu berechnen','um die Küche zu reparieren','um die Schlüssel zu holen'],answer:0,explain_ar:'«Damit wir Ihnen einen festen Preis nennen können …»'},
+  {type:'mc',q_de:'Was kann Frau Horvat tun, wenn sie an beiden Tagen keine Zeit hat?',q_ar:'ماذا يمكن أن تفعل Frau Horvat إذا لم يناسبها اليومان؟',options_de:['ein Video schicken','am Freitag anrufen','ins Büro kommen'],answer:0,explain_ar:'«Sie filmen alle Zimmer mit dem Handy und schicken uns das Video.»'},
+  {type:'mc',q_de:'Was möchte Herr Jansen noch wissen?',q_ar:'ماذا يريد Herr Jansen أن يعرف أيضاً؟',options_de:['ob es einen Aufzug gibt','wie groß der Balkon ist','wann sie den Keller räumt'],answer:0,explain_ar:'«Gibt es in der neuen Wohnung einen Aufzug?»'},
+  {type:'tf',q_de:'Die Besichtigung kostet Geld.',q_ar:'المعاينة تكلّف مالاً.',answer:false,explain_ar:'«für Sie kostenlos»'},
+  {type:'tf',q_de:'Am Ende des Monats ziehen viele Leute um.',q_ar:'في نهاية الشهر ينتقل كثير من الناس.',answer:true,explain_ar:'«Termine am Monatsende schnell ausgebucht sind»'}]},
+
+{id:'sb-b1-r15',kind:'email',topic:'brief',title_de:'Letzte Erinnerung vom Fitnessstudio',
+ text_de:'Sehr geehrter Herr Lindner,\nleider konnten wir Ihren Beitrag für Mai und Juni nicht von Ihrem Konto abbuchen, weil nicht genug Geld darauf war. Auf unsere erste Erinnerung vom 10. Juni haben Sie nicht reagiert.\nBitte überweisen Sie den offenen Betrag bis zum 5. Juli. Dazu kommt eine Gebühr von fünf Euro. Danach müssten wir die Sache an ein Inkassobüro geben, was für Sie deutlich teurer wird.\nFalls Sie im Moment finanzielle Schwierigkeiten haben, melden Sie sich bitte bei uns. Wir können gemeinsam eine Zahlung in kleinen Raten vereinbaren.\nIhre Kündigung haben wir übrigens erhalten. Ihr Vertrag endet am 30. September; bis dahin können Sie weiter bei uns trainieren.\nHaben Sie den Betrag schon überwiesen? Dann ignorieren Sie dieses Schreiben bitte.\nMit freundlichen Grüßen\nFitnessstudio Aktiv, Mitgliederservice',
+ translation_ar:'السيد Lindner المحترم،\nللأسف لم نستطع سحب اشتراكك لشهري مايو ويونيو من حسابك، لأنه لم يكن فيه مال كافٍ. ولم تردّ على تذكيرنا الأول بتاريخ 10 يونيو.\nحوّل من فضلك المبلغ المستحقّ حتى 5 يوليو. يضاف إليه رسم قدره خمسة يورو. بعد ذلك سنضطرّ إلى تسليم الأمر إلى مكتب تحصيل ديون، وهذا يصبح أغلى بكثير عليك.\nإذا كانت عندك صعوبات مالية الآن، تواصل معنا من فضلك. يمكننا أن نتّفق معاً على الدفع بأقساط صغيرة.\nوصلنا إلغاؤك للعقد بالمناسبة. ينتهي عقدك في 30 سبتمبر؛ وحتى ذلك الحين يمكنك أن تتابع التدريب عندنا.\nهل حوّلت المبلغ من قبل؟ إذن تجاهل هذه الرسالة من فضلك.\nمع أطيب التحيات\nنادي Aktiv الرياضي، خدمة الأعضاء',
+ glossary:[{de:'abbuchen',ar:'يسحب من الحساب'},{de:'die Erinnerung',ar:'التذكير'},{de:'die Gebühr',ar:'الرسم'},{de:'das Inkassobüro',ar:'مكتب تحصيل الديون'},{de:'die Rate',ar:'القسط'},{de:'die Kündigung',ar:'إلغاء العقد'}],
+ questions:[
+  {type:'mc',q_de:'Warum hat das Studio kein Geld bekommen?',q_ar:'لماذا لم يحصل النادي على المال؟',options_de:['Das Konto war fast leer.','Die Kontonummer war falsch.','Der Vertrag war schon zu Ende.'],answer:0,explain_ar:'«weil nicht genug Geld darauf war»'},
+  {type:'mc',q_de:'Was bietet das Studio bei Geldproblemen an?',q_ar:'ماذا يعرض النادي عند وجود مشاكل مالية؟',options_de:['kleine Teilzahlungen','zwei freie Monate','einen billigeren Vertrag'],answer:0,explain_ar:'«eine Zahlung in kleinen Raten»'},
+  {type:'mc',q_de:'Was passiert, wenn Herr Lindner bis zum 5. Juli nichts tut?',q_ar:'ماذا يحدث إذا لم يفعل Herr Lindner شيئاً حتى 5 يوليو؟',options_de:['Es wird teurer für ihn.','Er darf nicht mehr trainieren.','Er bekommt eine erste Erinnerung.'],answer:0,explain_ar:'«… an ein Inkassobüro geben, was für Sie deutlich teurer wird»'},
+  {type:'tf',q_de:'Herr Lindner hat seinen Vertrag gekündigt.',q_ar:'ألغى Herr Lindner عقده.',answer:true,explain_ar:'«Ihre Kündigung haben wir übrigens erhalten.»'},
+  {type:'tf',q_de:'Ab Juli darf er nicht mehr trainieren.',q_ar:'من يوليو لا يُسمح له بالتدريب.',answer:false,explain_ar:'«bis dahin können Sie weiter bei uns trainieren» أي حتى 30 سبتمبر.'}]},
+
+{id:'sb-b1-r16',kind:'info',topic:'kita',title_de:'Läuse in der Sternengruppe',
+ text_de:'Liebe Eltern,\nin der Sternengruppe wurden bei zwei Kindern Kopfläuse gefunden. Das ist unangenehm, aber nicht gefährlich, und es hat nichts mit mangelnder Sauberkeit zu tun. Läuse können jeden treffen.\nBitte kontrollieren Sie heute Abend die Haare Ihres Kindes, am besten mit einem speziellen Kamm und bei gutem Licht. Schauen Sie besonders hinter den Ohren nach.\nWenn Sie Läuse finden, holen Sie ein Mittel aus der Apotheke. Nach der ersten Behandlung darf Ihr Kind am nächsten Tag wieder in die Kita. Wichtig: Wiederholen Sie die Behandlung nach acht bis zehn Tagen, sonst kommen die Läuse zurück.\nMützen, Kissen und Kuscheltiere waschen Sie bitte bei 60 Grad. Was man nicht waschen kann, legen Sie drei Tage in eine Plastiktüte.\nSagen Sie uns bitte Bescheid, wenn Ihr Kind betroffen ist. Namen nennen wir natürlich nicht.\nIhr Kita-Team',
+ translation_ar:'الأهل الأعزاء،\nفي مجموعة النجوم وُجد قمل الرأس عند طفلين. هذا مزعج لكنه غير خطير، ولا علاقة له بقلّة النظافة. القمل يمكن أن يصيب أي شخص.\nافحصوا من فضلكم مساء اليوم شعر طفلكم، والأفضل بمشط خاص وفي ضوء جيد. انظروا خاصة خلف الأذنين.\nإذا وجدتم قملاً، أحضروا علاجاً من الصيدلية. بعد العلاج الأول يُسمح لطفلكم بالعودة إلى الروضة في اليوم التالي. مهمّ: كرّروا العلاج بعد ثمانية إلى عشرة أيام، وإلا يعود القمل.\nالقبّعات والوسائد والدمى القماشية اغسلوها من فضلكم عند 60 درجة. وما لا يمكن غسله ضعوه ثلاثة أيام في كيس بلاستيكي.\nأخبرونا من فضلكم إذا كان طفلكم مصاباً. طبعاً لا نذكر أسماء.\nفريق الروضة',
+ glossary:[{de:'die Laus, die Läuse',ar:'القملة، القمل'},{de:'unangenehm',ar:'مزعج'},{de:'die Sauberkeit',ar:'النظافة'},{de:'der Kamm',ar:'المشط'},{de:'die Behandlung',ar:'العلاج'},{de:'betroffen sein',ar:'يكون مصاباً / معنياً'}],
+ questions:[
+  {type:'mc',q_de:'Was sagt der Text über Läuse?',q_ar:'ماذا يقول النص عن القمل؟',options_de:['Jeder kann sie bekommen.','Sie machen Kinder schwer krank.','Sie kommen von schmutzigen Haaren.'],answer:0,explain_ar:'«Läuse können jeden treffen» و«nichts mit mangelnder Sauberkeit zu tun»'},
+  {type:'mc',q_de:'Wann darf ein Kind mit Läusen wieder in die Kita?',q_ar:'متى يُسمح لطفل عنده قمل بالعودة إلى الروضة؟',options_de:['am Tag nach der Behandlung','nach drei Tagen zu Hause','nach der zweiten Behandlung'],answer:0,explain_ar:'«Nach der ersten Behandlung darf Ihr Kind am nächsten Tag wieder in die Kita.»'},
+  {type:'mc',q_de:'Was soll man nach acht bis zehn Tagen machen?',q_ar:'ماذا يُفعل بعد ثمانية إلى عشرة أيام؟',options_de:['das Mittel noch einmal benutzen','das Kind zum Arzt bringen','die Kuscheltiere wegwerfen'],answer:0,explain_ar:'«Wiederholen Sie die Behandlung nach acht bis zehn Tagen.»'},
+  {type:'tf',q_de:'Die Kita sagt allen, welche Kinder Läuse haben.',q_ar:'تخبر الروضة الجميع عن أسماء الأطفال المصابين.',answer:false,explain_ar:'«Namen nennen wir natürlich nicht.»'},
+  {type:'tf',q_de:'Dinge, die man nicht waschen kann, kommen in eine Tüte.',q_ar:'الأشياء التي لا تُغسل توضع في كيس.',answer:true,explain_ar:'«legen Sie drei Tage in eine Plastiktüte»'}]},
+
+{id:'sb-b1-r17',kind:'story',topic:'beruf',title_de:'Hoch oben auf dem Windrad',
+ text_de:'Wenn Teresa zur Arbeit geht, nimmt sie zuerst eine Leiter. Eine sehr lange Leiter: 120 Meter. Teresa ist Servicetechnikerin für Windräder an der Nordsee.\nFrüher hat sie in einem Büro gearbeitet, doch das ständige Sitzen machte sie unglücklich. Mit 31 begann sie eine neue Ausbildung. Ihre Familie hielt sie für verrückt, denn sie verdiente zuerst nur halb so viel wie vorher.\nHeute kontrolliert sie Motoren, wechselt Öl und sucht Fehler. Sie arbeitet immer zu zweit mit ihrem Kollegen Sven. „Da oben muss man sich hundertprozentig vertrauen“, sagt sie. Bei starkem Wind dürfen sie nicht hinauf. Dann schreiben sie Berichte.\nAngst hat Teresa keine, aber Respekt. „Wer keinen Respekt mehr hat, sollte unten bleiben.“\nUnd das Schönste? „Mittags mein Käsebrot. Mit Blick auf das Meer.“',
+ translation_ar:'عندما تذهب Teresa إلى العمل تصعد أولاً سلّماً. سلّماً طويلاً جداً: 120 متراً. Teresa فنّية صيانة لتوربينات الرياح عند بحر الشمال.\nسابقاً كانت تعمل في مكتب، لكن الجلوس الدائم جعلها غير سعيدة. في سنّ 31 بدأت تدريباً مهنياً جديداً. ظنّت عائلتها أنها مجنونة، لأنها كانت في البداية تكسب نصف ما كانت تكسبه من قبل.\nاليوم تفحص المحرّكات وتغيّر الزيت وتبحث عن الأعطال. تعمل دائماً مع زميلها Sven. تقول: «هناك في الأعلى يجب أن يثق كل منّا بالآخر مئة في المئة». عند الرياح القوية لا يُسمح لهما بالصعود. عندها يكتبان التقارير.\nلا تخاف Teresa، لكنها تحترم الخطر. «من لم يعد يحترمه عليه أن يبقى في الأسفل».\nوما الأجمل؟ «عند الظهر خبزي بالجبن. مع إطلالة على البحر».',
+ glossary:[{de:'die Leiter',ar:'السلّم'},{de:'das Windrad',ar:'توربينة الرياح'},{de:'ständig',ar:'دائم / مستمرّ'},{de:'verrückt',ar:'مجنون'},{de:'vertrauen',ar:'يثق'},{de:'der Bericht',ar:'التقرير'}],
+ questions:[
+  {type:'mc',q_de:'Warum hat Teresa den Beruf gewechselt?',q_ar:'لماذا غيّرت Teresa مهنتها؟',options_de:['Sie wollte nicht mehr nur sitzen.','Sie wollte mehr Geld verdienen.','Sie wollte näher bei der Familie sein.'],answer:0,explain_ar:'«das ständige Sitzen machte sie unglücklich»؛ وكان راتبها في البداية أقلّ.'},
+  {type:'mc',q_de:'Was machen Teresa und Sven bei starkem Wind?',q_ar:'ماذا يفعل Teresa و Sven عند الرياح القوية؟',options_de:['Sie schreiben Berichte.','Sie wechseln das Öl.','Sie haben den Tag frei.'],answer:0,explain_ar:'«Dann schreiben sie Berichte.»'},
+  {type:'mc',q_de:'Was denkt Teresa über Menschen ohne Respekt vor der Höhe?',q_ar:'ما رأي Teresa في من لا يحترم الارتفاع؟',options_de:['Sie sollten nicht hinaufgehen.','Sie sind besonders mutig.','Sie arbeiten schneller.'],answer:0,explain_ar:'«Wer keinen Respekt mehr hat, sollte unten bleiben.»'},
+  {type:'tf',q_de:'Teresa arbeitet immer allein.',q_ar:'تعمل Teresa دائماً وحدها.',answer:false,explain_ar:'«immer zu zweit mit ihrem Kollegen Sven»'},
+  {type:'tf',q_de:'Am Anfang der Ausbildung verdiente sie weniger als vorher.',q_ar:'في بداية التدريب كانت تكسب أقلّ من قبل.',answer:true,explain_ar:'«zuerst nur halb so viel wie vorher»'}]},
+
+{id:'sb-b1-r18',kind:'story',topic:'anerkennung',title_de:'Noch einmal Schülerin',
+ text_de:'Als Grace nach Deutschland kam, hatte sie elf Jahre lang als Krankenschwester in Manila gearbeitet. Trotzdem durfte sie hier zuerst nur als Pflegehelferin arbeiten. Das ärgerte sie sehr. Sie wusste, wie man eine Spritze gibt, aber sie durfte es nicht.\nDann kam der Brief: Ihre Ausbildung wurde nur teilweise anerkannt. Es fehlten 600 Stunden in der Altenpflege. Grace weinte einen Abend lang. Am nächsten Tag meldete sie sich zu einem Anpassungslehrgang an.\nAcht Monate lernte sie mit Kolleginnen, die zehn Jahre jünger waren. Manchmal erklärte sogar Grace den anderen etwas. „Die Theorie war leicht. Schwer waren die Dialekte der Patienten“, erzählt sie lachend.\nSeit März ist sie offiziell Pflegefachfrau. Ihre Urkunde hängt in der Küche, neben der Kaffeemaschine. „Dort sehe ich sie jeden Morgen vor dem Dienst.“',
+ translation_ar:'عندما جاءت Grace إلى ألمانيا كانت قد عملت إحدى عشرة سنة ممرّضة في مانيلا. رغم ذلك لم يُسمح لها هنا في البداية إلا بالعمل مساعدة تمريض. أزعجها ذلك كثيراً. كانت تعرف كيف تُعطى الحقنة، لكن لم يُسمح لها.\nثم جاءت الرسالة: اعتُرف بتدريبها جزئياً فقط. كانت تنقصها 600 ساعة في رعاية المسنّين. بكت Grace مساءً كاملاً. وفي اليوم التالي سجّلت في دورة تكييف.\nثمانية أشهر تعلّمت مع زميلات أصغر منها بعشر سنوات. وأحياناً كانت Grace نفسها تشرح شيئاً للأخريات. تحكي ضاحكة: «النظري كان سهلاً. الصعب كان لهجات المرضى».\nمنذ مارس هي رسمياً ممرّضة متخصّصة. شهادتها معلّقة في المطبخ بجانب آلة القهوة. «هناك أراها كل صباح قبل الدوام».',
+ glossary:[{de:'die Pflegehelferin',ar:'مساعدة التمريض'},{de:'die Spritze',ar:'الحقنة'},{de:'teilweise',ar:'جزئياً'},{de:'der Anpassungslehrgang',ar:'دورة التكييف'},{de:'die Urkunde',ar:'الشهادة الرسمية'},{de:'der Dienst',ar:'الدوام'}],
+ questions:[
+  {type:'mc',q_de:'Was ärgerte Grace am Anfang?',q_ar:'ما الذي أزعج Grace في البداية؟',options_de:['Sie durfte vieles nicht tun.','Sie verdiente zu wenig Geld.','Sie musste nachts arbeiten.'],answer:0,explain_ar:'«Sie wusste, wie man eine Spritze gibt, aber sie durfte es nicht.»'},
+  {type:'mc',q_de:'Was fehlte ihr für die volle Anerkennung?',q_ar:'ماذا كان ينقصها للاعتراف الكامل؟',options_de:['Stunden in der Altenpflege','ein Zeugnis aus Manila','ein höherer Deutschtest'],answer:0,explain_ar:'«Es fehlten 600 Stunden in der Altenpflege.»'},
+  {type:'mc',q_de:'Was war im Lehrgang schwierig für sie?',q_ar:'ما الصعب عليها في الدورة؟',options_de:['die Patienten zu verstehen','die Theorie zu lernen','mit Jüngeren zu arbeiten'],answer:0,explain_ar:'«Schwer waren die Dialekte der Patienten.»'},
+  {type:'tf',q_de:'Grace konnte im Lehrgang auch anderen helfen.',q_ar:'استطاعت Grace في الدورة أن تساعد غيرها أيضاً.',answer:true,explain_ar:'«Manchmal erklärte sogar Grace den anderen etwas.»'},
+  {type:'tf',q_de:'Die Ausbildung aus Manila wurde sofort ganz anerkannt.',q_ar:'اعتُرف بتدريب مانيلا كاملاً على الفور.',answer:false,explain_ar:'«nur teilweise anerkannt»'}]},
+
+{id:'sb-b1-r19',kind:'info',topic:'praesentation',title_de:'Haustiere: Freude und Verantwortung',
+ text_de:'In fast der Hälfte aller deutschen Haushalte lebt ein Tier. Am beliebtesten sind Katzen, danach kommen Hunde. In meinem Vortrag möchte ich über die Vorteile und Nachteile von Haustieren sprechen.\nEin großer Vorteil ist, dass Tiere gegen Einsamkeit helfen. Besonders ältere Menschen, die allein leben, freuen sich über Gesellschaft. Hundebesitzer bewegen sich außerdem mehr und lernen beim Spaziergang leichter andere Leute kennen.\nAndererseits kosten Tiere Zeit und Geld. Futter und Tierarzt sind teuer, und im Urlaub braucht man jemanden, der sich kümmert. Außerdem erlaubt nicht jeder Vermieter einen Hund.\nIn meiner Heimat leben Tiere meistens draußen. Deshalb fand ich es am Anfang komisch, dass hier Hunde auf dem Sofa schlafen.\nMeiner Meinung nach sollte man ein Tier nie einfach verschenken. Wer ein Tier will, muss es selbst entscheiden.',
+ translation_ar:'في نحو نصف البيوت الألمانية يعيش حيوان. الأكثر شعبية القطط، ثم تأتي الكلاب. في عرضي أودّ أن أتحدّث عن مزايا الحيوانات الأليفة وعيوبها.\nمن المزايا الكبيرة أن الحيوانات تساعد على مواجهة الوحدة. خاصة كبار السنّ الذين يعيشون وحدهم يفرحون بالرفقة. وأصحاب الكلاب يتحرّكون أيضاً أكثر ويتعرّفون إلى الناس بسهولة أكبر أثناء النزهة.\nمن ناحية أخرى تكلّف الحيوانات وقتاً ومالاً. الطعام والطبيب البيطري غاليان، وفي الإجازة يحتاج المرء إلى من يعتني بها. كما أن المؤجّرين لا يسمحون جميعاً بالكلاب.\nفي وطني تعيش الحيوانات غالباً في الخارج. لذلك استغربت في البداية أن الكلاب هنا تنام على الأريكة.\nفي رأيي لا ينبغي أبداً إهداء حيوان هكذا ببساطة. من يريد حيواناً يجب أن يقرّر ذلك بنفسه.',
+ glossary:[{de:'das Haustier',ar:'الحيوان الأليف'},{de:'die Einsamkeit',ar:'الوحدة'},{de:'die Gesellschaft',ar:'الرفقة'},{de:'das Futter',ar:'طعام الحيوانات'},{de:'sich kümmern',ar:'يعتني'},{de:'komisch',ar:'غريب'}],
+ questions:[
+  {type:'mc',q_de:'Welchen Vorteil nennt der Text bei Hunden?',q_ar:'أي ميزة يذكرها النص للكلاب؟',options_de:['Man trifft leichter Leute.','Man fühlt sich sicherer.','Man wird seltener krank.'],answer:0,explain_ar:'«… lernen beim Spaziergang leichter andere Leute kennen»'},
+  {type:'mc',q_de:'Was fand die Person am Anfang komisch?',q_ar:'ما الذي استغربه المتحدّث في البداية؟',options_de:['dass Hunde aufs Sofa dürfen','dass Tiere draußen leben','dass Katzen so beliebt sind'],answer:0,explain_ar:'«… dass hier Hunde auf dem Sofa schlafen»'},
+  {type:'mc',q_de:'Welche Meinung hat die Person am Ende?',q_ar:'ما رأي المتحدّث في النهاية؟',options_de:['Tiere sind kein Geschenk.','Tiere gehören nach draußen.','Tiere sind zu teuer.'],answer:0,explain_ar:'«sollte man ein Tier nie einfach verschenken»'},
+  {type:'tf',q_de:'In Deutschland gibt es mehr Hunde als Katzen.',q_ar:'في ألمانيا كلاب أكثر من القطط.',answer:false,explain_ar:'«Am beliebtesten sind Katzen, danach kommen Hunde.»'},
+  {type:'tf',q_de:'Manche Vermieter erlauben keinen Hund.',q_ar:'بعض المؤجّرين لا يسمحون بكلب.',answer:true,explain_ar:'«erlaubt nicht jeder Vermieter einen Hund»'}]},
+
+{id:'sb-b1-r20',kind:'ads',topic:'meinung',title_de:'Leserbriefe: Schuluniform für alle?',
+ text_de:'Letzte Woche fragten wir: Sollen Kinder in der Schule die gleiche Kleidung tragen? Hier einige Antworten:\n1) Melek A., Mutter von drei Kindern: Ja, bitte! Jeden Morgen gibt es bei uns Streit um die richtige Hose. Mit einer Uniform hätten wir mehr Ruhe und ich würde Geld sparen.\n2) Finn L., 15 Jahre: Auf keinen Fall. Kleidung ist ein Teil von mir. Und wer andere ärgern will, findet auch etwas anderes: das Handy, die Schuhe, die Frisur.\n3) Dr. Ute Sander, Schulleiterin: Eine Uniform löst keine sozialen Probleme. Bei uns gibt es aber seit zwei Jahren Schulpullover, die man freiwillig tragen kann. Viele Kinder sind stolz darauf.\n4) Kofi B., Vater: In Ghana habe ich selbst eine Uniform getragen. Niemand sah, wer arm oder reich war. Das fand ich gut, auch wenn der Stoff furchtbar kratzte.',
+ translation_ar:'سألنا الأسبوع الماضي: هل ينبغي أن يرتدي الأطفال في المدرسة الملابس نفسها؟ هذه بعض الإجابات:\n1) Melek A.، أم لثلاثة أطفال: نعم، من فضلكم! كل صباح يحدث عندنا شجار على البنطال المناسب. مع زيّ موحّد يكون عندنا هدوء أكثر وأوفّر المال.\n2) Finn L.، 15 سنة: أبداً. الملابس جزء منّي. ومن يريد مضايقة الآخرين يجد شيئاً آخر أيضاً: الهاتف أو الحذاء أو تسريحة الشعر.\n3) د. Ute Sander، مديرة مدرسة: الزيّ الموحّد لا يحلّ مشاكل اجتماعية. لكن عندنا منذ سنتين كنزات مدرسية يمكن ارتداؤها طوعاً. كثير من الأطفال فخورون بها.\n4) Kofi B.، أب: في غانا ارتديت أنا نفسي زيّاً موحّداً. لم يرَ أحد من الفقير ومن الغني. وجدت هذا جيداً، حتى إن كان القماش يخزني كثيراً.',
+ glossary:[{de:'der Streit',ar:'الشجار'},{de:'auf keinen Fall',ar:'أبداً / بأي حال لا'},{de:'ärgern',ar:'يضايق'},{de:'freiwillig',ar:'طوعي'},{de:'stolz auf',ar:'فخور بـ'},{de:'kratzen',ar:'يخز / يحكّ'}],
+ questions:[
+  {type:'mc',q_de:'Welchen Grund nennt Melek für die Uniform?',q_ar:'أي سبب تذكره Melek لتأييد الزيّ؟',options_de:['weniger Streit am Morgen','bessere Noten in der Schule','mehr Kontakt zu anderen'],answer:0,explain_ar:'«Jeden Morgen gibt es bei uns Streit um die richtige Hose.»'},
+  {type:'mc',q_de:'Was meint Finn?',q_ar:'ما رأي Finn؟',options_de:['Mit Uniform wird trotzdem geärgert.','Eine Uniform macht alle gleich.','Eine Uniform ist zu teuer.'],answer:0,explain_ar:'«wer andere ärgern will, findet auch etwas anderes»'},
+  {type:'mc',q_de:'Was gibt es an der Schule von Frau Sander?',q_ar:'ماذا يوجد في مدرسة Frau Sander؟',options_de:['freiwillige Schulpullover','eine Pflicht zur Uniform','ein Verbot von Handys'],answer:0,explain_ar:'«Schulpullover, die man freiwillig tragen kann»'},
+  {type:'tf',q_de:'Kofi hat gute Erinnerungen an die Idee der Uniform.',q_ar:'لـ Kofi ذكريات جيدة عن فكرة الزيّ الموحّد.',answer:true,explain_ar:'«Niemand sah, wer arm oder reich war. Das fand ich gut.»'},
+  {type:'tf',q_de:'Alle vier Personen sind für die Uniform.',q_ar:'الأشخاص الأربعة كلهم مع الزيّ.',answer:false,explain_ar:'Finn ضدّ الفكرة، وFrau Sander ترى أنها لا تحلّ المشاكل.'}]}],
 
 /* ---------- skills: dictation ---------- */
 diktat:[
@@ -466,6 +822,18 @@ compRead:[
   {q_ar:'لمن كُتبت هذه النشرة أساساً؟',options_ar:['للزوّار الجدد الذين يريدون معرفة خدمات المكتبة','للموظفين الجدد في المكتبة','للكتّاب الذين يريدون نشر كتبهم'],answer:0,explain_ar:'النشرة تشرح كيف يحصل المرء على بطاقة المكتبة وكيف يستعير، وتبدأ بـ «Herzlich willkommen!».'},
   {q_ar:'متى يمكن تمديد مدة الاستعارة؟',options_ar:['إذا لم يحجز شخص آخر الكتاب أو الفيلم','دائماً ودون أي شرط','فقط عند الحضور شخصياً إلى المكتبة'],answer:0,explain_ar:'في النص: Wenn niemand anders das Medium reserviert hat, können Sie die Frist online oder telefonisch verlängern.'},
   {q_ar:'لماذا تذكر النشرة الركن اللغوي والمقهى اللغوي؟',options_ar:['لتشجّع متعلّمي الألمانية على استعمال المكتبة للتعلّم والكلام','لتعلن أن المكتبة تُغلق يوم الخميس','لتبيع برامج تعليمية للزوّار'],answer:0,explain_ar:'الركن فيه كتب بلغة ألمانية بسيطة وقواميس، والمقهى للكلام بالألمانية «in entspannter Atmosphäre».'}]}
+],
+/* tasks of the competency checks: speaking, and situations with a complication */
+speak:[
+  {id:"sb-b1-s1",task_ar:"احكي عن مرة ساعدكِ فيها شخص غريب، أو ساعدتِ فيها شخصاً غريباً.",task_de:"Erzählen Sie von einer Situation, in der Ihnen eine fremde Person geholfen hat oder in der Sie jemandem geholfen haben.",points_de:["Was ist passiert?", "Wie haben Sie sich gefühlt?", "Was haben Sie daraus gelernt?"]},
+  {id:"sb-b1-s2",task_ar:"هل يجب أن تُمنع الهواتف في المدارس؟ قولي رأيكِ.",task_de:"Sollten Handys in der Schule verboten sein? Sagen Sie Ihre Meinung.",points_de:["Was spricht für ein Verbot, was dagegen?", "Welche Erfahrungen haben Sie gemacht?", "Welche Lösung würden Sie vorschlagen?"]},
+  {id:"sb-b1-s3",task_ar:"احكي عن قرار مهم اتخذتِه.",task_de:"Erzählen Sie von einer wichtigen Entscheidung in Ihrem Leben.",points_de:["Welche Möglichkeiten hatten Sie?", "Warum haben Sie sich so entschieden?", "Würden Sie heute wieder so entscheiden?"]},
+  {id:"sb-b1-s4",task_ar:"عرّفي بعيد أو احتفال مهم في بلدكِ.",task_de:"Stellen Sie ein wichtiges Fest aus Ihrem Heimatland vor.",points_de:["Wann und warum wird es gefeiert?", "Wie bereitet man sich darauf vor?", "Was ist anders, wenn man es in Deutschland feiert?"]}
+],
+adapt:[
+  {id:"sb-b1-x1",situation_ar:"استأجرتِ دراجة لعطلة نهاية الأسبوع، وعند إعادتها يقول الموظف إن فيها خدشاً. هدفكِ: ألّا تدفعي ثمن ضرر لم تسببيه.",role_de:"Mitarbeiter eines Fahrradverleihs",goal_de:"keinen Schaden bezahlen, den sie nicht verursacht hat",complication_de:"Im Übergabeprotokoll steht nichts von einem Kratzer, aber sie hat bei der Abholung ein Foto gemacht.",opening_de:"So, da ist das Rad ja wieder. Moment mal, hier ist ein großer Kratzer. Der war vorher nicht da, oder?"},
+  {id:"sb-b1-x2",situation_ar:"سجّلتِ في دورة سباحة وتبدأ اليوم. هدفكِ: أن تشاركي فيها من اليوم.",role_de:"Mitarbeiterin an der Kasse im Schwimmbad",goal_de:"heute am Schwimmkurs teilnehmen",complication_de:"Der Kurs wurde in ein anderes Schwimmbad verlegt, die E-Mail dazu kam nie an.",opening_de:"Hallo! Haben Sie eine Eintrittskarte, oder möchten Sie zum Kurs?"},
+  {id:"sb-b1-x3",situation_ar:"يريد زميلكِ أن تتولّي عنه تنظيم حفلة الفريق. هدفكِ: أن تساعدي دون أن تتحمّلي كل العمل.",role_de:"ein Kollege, der das Teamfest organisieren soll",goal_de:"helfen, aber nicht alles allein übernehmen",complication_de:"Der Kollege fährt morgen in den Urlaub, und der Raum ist noch nicht gebucht.",opening_de:"Du, gut, dass ich dich sehe! Könntest du mir vielleicht mit dem Teamfest helfen?"}
 ]
 };
 })();

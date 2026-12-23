@@ -32,7 +32,7 @@ function intro(){
     write:['تمرين كتابة','مهمة كتابة بنقاط محدّدة مثل الامتحان. تكتبين، ثم تحصلين على تصحيح مفصّل وتقييم ونموذج إجابة.']}[cur];
   const o=D.pathOpenFor&&D.pathOpenFor(cur);
   a.append(h('div',{class:'note sk-intro'},h('h3',{text:t[0]}),h('p',{text:t[1],style:'margin:0'}),
-    o?h('p',{class:'sk-path',text:`يُحسب لمساركِ: تمرين بمستوى ${o.level} ونتيجة 60% أو أكثر يكمل ${o.label}.`}):null));
+    o?h('p',{class:'sk-path',text:cur==='write'&&D.fixed?`يُحسب لمساركِ: نص بمستوى ${o.level} وبالطول المطلوب يكمل ${o.label}.`:`يُحسب لمساركِ: تمرين بمستوى ${o.level} ونتيجة 60% أو أكثر يكمل ${o.label}.`}):null));
   history(a);
 }
 const spin=t=>{const a=$('#s-area');a.replaceChildren(h('div',{class:'typing',text:t}))};
@@ -58,17 +58,21 @@ const redoBtn=prev=>h('button',{class:'mini',type:'button',text:'النص غير
 const TEXT_OPT={deep:true,temp:.6};
 /* «مكتبة المجتمع»: an unseen exercise of the same type, level and topic is reused (no request); what is generated is
    kept on the device and shared without personal details. Practice aimed at her own weak points stays private. */
+/* the text of an exercise as the questions refer to it */
+const plain=r=>r.text_de||(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n');
 async function obtain(kind,lvl,sub,gen){
   const pool=`${sub}|${$('#s-topic').value}`,personal=!!(D.focusText&&D.focusText().trim());
   const b=fromBank(kind,lvl,sub);if(b)return b;
+  if(D.fixed)throw{code:'none',message:'no shipped exercise'};
   if(!redoPrev&&!personal&&D.shared){const hit=await D.shared.pick(kind,lvl,pool);if(hit)return hit}
   const sh=!personal&&!!(D.shared&&D.shared.enabled());
-  const r=await gen(sh);
-  return D.shared?D.shared.keep(kind,lvl,pool,r,{title:r.title_de||r.title_ar||'',personal:!sh}):r;
+  const my=job,r=await gen(sh);let ok=true;
+  if(kind!=='diktat'){if(my===job)spin('أراجع الأسئلة…');const c=await D.checkQuestions(plain(r),r.questions,{level:lvl,neutral:sh});r.questions=c.questions;ok=c.reviewed||!LANG.P.reviewQuestions}
+  return D.shared?D.shared.keep(kind,lvl,pool,r,{title:r.title_de||r.title_ar||'',personal:!sh||!ok}):r; // questions nobody reviewed stay on this device
 }
 /* reviewed practice texts shipped with the app (js/bank-<level>.js): an unseen one of this level, type and topic is used
    without a request; without a key any unseen one of the type (then any). Practice aimed at her weak points and
-   «النص غير منطقي» still go to Gemini, and so does a topic the bank lacks. */
+   «النص غير منطقي» still go to Gemini, and so does a topic the bank lacks. With LANG.SHIPPED (D.fixed) nothing goes to Gemini: see shippedPick. */
 const BANK_SEEN='dt_bank_seen_v1';
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* a copy with the options of every choice question in random order (the bank writes the right one first) */
@@ -76,7 +80,19 @@ D.bankPrep=x=>{const r=JSON.parse(JSON.stringify(x));const key=['options_de','op
   r.questions=(r.questions||[]).map(q=>{const k=key.find(k=>Array.isArray(q[k]));if(!k||q.type==='tf')return q;
     const o=shuf(q[k].map((t,i)=>[t,i===+q.answer]));return{...q,[k]:o.map(x=>x[0]),answer:o.findIndex(x=>x[1])}});
   r._id=r._id||x.id;return r};
+/* shipped content only (LANG.SHIPPED): nothing is written by Gemini. An unseen one of the topic and type, then of the topic,
+   then of the type, then any; when all were seen, the one seen longest ago, the topic first. */
+function shippedPick(cat,lvl,kind,topic){
+  const all=(D.BANK&&D.BANK[lvl]&&D.BANK[lvl][cat])||[];if(!all.length)return null;
+  const seen=store.get(BANK_SEEN,[]),rep=LANG.REPEATS||[],last=seen[seen.length-1],at=x=>seen.indexOf(x.id);
+  const apart=a=>{const b=rep.includes(last)?a.filter(x=>!rep.includes(x.id)):a;return b.length?b:a};
+  const T=x=>!topic||x.topic===topic,K=x=>!kind||!x.kind||x.kind===kind,fresh=apart(all.filter(x=>at(x)<0));
+  let x=null;for(const f of[x=>T(x)&&K(x),...(topic?[T]:[]),K,()=>true]){const c=fresh.filter(f);if(c.length){x=c[Math.floor(Math.random()*c.length)];break}}
+  if(!x){const old=all.filter(x=>all.length<2||x.id!==last).sort((a,b)=>at(a)-at(b));x=old.filter(T)[0]||old[0]}
+  store.set(BANK_SEEN,[...seen.filter(id=>id!==x.id),x.id].slice(-600));
+  const r=D.bankPrep(x);if(!T(x)||!K(x))r._other=true;return r}
 D.bankPick=(cat,lvl,kind,topic,{redo,personal}={})=>{
+  if(D.fixed)return shippedPick(cat,lvl,kind,topic);
   if(redo||personal)return null;
   const xs=((D.BANK&&D.BANK[lvl]&&D.BANK[lvl][cat])||[]).filter(x=>!kind||!x.kind||x.kind===kind);if(!xs.length)return null;
   const seen=store.get(BANK_SEEN,[]),rep=LANG.REPEATS||[],
@@ -88,6 +104,10 @@ D.bankPick=(cat,lvl,kind,topic,{redo,personal}={})=>{
   return D.bankPrep(x);
 };
 const fromBank=(kind,lvl,sub)=>D.bankPick(kind,lvl,kind==='diktat'?'':sub,$('#s-topic').value==='frei'?'':$('#s-topic').value,{redo:!!redoPrev,personal:!!(D.focusText&&D.focusText().trim())});
+/* the chosen topic or type has nothing new left: say so instead of quietly showing something else */
+const otherNote=r=>r&&r._other?h('p',{class:'hint',text:'لا جديد في الموضوع والنوع اللذين اخترتِهما، فهذا تمرين جاهز آخر بمستواكِ.'}):null;
+/* shipped with the app, not written by Gemini */
+const own=r=>!!(r&&r._id&&!r._shared);
 const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
 /* «شاركي»: a link to this exercise, e.g. on WhatsApp (js/share.js) */
 const shareEx=(kind,lvl,r,title)=>D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind,level:lvl,title,data:r}))):null;
@@ -123,7 +143,7 @@ function questions(qs,onDone,opts={}){
     if(v.verdict==='learner_right'){q._st='right';q._box.classList.add('right');const c=q._ob.children[sel[i]];c&&c.classList.replace('wrong','right')}
     else{q._st='void';q._box.classList.add('void')}
     if(wrap.dataset.done){res=tally();onDone(res.sc,res.ok,{n:res.n,prev})}
-  },{sharedId:opts.sharedId});
+  },{sharedId:opts.sharedId,shipped:opts.shipped});
   const showQ=()=>{trk?.shown();qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
   const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';rest.remove();place.drop();where&&D.rest.done(where.k);
     qs.forEach((q,i)=>{q._box.hidden=false;if(q._st)return;q._st='wrong';const ans=ansOf(q);[...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right')});
@@ -181,7 +201,7 @@ async function genListen(lvl,topic,kind,preset){const my=job;
   const playAll=rate=>clipUrl?D.playClip(clipUrl,{rate}).then(ok=>ok||readLines(r.lines,rate)):readLines(r.lines,rate);
   D.rest.at({k:'ex:'+(r._id||D.hid(JSON.stringify(r.questions||[]))),kind:'skill',title:r.title_ar||'تمرين استماع',d:{kind:'listen',level:lvl,key:kind+'|',data:r,...stepOf('listen')}});
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
-  const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('listen',lvl,r,r.title_ar||'')].filter(Boolean));
+  const a=$('#s-area');a.replaceChildren(...[otherNote(r),badge(r),shareEx('listen',lvl,r,r.title_ar||'')].filter(Boolean));
   let rate=D.speakRate();
   const playBtn=h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:async()=>{ex.stop=false;ex.plays++;playBtn.disabled=true;playBtn.textContent='يُقرأ…';await playAll(rate);playBtn.disabled=false;playBtn.textContent='استمعي مرة أخرى';plays.textContent=`استمعتِ ${D.n(ex.plays,'marra')}`}});
   const plays=h('span',{text:'',style:'font-size:14px;opacity:.8'});
@@ -199,8 +219,8 @@ async function genListen(lvl,topic,kind,preset){const my=job;
     reveal.remove();D.stopSpeak();ex.stop=true;res=box;
     const txt=h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?h('span',{class:'spk',text:l.speaker+': '}):null,l.de)));
     a.append(box,h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
-    finish('listen',score,{kind});
-  },{text:(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),level:$('#s-level').value});
+    finish('listen',score,{kind,...(own(r)?{}:{ai:true})});
+  },{text:plain(r),shipped:own(r),level:$('#s-level').value});
   a.append(qb);
 }
 function renderDiktat(r,lvl){
@@ -214,7 +234,7 @@ function renderDiktat(r,lvl){
       const marks=tw.map((w,k)=>{tot++;const good=hw[k]===w;if(good)ok++;return h('span',{class:'w '+(good?'ok':'no'),text:w})});
       inputs[i].disabled=true;inputs[i].parentNode.append(h('div',{class:'target de',style:'font-size:18px'},marks.flatMap((m,k)=>[k?' ':'',m])),h('p',{class:'ex',text:s.ar}))});
     const score=tot?Math.round(ok/tot*100):0;
-    a.append(result(score,`${ok} من ${tot} كلمة كُتبت تماماً (مع الحروف الكبيرة في الأسماء)`),wordsChips(r.words));finish('listen',score,{kind:'diktat'});
+    a.append(result(score,`${ok} من ${tot} كلمة كُتبت تماماً (مع الحروف الكبيرة في الأسماء)`),wordsChips(r.words));finish('listen',score,{kind:'diktat',...(own(r)?{}:{ai:true})});
   }});
   /* what is typed stays while she rests */
   const typed=()=>inputs.filter(i=>i.value.trim()).length,v0=pl.get();inputs.forEach((i,k)=>{if(v0&&v0[k])i.value=v0[k];i.addEventListener('input',()=>pl.set(inputs.map(x=>x.value)))});
@@ -226,7 +246,7 @@ async function genRead(lvl,topic,kind,preset){const my=job;
   const shape=LANG.READ_SHAPE[kind];
   const r=preset||await obtain('read',lvl,kind,sh=>D.ask(LANG.P.read({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));if(my!==job)return;
   D.rest.at({k:'ex:'+(r._id||D.hid(JSON.stringify(r.questions||[]))),kind:'skill',title:r.title_de||'تمرين قراءة',d:{kind:'read',level:lvl,key:kind+'|',data:r,...stepOf('read')}});
-  ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
+  ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[otherNote(r),badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
   a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt):null,rTxt,
@@ -237,15 +257,15 @@ async function genRead(lvl,topic,kind,preset){const my=job;
     const box=result(score,`${ok} من ${n} صحيحة`);
     if(prev&&res){res.replaceWith(box);res=box;D.reviseScore('read',prev.sc,score);return}
     res=box;a.append(box,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.glossary));
-    finish('read',score,{kind});
-  },{text:r.text_de,level:lvl}));
+    finish('read',score,{kind,...(own(r)?{}:{ai:true})});
+  },{text:r.text_de,shipped:own(r),level:lvl}));
 }
 
 /* ---------- writing ---------- */
 async function genWrite(lvl,topic,kind){const my=job;
   const shape=LANG.WRITE_SHAPE[kind];
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl];
-  const r=fromBank('write',lvl,kind)||await D.ask(LANG.P.writeTask({D,lvl,shape,topic}));if(my!==job)return;
+  const r=fromBank('write',lvl,kind)||(D.fixed?null:await D.ask(LANG.P.writeTask({D,lvl,shape,topic})));if(my!==job)return;if(!r)throw{code:'none',message:'no shipped exercise'};
   renderWrite(r,lvl);
 }
 /* the writing task of a lesson, inside the lesson (Ammar, 2026-12-23): the lesson shows the task, this is the place to write and the correction */
@@ -262,10 +282,13 @@ function renderWrite(r,lvl,inside,onDone){
   a.append(...[inside?null:h('div',{class:'task-card'},h('h3',{text:'المهمة'}),h('p',{text:r.situation_ar||'',style:'margin:0 0 6px'}),de('p',r.situation_de||'','why'),h('ul',{},(r.points_de||[]).map(p=>de('li',p)))),
     (r.useful||[]).length?h('details',{},h('summary',{text:'عبارات مفيدة'}),h('div',{class:'gloss'},r.useful.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})))):null,
     h('div',{class:'writer'},ta,wc)].filter(Boolean));
+  let counted=false;
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي نصّي',onclick:async()=>{
     const txt=ta.value.trim();if(txt.split(/\s+/).length<Math.min(10,len[0])){toast('اكتبي أكثر قليلاً أولاً');return}
+    if(D.fixed&&!inside&&D.CTX.unit&&D.CTX.step==='write'&&txt.split(/\s+/).length<len[0]){toast(`لتكتمل خطوة الكتابة اكتبي ${len[0]} كلمة على الأقل.`);return}
     if(inside){if(!S.key){D.needKey(a);return}if(D.CTX.step==='write'){D.CTX.unit=null;D.CTX.step=null}} // not the step she came from earlier
     btn.disabled=true;btn.textContent='يصحّح…';
+    const wrote=()=>{if(!counted&&D.fixed&&txt.split(/\s+/).length>=len[0]){counted=true;D.pathWrote&&D.pathWrote(lvl)}};
     try{
       const c=await D.ask(LANG.P.writeCheck({lvl,D,r,txt}));
       btn.hidden=true;ta.disabled=true;
@@ -276,8 +299,8 @@ function renderWrite(r,lvl,inside,onDone){
         h('h3',{text:'نصّكِ بعد التصحيح',style:'margin:0'}),h('div',{class:'text de'},c.corrected_text||''),
         h('details',{},h('summary',{text:'نموذج إجابة'}),h('div',{class:'text de'},c.model_answer||''),D.sayBtn(c.model_answer||'','استمعي للنموذج')));
       for(const w of r.useful||[])D.addWord(w,'p');
-      brk.remove();if(!inside)D.rest.done(where.k);finish('write',Math.round(c.score||0),inside?{kind,lvl,inside:true}:{kind});store.set(key,'');if(onDone)onDone();
-    }catch(e){btn.disabled=false;btn.textContent='صحّحي نصّي';toast(D.failMsg(e))}
+      brk.remove();if(!inside)D.rest.done(where.k);finish('write',Math.round(c.score||0),inside?{kind,lvl,inside:true}:{kind});store.set(key,'');wrote();if(onDone)onDone();
+    }catch(e){wrote();btn.disabled=false;btn.textContent='صحّحي نصّي';toast(D.failMsg(e))}
   }});
   const brk=D.rest.btn({where,n:0,of:0});a.append(h('div',{class:'acts'},btn,brk));
 }

@@ -7075,6 +7075,62 @@
   "Request cancelled.",
   "Anfrage abgebrochen."
  ],
+ "أراجع الأسئلة…": [
+  "Checking the questions…",
+  "Ich prüfe die Fragen…"
+ ],
+ "اكتبي الجملة صحيحة": [
+  "Write the sentence correctly",
+  "Schreib den Satz richtig"
+ ],
+ "لا يوجد درس جاهز لهذه القاعدة بعد. كل القواعد في «القواعد».": [
+  "There is no lesson for this rule yet. You find all rules under “Grammar”.",
+  "Zu dieser Regel gibt es noch keine Lektion. Alle Regeln stehen unter „Grammatik“."
+ ],
+ "تمارين أخرى": [
+  "More exercises",
+  "Weitere Übungen"
+ ],
+ "أبلغي عن خطأ في السؤال": [
+  "Report a mistake in this question",
+  "Fehler in der Frage melden"
+ ],
+ "لا جديد في الموضوع والنوع اللذين اخترتِهما، فهذا تمرين جاهز آخر بمستواكِ.": [
+  "Nothing new is left for the topic and type you chose, so here is another exercise at your level.",
+  "Zum gewählten Thema und Typ gibt es nichts Neues mehr, hier ist eine andere Übung auf deinem Niveau."
+ ],
+ "هذا رأي Gemini فقط. مستوى المسار يحدّده اختبار المستوى واختبار الانتقال، ولا يغيّره أي حوار.": [
+  "This is only Gemini’s opinion. The level of your path is set by the placement test and the level-up test; no conversation changes it.",
+  "Das ist nur die Einschätzung von Gemini. Das Niveau deines Lernwegs bestimmen Einstufungs- und Aufstiegstest; kein Gespräch ändert es."
+ ],
+ "قيّمي محادثتكِ بحوار قصير": [
+  "Rate your speaking with a short dialogue",
+  "Sprechen mit einem kurzen Dialog einschätzen"
+ ],
+ "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو صعوبة ما يُعرض عليكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.": [
+  "“Ability” estimates what you can do in each skill, from tests and exercises. The exercise level is the difficulty of what you are shown: in listening and reading it rises after 3 results above 85% and falls after 3 results below 45%.",
+  "„Können“ schätzt aus Tests und Übungen, was du in jeder Fertigkeit kannst. Das Übungsniveau ist die Schwierigkeit der Übungen: Beim Hören und Lesen steigt es nach 3 Ergebnissen über 85 % und sinkt nach 3 Ergebnissen unter 45 %."
+ ],
+ "هذا تقدير تقريبي من أسئلة مكتوبة، وسيتكيّف التطبيق مع تقدّمكِ تلقائياً. إن أردتِ تقدير التحدّث أيضاً فأجري حواراً قصيراً (اختياري، حوالي 4 دقائق، ولا يغيّر مستوى مساركِ).": [
+  "This is a rough estimate from written questions, and the app adapts to your progress. If you also want your speaking rated, hold a short dialogue (optional, about 4 minutes; it does not change the level of your path).",
+  "Das ist eine grobe Schätzung aus schriftlichen Fragen; die App passt sich deinem Fortschritt an. Wenn du auch dein Sprechen einschätzen lassen möchtest, führ einen kurzen Dialog (freiwillig, etwa 4 Minuten; das Niveau deines Lernwegs ändert er nicht)."
+ ],
+ "لديكِ {0} {1} قيد التدريب. ستكتبين حتى 5 منها بشكل صحيح.": [
+  "You have {0} {1} to practise. You will write up to 5 of them correctly.",
+  "Du hast {0} {1} zum Üben. Bis zu 5 davon schreibst du richtig."
+ ],
+ "يُحسب لمساركِ: نص بمستوى {0} وبالطول المطلوب يكمل {1}.": [
+  "Counts for your path: a text at level {0} of the asked length completes {1}.",
+  "Zählt für deinen Lernweg: Ein Text auf Niveau {0} in der verlangten Länge schließt {1} ab."
+ ],
+ "تمارين الاستماع والقراءة خارج المسار تُحسب لخطوة الوحدة المفتوحة إذا كانت بمستواكِ ونتيجتها 60% أو أكثر. وتُحسب الكتابة إذا بلغ النص الطول المطلوب، والمحادثة بعد 8 جمل.": [
+  "Listening and reading outside the path count for the open step of your unit if they are at your level and you reach 60% or more. Writing counts when the text has the asked length, conversation after 8 sentences.",
+  "Hören und Lesen außerhalb des Lernwegs zählen für den offenen Schritt der Lektion, wenn sie auf deinem Niveau sind und du mindestens 60 % erreichst. Schreiben zählt, wenn der Text lang genug ist, das Gespräch nach 8 Sätzen."
+ ],
+ "لتكتمل خطوة الكتابة اكتبي {0} كلمة على الأقل.": [
+  "To complete the writing step, write at least {0} words.",
+  "Schreib mindestens {0} Wörter, um den Schreibschritt abzuschließen."
+ ],
  "نجحتِ فيه": ["succeeded", "gelungen"],
  "بدأتِ به": ["started", "begonnen"],
  "لا نعرف بعد": ["not known yet", "noch unbekannt"],

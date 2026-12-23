@@ -132,7 +132,7 @@ async function submit(){
   const rep=report({kind,text:cut(text,2000),view:ctx.view,sheet:ctx.sheet,...(picked?describe(picked):{})});
   close();await deliver(rep);
 }
-function open(){ctx=where();picked=null;render();sheet.hidden=false;setTimeout(()=>{const t=$('#fb-text');if(t)t.focus()},50)}
+function open(pre){ctx=where();picked=null;if(typeof pre==='string')text=pre;render();sheet.hidden=false;setTimeout(()=>{const t=$('#fb-text');if(t)t.focus()},50)}
 D.feedback={open,flush,send};
 
 /* ---------- where it opens: «أبلغي عن مشكلة هنا» in the header «؟» (tour.js), while the pref is on ----------

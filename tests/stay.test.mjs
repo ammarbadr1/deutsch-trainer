@@ -37,7 +37,7 @@ const view=p=>p.evaluate(()=>document.body.dataset.view),shot=async(p,n)=>{if(SH
 const at=(p,v)=>p.evaluate(v=>[document.body.dataset.view===v,!document.querySelector('#v-'+v).hidden],v).then(x=>assert.deepEqual(x,[true,true]));
 const own=p=>p.evaluate(()=>{const l={id:'x1',type:'text',title:'Test',level:'B2',done:{},t:Date.now(),lesson:{title_ar:'درس',title_de:'Test',adapted_text_de:'Das ist ein Text.',vocab:[{de:'der Text',ar:'النص'}],grammar:[{point_de:'Passiv',ar:'المبني للمجهول'}],discussion_de:['Was denken Sie?'],questions:[],exercises:[],writing:{situation_ar:'اكتب رسالة',situation_de:'Schreiben Sie eine Nachricht.',points_de:['Grund']}}};
   localStorage.setItem(DT.SK('dt_lessons_v1'),JSON.stringify([l]));document.querySelector('#p-area').replaceChildren();DT.learnOpen('x1')});
-const TEXT='Sehr geehrte Damen und Herren, ich schreibe Ihnen, weil ich eine Frage zu dem Vortrag am Montag habe und gern mehr erfahren möchte.';
+const TEXT='Sehr geehrte Damen und Herren, ich schreibe Ihnen, weil ich eine Frage zu dem Vortrag am Montag habe und gern mehr erfahren möchte. '.repeat(10).trim();
 
 test('writing: the place to write and the correction are in the card of the lesson',async()=>{
   const p=await lesson({card:'write'}),c='#p-area [data-k=write]';await shot(p,'w0');

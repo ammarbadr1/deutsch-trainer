@@ -88,7 +88,7 @@ Attach them at the end of the file: `D.COURSE.<LEVEL>.forEach((x,i)=>{x.listen=L
 
 ## Practice bank (`pack/bank-<level>.js`)
 
-Reviewed texts the app uses before asking Gemini. Same language rules and second review as the lessons. In every choice question the **correct option is written first** (`answer:0`); the app shuffles.
+Reviewed texts the app practises with. The German app has `LANG.SHIPPED`: outside the learner's own content every exercise and task comes from here, never from Gemini. Same language rules and second review as the lessons. In every choice question the **correct option is written first** (`answer:0`); the app shuffles.
 
 ```js
 D.BANK.<LEVEL>={
@@ -98,8 +98,12 @@ D.BANK.<LEVEL>={
  diktat:[…],    // «إملاء» (≥5): ids 'sb-<lv>-d<n>'
  write:[…],     // skills «كتابة» (≥8): ids 'sb-<lv>-w<n>'; Gemini still corrects
  comp:[…],      // competency test listening at native speed (≥3): ids 'cp-<lv>-<n>'
- compRead:[…]}  // competency test reading, authentic texts (≥3): ids 'cr-<lv>-<n>'
+ compRead:[…],  // competency test reading, authentic texts (≥3): ids 'cr-<lv>-<n>'
+ speak:[…],     // competency test, speaking tasks (≥3): ids 'sb-<lv>-s<n>'
+ adapt:[…]}     // competency test, situations with a complication (≥3): ids 'sb-<lv>-x<n>'
 ```
+
+Options of a choice question: exactly one is right by the text (test every other one against it; if someone did several things, ask about one time, place or reason). The wrong ones use details of the text and are not absurd. All have the same form and about the same length: the right one must not stand out as the longest. `check-course.mjs` warns when it does in most questions of a bank.
 
 | Kind | Fields |
 |---|---|
@@ -109,8 +113,10 @@ D.BANK.<LEVEL>={
 | write | `{id, kind:'email'\|'sms'\|'describe'\|'opinion', topic, situation_ar, situation_de, points_de:[3–4], useful:[{de,ar}]}` |
 | comp | `{id, lines:[{speaker,gender,de}] (≤2 speakers), questions:[3×{q_ar, options_ar:[3], answer:0, explain_ar}]}` |
 | compRead | `{id, title_de, text_de, questions:[3×{q_ar, options_ar:[3], answer:0, explain_ar}]}` (main idea, detail, intent) |
+| speak | `{id, task_ar, task_de, points_de:[3]}` |
+| adapt | `{id, situation_ar (ends with the learner's goal), role_de, goal_de, complication_de, opening_de}` |
 
-`topic` is one of the topic ids in `pack/lang.js` (`TOPICS`); spread them (the validator warns below 6 different topics per kind). The skills page uses an unseen bank item of the chosen level, type and topic; a topic the bank lacks is written by Gemini (without a key, any unseen item of the type). Listening items get studio audio like the course: `node tools/tts-listening.mjs` includes `sb-*` and `cp-*`.
+`topic` is one of the topic ids in `pack/lang.js` (`TOPICS`); spread them (the validator warns below 6 different topics per kind). The skills page picks an unseen item of the level: first by topic and type, then by topic, then by type, then any; once all were seen, the one seen longest ago. Without `LANG.SHIPPED` a topic the bank lacks is written by Gemini. Listening items get studio audio like the course: `node tools/tts-listening.mjs` includes `sb-*` and `cp-*`.
 
 ## Second review (required)
 

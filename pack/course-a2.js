@@ -234,7 +234,7 @@ D.COURSE.A2=[
   M(CH,'Freut ihr ___ auf den Urlaub?',['euch','uns','sich'],0,'الفاعل ihr.')],
  write:{situation_ar:'اكتبي 4 إلى 5 جمل عن نفسكِ: اهتماماتكِ، وما يفرحكِ، وما يزعجكِ.',situation_de:'Wofür interessierst du dich? Worauf freust du dich? Worüber ärgerst du dich?',points_de:['Ich interessiere mich für …','Ich freue mich auf …','Ich ärgere mich über …']},
  talk:{task_ar:'صديقتكِ تدعوكِ إلى دورة. تحدّثا عن اهتماماتكِ واتفقا على موعد ومكان لقاء.',role_de:'Du bist Samira und lädst die Lernerin zu einem Kurs ein. Frag nach ihren Interessen, und verabredet euch (Wann und wo treffen wir uns?).',focus_de:'Achte auf reflexive Verben (mich, dich, sich, uns).'},
- test:[G(FILL,'Er ärgert ___ über den Bus.','sich'),M(CH,'Ich freue mich ___ die Party am Samstag.',['auf','für','über'],0),G(FILL,'Wann treffen wir ___?','uns'),
+ test:[G(FILL,'Er ärgert ___ über den Bus.','sich'),M(CH,'Ich freue mich ___ die Party am Samstag.',['auf','für','an'],0),G(FILL,'Wann treffen wir ___?','uns'),
   M(CH,'Du musst ___ online anmelden.',['dich','dir','sich'],0),G(FILL,'Die Kinder interessieren ___ für Tiere.','sich')]},
 
 /* ---------- 8. Präteritum von sein, haben und Modalverben ---------- */
