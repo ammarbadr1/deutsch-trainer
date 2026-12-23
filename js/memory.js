@@ -181,6 +181,7 @@ function renderQ(){
   const it=s.q[s.i],x=it.x,t0=Date.now();let decided=null,adj=0;
   const steps=h('div',{class:'steps'},s.q.map((_,j)=>h('i',{class:j<s.i?'ok':j===s.i?'cur':''})));
   const kind={flash:'بطاقة',mc:'تعرّف',recall:'تذكّر',cloze:'أكملي الجملة',fix:'صحّحي الخطأ',use:'استخدميها في جملة'}[it.mode];
+  const brk=D.rest.row({word:'البطاقة',n:s.i+1,of:s.q.length,where:{k:'cards',kind:'cards',once:true,title:'مراجعة البطاقات',d:{}},save:()=>({ids:s.q.slice(decided?s.i+1:s.i).map(y=>y.k+':'+y.x.id)})});
   const card=h('div',{class:'fc'},h('div',{class:'kind',text:kind+' · '+(M(x).reps?'احتمال التذكّر الآن '+Math.round(R(M(x))*100)+'%':'جديدة')}));
   const fb=h('div');
   const done=(ok,g,extra,opt={})=>{
@@ -253,8 +254,10 @@ function renderQ(){
       }catch(e){btn.disabled=false;btn.textContent='قيّمي جملتي';toast(D.failMsg(e))}}});
     card.append(ta,btn);
   }
-  box.replaceChildren(steps,card,fb);
+  box.replaceChildren(steps,brk,card,fb);
 }
+/* every card already answered has its new date; the rest of the round comes back */
+D.rest.kind('cards',d=>{D.show('review','cards');box=box||$('#r-cards');const l=items().filter(it=>d.ids.includes(it.k+':'+it.x.id));if(l.length)start(l.sort((a,b)=>d.ids.indexOf(a.k+':'+a.x.id)-d.ids.indexOf(b.k+':'+b.x.id)))});
 D.memSharedCloze=sharedCloze;D.memGrade=grade;D.memR=R;D.memDueAt=dueAt;D.memM=M;
 D.memStart=(list,o)=>{box=box||$('#r-cards');return start(list,o)};
 /* a session with the dictionary words only: due ones, else weak ones */

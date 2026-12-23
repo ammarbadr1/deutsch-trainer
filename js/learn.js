@@ -93,6 +93,7 @@ const TYPE_AR={youtube:'فيديو YouTube',web:'مقالة / موقع',pdf:'ك�
 let view='home',cur=null,curRead=null,curText='';
 D.learnShow=()=>{view==='yt'?ytHome():view==='song'?songHome():view==='lesson'&&cur?renderLesson(cur):view==='reader'&&curRead?renderReader(curRead,curText):home()};
 D.srcRef&&(D.srcRef.learn=()=>view==='lesson'&&cur?{title:'درس: '+((cur.lesson&&cur.lesson.title_ar)||cur.title),ref:{t:'learn',id:cur.id}}:view==='reader'&&curRead?{title:'قراءة: '+curRead.title,ref:{t:'read',id:curRead.id}}:null);
+D.rest.kind('content',d=>D.learnOpen(d.id));
 D.learnOpen=id=>{const l=lessons().find(x=>x.id===id);if(!l){toast('هذا الدرس لم يعد في مكتبتكِ');return}cur=l;view='lesson';D.show('learn')};
 const area=()=>$('#ln-area');
 /* back.js: one level up from the open screen. «كتاب يوتيوب» and «تعلّمي مع أغنية» are first screens of their own, opened from «أتعلّم» */
@@ -409,6 +410,7 @@ function renderLesson(l,keep){
   view='lesson';cur=l;const L=l.lesson,a=area();a.replaceChildren();
   const need=['text','questions','exercises'].filter(k=>k!=='questions'||(L.questions||[]).length).filter(k=>k!=='exercises'||(L.exercises||[]).length);
   if(need.every(k=>l.done[k]!=null))D.activityDone&&D.activityDone('learn');else D.activityStart&&D.activityStart('learn','درس: '+(L.title_ar||l.title),()=>{if(view!=='lesson'||cur!==l)renderLesson(l)});
+  D.rest.at({k:'content:'+l.id,kind:'content',title:L.title_ar||l.title,d:{id:l.id}});
   let secN=0;const num=n=>(D.lang&&D.lang()!=='ar'?String(n):String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]))+'. ';
   const sec=(k,title,body)=>h('details',{class:'lsec','data-k':k,open:keep?(opened.has(k)?'':null):(k==='text'?'':null)},h('summary',{},h('span',{},h('span',{text:num(++secN)}),h('span',{text:title})),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
   const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar),exprs=(L.expressions||[]).filter(x=>x&&x.de);const lTxt=h('div',{class:'text de'},L.adapted_text_de||'');

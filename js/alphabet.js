@@ -87,21 +87,24 @@ function saveEx(n,score){
 function quiz(box,n,items,render,{round=0,id,again,save=saveEx,run:runKey=''}={}){
   const rk=runKey+n; // where an unfinished exercise is kept
   const all=items,saved=round&&st().run&&st().run[rk];let ok=0,total=items.length;
+  /* js/rest.js: exercises without rounds keep the drawn questions themselves, those with rounds keep the names of what is left */
+  const kind=save===saveEx?'abc':'forms',place=D.rest.place(['quiz',kind,rk]),old=round?null:place.get(),where={k:kind+':'+rk,kind,title:kind==='abc'?'الأبجدية: تمرين':'أشكال الحروف: تمرين',d:{n}};
+  let waiting=null;if(old&&old.left&&old.left.length){waiting=old.left;ok=old.ok;total=old.total}
   if(saved&&saved.left.length){const left=saved.left.map(k=>items.find(x=>id(x)===k)).filter(Boolean);if(left.length){items=left;ok=saved.ok;total=Math.max(all.length,left.length)}}
   const keep=left=>{if(!round)return;const s=st();s.run={...s.run};if(left.length)s.run[rk]={left:left.map(id),ok};else delete s.run[rk];store.set(K,s)};
   const restart=()=>again?again():quiz(box,n,shuffle(all),render,{round,id,again,save,run:runKey});
-  const result=()=>{keep([]);save(n,Math.round(ok/total*100));
+  const result=()=>{keep([]);place.drop();D.rest.done(where.k);save(n,Math.round(ok/total*100));
     box.replaceChildren(h('p',{class:'abc-res',text:`${ok} من ${total} صحيحة`}),h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:restart})))};
   const run=()=>{
-    const now=round?items.slice(0,round):items,rest=items.slice(now.length),queue=now.map(x=>({x,first:true})),before=total-items.length;let i=0,seen=0;
+    const now=round?items.slice(0,round):items,rest=items.slice(now.length),queue=waiting||now.map(x=>({x,first:true})),before=waiting?total-waiting.filter(q=>q.first).length:total-items.length;waiting=null;let i=0,seen=0;
     const step=()=>{
       if(i>=queue.length){items=rest;if(!rest.length)return result();keep(rest);
         const b=h('button',{class:'btn',type:'button',text:'الجولة التالية',onclick:run});
         box.replaceChildren(h('p',{class:'abc-res',text:`أنهيتِ ${total-rest.length} من ${total}`}),h('p',{class:'why',text:'يمكنكِ المتابعة الآن أو لاحقاً، مكانكِ محفوظ.'}),h('div',{class:'acts'},b));b.focus({preventScroll:true});return}
       const{x,first}=queue[i];if(first)seen++;
-      const q=h('div',{class:'abc-q'});box.replaceChildren(h('p',{class:'why',text:first?`${before+seen} / ${total}`:'مرة أخرى'}),q);
+      const q=h('div',{class:'abc-q'});box.replaceChildren(D.rest.row({where,n:Math.max(1,before+seen),of:total,pos:h('p',{class:'why qpos',text:first?`السؤال ${before+seen} من ${total}`:'مرة أخرى: سؤال أخطأتِ فيه'})}),q);
       /* right: on by itself; wrong: fix(then) has her give the right answer first, then on */
-      render(q,x,(right,fix)=>{if(right&&first)ok++;if(!right&&first)queue.push({x,first:false});q.append(h('p',{class:right?'ok':'bad',text:right?'صحيح':'ليس تماماً'}));
+      render(q,x,(right,fix)=>{if(right&&first)ok++;if(!right&&first)queue.push({x,first:false});if(round)keep([...queue.slice(i+1).filter(y=>y.first).map(y=>y.x),...rest]);else place.set({left:queue.slice(i+1),ok,total});q.append(h('p',{class:right?'ok':'bad',text:right?'صحيح':'ليس تماماً'}));
         const on=()=>D.autoNext(q,()=>{i++;step()},{delay:right?900:700,label:i+1<queue.length||rest.length?'التالي':'النتيجة'});
         if(right||!fix)on();else fix(on)});
     };

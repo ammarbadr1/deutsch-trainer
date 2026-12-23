@@ -1357,15 +1357,16 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .typing.has-prog .prog-stop{display:block;margin-top:10px;font-weight:600}
 /* grammar engine (js/gle-ui.js) */
 .gle{display:grid;gap:12px}
-.gle-head{display:flex;gap:10px;align-items:center}.gle-head .badge{outline:0;white-space:nowrap}
-.gle-bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gle-bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.gle-top{display:grid;gap:6px}.gle-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.gle-head .qpos{margin:0}.gle-head .badge{outline:0;white-space:nowrap}
+.gle-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gle-bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .gle-card h3{margin:0 0 6px;font-size:20px}.gle-card p{margin:8px 0}
 .gle-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}
 .gle-side{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);align-content:start}
 .gle-side b{font-size:18px}.gle-ic{font-size:28px;line-height:1}
 .gle-go{margin-top:12px;min-width:140px}
 .gle-q{display:grid;gap:10px}.gle-aim{color:var(--mut)}
-.gle-src{font-size:19px;font-weight:600;padding:10px 12px;border-radius:12px;background:var(--card);margin:0 0 8px}
+.gle-src{text-align:left;font-size:20px;font-weight:600;padding:10px 12px;border-radius:12px;background:var(--card);margin:0 0 8px}
+.gle-src .cue{font-weight:700;font-size:17px;color:light-dark(#6d28d9,#c4b5fd)}.gle-under{margin:-2px 2px 10px}.gle .opt[lang=de],.gle .opt:has(.de){text-align:left}.gle-diff,.gle-sol{text-align:left}
 .gle-sit{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card)}
 .gle-answer{display:flex;flex-wrap:wrap;gap:8px}.gle-answer textarea{flex:1 1 100%;width:100%;font-size:18px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}.gle-answer input{flex:1 1 160px;width:auto}
 .gle-line{display:flex;flex-wrap:wrap;gap:6px;min-height:56px;padding:6px 0;border-bottom:2px solid var(--line);margin-bottom:10px}
@@ -1387,3 +1388,8 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .gle{scroll-margin-top:130px}
 /* while a step of the engine waits, «متابعة» is the only way on: the bar of the lesson comes back with the result (the dots above still lead anywhere) */
 .cards:has(>details.lsec:not([hidden]) .gle:not(.gle-done))>.fc-nav{display:none}
+/* «خذي استراحة» (js/rest.js) */
+.restrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.restrow .qpos{margin:0}
+.restbtn{min-height:44px;white-space:nowrap;margin-inline-start:auto}
+.restsheet{z-index:60}.t-rest{display:grid;gap:8px}.rsrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.rsx{min-width:44px;font-size:20px}
+@media(min-width:700px){.restsheet{align-items:center}.restsheet .sheet-in{border-radius:20px;width:min(100%,460px)}}

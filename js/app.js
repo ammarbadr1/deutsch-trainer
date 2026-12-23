@@ -214,6 +214,7 @@ function renderNext(){
     r.video?row('▶','تابعي المشاهدة',r.video.title||'Video',r.video.at>15?`وصلتِ إلى ${mmss(r.video.at)}`:'',r.video.go):null,
     r.read?row('¶','تابعي القراءة',r.read.title||'Text','',r.read.go):null].filter(Boolean));
   cont.hidden=!cont.childElementCount;
+  {const rc=D.rest&&D.rest.card();if(rc){cont.prepend(rc);cont.hidden=false}}
   let lb=$('#t-learn');if(!lb){lb=h('div',{id:'t-learn',class:'next2'});cont.after(lb)}
   lb.replaceChildren(card('تعلّمي من أي محتوى','من فيديو أو مقالة أو نص','الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.','الصقي رابطاً',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})}));
 }
@@ -671,9 +672,10 @@ function renderQ(){
     if(v.correct){if(bb)out.append(h('button',{class:'btn autonext',type:'button',text:lbl,onclick:()=>{q.i++;renderQ()}}));else on(1200)}
     else D.fixTyped(out.lastElementChild,a=>D.sameAnswer(a,model)||D.sameAnswer(a,it.answer_de),()=>on(700));
   });
-  box.append(h('div',{class:'quiz'},steps,h('p',{class:'why',text:`تمرين ${q.i+1} من ${q.items.length}`}),h('p',{class:'task',text:it.task_ar}),it.prompt_de?de('p',it.prompt_de,'gap'):null,form,out));inp.focus();
+  box.append(h('div',{class:'quiz'},steps,D.rest.row({n:q.i+1,of:q.items.length,where:{k:'mquiz',kind:'mquiz',once:true,title:'اختبار أخطائي',d:{}},save:()=>q.res.length>q.i?{items:q.items,i:q.i+1,res:q.res}:{items:q.items,i:q.i,res:q.res}}),h('p',{class:'task',text:it.task_ar}),it.prompt_de?de('p',it.prompt_de,'gap'):null,form,out));inp.focus();
 }
 
+D.rest.kind('mquiz',d=>{Q.q=d;show('book','mistakes');renderQ()});
 /* =================== notebook =================== */
 let bfilter='open';
 D.inner.book=()=>$('#b-weak [data-lesson]')?{fn:()=>{D.activityDone('book');weakTop()}}:Q.q&&!$('#b-mistakes').hidden?{fn:()=>{Q.q=null;quizIntro()}}:null;

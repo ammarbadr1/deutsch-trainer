@@ -211,15 +211,15 @@ function moreSentences(s,btn){
   btn.parentNode.after(h('div',{class:'examples pron-more'},[...ss,...tw].map((t,k)=>h('div',{class:'exm'},k===ss.length?h('div',{class:'why',style:'margin:0',text:'جملة صعبة النطق:'}):null,de('div',t),h('div',{class:'acts',style:'margin:0'},D.sayBtn(t),h('button',{class:'mini',type:'button',text:'حلّلي',onclick:()=>D.pronLabShow('analyze',t)}))))));
 }
 /* production with minimal pairs via speech recognition */
-function pairSpeak(s){up={n:2,fn:()=>{L.active&&L.stop();i=items.length;openSound(s.id)}};
-  const a=area();const items=D.shuffle(s.pairs.flat()).slice(0,6);let i=0,ok=0;
+function pairSpeak(s,kept){up={n:2,fn:()=>{L.active&&L.stop();i=items.length;openSound(s.id)}};
+  const a=area();const items=kept?kept.items:D.shuffle(s.pairs.flat()).slice(0,6);let i=kept?kept.i:0,ok=kept?kept.ok:0;
   const box=h('div',{class:'quiz'});a.replaceChildren(box);
   let heard='';const L=D.makeListener({onText:t=>{heard=t;out.textContent='سمعتُ: '+t},onInterim:t=>{if(t)out.textContent='… '+t},onState:on=>{btn.textContent=on?'انتهيت':'قوليها الآن'}});L.current=()=>'';
   const word=h('div',{class:'back de'}),out=h('p',{class:'heard de'}),btn=h('button',{class:'btn',type:'button',text:'قوليها الآن'});
   btn.addEventListener('click',async()=>{if(L.active){await L.stop();const target=items[i];const good=norm(heard).split(' ').includes(norm(target));if(good)ok++;bump(s.id,good);
     out.textContent=(good?'✓ ':'✗ ')+(heard?'سمعتُ «'+heard+'»':'لم أسمع شيئاً')+(good?'':' — المطلوب «'+target+'»');i++;setTimeout(()=>box.isConnected&&next(),1300);return}heard='';out.textContent='';L.start('')});
   function next(){if(i>=items.length){box.replaceChildren(h('div',{class:'score de',text:`${ok}/${items.length}`}),h('p',{class:'why',text:'التعرّف على الكلام يخلط أحياناً، لكن الخلط المتكرّر مع الكلمة الأخرى من الزوج علامة على صوت يحتاج تدريباً.'}),h('button',{class:'btn',type:'button',text:'مرة أخرى',onclick:()=>pairSpeak(s)}));D.act('pron');return}
-    word.textContent=items[i];box.replaceChildren(h('p',{class:'why',text:`كلمة ${i+1} من ${items.length}: اقرئيها بوضوح`}),word,h('div',{class:'acts',style:'justify-content:center'},btn,D.sayBtn(items[i])),out)}
+    word.textContent=items[i];box.replaceChildren(D.rest.row({word:'الكلمة',n:i+1,of:items.length,where:{k:'pairs',kind:'pairs',once:true,title:'نطق: '+s.t,d:{sound:s.id}},save:()=>({items,i,ok})}),h('p',{class:'why',text:'اقرئيها بوضوح'}),word,h('div',{class:'acts',style:'justify-content:center'},btn,D.sayBtn(items[i])),out)}
   next();
 }
 /* perception game */
@@ -227,14 +227,16 @@ function earView(){up=null;
   const a=area();a.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'لعبة التمييز السمعي'}),h('p',{text:'تسمعين كلمة واحدة من زوج متقارب، واختاري ما سمعتِه. تدريب الأذن يسبق تحسين النطق: ما لا نسمعه لا نستطيع نطقه.',style:'margin:0'}),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي بأصواتي الأضعف',onclick:()=>earGame(weakSounds().filter(s=>s.pairs.length).slice(0,4))}),h('button',{class:'btn ghost',type:'button',text:'كل الأصوات',onclick:()=>earGame(SOUNDS.filter(s=>s.pairs.length))}))));
 }
-function earGame(sounds,from){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
-  const rounds=[...Array(10)].map(()=>{const s=D.pick(sounds);const p=D.pick(s.pairs);return{s,p,ans:Math.random()<.5?0:1}});let i=0,ok=0;
+D.rest.kind('pairs',d=>{const s=SOUNDS.find(x=>x.id===d.sound);if(!s)return;D.pronLabShow('sounds');setTimeout(()=>pairSpeak(s,d),0)});
+D.rest.kind('ear',d=>{D.pronLabShow('ear');setTimeout(()=>earGame(SOUNDS.filter(s=>d.sounds.includes(s.id)),null,d),0)});
+function earGame(sounds,from,kept){up=from?{n:2,fn:()=>openSound(from)}:{fn:earView};
+  const rounds=kept?kept.r.map(x=>({...x,s:SOUNDS.find(s=>s.id===x.s)})):[...Array(10)].map(()=>{const s=D.pick(sounds);const p=D.pick(s.pairs);return{s,p,ans:Math.random()<.5?0:1}});let i=kept?kept.i:0,ok=kept?kept.ok:0;
   const a=area();const box=h('div',{class:'quiz'});a.replaceChildren(box);
   function round(){
     if(i>=rounds.length){box.replaceChildren(h('div',{class:'score de',text:`${ok}/${rounds.length}`}),h('p',{class:'task',text:ok>=9?'أذن ممتازة! 🎧':ok>=7?'جيد جداً':'استمعي للأزواج في «أصواتي» ثم العبي مرة أخرى.'}),h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:()=>earGame(sounds)}));D.addScore('ear',ok*10);D.act('pron');D.gainXP(ok);return}
     const r=rounds[i];const word=r.p[r.ans];
     const opts=h('div',{class:'grade'},r.p.map((w,k)=>h('button',{class:'btn ghost de',type:'button',text:w,onclick:()=>{const good=k===r.ans;if(good)ok++;bump(r.s.id,good);opts.children[r.ans].classList.add('ok');if(!good)opts.children[k].classList.add('no');for(const b of opts.children)b.disabled=true;setTimeout(()=>{i++;round()},900)}})));
-    box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
+    box.replaceChildren(h('div',{class:'steps'},rounds.map((_,k)=>h('i',{class:k<i?'ok':k===i?'cur':''}))),D.rest.row({n:i+1,of:rounds.length,where:{k:'ear',kind:'ear',once:true,title:'لعبة التمييز السمعي',d:{}},save:()=>({sounds:sounds.map(x=>x.id),r:rounds.map(x=>({...x,s:x.s.id})),i,ok})}),h('p',{class:'why',text:'الصوت: '+r.s.t}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn spk',type:'button',text:'استمعي',onclick:()=>D.speak(word,{rate:.8})})),opts);
     setTimeout(()=>box.offsetParent&&D.speak(word,{rate:.8}),250);
   }
   round();

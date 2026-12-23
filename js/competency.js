@@ -150,8 +150,9 @@ async function speakCheck(){
 }
 
 /* adaptive staged check (listening & reading) */
-async function staged(dim){
-  const st={L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
+async function staged(dim,kept){
+  if(!kept||!kept.st)kept=null;
+  const st=kept?kept.st:{L:curLv(dim),res:{},n:0,ok:0,tot:0,words:0,secs:0};
   /* listening clips and reading texts come from the reviewed bank (js/bank-*.js; clips with recorded audio when it exists); Gemini only writes a level the bank has no unseen item for */
   const cat=dim==='listen'?'comp':'compRead';
   const bank=L=>D.bankPick?D.bankPick(cat,L,'',''):null;
@@ -160,9 +161,10 @@ async function staged(dim){
   a.replaceChildren(back(),dim==='listen'?head('اختبار فهم المتحدّثين الأصليين','مقاطع بسرعة الكلام الطبيعية، مع لغة عامية وتردّد كما في الحياة. لا إبطاء، ويُسمح بالاستماع مرتين فقط. تصبح المقاطع أصعب أو أسهل حسب إجاباتكِ.'):head('اختبار القراءة','نصوص حقيقية الطابع تزداد صعوبة. نقيس الفهم وسرعة القراءة معاً.'));
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
-    st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
-    try{r=bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
-    box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
+    const old=kept;kept=null;if(!old)st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
+    try{r=old&&old.r||bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+    box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n} (4 مراحل كحدّ أقصى)`}));
+    D.rest.at({k:'comp:'+dim,kind:'comp',title:dim==='listen'?'اختبار فهم المتحدّثين الأصليين':'اختبار فهم المقروء',d:{dim,st:{...st},r}});
     let t0=Date.now();
     if(dim==='listen'){
       let plays=0;
@@ -195,6 +197,7 @@ async function staged(dim){
   stage();
 }
 
+D.rest.kind('comp',d=>{D.show('progress');D.progressShow&&D.progressShow('comp');setTimeout(()=>staged(d.dim,d),0)});
 /* writing: level-targeted task, CEFR rubric */
 async function writeCheck(){
   if(!need())return;D.activityStart&&D.activityStart('progress','اختبار الكتابة');const lv=curLv('write');const nx=LV[Math.min(5,LV.indexOf(lv)+1)];const a=area();a.replaceChildren(back(),h('div',{class:'typing',text:'أجهّز المهمة…'}));

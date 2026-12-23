@@ -38,13 +38,13 @@ D.deInput=({rows=3,label='نصّكِ بالألمانية',placeholder=''}={})=>
 };
 
 /* ---------- one-at-a-time multiple choice with instant feedback ---------- */
-function mcRun(box,items,{onDone,mode}){
-  let i=0,ok=0;
+function mcRun(box,items,{onDone,mode,kept}){
+  let i=kept?kept.i:0,ok=kept?kept.ok:0;const wh={k:'bridge:'+mode,kind:'bridge',once:true,title:mode==='lib'?'اختبار التعابير':'فخّ الترجمة الحرفية',d:{mode}};
   const step=()=>{
     if(i>=items.length){box.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv',text:`${ok}/${items.length}`}),h('div',{},h('p',{style:'font-weight:700',text:ok===items.length?'ممتاز! تفكيركِ ألماني':'انتهت الجولة'}),h('p',{style:'opacity:.85',text:'الأخطاء هنا تكشف أين يتدخّل التفكير العربي. كرّري الجولة بعد أيام.'}))));onDone&&onDone(Math.round(ok/items.length*100));return}
     const q=items[i];const opts=shuffle(q.opts.map((o,k)=>({...o,k})));let done=false;
     const ex=h('div');
-    const card=h('div',{class:'q'},h('p',{class:'why',style:'margin:0',text:`${i+1} / ${items.length}`}),q.instr||null,q.qLang==='de'?de('p',q.q,'qt'):h('p',{class:'qt',text:q.q}),
+    const card=h('div',{class:'q'},D.rest.row({n:i+1,of:items.length,where:wh,save:()=>({i:done?i+1:i,ok,items:items.map(x=>({...x,instr:null,it:x.it||(x.instr?x.instr.textContent:'')}))})}),q.instr||(q.it?h('p',{class:'why',style:'margin:2px 0',text:q.it}):null),q.qLang==='de'?de('p',q.q,'qt'):h('p',{class:'qt',text:q.q}),
       h('div',{class:'opts2'},opts.map(o=>{const b=h('button',{type:'button',class:'opt'+(o.lang==='de'?' de':''),lang:o.lang==='de'?'de':null,dir:o.lang==='de'?'ltr':null,text:o.t,onclick:()=>{if(done)return;done=true;const right=o.k===q.ans;if(right)ok++;
         b.classList.add(right?'right':'wrong');const rb=[...b.parentNode.children].find((c,j)=>opts[j].k===q.ans);
         mode&&D.thinkLog(right,false,mode);
@@ -206,10 +206,11 @@ async function trapMode(){
   mcRun(box,items,{mode:'trap',onDone:sc=>{D.gainXP&&D.gainXP(Math.round(sc/10))}});
 }
 
-async function reformMode(){
+async function reformMode(kept){
+  if(!kept||!kept.items)kept=null;
   if(!need())return;const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز الجمل…'}));
-  const bk=bankSet(D.BRIDGE.CALQUES,5);
-  let r;try{r=bk?{items:bk.map(x=>({...x,natural_de:x.natural_de+((x.alt_de||[]).length?' / '+x.alt_de.join(' / '):'')}))}:await D.ask(LANG.P.bridgeCalques({D,lvl,NL,ausNL}),{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+  const bk=kept?null:bankSet(D.BRIDGE.CALQUES,5);
+  let r;try{r=kept?{items:kept.items}:bk?{items:bk.map(x=>({...x,natural_de:x.natural_de+((x.alt_de||[]).length?' / '+x.alt_de.join(' / '):'')}))}:await D.ask(LANG.P.bridgeCalques({D,lvl,NL,ausNL}),{temp:.9})}catch(e){box.nextSibling&&box.nextSibling.remove();box.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
   area.lastChild.remove();
   const items=(r.items||[]).filter(x=>x.calque_de&&x.natural_de);const ins=[];const helps=items.map(()=>false);
   box.append(instr(LANG.P.bridgeCalquesTask,'هكذا يفكّر من يترجم من العربية. أعيدي كتابة الجمل كما يقولها الألمان.'));
@@ -221,25 +222,28 @@ async function reformMode(){
     try{const v=await D.ask(LANG.P.bridgeCalquesCheck({items,ans}),{temp:0});
       let ok=0;(v.results||[]).forEach((res,i)=>{const it=items[i];if(!it)return;if(res.ok)ok++;D.thinkLog(res.ok,helps[i],'reform');
         $('#rf'+i).append(h('div',{class:'fix'+(res.ok?' good':'')},h('p',{style:'margin:0',text:(res.ok?'✓ ':'✗ ')+(res.comment_ar||'')}),h('div',{class:'acts',style:'margin:4px 0 0;align-items:baseline'},de('b',res.better_de||it.natural_de),D.sayBtn(res.better_de||it.natural_de)),h('p',{class:'why',style:'margin:2px 0 0',text:it.why_ar})))});
-      b.replaceWith(h('div',{class:'acts'},h('p',{style:'font-weight:700;margin:0',text:`${ok} من ${items.length}`}),h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:reformMode})));
+      b.replaceWith(h('div',{class:'acts'},h('p',{style:'font-weight:700;margin:0',text:`${ok} من ${items.length}`}),h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:()=>reformMode()})));
       D.addScore&&D.addScore('write',Math.round(ok/items.length*100),{lvl:lvl(),bridge:true});
     }catch(e){b.disabled=false;toast(D.failMsg(e))}}});
-  box.append(b);
+  if(kept)ins.forEach((x,i)=>{x.ta.value=(kept.ans||[])[i]||''});
+  const brk=D.rest.btn({where:{k:'bridge:reform',kind:'bridge',once:true,title:'من «ألمانية عربية» إلى ألمانية حقيقية',d:{mode:'reform'}},n:()=>ins.filter(x=>x.ta.value.trim()).length,of:items.length,save:()=>({items,ans:ins.map(x=>x.ta.value)})});
+  box.append(h('div',{class:'acts'},b,brk));
 }
 
 const lev=(a,b)=>{const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 const bare=s=>norm(s).replace(LANG.re.articleReflZu,'').replace(/[.!?,]/g,'').trim();
-async function defineMode(){
+async function defineMode(kept){
+  if(!kept||!kept.items)kept=null;
   const box=h('div');area.replaceChildren(back(),box,h('div',{class:'typing',text:'أجهّز التعريفات…'}));
   const mine=shuffle([...S.words.values()].filter(w=>w.de&&w.de.split(' ').length<=3)).slice(0,6);
-  let items=[];
+  let items=kept?kept.items:[];
   /* her own words, defined by the local dictionary; Gemini only fills up a round the dictionary cannot */
-  for(const w of mine){const base=w.de.replace(LANG.re.articleSp,'');const e=(await D.dictLookup(base).catch(()=>[]))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de&&!norm(s.de).includes(norm(base)));
+  if(!kept)for(const w of mine){const base=w.de.replace(LANG.re.articleSp,'');const e=(await D.dictLookup(base).catch(()=>[]))[0];const s=e&&(e.parts||[]).flatMap(p=>p.senses||[]).find(s=>s.de&&!norm(s.de).includes(norm(base)));
     if(s)items.push({word:w.de,def_de:s.de,gap_de:s.ex&&new RegExp(base,'i').test(s.ex)?s.ex.replace(new RegExp(base,'i'),'___'):'',ar:w.ar})}
-  if(items.length<4&&S.key){try{const r=await D.ask(LANG.P.bridgeDefine({lvl,mine}),{temp:.5});const have=new Set(items.map(x=>bare(x.word)));items=[...items,...(r.items||[]).filter(x=>x.word&&x.def_de&&!have.has(bare(x.word)))].slice(0,6)}catch(e){toast(D.failMsg(e))}}
+  if(!kept&&items.length<4&&S.key){try{const r=await D.ask(LANG.P.bridgeDefine({lvl,mine}),{temp:.5});const have=new Set(items.map(x=>bare(x.word)));items=[...items,...(r.items||[]).filter(x=>x.word&&x.def_de&&!have.has(bare(x.word)))].slice(0,6)}catch(e){toast(D.failMsg(e))}}
   area.lastChild.remove();
   if(!items.length){box.replaceChildren(h('div',{class:'empty',text:'أضيفي كلمات إلى بطاقاتكِ أو مفتاح Gemini أولاً.'}));return}
-  let i=0,ok=0;
+  let i=kept?kept.i:0,ok=kept?kept.ok:0;
   const step=()=>{
     if(i>=items.length){box.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv',text:`${ok}/${items.length}`}),h('div',{},h('p',{style:'font-weight:700',text:'فكّرتِ بالألمانية مباشرة'}),h('p',{style:'opacity:.85',text:'كل كلمة وجدتِها من تعريف ألماني تُبني رابطاً مباشراً بين الفكرة والكلمة دون العربية.'}))),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'جولة جديدة',onclick:defineMode})));D.gainXP&&D.gainXP(ok*2);return}
     const x=items[i];let help=false,hints=0,done=false;const inp=h('input',{class:'de',dir:'ltr',lang:'de',autocomplete:'off',spellcheck:'false','aria-label':'الكلمة'});const fb=h('div');
@@ -256,7 +260,7 @@ async function defineMode(){
       else if(hints<=2){const w=bare(x.word);hintBox.append(de('p',w[0].toUpperCase()+'…  ('+w.length+')','why'))}
       else{help=true;hintBox.append(h('p',{class:'why',text:'بالعربية: '+(x.ar||'—')}));hint.remove()}}});
     const give=h('button',{class:'mini',type:'button',text:'أظهري الكلمة',onclick:()=>{hints=3;help=true;inp.value='';check()}});
-    box.replaceChildren(h('p',{class:'why',style:'margin:0',text:`${i+1} / ${items.length}`}),instr(LANG.P.bridgeDefineTask,'ما الكلمة؟ فكّري بالألمانية مباشرة'),
+    box.replaceChildren(D.rest.row({n:i+1,of:items.length,where:{k:'bridge:define',kind:'bridge',once:true,title:'خمّني من التعريف',d:{mode:'define'}},save:()=>({items,i:done?i+1:i,ok})}),instr(LANG.P.bridgeDefineTask,'ما الكلمة؟ فكّري بالألمانية مباشرة'),
       h('div',{class:'task-card'},de('p',x.def_de,'big')),hintBox,h('div',{class:'keyrow'},inp,h('button',{class:'btn',type:'button',text:'تحقّقي',onclick:check})),h('div',{class:'acts'},hint,give),fb);
     inp.focus();
   };
@@ -282,6 +286,9 @@ async function monoMode(){
   area.replaceChildren(back(),h('div',{class:'task-card'},h('p',{class:'why',style:'margin:0',text:LANG.P.monologueTitle}),de('p',qde,'big'),aidLevel()==='full'?h('p',{class:'why',style:'margin:2px 0 0',text:qar}):arBtn),
     instr(LANG.P.monologueHint,'فكّري مباشرة بالألمانية. الجمل القصيرة مقبولة. إذا لم تعرفي كلمة فصفيها بكلمات أخرى.'),inp,h('div',{class:'acts'},b),res);
 }
+D.rest.kind('bridge',d=>{D.show('bridge',d.mode==='lib'?'lib':'think');
+  if(d.mode==='define'||d.mode==='reform'){RUN[d.mode](d);return}
+  const box=h('div');up={fn:d.mode==='lib'?libView:thinkView};area.replaceChildren(box);mcRun(box,d.items,{mode:d.mode,kept:d,onDone:sc=>{D.gainXP&&D.gainXP(Math.round(sc/10))}})});
 const RUN={trap:trapMode,reform:reformMode,define:defineMode,monolog:monoMode};
 D.bridgeRun=id=>{D.show('bridge','think');RUN[id]&&RUN[id]()};
 })();

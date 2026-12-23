@@ -113,6 +113,11 @@ GLE.engine=(pack,env={})=>{
   /* the events since the last call; the app decides what to do with them */
   const events=run=>run.ev.splice(0);
   const step=run=>{const x=run.q[run.i]||null;return x&&x.t==='act'?{...x,activity:A.get(x.id),n:run.i+1,of:run.q.length}:x&&x.t==='card'?{...x,card:cards[x.id],n:run.i+1,of:run.q.length}:x};
+  /* how many exercises there are: the questions before the lesson, the refresher and the lesson are counted apart, because the
+     lesson is put together only when the others are answered. of can grow after a mistake and shrink when a skill already sits */
+  function count(run){const g=x=>x.check?'check':x.comp==='prerequisite_recall'?'bridge':'main',x=run.q[run.i];if(!x)return null;
+    const k=x.t==='act'?g(x):run.stage==='bridge'?'bridge':'main',same=run.q.map((y,i)=>[y,i]).filter(([y])=>y.t==='act'&&g(y)===k);
+    return{part:run.part==='lesson'?k:run.part,n:same.filter(([,i])=>i<run.i).length+(x.t==='act'?1:0),of:same.length}}
   function go(run,state,now=Date.now()){const x=run.q[run.i];if(x&&x.t==='report'&&run.part==='lesson'&&run.i===run.q.length-1){run.stage='end';finish(run,state,now)}
     run.i++;settle(run,state,now);return step(run)}
   const insert=(run,...xs)=>{const free=xs.filter(Boolean).slice(0,Math.max(0,LIMIT.inserted-run.ins));run.ins+=free.length;run.q.splice(run.i+1,0,...free)};
@@ -245,12 +250,12 @@ GLE.engine=(pack,env={})=>{
       for(const c of[L.need,L.context,L.explain,L.bridge,(L.contrast||{}).card,...(L.segments||[]).flatMap(g=>[g.card,g.bridge])])if(c&&!cards[c])E.push(`${w}: unknown card ${c}`);
       for(const a of[...(L.noticing||[]),...(L.discovery||[]),...(L.production||[])])if(!A.has(a))E.push(`${w}: unknown activity ${a}`);
       for(const[k,n]of Object.entries(L.assess||{}))if(own.filter(a=>a.kind===k).length<n)E.push(`${w}: too few test questions of the kind ${k}`);
-      const learnt=new Set((pack.activities||[]).filter(a=>!(a.use||[]).includes('assess')).map(a=>a.context));for(const a of own)if(learnt.has(a.context))E.push(`${w}: test question ${a.activity_id} uses the situation «${a.context}» of the lesson`);
+      const learnt=new Set((pack.activities||[]).filter(a=>!(a.use||[]).includes('assess')&&a.target_skills.some(s=>L.skills.includes(s))).map(a=>a.context));for(const a of own)if(learnt.has(a.context))E.push(`${w}: test question ${a.activity_id} uses the situation «${a.context}» of the lesson`);
       for(const n of G.needs(L.grammar_id)){const c=(pack.activities||[]).filter(a=>a.use.includes('diagnose')&&a.target_skills[0]===n.skill).length;if(c<2)E.push(`${w}: prerequisite ${n.skill} has ${c} diagnostic question(s), needs 2`)}
       for(const s of L.skills)if(!(pack.activities||[]).some(a=>a.use.includes('assess')&&a.target_skills.includes(s)))E.push(`${w}: skill ${s} is never tested`)}
     return E;
   }
-  return{graph:G,activity:id=>A.get(id)||null,lesson:lessonOf,status:(st,id,now)=>status(st,id,now),diagnose,plan,start,step,go,decide,skipCheck,answer,events,report,score,ruleFor,validate,due:(st,now,o)=>GLE.dueList(st,G,now,o),text:x=>GLE.text(x,env.lang)};
+  return{graph:G,activity:id=>A.get(id)||null,lesson:lessonOf,status:(st,id,now)=>status(st,id,now),diagnose,plan,start,step,count,go,decide,skipCheck,answer,events,report,score,ruleFor,validate,due:(st,now,o)=>GLE.dueList(st,G,now,o),text:x=>GLE.text(x,env.lang)};
 };
 
 /* which words of an answer are right: the longest run of common words in order */

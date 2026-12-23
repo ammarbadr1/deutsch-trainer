@@ -86,15 +86,17 @@ const uCache=new Map(),unitWords=id=>uCache.get(id)||uCache.set(id,unitW(id)).ge
   let r=null;try{r=G.of((G.cats.find(c=>c.g===g)||{}).de+' '+w)}catch(e){}return[w,g,m,r&&r[1]===g?r[2]:'']});
 D.genusUnitWords=unitWords;
 /* opens the exercise on the unit's words: id is the course unit (a1-3), n its number, done(score) is told the result */
-D.genusUnit=(id,n,done)=>{const list=unitWords(id);if(!list.length)return false;nextUnit={list,n,done,title:`كلمات الوحدة ${n}: ما جنسها؟`};
+D.genusUnit=(id,n,done)=>{const list=unitWords(id);if(!list.length)return false;nextUnit={id,list,n,done,title:`كلمات الوحدة ${n}: ما جنسها؟`};
   if(D.genusOpen)D.genusOpen('play');else D.show('genus');return true};
 async function go(){const my=++run,wait=prepare();if(wait){$('#gn-area').replaceChildren(h('div',{class:'typing',text:'لحظة من فضلكِ…'}));await wait}if(my===run)round(pick(lvl))}
-function round(list){
-  const area=$('#gn-area'),my=++run,queue=[...list],wrong=[],n=list.length;let done=0,seen=0;
+function round(list,kept){
+  const area=$('#gn-area'),my=++run,queue=kept?kept.queue:[...list],wrong=kept?kept.wrong:[],n=list.length;let done=kept?kept.done:0,seen=kept?kept.seen:0,now=null;
   const pos=h('p',{class:'why qpos','aria-live':'polite'}),src=h('span',{class:'badge'}),bar=h('i'),box=h('div',{class:'gn-box'});
-  area.replaceChildren(h('div',{class:'gn-top'},pos,src),h('div',{class:'bar gn-bar'},bar),box);
+  const uid=unit&&unit.id,where={k:'genus',kind:'genus',once:true,title:unit?unit.title:'جنس الكلمة',d:{}},
+    brk=D.rest.btn({where,n:()=>seen,of:n,save:()=>({list,done,wrong:wrong.map(x=>list.indexOf(x)),queue:(now?[now,...queue]:queue).map(x=>list.indexOf(x)),seen:now&&!wrong.includes(now)?seen-1:seen,unit:uid||null,un:unit&&unit.n,lvl})});
+  area.replaceChildren(h('div',{class:'gn-top'},pos,src,brk),h('div',{class:'bar gn-bar'},bar),box);
   D.activityStart&&D.activityStart('genus','جنس الكلمة');
-  const next=()=>{if(my!==run)return;bar.style.width=done/n*100+'%';if(!queue.length)return end();ask(queue.shift())};
+  const next=()=>{if(my!==run)return;bar.style.width=done/n*100+'%';if(!queue.length)return end();ask(now=queue.shift())};
   const ask=x=>{
     const[w,g,m,why,mine]=x,again=wrong.includes(x);if(!again)seen++;
     pos.textContent=again?'مرة أخرى: كلمة أخطأتِ فيها':`الكلمة ${seen} من ${n}`;src.textContent=mine?'من كلماتكِ':unit?`من الوحدة ${unit.n}`:'من قائمة المستوى';src.classList.toggle('m',!!mine);
@@ -109,7 +111,7 @@ function round(list){
       const rule=why||(!right&&G.none);
       extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,why&&D.genusSure?D.genusSure(sureOf(w,g,why)):null,D.sayBtn(G.show(w,g))].filter(Boolean));
       b.classList.add(right?'right':'wrong');
-      if(!again){note(w,right);wrongList()}
+      now=null;if(!again){note(w,right);wrongList()}
       const lock=()=>[...opts.children].forEach(o=>o.disabled=true);
       if(right){done++;lock();D.autoNext(box,next,{delay:why?2400:1300})}
       else{if(!again)wrong.push(x);queue.push(x);D.fixChoice(opts,btn(g),()=>{lock();D.autoNext(box,next,{delay:900})})}
@@ -120,7 +122,7 @@ function round(list){
   const end=()=>{
     const ok=n-wrong.length,score=Math.round(ok/n*100);
     D.activityDone&&D.activityDone('genus');D.act('genus',n);D.gainXP(3+Math.round(score/10));D.chime('done');D.emit();
-    pos.textContent='';src.remove();
+    pos.textContent='';src.remove();brk.remove();
     box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),
       wrong.length?h('p',{class:'gn-rep',text:'كلمات تحتاج إلى تكرار:'}):null,
       wrong.length?h('div',{class:'gn-list'},wrong.map(row)):null,
@@ -130,6 +132,9 @@ function round(list){
   };
   next();
 }
+D.rest.kind('genus',d=>{const L=d.list,at=xs=>xs.map(i=>L[i]).filter(Boolean),kept={queue:at(d.queue),wrong:at(d.wrong),done:d.done,seen:d.seen};
+  if(d.unit&&D.genusUnitGo&&D.genusUnitGo(d.unit))setTimeout(()=>{if(unit)round(L,kept)},0);
+  else{if(D.genusOpen)D.genusOpen('play');else D.show('genus');setTimeout(()=>round(L,kept),0)}});
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
 sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});

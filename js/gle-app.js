@@ -26,7 +26,7 @@ function sit(name,{lesson,part='lesson',skills}={}){
   let run=resume(name);const resumed=!!run;
   if(!run){const s=load();run=E.start(s,{lesson,part,skills});save(s);keep(name,run);send(run)}
   const done=s=>{save(s);keep(name,run);send(run)};
-  return{resumed,run,part,step:()=>E.step(run),
+  return{resumed,run,part,step:()=>E.step(run),count:()=>E.count(run),
     answer(v,o){const s=load(),r=E.answer(run,s,v,o);done(s);return r},
     go(){const s=load(),x=E.go(run,s);done(s);return x},
     decide(w){const s=load(),x=E.decide(run,s,w);done(s);return x},

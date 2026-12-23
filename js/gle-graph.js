@@ -27,7 +27,8 @@ GLE.graph=pack=>{
         if(!old||old.depth<depth){if(depth>40)return;seen.set(r.to,{concept:r.to,type:old&&old.type==='hard_prerequisite'?old.type:r.type,depth,skills:r.skills||G.skillsOf(r.to)});if(deep)walk(r.to,depth+1)}}};
       walk(id,1);return[...seen.values()].sort((a,b)=>b.depth-a.depth)},
     /* the micro skills needed directly, hard ones first, in the order the pack gives */
-    needs(id){const res=[],done=new Set();for(const type of['hard_prerequisite','soft_prerequisite'])for(const r of out(id,type))for(const s of r.skills||G.skillsOf(r.to))if(!done.has(s)){done.add(s);res.push({skill:s,type,concept:r.to})}return res},
+    needs(id){const res=[],done=new Set(),core=id=>{const c=C.get(id);return c&&c.core?c.core.filter(s=>K.has(s)):G.skillsOf(id)}; // core: what the next rules build on
+      for(const type of['hard_prerequisite','soft_prerequisite'])for(const r of out(id,type))for(const s of r.skills||core(r.to))if(!done.has(s)){done.add(s);res.push({skill:s,type,concept:r.to})}return res},
     /* the concepts that use a concept or a skill */
     dependents(id,{deep=false}={}){const set=new Set(),walk=x=>{for(const r of inc(x))if(PRE.has(r.type)&&!set.has(r.from)){set.add(r.from);if(deep)walk(r.from)}};
       if(K.has(id)){for(const r of R)if(PRE.has(r.type)&&(r.skills||G.skillsOf(r.to)).includes(id))set.add(r.from);for(const c of C.values())if((c.skills||[]).includes(id))set.add(c.grammar_id)}else walk(id);

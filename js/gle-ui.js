@@ -12,7 +12,12 @@ const rtlArrow=s=>/[\u0600-\u06FF]|←/.test(s)?s.replace(/←/g,'\u200F←\u200
 const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):p)});return el};
 const tl=(tag,s,cls='')=>marked(h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'}),s);
 /* explanations are {ar,de,…}; a plain string is a sentence of the language taught */
-const tx=(tag,x,cls='')=>x&&typeof x==='object'?marked(h(tag,{class:cls,'data-noi18n':''}),T(x)):tl(tag,x,cls);
+const tx=(tag,x,cls='')=>x&&typeof x==='object'?marked(h(tag,{class:cls,'data-noi18n':''}),['p','h3'].includes(tag)?termed(T(x)):T(x)):tl(tag,x,cls);
+/* a German grammar term gets its name in her language beside it, once in a text: «Passiv (المبني للمجهول)» (report my0pnra3) */
+const TERMS=Object.entries(LANG.GRAM.terms||{}).sort((a,b)=>b[0].length-a[0].length).map(([de,x])=>[de,x,new RegExp('(?<![\\p{L}\\p{N}])'+de+'(?![\\p{L}\\p{N}])(?!\\s*[(=])','u')]);
+function termed(s){const l=D.lang?D.lang():'ar',held=[];if(l==='de')return s;let k=0;
+  for(const[de,x,re]of TERMS){const t=x[l]||x.ar;if(k>1||s.includes(t))continue;const m=re.exec(s);if(m){k++;s=s.slice(0,m.index)+`\u0001${held.length}\u0001`+s.slice(m.index+m[0].length);held.push(`${de} (${t})`)}}
+  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>held[i])}
 
 const PART={warm_up:'تذكّر سريع',prerequisite_recall:'قبل أن نبدأ',learning_need:'لماذا؟',context_introduction:'الموقف',noticing:'لاحظي',guided_discovery:'اكتشفي القاعدة',explicit_explanation:'الشرح',arabic_bridge:'مقارنة بالعربية',grammar_contrast:'قارني',guided_practice:'تدريب',cause_check:'سؤال للتأكّد',independent_practice:'تدريب مختلط',communicative_production:'اكتبي أنتِ',retrieval_practice:'هل ما زلتِ تتذكّرين؟',reflection:'النتيجة',assessment:'اختبار',review:'مراجعة'};
 const STATE={unknown:'لم تُختبر بعد',uncertain:'نحتاج إلى إجابات أكثر',weak:'تحتاج إلى تقوية',recognised:'تتعرّفين عليها',understood:'تفهمينها',usable:'تستعملينها في التمارين',mastered:'ثابتة'};
@@ -23,11 +28,13 @@ const BLOCK={
   p:b=>tx('p',b.p),
   ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?D.sayBtn(plain(x.de)):null))),
   pair:b=>h('div',{class:'gle-pair'},b.pair.map(x=>h('div',{class:'gle-side'},x.icon?h('span',{class:'gle-ic','aria-hidden':'true',text:x.icon}):null,typeof x.title==='string'?tl('small',x.title):tx('small',x.title),tl('b',x.de),trans(x.tr),x.note?tx('small',x.note,'why'):null))),
-  table:b=>h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>h('td',{},tx('span',c))))))))
+  table:b=>h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
 };
 const plain=s=>String(s||'').replace(/\[\[|\]\]/g,'');
-/* translations of examples are Arabic: only for the Arabic interface */
-const trans=t=>t&&(!D.lang||D.lang()==='ar')?h('div',{class:'why',style:'margin:0','data-nog':'',text:t}):null;
+/* the meaning of a German sentence in the language of the interface: {ar,en}, or a plain string, which is Arabic. None in the German one */
+const trans=(t,cls='')=>{const l=D.lang?D.lang():'ar',s=!t?'':typeof t==='string'?(l==='ar'?t:''):t[l]||'';return s?h('div',{class:('why gle-tr '+cls).trim(),dir:'auto','data-nog':'','data-noi18n':'',text:s}):null};
+/* under the sentence of a question at once, unless the meaning would give the answer away (questions about the meaning, `late`, a test) */
+const trEarly=(a,test)=>!test&&!a.late&&a.dim!=='com';
 function cardView(c,{brief=false}={}){
   if(brief&&c.short)return h('div',{class:'gle-card'},tx('h3',c.title),tx('p',c.short),h('details',{class:'gle-more'},h('summary',{text:'الشرح كاملاً'}),c.blocks.map(blockView)));
   return h('div',{class:'gle-card'},tx('h3',c.title),c.blocks.map(blockView))}
@@ -38,7 +45,7 @@ const blockView=b=>{const k=Object.keys(BLOCK).find(k=>k in b);return k?BLOCK[k]
 const field=(tag,x={})=>h(tag,{class:'de',dir:'ltr',lang:'de',autocomplete:'off',autocorrect:'off',autocapitalize:'off',spellcheck:'false','aria-label':'الإجابة',...x});
 const answerForm=(input,send,label='تحقّقي')=>{const b=h('button',{class:'btn',type:'submit',text:label});const f=h('form',{class:'answer gle-answer',onsubmit:e=>{e.preventDefault();e.stopPropagation();if(b.disabled||!input.value.trim())return;send(input.value.trim(),()=>{b.remove();input.disabled=true})}},input,b);return f};
 const situation=a=>a.situation?h('p',{class:'gle-sit'},h('span',{'aria-hidden':'true',text:'💬 '}),tx('span',a.situation)):null;
-const prompt=a=>a.prompt?h('div',{class:'gapline'},String(a.prompt).split('\n').map(l=>tl('div',l,'gap')),a.cue?tl('span',`(${a.cue})`,'cue'):null):null;
+const prompt=a=>a.prompt?h('div',{class:'gle-src',dir:'ltr'},String(a.prompt).split('\n').map((l,i,all)=>h('div',{},tl('span',l,'gap1'),a.cue&&i===all.length-1?[' ',tl('span',`(${a.cue})`,'cue')]:null))):null;
 const typedFix=a=>(then,box)=>D.fixTyped(box,v=>[a.correct_answer,...(a.accepted_answers||[])].some(x=>norm(x)===norm(v)),then);
 const choices=(a,send)=>{const order=D.shuffle(a.options.map((_,i)=>i)),bs=new Map(),ob=h('div',{class:'opts2'});
   for(const i of order){const b=h('button',{type:'button',class:'opt'},tx('span',a.options[i]));b.onclick=()=>{if(ob.dataset.done)return;ob.dataset.done='1';send(i,ok=>{b.classList.add(ok?'right':'wrong');if(ok)for(const x of bs.values())x.disabled=true})};bs.set(i,b);ob.append(b)}
@@ -58,20 +65,21 @@ const views=D.gle.views={
   matching:(a,send)=>{const order=D.shuffle(a.pairs.map((_,i)=>i)),v=a.pairs.map(()=>-1),ok=h('button',{class:'btn',type:'button',text:'تحقّقي',disabled:true});
     const rows=a.pairs.map((p,i)=>{const s=h('select',{'aria-label':'اختاري المعنى',onchange:()=>{v[i]=+s.value;ok.disabled=v.includes(-1)}},h('option',{value:'-1',text:'اختاري…'}),order.map(j=>h('option',{value:String(j),'data-noi18n':'',text:T(a.pairs[j][1])})));return h('div',{class:'gle-match'},tx('b',a.pairs[i][0]),s)});
     ok.onclick=()=>send(v.slice(),(good,res)=>{ok.remove();rows.forEach((r,i)=>{r.querySelector('select').disabled=true;const bad=(res.wrong||[]).includes(i);r.classList.add(bad?'wrong':'right');if(bad)r.append(tx('small',a.pairs[i][1]))})});return{el:h('div',{},situation(a),rows,ok)}},
-  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'أفعال قد تفيدكِ: '}),tl('span',a.words.join(', '))):null,answerForm(i,send,'أرسلي'))}}
+  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'كلمات قد تفيدكِ: '}),tl('span',a.words.join(', '))):null,answerForm(i,send,'أرسلي'))}}
 };
 
 /* ---------- feedback: what is seen, what was right, the rule, why, an example. A cause is offered as «perhaps», until a question confirms it ---------- */
 function feedbackView(r,a,test){
-  const f=r.feedback,box=h('div',{class:'verdict gle-fb '+(r.ok?'ok':'no')});
+  const f=r.feedback,box=h('div',{class:'verdict gle-fb '+(r.ok?'ok':'no')}),mean=()=>trEarly(a,test)?null:trans(a.tr);
   if(a.activity_type==='free_production')return freeView(r,a,box);
-  if(r.ok){box.append(h('h4',{text:'صحيح!'}),tx('p',f.explanation));return box}
+  if(r.ok){box.append(...[h('h4',{text:'صحيح!'}),tx('p',f.explanation),mean()].filter(Boolean));return box}
   box.append(h('h4',{text:'ليس بعد'}));
   if(f.parts)box.append(h('p',{class:'de gle-diff',lang:'de',dir:'ltr'},f.parts.flatMap(p=>[p.ok?h('span',{text:p.t}):h('del',{text:p.t}),' '])));
   if(f.solution!=null)box.append(typeof f.solution==='string'?tl('p','✓ '+f.solution,'gle-sol'):tx('p',f.solution,'gle-sol'));
   if(f.state==='observed'&&!test){box.append(tx('p',f.observed));if(f.right)box.append(h('p',{class:'gle-good'},h('span',{text:'الصحيح في إجابتكِ: '}),tx('span',f.right)));box.append(h('p',{},h('b',{text:'القاعدة: '}),tx('span',f.rule)));
     box.append(h('details',{class:'gle-more',ontoggle:e=>{if(e.target.open)D.trk('feedback_viewed',{id:a.activity_id})}},h('summary',{text:'لماذا؟ ومثال آخر'}),tx('p',f.why),f.example?h('div',{},tl('p',f.example.de),trans(f.example.tr)):null))}
   else box.append(tx('p',f.explanation));
+  {const m=mean();if(m)box.append(m)}
   if(f.cause)box.append(h('p',{class:'gle-cause',text:f.cause.state==='confirmed'?'وجدنا السبب، وسنراجعه الآن.':'القاعدة عندكِ واضحة، كان ذلك سهواً.'}));
   return box}
 function freeView(r,a,box){const n=r.res.hits||[];
@@ -100,22 +108,25 @@ D.gle.panel=id=>{const s=D.gle.load(),r=E.report(s,id);if(!r.skills.some(x=>x.st
 /* ---------- one sitting on the screen ----------
    end(score): called when she leaves the last step; label: text of the last button */
 D.gle.mount=(box,name,opt,{end,label='متابعة',onReport}={})=>{
-  const sit=D.gle.sit(name,opt),test=opt.part==='assess';let help='none';
+  const sit=D.gle.sit(name,opt),test=opt.part==='assess',where=opt.part==='review'?{k:'gle-review',kind:'gle-review',title:'مراجعة القواعد',d:{}}:D.rest?D.rest.here():null;let help='none';
   const root=h('div',{class:'gle lesson'});box.replaceChildren(root);
   const more=fn=>h('button',{class:'btn gle-go',type:'button',text:'متابعة',onclick:fn});
   const goOn=()=>{sit.go();draw(true)};
   const check=x=>x.check?h('div',{class:'gle-note'},h('p',{text:'أسئلة قصيرة لنعرف من أين نبدأ. لا تُحسب في النتيجة.'}),h('button',{class:'linkbtn',type:'button',text:'ابدئي الدرس مباشرة',onclick:()=>{sit.skipCheck();draw(true)}})):null;
   function draw(move){
     const x=sit.step();help='none';if(!x){end&&end(sit.score());return}
-    const head=h('div',{class:'gle-head'},h('span',{class:'badge',tabindex:'-1',text:PART[x.comp]||PART.guided_practice}),x.of>1?h('span',{class:'gle-bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(x.of),'aria-valuenow':String(x.n)},h('i',{style:`width:${Math.round((x.n-1)/x.of*100)}%`})):null);
+    const c=sit.count(),many=c&&c.of&&x.t!=='report'&&x.t!=='offer',txt=!many?'':x.t!=='act'?(c.n?`أنجزتِ ${c.n} من ${c.of} تمريناً`:`${c.of} تمريناً في هذا الجزء`):c.part==='check'?`سؤال تمهيدي ${c.n} من ${c.of}`:`التمرين ${c.n} من ${c.of}`;
+    const head=h('div',{class:'gle-top'},h('div',{class:'gle-head'},h('span',{class:'badge',tabindex:'-1',text:PART[x.comp]||PART.guided_practice}),many?h('span',{class:'why qpos',text:txt}):null,x.t!=='report'&&D.rest?D.rest.btn({where,n:c?Math.max(c.n,x.t==='act'?1:0):0,of:c?c.of:0}):null),
+      many?h('span',{class:'gle-bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(c.of),'aria-valuenow':String(c.n)},h('i',{style:`width:${Math.round((x.t==='act'?c.n-1:c.n)/c.of*100)}%`})):null,
+      many&&c.part==='main'&&c.n<2?h('small',{class:'why',text:'قد يتغيّر العدد قليلاً حسب إجاباتكِ.'}):null);
     root.replaceChildren(head,x.t==='card'?card(x):x.t==='offer'?offer(x):x.t==='report'?report():activity(x));
     D.applyGender&&D.applyGender();
-    if(move){const r=root.getBoundingClientRect();if(r.top<100||r.top>innerHeight*.6)root.scrollIntoView({block:'start'});head.firstChild.focus({preventScroll:true})}
+    if(move){const r=root.getBoundingClientRect();if(r.top<100||r.top>innerHeight*.6)root.scrollIntoView({block:'start'});head.querySelector('.badge').focus({preventScroll:true})}
   }
   const card=x=>h('div',{},x.again?h('p',{class:'why',text:'لننظر إلى القاعدة مرة أخرى.'}):null,cardView(x.card,x),more(goOn));
   const offer=x=>h('div',{class:'gle-card'},h('h3',{text:'مراجعة قصيرة قبل الدرس؟'}),h('p',{text:'هذه القاعدة تُبنى على مهارات لم تثبت عندكِ بعد. دقيقتان الآن تجعلان الدرس أسهل.'}),
     h('ul',{},x.skills.map(s=>h('li',{},tx('span',E.graph.skill(s).name)))),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'نعم، راجعي معي',onclick:()=>{sit.decide('review');draw(true)}}),h('button',{class:'btn ghost',type:'button',text:'لا، إلى الدرس',onclick:()=>{sit.decide('skip');draw(true)}})));
-  const report=()=>{D.chime&&D.chime('done');const sc=sit.score();sit.go();root.classList.add('gle-done');onReport&&onReport(sc);return h('div',{},opt.lesson?reportView(sit.run,sit):h('div',{},h('p',{},h('b',{text:`${sc.ok} من ${sc.n} صحيحة`})),h('p',{class:'why',text:'ما ثبت يبتعد موعده، وما أخطأتِ فيه يعود قريباً.'})),end?h('button',{class:'btn gle-go',type:'button',text:label,onclick:()=>end(sc)}):null)};
+  const report=()=>{D.chime&&D.chime('done');const sc=sit.score();sit.go();where&&D.rest&&opt.part!=='lesson'&&D.rest.done(where.k);root.classList.add('gle-done');onReport&&onReport(sc);return h('div',{},opt.lesson?reportView(sit.run,sit):h('div',{},h('p',{},h('b',{text:`${sc.ok} من ${sc.n} صحيحة`})),h('p',{class:'why',text:'ما ثبت يبتعد موعده، وما أخطأتِ فيه يعود قريباً.'})),end?h('button',{class:'btn gle-go',type:'button',text:label,onclick:()=>end(sc)}):null)};
   function activity(x){
     const a=x.activity,ruled=h('div',{'aria-live':'polite'}),out=h('div',{'aria-live':'polite'}),row=h('div',{class:'q gle-q'});let v,wait=false;
     const def=E.graph.skill(a.target_skills[0]),rule=E.ruleFor(x),used=()=>{if(help==='none'){D.trk('hint_requested',{id:a.activity_id})}};
@@ -126,6 +137,7 @@ D.gle.mount=(box,name,opt,{end,label='متابعة',onReport}={})=>{
       if(v.fix)v.fix(()=>D.autoNext(out.firstChild,goOn,{delay:900,label:'متابعة'}),out.firstChild);else out.append(more(goOn));
       (row.querySelector('.fixrow')||out).scrollIntoView({block:'nearest'})};
     v=(views[a.activity_type]||views.guided_production)(a,send,{});
+    if(trEarly(a,test)&&!x.check){const m=trans(a.tr,'gle-under'),src=v.el.querySelector('.gle-src');if(m)src?src.after(m):v.el.prepend(m)}
     /* the explanation is always one tap away, inside the exercise; not in a test and not while we look for what she knows */
     const tools=h('div',{class:'acts gle-tools'},!test&&!x.check&&!x.probe&&a.hint?h('button',{class:'mini',type:'button',text:'تلميح',onclick:e=>{used();if(help==='none')help='hint';e.currentTarget.remove();ruled.append(tx('p',a.hint,'exhint'))}}):null,
       !test&&!x.check&&!x.probe&&rule?h('button',{class:'mini',type:'button',text:'القاعدة','aria-expanded':'false',onclick:e=>{const b=e.currentTarget,open=b.getAttribute('aria-expanded')==='true';if(!open){used();help='rule'}b.setAttribute('aria-expanded',String(!open));if(open)ruled.replaceChildren();else ruled.replaceChildren(cardView(rule));D.applyGender&&D.applyGender()}}):null);
@@ -134,5 +146,6 @@ D.gle.mount=(box,name,opt,{end,label='متابعة',onReport}={})=>{
 
 /* ---------- «أراجع»: one card for the grammar skills that are due ---------- */
 D.gle.reviewCard=(area,back)=>{const due=D.gle.due();if(!due.length)return null;const names=due.slice(0,3).map(x=>E.graph.skill(x.skill).name);
-  return h('div',{class:'card gle-due'},h('b',{text:'قواعد حان وقت مراجعتها'}),h('ul',{},names.map(n=>h('li',{},tx('span',n)))),h('button',{class:'btn',type:'button',text:`راجعي القواعد (${Math.min(G.LIMIT.review,due.length)})`,onclick:()=>{const b=h('div');area.replaceChildren(b);D.gle.mount(b,'review',{part:'review'},{end:()=>back(),label:'إلى «أراجع»'});area.scrollIntoView({block:'start'})}}))};
+  return h('div',{class:'card gle-due'},h('b',{text:'قواعد حان وقت مراجعتها'}),h('ul',{},names.map(n=>h('li',{},tx('span',n)))),h('button',{class:'btn',type:'button',text:`راجعي القواعد (${Math.min(G.LIMIT.review,due.length)})`,onclick:()=>{const b=h('div');area.replaceChildren(b);D.gle.backReview=back;D.gle.mount(b,'review',{part:'review'},{end:()=>back(),label:'إلى «أراجع»'});area.scrollIntoView({block:'start'})}}))};
+D.rest&&D.rest.kind('gle-review',()=>{D.show('review');const b=document.querySelector('.gle-due .btn');if(b)b.click()});
 })();

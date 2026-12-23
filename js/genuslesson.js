@@ -59,6 +59,7 @@ function rule(r){
     r.src?h('p',{class:'gn-src'},h('span',{text:'المصدر: '}),h('span',{text:r.src})):null);
 }
 
+D.rest.kind('genuslesson',d=>{D.genusOpen('course');const c=C.find(x=>x.id===d.id);if(c)setTimeout(()=>lesson(c),0)});
 /* ---------- a lesson: its steps one after the other ---------- */
 const NAME={w:'خمّني الجنس',sort:'رتّبي الكلمات حسب جنسها',q:'اختاري الجواب',odd:'الكلمة الشاذة',fix:'صحّحي الخطأ',gap:'أكملي الجملة'};
 function lesson(c,from){
@@ -68,7 +69,7 @@ function lesson(c,from){
   open=c;paintTabs();
   const save=x=>{const s=st();s[c.id]={...s[c.id],...x};store.set(K,s)};
   const pos=h('p',{class:'why qpos','aria-live':'polite'}),bar=h('i'),area=h('div',{class:'gn-step'});
-  box.replaceChildren(h('h2',{class:'h2',tabindex:'-1',text:c.t}),h('div',{class:'gn-top'},pos,h('span',{class:'badge',dir:'ltr',text:c.lv})),h('div',{class:'bar gn-bar'},bar),area);
+  box.replaceChildren(h('h2',{class:'h2',tabindex:'-1',text:c.t}),h('div',{class:'gn-top'},pos,h('span',{class:'badge',dir:'ltr',text:c.lv}),D.rest.btn({where:{k:'gl:'+c.id,kind:'genuslesson',title:c.t,d:{id:c.id}},n:()=>Math.min(i+1,n),of:n})),h('div',{class:'bar gn-bar'},bar),area);
   D.activityStart&&D.activityStart('genus',c.t);
   const total=()=>n+again.length;
   const next=()=>{if(my!==run)return;i++;if(i<n)save({at:i,bad});step()};
@@ -97,7 +98,7 @@ function lesson(c,from){
   };
   const end=()=>{
     const score=tasks?Math.round((tasks-Math.min(bad,tasks))/tasks*100):100,idx=C.indexOf(c),nx=C[idx+1];
-    save({at:0,bad:0,done:true,best:Math.max(score,(st()[c.id]||{}).best||0)});
+    D.rest.done('gl:'+c.id);box.querySelector('.restbtn')?.remove();save({at:0,bad:0,done:true,best:Math.max(score,(st()[c.id]||{}).best||0)});
     D.activityDone&&D.activityDone('genus');D.act('genus',tasks);D.gainXP(5+Math.round(score/10));D.chime('done');D.emit();
     pos.textContent='';bar.style.width='100%';
     area.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${tasks-Math.min(bad,tasks)} من ${tasks} صحيحة من أول محاولة`}),

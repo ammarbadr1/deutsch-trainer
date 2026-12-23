@@ -80,7 +80,11 @@ const skills=[
  {skill_id:'kasus.dativ.forms',name:T('أدوات Dativ','Artikel im Dativ'),dims:['con'],card:'c-dativ',rule:T('في Dativ: der وdas ← dem، die ← der، الجمع ← den.','Im Dativ: der und das → dem, die → der, Plural → den.')}
 ];
 
+/* German names of grammar terms → the learner's language; js/gle-ui.js puts it beside the term, once in a text */
+const terms={Passiv:'المبني للمجهول|passive voice',Aktiv:'المبني للمعلوم|active voice','Partizip II':'التصريف الثالث|past participle','Partizip I':'اسم الفاعل|present participle',Akkusativ:'حالة المفعول به|accusative',Nominativ:'حالة الفاعل|nominative',Dativ:'حالة المفعول غير المباشر|dative',Genitiv:'حالة الإضافة|genitive',Perfekt:'الماضي التام|present perfect',Präteritum:'الماضي البسيط|simple past',Präsens:'الحاضر|present tense',Infinitiv:'المصدر|infinitive','Konjunktiv II':'صيغة التخيّل والتهذيب|subjunctive II','Konjunktiv I':'صيغة نقل الكلام|subjunctive I','Futur I':'المستقبل|future tense',Umlaut:'تغيّر حرف العلّة|umlaut',Komparativ:'صيغة المقارنة|comparative',Superlativ:'صيغة التفضيل العليا|superlative',Nebensatz:'الجملة التابعة|subordinate clause',Hauptsatz:'الجملة الرئيسية|main clause',Relativsatz:'جملة الوصل|relative clause',Nominalisierung:'تحويل الفعل إلى اسم|nominalisation',Modalpartikeln:'أدوات تلوين الكلام|modal particles',Modalverben:'الأفعال المساعدة|modal verbs'};
+for(const k in terms){const[ar,en]=terms[k].split('|');terms[k]={ar,en}}
+
 /* lists of concepts, skills and questions are filled by the lesson files (pack/grammar-….js) */
-LANG.GRAM={concepts,relations,skills,lessons:[],cards:{},activities:[],errors:{},error_sets:{},aliases:{},detect:{},course:{},course_skills:{}};
+LANG.GRAM={concepts,relations,skills,terms,lessons:[],cards:{},activities:[],errors:{},error_sets:{},aliases:{},detect:{},course:{},course_skills:{}};
 LANG.GRAM.add=x=>{const G=LANG.GRAM;for(const k of['concepts','relations','skills','lessons','activities'])G[k].push(...(x[k]||[]));for(const k of['cards','errors','error_sets','aliases','detect','course','course_skills'])Object.assign(G[k],x[k]||{})};
 })();

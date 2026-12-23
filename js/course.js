@@ -56,11 +56,12 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),
     h('tbody',{},(g.rows||[]).map(r=>h('tr',{},r.map((c,j)=>j===0&&g.firstAr&&!(LANG.two&&D.isTL(c))?h('td',{class:'ar',dir:D.lang()==='ar'?'rtl':'ltr',text:c}):h('td',{},j===sayCol?h('span',{class:'saycell'},deM('span',c),sayP(unmark(c))):deM('span',c)))))))):null;
 
+  D.rest.at({k:'course:'+L.id,kind:'course',title:L.title_ar||title,d:{id:L.id,unit:D.CTX&&D.CTX.step==='lesson'&&D.CTX.unit||null}});
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
   /* a unit that the Grammar Learning Engine teaches (js/gle-app.js): its lesson and its test stand in for the cards «grammar», «exercises» and «test» */
   const gle=D.gle&&D.gle.forCourse(L.id);
-  const finished=(sc,rev)=>{if(!rev)D.trk('lesson_done',{id:L.id,score:sc});
+  const finished=(sc,rev)=>{D.rest.done('course:'+L.id);if(!rev)D.trk('lesson_done',{id:L.id,score:sc});
     cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc)};
   const test=gle?null:D.exercisesBlock(clone(L.test),(sc,_ok,_n,rev)=>{
     testBox.replaceChildren(result(sc,h('div',{class:'acts'},back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):null)));

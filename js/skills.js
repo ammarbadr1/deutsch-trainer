@@ -111,7 +111,8 @@ async function history(a){
    At the end every question shows again, for a look back. */
 function questions(qs,onDone,opts={}){
   const wrap=h('div',{class:'s-area qflow'});const sel=qs.map(()=>null);let cur=0;
-  const pos=h('p',{class:'why qpos','aria-live':'polite'}),trk=D.track?.set(opts.set,qs.length);
+  const pos=h('p',{class:'why qpos','aria-live':'polite'}),trk=D.track?.set(opts.set,qs.length),where=D.rest.here(),rest=D.rest.row({pos,where,n:()=>cur+1,of:qs.length}),
+    place=D.rest.place(qs.map(q=>JSON.stringify([q.q_de,q.q_ar,q.options_de||q.options_ar||q.options,opts.set]))),keepPlace=()=>place.set({a:qs.map((q,i)=>q._st?{s:q._st,v:sel[i]}:0)});
   const ansOf=q=>q.type==='tf'?(q.answer===true||q.answer===LANG.tf[0]||q.answer===0?0:1):+q.answer;
   let res=null;
   const tally=()=>{let ok=0,n=0;qs.forEach(q=>{if(q._st==='void')return;n++;if(q._st==='right')ok++});return{sc:n?Math.round(ok/n*100):100,ok,n}};
@@ -124,12 +125,12 @@ function questions(qs,onDone,opts={}){
     if(wrap.dataset.done){res=tally();onDone(res.sc,res.ok,{n:res.n,prev})}
   },{sharedId:opts.sharedId});
   const showQ=()=>{trk?.shown();qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
-  const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';pos.remove();
+  const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';rest.remove();place.drop();where&&D.rest.done(where.k);
     qs.forEach((q,i)=>{q._box.hidden=false;if(q._st)return;q._st='wrong';const ans=ansOf(q);[...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right')});
       if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
     res=tally();trk?.done(res.sc);onDone(res.sc,res.ok,{n:res.n})};
-  const next=()=>{if(wrap.dataset.done)return;if(cur<qs.length-1){cur++;showQ();const f=qs[cur]._ob.querySelector('.opt');f&&f.focus({preventScroll:true})}else end()};
-  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';trk?.answer(i,q.type==='tf'?'tf':'mc',right);
+  const next=()=>{if(wrap.dataset.done)return;const nx=qs.findIndex((q,k)=>k>cur&&!q._st);if(nx>0){cur=nx;showQ();const f=qs[cur]._ob.querySelector('.opt');f&&f.focus({preventScroll:true})}else end()};
+  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';trk?.answer(i,q.type==='tf'?'tf':'mc',right);keepPlace();
     const kids=[...q._ob.children];kids.forEach((c,k)=>{c.classList.toggle('sel',k===j);if(k===j)c.classList.add(right?'right':'wrong')});
     const ex=q.explain_ar?h('p',{class:'ex',text:q.explain_ar}):null;
     if(right){kids.forEach(c=>c.disabled=true);if(ex)q._box.append(ex);D.autoNext(q._box,next,{delay:ex?2200:900,label:i+1<qs.length?'التالي':'النتيجة'});return}
@@ -144,10 +145,15 @@ function questions(qs,onDone,opts={}){
     opts.forEach((o,j)=>ob.append(h('button',{type:'button',class:'opt',text:o,...(deO?{dir:'ltr',lang:'de'}:{}),onclick:()=>answer(q,i,j)})));
     box.append(ob);wrap.append(box);q._ob=ob;q._box=box;q._st=null;
   });
-  wrap.prepend(pos);if(qs.length)showQ();else wrap.dataset.done='1';
+  {const s=place.get();if(s&&Array.isArray(s.a)&&s.a.length===qs.length&&!s.a.every(Boolean)){qs.forEach((q,i)=>{const a=s.a[i];if(!a)return;q._st=a.s;sel[i]=a.v;const ans=ansOf(q);
+      [...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right');else if(k===a.v)c.classList.add('wrong')});if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});cur=qs.findIndex(q=>!q._st)}}
+  wrap.prepend(rest);if(qs.length)showQ();else wrap.dataset.done='1';
   wrap.finish=()=>end();wrap.unanswered=()=>qs.filter(q=>!q._st).length;
   return wrap;
 }
+/* opened as a step of the path: going on later still counts for the unit */
+const stepOf=k=>D.CTX&&D.CTX.step===k&&D.CTX.unit?{unit:D.CTX.unit,step:k}:{};
+D.rest.kind('skill',d=>{const c=d.unit;if(c&&D.CTX){D.CTX.unit=c;D.CTX.step=d.step}D.skillsOpenShared(d)});
 D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
 function result(score,label,extra,again=true){
   const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
@@ -173,6 +179,7 @@ async function genListen(lvl,topic,kind,preset){const my=job;
   const r=preset||await obtain('listen',lvl,kind,sh=>D.ask(LANG.P.listen({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));
   const clipUrl=r._id&&D.courseAudio?await D.courseAudio(r._id,r.lines):null;if(my!==job)return;
   const playAll=rate=>clipUrl?D.playClip(clipUrl,{rate}).then(ok=>ok||readLines(r.lines,rate)):readLines(r.lines,rate);
+  D.rest.at({k:'ex:'+(r._id||D.hid(JSON.stringify(r.questions||[]))),kind:'skill',title:r.title_ar||'تمرين استماع',d:{kind:'listen',level:lvl,key:kind+'|',data:r,...stepOf('listen')}});
   ex={skill:'listen',r,plays:0};D.activityStart&&D.activityStart('skills','تمرين استماع');
   const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('listen',lvl,r,r.title_ar||'')].filter(Boolean));
   let rate=D.speakRate();
@@ -197,24 +204,28 @@ async function genListen(lvl,topic,kind,preset){const my=job;
   a.append(qb);
 }
 function renderDiktat(r,lvl){
+  const where={k:'ex:'+(r._id||D.hid(JSON.stringify(r.sentences||[]))),kind:'skill',title:r.title_ar||'إملاء',d:{kind:'diktat',level:lvl,key:'diktat|',data:r}},pl=D.rest.place((r.sentences||[]).map(s=>s.de));D.rest.at(where);
   ex={skill:'listen',r};D.activityStart&&D.activityStart('skills','إملاء');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('diktat',lvl,r,r.title_ar||'إملاء')].filter(Boolean),h('h3',{text:(r.title_ar||'إملاء'),style:'margin:0'}),h('p',{class:'why',text:'استمعي لكل جملة واكتبيها كما تسمعينها. يمكنكِ الإعادة.'}),h('div',{class:'acts'},redoBtn((r.sentences||[]).map(s=>s.de).join(' '))));
   const inputs=(r.sentences||[]).map((s,i)=>{const inp=h('input',{class:'de',dir:'ltr',lang:'de',type:'text',spellcheck:'false',autocomplete:'off',autocorrect:'off','aria-label':'الجملة '+(i+1)});
-    a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1}.`}),h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
+    a.append(h('div',{class:'q'},h('div',{class:'acts',style:'margin:0 0 8px'},h('b',{text:`${i+1} / ${r.sentences.length}`}),h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>D.speak(s.de,{rate:.75})})),inp));return inp});
   const btn=h('button',{class:'btn',type:'button',text:'صحّحي إملائي',onclick:()=>{
-    btn.hidden=true;let tot=0,ok=0;
+    btn.hidden=true;brk.remove();pl.drop();D.rest.done(where.k);let tot=0,ok=0;
     (r.sentences||[]).forEach((s,i)=>{const tw=s.de.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean),hw=inputs[i].value.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean);
       const marks=tw.map((w,k)=>{tot++;const good=hw[k]===w;if(good)ok++;return h('span',{class:'w '+(good?'ok':'no'),text:w})});
       inputs[i].disabled=true;inputs[i].parentNode.append(h('div',{class:'target de',style:'font-size:18px'},marks.flatMap((m,k)=>[k?' ':'',m])),h('p',{class:'ex',text:s.ar}))});
     const score=tot?Math.round(ok/tot*100):0;
     a.append(result(score,`${ok} من ${tot} كلمة كُتبت تماماً (مع الحروف الكبيرة في الأسماء)`),wordsChips(r.words));finish('listen',score,{kind:'diktat'});
   }});
-  a.append(btn);
+  /* what is typed stays while she rests */
+  const typed=()=>inputs.filter(i=>i.value.trim()).length,v0=pl.get();inputs.forEach((i,k)=>{if(v0&&v0[k])i.value=v0[k];i.addEventListener('input',()=>pl.set(inputs.map(x=>x.value)))});
+  const brk=D.rest.btn({where,n:typed,of:inputs.length});a.append(h('div',{class:'acts'},btn,brk));
 }
 
 /* ---------- reading ---------- */
 async function genRead(lvl,topic,kind,preset){const my=job;
   const shape=LANG.READ_SHAPE[kind];
   const r=preset||await obtain('read',lvl,kind,sh=>D.ask(LANG.P.read({D,sh,lvl,shape,topic,redoPrev}),{...TEXT_OPT,neutral:sh}));if(my!==job)return;
+  D.rest.at({k:'ex:'+(r._id||D.hid(JSON.stringify(r.questions||[]))),kind:'skill',title:r.title_de||'تمرين قراءة',d:{kind:'read',level:lvl,key:kind+'|',data:r,...stepOf('read')}});
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
@@ -242,7 +253,8 @@ D.writeBlock=(r,lvl,onDone)=>{const box=h('div',{class:'s-area writein'});render
 function renderWrite(r,lvl,inside,onDone){
   const len={A1:[20,40],A2:[30,60],B1:[60,100],B2:[100,150],C1:[150,220],C2:[200,280]}[lvl]||[40,80];const kind=r.kind||'custom';
   const a=inside||$('#s-area');
-  if(!inside){ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');a.replaceChildren()}
+  const where=inside?D.rest.here():{k:'ex:w'+D.hid(r.situation_de||''),kind:'write',title:r.situation_ar||'تمرين كتابة',d:{r,lvl,...stepOf('write')}};
+  if(!inside){D.rest.at(where);ex={skill:'write',r,lvl,len};D.activityStart&&D.activityStart('skills','تمرين كتابة');a.replaceChildren()}
   const key='dt_draft_'+D.hid(r.situation_de||'');
   const ta=h('textarea',{class:'de',dir:'ltr',lang:'de',spellcheck:'false',autocomplete:'off',autocorrect:'off',placeholder:LANG.P.writeHere,'aria-label':'نصّكِ'});
   ta.value=store.get(key,'');
@@ -264,9 +276,10 @@ function renderWrite(r,lvl,inside,onDone){
         h('h3',{text:'نصّكِ بعد التصحيح',style:'margin:0'}),h('div',{class:'text de'},c.corrected_text||''),
         h('details',{},h('summary',{text:'نموذج إجابة'}),h('div',{class:'text de'},c.model_answer||''),D.sayBtn(c.model_answer||'','استمعي للنموذج')));
       for(const w of r.useful||[])D.addWord(w,'p');
-      finish('write',Math.round(c.score||0),inside?{kind,lvl,inside:true}:{kind});store.set(key,'');if(onDone)onDone();
+      brk.remove();if(!inside)D.rest.done(where.k);finish('write',Math.round(c.score||0),inside?{kind,lvl,inside:true}:{kind});store.set(key,'');if(onDone)onDone();
     }catch(e){btn.disabled=false;btn.textContent='صحّحي نصّي';toast(D.failMsg(e))}
   }});
-  a.append(btn);
+  const brk=D.rest.btn({where,n:0,of:0});a.append(h('div',{class:'acts'},btn,brk));
 }
+D.rest.kind('write',d=>{if(d.unit){D.CTX.unit=d.unit;D.CTX.step=d.step}D.show('skills');D.skillsShow('write',{task:d.r,level:d.lvl})});
 })();
