@@ -3093,5 +3093,98 @@
   },
   "seconds": 65.5,
   "made": "2026-12-23T12:26:26.317Z"
+ },
+ "cp-c2-3": {
+  "file": "audio/c2/cp-c2-3-listen.mp3",
+  "text": "8d27b7a0",
+  "key": "b79322269373fa0f784b494ee5cdb0910b579dc7",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Reporterin": "Gacrux",
+   "Käsehändler": "Umbriel"
+  },
+  "seconds": 65.9,
+  "made": "2026-12-23T13:00:45.298Z"
+ },
+ "sb-c1-l4": {
+  "file": "audio/c1/sb-c1-l4-listen.mp3",
+  "text": "acc47b73",
+  "key": "ee523a37d6d2e28600bf60b8e22eecdd1dddad0f",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Erzählerin": "Zephyr"
+  },
+  "seconds": 65.9,
+  "made": "2026-12-23T12:53:55.486Z"
+ },
+ "sb-c1-l7": {
+  "file": "audio/c1/sb-c1-l7-listen.mp3",
+  "text": "914b4348",
+  "key": "c9cf4fcc5dca2d90a84532950e34f12ddac60639",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Moderatorin": "Callirrhoe"
+  },
+  "seconds": 84.5,
+  "made": "2026-12-23T12:53:56.698Z"
+ },
+ "sb-c1-l8": {
+  "file": "audio/c1/sb-c1-l8-listen.mp3",
+  "text": "23e76a7a",
+  "key": "d3b249babf97aa2efdb5ea5480227d0b43a30c53",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Kai": "Sadaltager"
+  },
+  "seconds": 71.2,
+  "made": "2026-12-23T13:00:27.279Z"
+ },
+ "sb-c2-l1": {
+  "file": "audio/c2/sb-c2-l1-listen.mp3",
+  "text": "656e99f5",
+  "key": "2578ea59168ac25d6d00b592fb547ae39445133b",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Katrin": "Achernar",
+   "Jonas": "Umbriel"
+  },
+  "seconds": 53.2,
+  "made": "2026-12-23T12:53:57.800Z"
+ },
+ "sb-c2-l2": {
+  "file": "audio/c2/sb-c2-l2-listen.mp3",
+  "text": "2a51eb75",
+  "key": "24b8a58df587f8e39030e4e49b410c4c47599f57",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Herr Brandl": "Umbriel",
+   "Dr. Sommer": "Achernar"
+  },
+  "seconds": 61.5,
+  "made": "2026-12-23T12:53:58.474Z"
+ },
+ "sb-c2-l5": {
+  "file": "audio/c2/sb-c2-l5-listen.mp3",
+  "text": "6c552efb",
+  "key": "f52916534054ce7fbcfb55792f09d38d12e6b01b",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Daniel": "Alnilam",
+   "Ulrike": "Erinome"
+  },
+  "seconds": 49.5,
+  "made": "2026-12-23T12:54:40.978Z"
+ },
+ "sb-c2-l6": {
+  "file": "audio/c2/sb-c2-l6-listen.mp3",
+  "text": "4ee8cf72",
+  "key": "bf9bba78a78228431935783a58780b1ded65500d",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Frau Lenz": "Erinome",
+   "Herr Kessler": "Alnilam"
+  },
+  "seconds": 55.9,
+  "made": "2026-12-23T12:54:41.604Z"
  }
 }
