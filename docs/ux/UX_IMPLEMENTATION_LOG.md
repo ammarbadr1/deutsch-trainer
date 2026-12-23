@@ -75,7 +75,7 @@
 - `check-engine`: 0 خطأ.
 - الشاشات الأربع عشرة: لا أخطاء JavaScript، ولا مخالفات axe.
 
-## Grammar Learning Engine, pilot b1-4 (dt-v193)
+## Grammar Learning Engine, pilot b1-4 (dt-v195)
 Answers to the 8 questions of `UX_GOVERNANCE.md` for the new lesson card:
 1. Problem: a wrong answer in a grammar lesson was not explained by its cause, and the app did not know which skill was missing (audit of 2026-12-23).
 2. Who: learners at B1 unit 4 for now.
