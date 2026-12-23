@@ -160,7 +160,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>{if(!D.back())leave()}},$('#backbtn svg').cloneNode(true));
-  const leave=()=>{D.quiet();off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
+  const leave=()=>{D.quiet();D.talkHome&&D.talkHome();off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
   const fb=D.feedback&&S.prefs.reportBtn!==false?h('button',{class:'fh-fb',type:'button','aria-label':'أبلغي عن مشكلة في هذا الدرس',title:'أبلغي عن مشكلة في هذا الدرس',onclick:()=>D.feedback.open()}):null; // the header with «؟» is hidden while a lesson is open
   if(fb)fb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>';
   const head=h('div',{class:'focus-head'},x,t,h('div',{class:'fh-acts'},share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,fb,cnt),bar);
@@ -180,7 +180,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
     nav=h('div',{class:'fc-nav'},prev,next);area.append(nav);
     /* swipe: in Arabic the next card lies to the left, so the finger moves to the right */
     let sx=0,sy=0,ok=false;
-    area.addEventListener('touchstart',e=>{const el=e.target;ok=!el.closest('input,textarea,select,.gtable-wrap,.focus-head');const p=e.touches[0];sx=p.clientX;sy=p.clientY},{passive:true});
+    area.addEventListener('touchstart',e=>{const el=e.target;ok=!el.closest('input,textarea,select,.gtable-wrap,.focus-head,.talkin');const p=e.touches[0];sx=p.clientX;sy=p.clientY},{passive:true});
     area.addEventListener('touchend',e=>{if(!ok||!area.classList.contains('cards'))return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
       if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const rtl=getComputedStyle(area).direction==='rtl';go(cur+((dx>0)===rtl?1:-1))},{passive:true});
     /* a finished quiz moves on by itself; the final test ends the lesson and the next visit starts from the beginning */

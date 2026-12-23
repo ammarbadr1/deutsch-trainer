@@ -1255,7 +1255,13 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .focus-head .fh-fb{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--mut)}
 .focus-head .fh-fb svg{width:18px;height:18px}
 .focus-head .fh-acts{display:flex;gap:8px;align-items:center}
-#v-chat #composer:has(#input:disabled){display:none} /* before «ابدئي محادثة» the box only covered the options */
+#composer:has(#input:disabled){display:none} /* before «ابدئي محادثة» the box only covered the options */
 #onb-dots{margin-bottom:18px}
 #onb-dots:empty{display:none}
 #onb input::placeholder{color:var(--mut);opacity:.7}
+
+/* the chat or the call inside a lesson (js/talk.js): its topic and level are the lesson's */
+.talkin{margin-top:12px}
+.talkin .setup{padding:0;border:0;background:none;display:block}
+.talkin .setup>:not(.row),.talkin .setup:not(:has(.row)){display:none}
+.cards:has(.lsec:not([hidden]) .talkin:not([hidden])) .fc-nav{position:static}

@@ -3,7 +3,7 @@
 'use strict';
 const D=window.DT,{$,h,de,toast,LEVELS,EXAM,S}=D;
 const WS='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
-const L={ws:null,on:false,ctxIn:null,ctxOut:null,stream:null,node:null,src:null,playT:0,sources:[],turns:[],t0:0,timer:null,exam:null,lastRole:null,cur:null,wake:null,buf:[],bufLen:0,ratio:1};
+const L={run:0,ws:null,on:false,ctxIn:null,ctxOut:null,stream:null,node:null,src:null,playT:0,sources:[],turns:[],t0:0,timer:null,exam:null,lastRole:null,cur:null,wake:null,buf:[],bufLen:0,ratio:1};
 const log=$('#l-log');
 const state=t=>$('#l-state').textContent=t;
 const scrollEnd=()=>{const l=log.lastElementChild;if(l)l.scrollIntoView({block:'end'})};
@@ -54,10 +54,12 @@ async function start(opts={}){
   if(opts.exam){$('#l-topic').value=opts.exam.id}else{const v=$('#l-topic').value;const ex=EXAM.find(x=>x.id===v);if(ex)L.exam={...ex,...ex.make()}}
   log.replaceChildren();L.turns=[];L.lastRole=null;L.cur=null;
   if(L.exam){const b=h('div',{class:'note'},h('h3',{text:L.exam.ar}),h('p',{text:L.exam.task_ar,style:'margin:0 0 6px'}));if(L.exam.points.length)b.append(h('div',{class:'words'},L.exam.points.map(p=>h('span',{class:'chip de',text:p}))));log.append(b)}
-  const btn=$('#l-call');btn.disabled=true;state('يتّصل…');
+  const btn=$('#l-call');btn.disabled=true;state('يتّصل…');const my=++L.run;let stream;
   try{
-    L.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-  }catch{btn.disabled=false;state('الميكروفون غير مسموح. اسمحي به من إعدادات المتصفح.');return}
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  }catch{if(my!==L.run)return;btn.disabled=false;state('الميكروفون غير مسموح. اسمحي به من إعدادات المتصفح.');return}
+  if(my!==L.run){for(const t of stream.getTracks())t.stop();return} // closed while the browser asked for the microphone
+  L.stream=stream;L.t0=0;
   const AC=window.AudioContext||window.webkitAudioContext;
   try{L.ctxIn=new AC({sampleRate:16000})}catch{L.ctxIn=new AC()}
   L.ratio=L.ctxIn.sampleRate/16000;
@@ -65,12 +67,14 @@ async function start(opts={}){
   try{
     const url=URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}));
     await L.ctxIn.audioWorklet.addModule(url);URL.revokeObjectURL(url);
-  }catch{btn.disabled=false;cleanup();state('تعذّر تشغيل الصوت في هذا المتصفح.');return}
+  }catch{if(my!==L.run)return;btn.disabled=false;cleanup();state('تعذّر تشغيل الصوت في هذا المتصفح.');return}
+  if(my!==L.run)return;
   const model=S.liveModel||'gemini-2.5-flash-native-audio-preview-12-2025';
-  L.ws=new WebSocket(WS+'?key='+encodeURIComponent(S.key));
+  const ws=L.ws=new WebSocket(WS+'?key='+encodeURIComponent(S.key));
   L.ws.onopen=()=>send({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:sysPrompt()}]},inputAudioTranscription:{},outputAudioTranscription:{}}});
   L.ws.onmessage=async e=>{
     let msg;try{msg=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch{return}
+    if(L.ws!==ws)return;
     if(msg.setupComplete){
       L.on=true;btn.disabled=false;btn.classList.add('on');btn.setAttribute('aria-label','إنهاء المكالمة');state('المكالمة جارية… تكلّمي');
       L.src=L.ctxIn.createMediaStreamSource(L.stream);L.node=new AudioWorkletNode(L.ctxIn,'pcm-cap');L.node.port.onmessage=ev=>onPCM(ev.data);L.src.connect(L.node);
@@ -89,7 +93,7 @@ async function start(opts={}){
     if(msg.goAway)state('ستنتهي المكالمة قريباً (حدّ مدة الجلسة).');
   };
   L.ws.onerror=()=>{};
-  L.ws.onclose=e=>{const was=L.on;btn.disabled=false;if(!was){cleanup();state(e.reason?'تعذّر الاتصال: '+e.reason:'تعذّر الاتصال. تحقّقي من المفتاح ومن «نموذج المكالمة» في الإعدادات.');return}stop(true)};
+  L.ws.onclose=e=>{if(L.ws!==ws)return;const was=L.on;btn.disabled=false;if(!was){cleanup();state(e.reason?'تعذّر الاتصال: '+e.reason:'تعذّر الاتصال. تحقّقي من المفتاح ومن «نموذج المكالمة» في الإعدادات.');return}stop(true)};
 }
 function tick(){const s=Math.floor((Date.now()-L.t0)/1000);$('#l-time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function cleanup(){
@@ -146,5 +150,8 @@ async function analyse(call){
 
 $('#l-call').addEventListener('click',()=>{if(L.on)stop(false);else start()});
 D.liveStart=start;
+/* the place of the call closes (js/talk.js): hang up, or stop connecting */
+D.liveEnd=()=>{if(L.on)return stop(false);const btn=$('#l-call');if(!btn.disabled)return;
+  L.run++;const ws=L.ws;L.ws=null;try{ws&&ws.close()}catch{}cleanup();btn.disabled=false;state('اضغطي زرّ الهاتف لتبدأ المكالمة')};
 window.addEventListener('pagehide',()=>{if(L.on){try{L.ws.close()}catch{}cleanup()}});
 })();

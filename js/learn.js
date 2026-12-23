@@ -421,19 +421,16 @@ function renderLesson(l,keep){
     sec('questions','أسئلة الفهم',(L.questions||[]).length?D.questionsBlock(L.questions,(sc,ok,{prev}={})=>{const wasRead=l.done.text!=null;mark(l,'questions',sc);if(sc>=50){mark(l,'text');if(!(prev&&wasRead))D.act('read')}else if(!prev)toast('راجعي النص ثم أعيدي الأسئلة ليُحسب مقروءاً');if(prev)D.reviseScore('read',prev.sc,sc);else D.addScore('read',sc,{lesson:l.id});refresh(l)},{text:L.adapted_text_de,level:l.level,sharedId:l.shared}):h('p',{text:'—'})),
     sec('exercises','تمارين المفردات',(L.exercises||[]).length?D.exercisesBlock(L.exercises,(sc,ok,n,rev)=>{mark(l,'exercises',sc);if(rev)D.reviseScore('vocab',rev.prev.sc,sc);else D.addScore('vocab',sc,{lesson:l.id});refresh(l)},
       {level:l.level,sharedId:l.shared,onChecked:its=>{L.exercises=its;const ls=lessons();const x=ls.find(y=>y.id===l.id);if(x){x.lesson={...x.lesson,exercises:its};saveLessons(ls)}}}):h('p',{text:'—'})),
-    sec('talk','تحدّثي عن المحتوى',h('div',{},h('ol',{},(L.discussion_de||[]).map(q=>de('li',q))),h('div',{class:'acts'},
-      h('button',{class:'btn',type:'button',text:'محادثة مكتوبة عنه',onclick:()=>talk(l,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية عنه',onclick:()=>talk(l,'live')})),
+    sec('talk','تحدّثي عن المحتوى',h('div',{},h('ol',{},(L.discussion_de||[]).map(q=>de('li',q))),talkBox(l),
       h('p',{class:'hint',text:'المدرّب سيناقشكِ في المحتوى، ويطرح أسئلة تحتاجين فيها مفردات هذا الدرس.'}))),
     L.writing&&L.writing.situation_de?sec('write','مهمة كتابة',h('div',{},h('p',{text:L.writing.situation_ar||''}),de('p',L.writing.situation_de,'why'),h('button',{class:'btn',type:'button',text:'ابدئي الكتابة',onclick:()=>{mark(l,'write');D.show('skills');D.skillsShow('write',{task:{...L.writing,kind:'lesson'}})}}))):h('span'),
     l.partCount>1&&l.part+1<l.partCount?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:`الجزء التالي (${l.part+2} من ${l.partCount})`,onclick:()=>nextPart(l)})):null);
   if(keep)window.scrollTo({top:y});else a.scrollIntoView({block:'start'});
 }
-function talk(l,mode){
-  const L=l.lesson;const id='lesson_'+l.id;
-  D.TOPICS[id]=[('درس: '+(L.title_ar||l.title)).slice(0,60),LANG.P.contentTalk({L})];
-  const words=(L.vocab||[]).filter(v=>v.de).map(v=>v.de);for(const v of L.vocab||[])D.addWord(v);
-  D.memSetTargets&&D.memSetTargets(D.shuffle(words).slice(0,4));mark(l,'talk');
-  const sel=$(mode==='chat'?'#topic':'#l-topic');if(!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));sel.value=id;
-  if(mode==='chat'){D.show('chat');D.startChat&&D.startChat()}else{D.show('live');D.liveStart&&D.liveStart()}
+function talkBox(l){
+  const L=l.lesson;
+  return D.talkBox({id:'lesson_'+l.id,labels:{chat:'محادثة مكتوبة عنه',live:'مكالمة صوتية عنه'},topic:()=>[('درس: '+(L.title_ar||l.title)).slice(0,60),LANG.P.contentTalk({L})],
+    prep:()=>{const words=(L.vocab||[]).filter(v=>v.de).map(v=>v.de);for(const v of L.vocab||[])D.addWord(v);
+      D.memSetTargets&&D.memSetTargets(D.shuffle(words).slice(0,4));mark(l,'talk')}});
 }
 })();

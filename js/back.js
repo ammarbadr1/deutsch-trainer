@@ -1,6 +1,6 @@
 /* back.js — one way back for the whole app (Ammar, 2026-12-22): the button «رجوع» at the top of every screen that has
    something behind it, and the phone's own back button or gesture, which does exactly the same.
-   What is behind the current screen, nearest first: an open sheet → a step of the introduction → an inner screen
+   What is behind the current screen, nearest first: an open sheet → a step of the introduction → the chat or call inside a lesson → an inner screen
    (a lesson, an exercise, a story …) → the screen she came from. app.js reports each change of screen (D.navEnter);
    a module with inner screens says how to leave the open one:
      D.inner.<view> = () => null | {fn, n}   fn goes one level up, n = how many levels are open (default 1).
@@ -34,16 +34,17 @@ D.closeSheet=s=>{const x=s.querySelector('.sheet-top button:not(.tourq):not(.ded
 
 function depth(){
   const t=top(),i=innerOf(t.v);
-  return stack.length-1+(i&&!t.direct?i.n||1:0)+sheets().reduce((a,s)=>a+1+(stepBack(s)?1:0),0)+(D.onbDepth?D.onbDepth():0);
+  return stack.length-1+(i&&!t.direct?i.n||1:0)+sheets().reduce((a,s)=>a+1+(stepBack(s)?1:0),0)+(D.onbDepth?D.onbDepth():0)+(D.talkOpen&&D.talkOpen()?1:0);
 }
 /* one step back; false when nothing is behind this screen */
 function goBack(){
   const s=sheets().pop();
   if(s){const b=stepBack(s);if(b)b.click();else D.closeSheet(s);return true}
   if(D.onbDepth&&D.onbDepth()){D.onbBack();return true}
+  if(D.talkBack&&D.talkBack())return true; // the chat or call inside a lesson (js/talk.js)
   D.flowBarClose&&D.flowBarClose();
   const t=top(),i=innerOf(t.v),direct=t.direct;
-  if(i){D.quiet();t.direct=false;i.fn();if(!direct){window.scrollTo({top:0});return true}}
+  if(i){D.quiet();D.talkHome&&D.talkHome();t.direct=false;i.fn();if(!direct){window.scrollTo({top:0});return true}}
   if(stack.length<2)return!!i;
   stack.pop();const p=top();
   if(t.v==='learn'&&D.learnTop)D.learnTop();

@@ -43,6 +43,7 @@ function show(v,sub,opt={}){
   }
   const keep=opt.restore||(opt.user&&ACT[v]&&!sub&&v!=='book');
   if(curView&&(curView!==v||!keep))D.quiet();
+  if((v==='chat'||v==='live')&&D.talkHome)D.talkHome({end:false}); // a lesson was using it (js/talk.js)
   D.navEnter(v,opt);
   curView=v;document.body.dataset.view=v;D.viewSeq=(D.viewSeq||0)+1;
   D.track?.screen(v,sub,opt.user?'tab':opt.nav||opt.restore?'back':'link');
@@ -378,7 +379,7 @@ function coachMsg(r,el=log){
     words.length?h('div',{class:'words'},words.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))):null,
     h('div',{class:'acts'},D.sayBtn(r.reply_de),h('button',{class:'mini',type:'button',text:'الترجمة',onclick:()=>{ar.hidden=!ar.hidden}}))));
   scrollEnd(el);
-  if($('#auto').checked&&curView==='chat')D.speak(r.reply_de);
+  if($('#auto').checked&&log.isConnected&&!log.closest('[hidden]'))D.speak(r.reply_de);
 }
 const meMsg=(text,el=log)=>{el.append(h('div',{class:'msg me'},h('div',{class:'who',text:'أنتِ'}),de('div',text)));scrollEnd(el)};
 const typing=(el=log)=>{const t=h('div',{class:'typing',text:'يكتب …'});el.append(t);scrollEnd(el);return t};
@@ -396,6 +397,9 @@ async function startChat(){
 }
 $('#start').addEventListener('click',()=>{D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';if(D.memTargets)D.memTargets(3,true);startChat()});
 D.startChat=startChat;
+/* for js/talk.js: is a chat going on, and end it (with its summary) before another begins */
+D.chatOn=()=>C.active&&!C.exam;
+D.chatEnd=async()=>{while(C.busy)await new Promise(r=>setTimeout(r,200));if(C.active&&C.turns.length>2&&!C.exam)await summary()};
 
 async function startExam(id){
   const part=EXAM.find(x=>x.id===id);if(!part)return;

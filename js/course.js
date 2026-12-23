@@ -90,17 +90,10 @@ function courseView(area,L,{level,title='',onDone,back}={}){
     sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       h('button',{class:'btn',type:'button',text:'اكتبي ويصحّح لكِ المدرّب',onclick:()=>{D.show('skills');D.skillsShow('write',{task:{...L.write,kind:'lesson'}})}}))):h('span'),
-    L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),h('div',{class:'acts'},
-      h('button',{class:'btn',type:'button',text:'محادثة مكتوبة',onclick:()=>talk(L,key,'chat')}),h('button',{class:'btn ghost',type:'button',text:'مكالمة صوتية',onclick:()=>talk(L,key,'live')})))):h('span'),
+    L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),D.talkBox({id:key,labels:{chat:'محادثة مكتوبة',live:'مكالمة صوتية'},topic:()=>[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})]}))):h('span'),
     sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
   if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key,share:{course:L,title:L.title_ar,level}});else area.scrollIntoView({block:'start'});
 }
 const cardDone=(area,k)=>{const d=area.querySelector(`details.lsec[data-k=${k}]`);if(d)d.dispatchEvent(new CustomEvent('card-done',{bubbles:true}))};
-function talk(L,id,mode){
-  D.TOPICS[id]=[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})];
-  const sel=document.querySelector(mode==='chat'?'#topic':'#l-topic');
-  if(sel&&!sel.querySelector(`option[value="${id}"]`))sel.prepend(h('option',{value:id,text:D.TOPICS[id][0]}));if(sel)sel.value=id;
-  if(mode==='chat'){D.show('chat');D.startChat&&D.startChat()}else{D.show('live');D.liveStart&&D.liveStart()}
-}
 D.courseView=courseView;
 })();
