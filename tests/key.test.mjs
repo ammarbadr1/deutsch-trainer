@@ -64,7 +64,7 @@ test('refused is not kept; busy or offline is not called a wrong key',async()=>{
     assert.equal(await saved(p),k,String(g));assert.deepEqual(p.errors,[]);await p.context().close()}
 });
 test('settings: the same steps; a refused new key leaves the old one in place',async()=>{
-  const p=await open({clip:true,key:OLD});await p.evaluate(()=>DT.show('settings'));p.g.is=400;await copy(p,NEW);await p.click('#v-settings .keypaste');
+  const p=await open({clip:true,key:OLD});await p.evaluate(()=>DT.show('settings','ai'));p.g.is=400;await copy(p,NEW);await p.click('#v-settings .keypaste');
   await p.waitForFunction(()=>/Google/.test(document.querySelector('#v-settings .keymsg').textContent));assert.equal(await saved(p),OLD);
   p.g.is='ok';await p.click('#v-settings .keypaste');await p.waitForFunction(()=>/متصل/.test(document.querySelector('#keyStatus').textContent)&&document.querySelector('#v-settings .keymsg').textContent==='');assert.equal(await saved(p),NEW);assert.deepEqual(p.errors,[]);
 });

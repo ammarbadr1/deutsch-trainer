@@ -245,7 +245,8 @@ const D=window.DT,{$,S}=D;
 const sec=$('#v-settings');if(!sec)return;
 const groups=[...sec.querySelectorAll('details.sgroup')];
 const saved=()=>(S.prefs&&S.prefs.setOpen)||null;
-function restore(){const o=saved();if(!o)return;for(const g of groups)g.open=!!o[g.dataset.sg]}
+/* without a Gemini key, «الذكاء الاصطناعي» opens too: that is where the key goes */
+function restore(){const o=saved();if(o)for(const g of groups)g.open=!!o[g.dataset.sg];if(!S.key){const a=groups.find(x=>x.dataset.sg==='ai');if(a)a.open=true}}
 restore();
 let searching=false;
 for(const g of groups)g.addEventListener('toggle',()=>{if(searching)return;const o={};for(const x of groups)o[x.dataset.sg]=x.open;D.savePrefs({setOpen:o})});
