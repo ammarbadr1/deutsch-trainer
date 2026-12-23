@@ -48,14 +48,14 @@
  "a1-5": {
   "file": "audio/a1/a1-5-listen.mp3",
   "text": "bbb357c3",
-  "key": "8ad34fa5e8f42f236c345ae4acb8cd262ae953c1",
-  "model": "gemini-2.5-flash-preview-tts",
+  "key": "423f8b6982e9aaf3036710b382630cf473ec0cf1",
+  "model": "gemini-3.8-flash-lite-tts",
   "voices": {
-   "Friseurin": "Callirrhoe",
-   "Herr Said": "Enceladus"
+   "Friseurin": "Aoede",
+   "Herr Said": "Puck"
   },
-  "seconds": 30.7,
-  "made": "2026-12-18T00:00:59.070Z"
+  "seconds": 34.2,
+  "made": "2026-12-23T13:07:14.121Z"
  },
  "a1-6": {
   "file": "audio/a1/a1-6-listen.mp3",
@@ -71,14 +71,14 @@
  "a1-7": {
   "file": "audio/a1/a1-7-listen.mp3",
   "text": "4c8a72e9",
-  "key": "ef2dc18e8992cdfb6d68e1d9f3aec5a01c606df1",
-  "model": "gemini-2.5-flash-preview-tts",
+  "key": "7958a015b60522bc845a3a75d2ff12f68aee26c1",
+  "model": "gemini-3.8-flash-lite-tts",
   "voices": {
    "Frau Becker": "Aoede",
    "Tom": "Puck"
   },
-  "seconds": 37.1,
-  "made": "2026-12-18T00:01:45.777Z"
+  "seconds": 40.1,
+  "made": "2026-12-23T13:07:14.598Z"
  },
  "a1-8": {
   "file": "audio/a1/a1-8-listen.mp3",
@@ -690,26 +690,26 @@
  "sb-a1-l1": {
   "file": "audio/a1/sb-a1-l1-listen.mp3",
   "text": "3fe95a5",
-  "key": "2f591785465c3182cffa4f123da08f8120c46a6c",
-  "model": "gemini-2.5-flash-preview-tts",
+  "key": "c07afa4b201b558db273ed062c2b94d6bcee8a4e",
+  "model": "gemini-3.8-flash-lite-tts",
   "voices": {
    "Mia": "Pulcherrima",
    "Jonas": "Umbriel"
   },
-  "seconds": 36.4,
-  "made": "2026-12-19T16:36:04.279Z"
+  "seconds": 34.8,
+  "made": "2026-12-23T13:08:14.529Z"
  },
  "sb-a1-l2": {
   "file": "audio/a1/sb-a1-l2-listen.mp3",
   "text": "e6a77ab8",
-  "key": "a43626f238a5217d6a6ad10b6588ada694028ee4",
-  "model": "gemini-2.5-flash-preview-tts",
+  "key": "3ebbcbd280495c6f8f2e13484f141e8a4aa68fab",
+  "model": "gemini-3.8-flash-lite-tts",
   "voices": {
-   "Frau Lehmann": "Zephyr",
-   "Herr Nowak": "Enceladus"
+   "Frau Lehmann": "Pulcherrima",
+   "Herr Nowak": "Umbriel"
   },
-  "seconds": 28,
-  "made": "2026-12-19T16:36:42.235Z"
+  "seconds": 30.5,
+  "made": "2026-12-23T13:08:14.982Z"
  },
  "sb-a1-l3": {
   "file": "audio/a1/sb-a1-l3-listen.mp3",
@@ -782,13 +782,13 @@
  "cp-a1-1": {
   "file": "audio/a1/cp-a1-1-listen.mp3",
   "text": "10acc6d",
-  "key": "26efe5b8e0d14c2043dfef9cfcadd1e49299a5ea",
-  "model": "gemini-2.5-flash-preview-tts",
+  "key": "4eb8f09f542c20a2f5ffbf17e807d7c520c0eeff",
+  "model": "gemini-3.8-flash-lite-tts",
   "voices": {
    "Kerstin": "Pulcherrima"
   },
-  "seconds": 20.3,
-  "made": "2026-12-19T16:45:33.260Z"
+  "seconds": 19.5,
+  "made": "2026-12-23T13:43:21.939Z"
  },
  "cp-a1-2": {
   "file": "audio/a1/cp-a1-2-listen.mp3",
@@ -3186,5 +3186,65 @@
   },
   "seconds": 55.9,
   "made": "2026-12-23T12:54:41.604Z"
+ },
+ "a1-1-t1": {
+  "file": "audio/a1/a1-1-t1.mp3",
+  "text": "85a8a2db",
+  "key": "5716e023a1527a7770f864e427813912f85d7fd1",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Becker": "Aoede",
+   "Lina": "Kore"
+  },
+  "seconds": 21.3,
+  "made": "2026-12-23T14:21:46.760Z"
+ },
+ "a1-1-t2": {
+  "file": "audio/a1/a1-1-t2.mp3",
+  "text": "ec90009d",
+  "key": "abda8cc31f73627cf9dd87cab50b8da130244a4d",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Tom": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 14.2,
+  "made": "2026-12-23T14:38:30.931Z"
+ },
+ "a1-3-t1": {
+  "file": "audio/a1/a1-3-t1.mp3",
+  "text": "3aef1cf0",
+  "key": "45d35a5c790160384d1f1152fd651d634bb4bbe8",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Verkäufer": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 34.8,
+  "made": "2026-12-23T14:38:44.954Z"
+ },
+ "a1-4-t1": {
+  "file": "audio/a1/a1-4-t1.mp3",
+  "text": "59c66b15",
+  "key": "621c768fa3f48f806e19e95f92bc205c2ba2b6bf",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Mitarbeiter": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 36.1,
+  "made": "2026-12-23T14:18:27.995Z"
+ },
+ "a1-5-t1": {
+  "file": "audio/a1/a1-5-t1.mp3",
+  "text": "9db27940",
+  "key": "6e750a821ab14d532cff029ce2c710b2f1abcd1d",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 32,
+  "made": "2026-12-23T14:18:28.870Z"
  }
 }
