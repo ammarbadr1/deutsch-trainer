@@ -3365,5 +3365,100 @@
   },
   "seconds": 52.5,
   "made": "2026-12-23T15:18:09.511Z"
+ },
+ "a2-1-t1": {
+  "file": "audio/a2/a2-1-t1.mp3",
+  "text": "1ed2d144",
+  "key": "2be3e681b29dcae29388ab4b9a30188f53976747",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Tom": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 28.8,
+  "made": "2026-12-23T15:24:55.191Z"
+ },
+ "a2-2-t1": {
+  "file": "audio/a2/a2-2-t1.mp3",
+  "text": "effdf9a2",
+  "key": "7d442b26f29de3b02c2e8d980f25ae935009a566",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 27.5,
+  "made": "2026-12-23T15:24:55.954Z"
+ },
+ "a2-3-t1": {
+  "file": "audio/a2/a2-3-t1.mp3",
+  "text": "a4d63fb",
+  "key": "591c58d857ba3486742416360fb8d18df9c2438d",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Tom": "Puck",
+   "Lina": "Kore"
+  },
+  "seconds": 29.9,
+  "made": "2026-12-23T15:28:32.962Z"
+ },
+ "a2-4-t1": {
+  "file": "audio/a2/a2-4-t1.mp3",
+  "text": "61548107",
+  "key": "cad430a45a352e6eb15a4f9cb15018d97129ecfe",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Herr Wagner": "Charon",
+   "Lina": "Kore"
+  },
+  "seconds": 37.2,
+  "made": "2026-12-23T15:29:31.565Z"
+ },
+ "a2-5-t1": {
+  "file": "audio/a2/a2-5-t1.mp3",
+  "text": "f26ea6cd",
+  "key": "b63aa047c2671d640de5e8bc4d20ac60169fb662",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Dr. Schulz": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 35,
+  "made": "2026-12-23T15:30:06.867Z"
+ },
+ "a2-6-t1": {
+  "file": "audio/a2/a2-6-t1.mp3",
+  "text": "9ceae3ca",
+  "key": "e25a615f8a310256dea7e18836407e9e28403ba2",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Tom": "Puck"
+  },
+  "seconds": 33.7,
+  "made": "2026-12-23T15:28:33.758Z"
+ },
+ "a2-7-t1": {
+  "file": "audio/a2/a2-7-t1.mp3",
+  "text": "22081407",
+  "key": "db89c673daa2c2488560f0aa0136b9446bbb220b",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 29.2,
+  "made": "2026-12-23T15:30:07.508Z"
+ },
+ "a2-8-t1": {
+  "file": "audio/a2/a2-8-t1.mp3",
+  "text": "50df1b76",
+  "key": "c37c65891eac0dd56f4e671a14a8d53777374230",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Lina": "Kore"
+  },
+  "seconds": 39.3,
+  "made": "2026-12-23T15:29:46.168Z"
  }
 }
