@@ -162,6 +162,9 @@ for(const f of bankFiles){
   for(const[k,m]of[['listen',8],['read',8],['diktat',5],['write',8],['comp',3],['compRead',3]])if(n(k)<m)err(f,`${k}: needs at least ${m} items (has ${n(k)})`);
   /* the skills page uses a bank item when its topic matches: spread the topics */
   for(const k of['listen','read','write']){const ts=new Set((B[k]||[]).map(x=>x.topic));if(n(k)>=8&&ts.size<6)warn(f,`${k}: only ${ts.size} different topics, spread them wider`)}
+  /* the right option must not give itself away as the longest one */
+  {let all=0,long=0;for(const k of['unitRead','listen','read','comp','compRead'])for(const x of B[k]||[])for(const q of x.questions||[]){const o=q.options_de||q.options_ar;if(!o)continue;all++;const len=o.map(t=>t.length),rest=len.filter((_,i)=>i!==q.answer);if(len[q.answer]>Math.max(...rest))long++}
+    if(long>all*.75)warn(f,`the right option is the longest in ${long} of ${all} questions`)}
   console.log(`${f}: ${n('unitRead')} unit texts, ${n('listen')} listen, ${n('read')} read, ${n('diktat')} diktat, ${n('write')} write, ${n('comp')} competency listening, ${n('compRead')} competency reading`);
 }
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);

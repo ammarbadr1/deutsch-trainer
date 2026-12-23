@@ -304,7 +304,7 @@ D.COURSE.B1=[
  exercises:[G(KON,'___ ich nach Deutschland kam, sprach ich kaum Deutsch.','Als','','حدث واحد في الماضي.'),
   G(KON,'Ich gehe zur Arbeit, ___ ich Kopfschmerzen habe.','obwohl','','عكس المتوقّع.'),
   G(KON,'Ich stelle mir einen Wecker, ___ ich morgen nicht zu spät komme.','damit','','هدف.'),
-  M(CH,'___ ich ein Kind war, wohnte ich in Damaskus.',['Als','Wenn','Obwohl'],0,'فترة واحدة في الماضي.','wenn للحاضر أو لما يتكرّر، وobwohl لا معنى لها هنا.'),
+  M(CH,'___ ich ein Kind war, wohnte ich in Damaskus.',['Als','Wenn','Wann'],0,'فترة واحدة في الماضي.','wenn للحاضر أو لما يتكرّر، وwann للسؤال عن الوقت فقط.'),
   M(CH,'Obwohl es regnet, ___.',['gehen wir spazieren','wir gehen spazieren','wir spazieren gehen'],0,'بعد الجملة التابعة يأتي الفعل أولاً.'),
   G(FILL,'Ich spreche langsam, damit du mich ___.','verstehst','verstehen','الفاعل du، والفعل في آخر الجملة.'),
   M(CH,'Ich nehme einen Regenschirm mit, ___ ich nicht nass werde.',['damit','obwohl','als'],0,'هدف.')],

@@ -58,13 +58,16 @@ const redoBtn=prev=>h('button',{class:'mini',type:'button',text:'النص غير
 const TEXT_OPT={deep:true,temp:.6};
 /* «مكتبة المجتمع»: an unseen exercise of the same type, level and topic is reused (no request); what is generated is
    kept on the device and shared without personal details. Practice aimed at her own weak points stays private. */
+/* the text of an exercise as the questions refer to it */
+const plain=r=>r.text_de||(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n');
 async function obtain(kind,lvl,sub,gen){
   const pool=`${sub}|${$('#s-topic').value}`,personal=!!(D.focusText&&D.focusText().trim());
   const b=fromBank(kind,lvl,sub);if(b)return b;
   if(!redoPrev&&!personal&&D.shared){const hit=await D.shared.pick(kind,lvl,pool);if(hit)return hit}
   const sh=!personal&&!!(D.shared&&D.shared.enabled());
-  const r=await gen(sh);
-  return D.shared?D.shared.keep(kind,lvl,pool,r,{title:r.title_de||r.title_ar||'',personal:!sh}):r;
+  const my=job,r=await gen(sh);let ok=true;
+  if(kind!=='diktat'){if(my===job)spin('أراجع الأسئلة…');const c=await D.checkQuestions(plain(r),r.questions,{level:lvl,neutral:sh});r.questions=c.questions;ok=c.reviewed||!LANG.P.reviewQuestions}
+  return D.shared?D.shared.keep(kind,lvl,pool,r,{title:r.title_de||r.title_ar||'',personal:!sh||!ok}):r; // questions nobody reviewed stay on this device
 }
 /* reviewed practice texts shipped with the app (js/bank-<level>.js): an unseen one of this level, type and topic is used
    without a request; without a key any unseen one of the type (then any). Practice aimed at her weak points and
@@ -191,7 +194,7 @@ async function genListen(lvl,topic,kind,preset){const my=job;
     const txt=h('div',{class:'text de'},(r.lines||[]).map(l=>h('span',{class:'line'},l.speaker&&l.speaker!=='-'?h('span',{class:'spk',text:l.speaker+': '}):null,l.de)));
     a.append(box,h('h3',{text:'النص',style:'margin:0'}),txt,h('details',{},h('summary',{text:'الترجمة العربية'}),h('p',{text:r.translation_ar||''})),wordsChips(r.words));
     finish('listen',score,{kind});
-  },{text:(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),level:$('#s-level').value});
+  },{text:plain(r),level:$('#s-level').value});
   a.append(qb);
 }
 function renderDiktat(r,lvl){

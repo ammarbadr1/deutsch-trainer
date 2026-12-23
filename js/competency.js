@@ -161,7 +161,8 @@ async function staged(dim){
   const box2=h('div',{class:'s-area'});a.append(box2);
   async function stage(){
     st.n++;box2.replaceChildren(h('div',{class:'typing',text:`المرحلة ${st.n}…`}));let r;
-    try{r=bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7})}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
+    try{r=bank(st.L)||await D.ask(dim==='listen'?LANG.P.compListen({st,D}):LANG.P.compRead({st,D}),{temp:.7});
+      if(!r._id)r.questions=(await D.checkQuestions(r.text_de||(r.lines||[]).map(l=>(l.speaker&&l.speaker!=='-'?l.speaker+': ':'')+l.de).join('\n'),r.questions,{level:st.L})).questions}catch(e){box2.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));return}
     box2.replaceChildren(h('p',{class:'why',text:`المرحلة ${st.n}`}));
     let t0=Date.now();
     if(dim==='listen'){

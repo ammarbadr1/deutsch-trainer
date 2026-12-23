@@ -52,6 +52,10 @@ node tools/build-app.mjs tools/mini-pack /tmp/mini && cd /tmp/mini && python3 -m
 
 The English app is in `ammarbadr1/english-trainer` (private). Its GitHub workflow builds it from `main` of this repository every 3 hours, after the same two checks: `node tools/check-engine.mjs ../english-trainer` and `node tools/check-course.mjs ../english-trainer`. A new `LANG.*` key used by the engine must be added there too, or its site stays on the last good version.
 
+## Comprehension questions written by Gemini
+
+Every request that writes a text with questions passes them through `D.checkQuestions(text, questions, {level, neutral})` (`js/exercheck.js`) before they are shown or shared. The reviewer sees the text and the options but not the key and names every option that fits; a question with none, two or another right option is replaced or dropped, then the options are mixed. Without an answer from the reviewer the exercise is still shown, but it stays on the device. The pack supplies `LANG.P.reviewQuestions` (optional: without it nothing is reviewed) and the rule for writing options (`QUESTION_RULE` in the German pack).
+
 ## Meanings of saved words
 
 `js/gloss.js` decides whether a saved text is a meaning at all, finds the right one and picks the wrong options of «ما معناها؟». Never build options from `S.words` directly; use `D.glossOptions`. Requests to Gemini that return the meaning of a word are sent with `neutral:true`: the note on how to address the learner made it write sentences to her instead. A wrong Arabic meaning in the dictionary goes into `tools/dict-fixes.json`, then run `node tools/dict-fix.mjs`; it also writes `dict/fixed.json`, by which cards saved with the wrong meaning are recognised.

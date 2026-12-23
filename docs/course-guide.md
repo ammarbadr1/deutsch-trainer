@@ -91,6 +91,8 @@ D.BANK.<LEVEL>={
  compRead:[…]}  // competency test reading, authentic texts (≥3): ids 'cr-<lv>-<n>'
 ```
 
+Options of a choice question: exactly one is right by the text (test every other one against it; if someone did several things, ask about one time, place or reason). The wrong ones use details of the text and are not absurd. All have the same form and about the same length: the right one must not stand out as the longest. `check-course.mjs` warns when it does in most questions of a bank.
+
 | Kind | Fields |
 |---|---|
 | read, unitRead | `{id, kind:'email'\|'ads'\|'info'\|'story', topic, title_de, text_de, translation_ar, glossary:[6×{de,ar}], questions:[3 mc {type:'mc',q_de,q_ar,options_de:[3],answer:0,explain_ar} + 2 tf {type:'tf',q_de,q_ar,answer,explain_ar}]}` |

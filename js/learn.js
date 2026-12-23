@@ -84,6 +84,7 @@ const lvFor=t=>D.skillLevel(t==='youtube'||t==='yt'||t==='song'?'listen':'read')
 async function makeLesson(src,shared=false){
   const lvl=lvFor(src.type);const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
   const r=await D.ask(LANG.P.contentLesson({D,shared,lvl,src,gram}),{temp:.4,neutral:shared,deep:true});
+  r.questions=(await D.checkQuestions(r.adapted_text_de,r.questions,{level:lvl,neutral:shared})).questions;
   if(shared&&Array.isArray(r.exercises)&&D.checkExercises)try{r.exercises=(await D.checkExercises(r.exercises,{level:lvl,neutral:true})).items.map(D.exClean)}catch(e){console.warn(e)}
   return r;
 }

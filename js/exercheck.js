@@ -3,6 +3,9 @@
       with the answer filled in. The resulting sentence must be complete, correct and fulfil the instruction
       (e.g. "passive with müssen" needs "muss" in the sentence). Faulty items are fixed or dropped, and other
       correct answers are added as alternatives. Results are cached, so an exercise set is reviewed once.
+   Comprehension questions (D.checkQuestions) are reviewed when their text is written, before they are shown or shared:
+      the reviewer gets the text and the options but not the key, and names every option that fits. Anything but exactly
+      the marked one is replaced or dropped.
    2) Dispute: every answer graded wrong can be disputed. Gemini re-judges the item and the answer without
       trusting the item. If the answer was right, or the item itself was faulty, the score is revised. */
 (()=>{
@@ -79,6 +82,41 @@ D.checkExercises=async(items,ctx={})=>{
     x.chk=1;x.cchk=1;kept.push(x)});
   (res.tr||[]).forEach((c,i)=>{if(c&&tr[i]){if(D.trFix(tr[i].de,tr[i].ar)===tr[i].ar)D.trSet(tr[i].de,tr[i].ar,c.ar);trans.push({i,ar:c.ar,problem:c.p})}});
   return{items:ex.length?kept:items,changes,trans};
+};
+
+/* ---------- comprehension questions ---------- */
+const OPTS=['options_de','options_ar','options'];const optKey=q=>OPTS.find(k=>Array.isArray(q[k]));
+const tfRight=q=>q.answer===true||q.answer===0||q.answer===LANG.tf[0]?0:q.answer===false||q.answer===1||q.answer===LANG.tf[1]?1:-1;
+/* index of the marked option, or -1 when the question is unusable as it stands */
+function qKey(q){
+  if(!q||typeof q!=='object'||!String(q.q_de||q.q_ar||q.q||'').trim())return -1;
+  if(q.type==='tf')return tfRight(q);
+  const k=optKey(q);if(!k)return -1;const o=q[k].map(v=>String(v??'').trim()),a=q.answer===''||q.answer==null?-1:+q.answer;
+  return o.length>1&&o.every(Boolean)&&new Set(o.map(norm)).size===o.length&&Number.isInteger(a)&&a>=0&&a<o.length?a:-1;
+}
+/* the replacement keeps the type and the fields of the question it replaces */
+function qFix(q,f){
+  if(!f||typeof f!=='object')return null;const tf=q.type==='tf',k=optKey(q);
+  const y={...q,answer:f.answer,explain_ar:String(f.explain_ar||'')};
+  for(const x of['q_de','q_ar','q'])if(q[x]!=null){if(!String(f[x]||'').trim())return null;y[x]=String(f[x])}
+  if(!tf){if(!k||!Array.isArray(f[k])||f[k].length!==q[k].length)return null;y[k]=f[k].map(v=>String(v??''))}
+  return qKey(y)<0?null:y;
+}
+/* the model likes to put the right option first, so the order is drawn here */
+const mixed=qs=>D.bankPrep({questions:qs}).questions;
+/* Returns {questions, reviewed}. Never throws: without an answer from the reviewer the usable questions stay, reviewed:false. */
+D.checkQuestions=async(text,questions,{level,neutral}={})=>{
+  const all=(Array.isArray(questions)?questions:[]).filter(q=>q&&typeof q==='object'),usable=all.filter(q=>qKey(q)>=0);
+  if(!all.length||!LANG.P.reviewQuestions||!String(text||'').trim())return{questions:mixed(usable),reviewed:false};
+  const list=all.map((q,i)=>{const k=optKey(q);return{i,type:q.type==='tf'?'tf':'mc',...(q.q_de?{q_de:q.q_de}:{}),...(q.q_ar?{q_ar:q.q_ar}:{}),...(q.type!=='tf'&&k?{[k]:q[k]}:{})}});
+  let vs;try{const r=await D.ask(LANG.P.reviewQuestions({level,text,list}),{temp:.1,neutral,deep:true});vs=r&&r.items}catch(e){console.warn('questions review',e)}
+  if(!Array.isArray(vs)||!vs.length)return{questions:mixed(usable),reviewed:false};
+  const kept=[];let seen=0;
+  all.forEach((q,i)=>{const key=qKey(q),v=vs.find(y=>y&&+y.i===i&&Array.isArray(y.right));
+    if(!v){if(key>=0)kept.push(q);return}
+    seen++;const right=[...new Set(v.right.map(Number))],good=key>=0&&right.length===1&&right[0]===key,fix=good&&!v.weak?null:qFix(q,v.fix);
+    if(fix)kept.push(fix);else if(good)kept.push(q)});
+  return kept.length?{questions:mixed(kept),reviewed:seen===all.length}:{questions:mixed(usable),reviewed:false};
 };
 
 /* corrected translations, remembered per sentence (old translation → new), applied wherever the sentence is shown */

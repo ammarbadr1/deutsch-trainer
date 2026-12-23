@@ -23,6 +23,9 @@ const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
 const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered','GENUS','isVerb']);
 
+/* the same for texts in pack/prompts.js */
+const OPTIONAL_P=new Set(['reviewQuestions']);
+
 /* string and template literals of a file, comments and regular expressions left out */
 function strings(s){
   const out=[];let i=0,line=1,prev='';
@@ -57,7 +60,7 @@ function main(){
     /* pages a language does not have are not asked for */
     const skip=[L.has.alphabet===false&&'alphabet.js',L.has.alphabet===false&&'letterforms.js',L.has.bridge===false&&'bridge.js'],need=fs=>![...fs].every(f=>skip.includes(f));
     for(const[k,fs]of used){if(!need(fs))continue;const[a,b]=k.split('.');if(OPTIONAL.has(a))continue;if(b?!(L[a]&&b in L[a]):!(a in L))err(`${dir}: LANG.${k} is used by the engine but missing in pack/lang.js`)}
-    for(const[k,fs]of usedP)if(need(fs)&&L.P[k]==null)err(`${dir}: LANG.P.${k} is used by the engine but missing in pack/prompts.js`);
+    for(const[k,fs]of usedP)if(need(fs)&&!OPTIONAL_P.has(k)&&L.P[k]==null)err(`${dir}: LANG.P.${k} is used by the engine but missing in pack/prompts.js`);
     /* the words of the gender exercise: a known gender, a meaning, none twice */
     if(L.GENUS){const seen=new Set(),gs=L.GENUS.cats.map(c=>c.g);for(const[lv,ws]of Object.entries(L.GENUS.words)){for(const[w,g,m]of ws){if(!w||!m||!gs.includes(g))err(`${dir}: genus-bank ${lv}: «${w}» lacks a gender or a meaning`);if(/[*+=;]/.test(w))err(`${dir}: genus-bank ${lv}: stray sign in «${w}»`);if(seen.has(w))err(`${dir}: genus-bank ${lv}: «${w}» is there twice`);seen.add(w)}
       for(const g of gs)if(ws.filter(x=>x[1]===g).length<6)err(`${dir}: genus-bank ${lv}: fewer than 6 words of gender ${g}`)}}
