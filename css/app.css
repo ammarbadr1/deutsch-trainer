@@ -1066,7 +1066,8 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
   .ytbook>.ytb-lyr{overflow:auto;max-height:80svh}
   .ytbook>.hint{grid-row:4}
   .ytbook>.ytb-top{grid-column:1;grid-row:1 / -1;position:static;align-self:center;padding:0}
-  .ytbook>.ytb-drum{grid-row:5;height:auto}
+  .ytbook>.ytb-dwrap{grid-row:5;min-height:0}
+  .ytbook .ytb-dwrap>.ytb-drum{height:100%}
   .ytbook>.ytb-st{grid-row:6;margin:4px 0 0;font-size:13px}
   .ytbook .ytb-player{margin:0 auto 6px;max-height:calc(100svh - 70px);width:auto;max-width:100%}
   .ytbook .ytb-head{margin:0}
@@ -1350,3 +1351,7 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .devkeys{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
 .devkeys li{display:flex;align-items:center;gap:10px;min-height:44px}
 .devkeys .mini{margin-inline-start:auto}
+/* «عودي إلى ما يُقال الآن»: over the bottom of the drum while she browses the text (report mxxm5cka) */
+.ytb-dwrap{position:relative}
+.ytb-dwrap .ytb-follow{font-size:15px;position:absolute;z-index:3;left:50%;bottom:10px;transform:translateX(-50%);width:auto;max-width:calc(100% - 20px);min-height:44px;padding:4px 16px;border-radius:22px;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.typing.has-prog .prog-stop{display:block;margin-top:10px;font-weight:600}

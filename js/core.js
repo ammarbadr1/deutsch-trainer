@@ -257,6 +257,9 @@ const THINK_DEEP=[{thinkingLevel:'medium'},{thinkingLevel:'low'},{thinkingBudget
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
 /* what Gemini is doing right now, for the progress indicators (progress.js): stage, attempt, video or not */
 const askLive={n:0,stage:'',attempt:0,video:false,since:0};
+/* «إلغاء» on a waiting screen (progress.js, report mxxxdvng): every request in flight is aborted and no retry follows */
+const askCtl=new Set();let askGen=0;
+const askCancel=()=>{askGen++;for(const c of askCtl){c.cancelled=true;try{c.abort()}catch{}}askCtl.clear()};
 const askStage=(stage,x={})=>{Object.assign(askLive,{stage},x);try{window.dispatchEvent(new CustomEvent('dt-ask',{detail:{...askLive}}))}catch{}};
 async function ask(prompt,o={}){
   askLive.n++;const video=!!(o.parts&&o.parts.some(p=>p&&p.fileData));askStage('send',{attempt:0,video,since:Date.now()});
@@ -272,9 +275,10 @@ async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,mode
   /* transient failures (server busy 5xx, empty or cut-off answer, invalid JSON): retry with a pause,
      the last try on another free model; quota and key errors are reported at once */
   const ALT=/lite/.test(model0)?'gemini-flash-latest':'gemini-flash-lite-latest';
-  let last;
+  let last;const gen=askGen;
   for(let attempt=0;attempt<3;attempt++){
     if(attempt){askStage('retry',{attempt:attempt+1});await new Promise(r=>setTimeout(r,attempt===1?1500:4000))}
+    if(gen!==askGen)throw{code:'cancelled'};
     try{return await askOnce(prompt,{json,temp,extra,tools,model:attempt===2&&!mOverride?ALT:model0,deep})}
     catch(e){last=e;if(!['busy','empty','bad_json'].includes(e&&e.code))throw e;console.warn('Gemini',e.code,e.status||'',e.message||'',attempt<2?'– retrying':'')}
   }
@@ -286,9 +290,10 @@ async function askOnce(prompt,{json,temp,extra,tools,model,deep}){
     const gc={temperature:temp,maxOutputTokens:8192};if(json&&!tools)gc.responseMimeType='application/json';if(TH[i])gc.thinkingConfig=TH[i];
     /* a time limit, so a lost answer ends with a message instead of waiting forever: 90 s, 4 min with a video or file */
     const ctl=new AbortController(),lim=(window.DT&&window.DT.askTimeoutMs)||(extra&&extra.some(p=>p&&p.fileData)?240e3:90e3);
-    const tid=setTimeout(()=>ctl.abort(),lim);askStage(askLive.stage==='retry'?'retry':'wait');
+    const tid=setTimeout(()=>ctl.abort(),lim);askStage(askLive.stage==='retry'?'retry':'wait');askCtl.add(ctl);
     try{res=await gfetch('models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})},{model,key:(extra||[]).map(p=>p&&p.fileData&&fileKey.get(p.fileData.fileUri)).find(Boolean)||''})}
-    catch(e){clearTimeout(tid);if(ctl.signal.aborted)throw{code:'timeout'};throw{code:'network'}}
+    catch(e){clearTimeout(tid);askCtl.delete(ctl);if(ctl.cancelled)throw{code:'cancelled'};if(ctl.signal.aborted)throw{code:'timeout'};throw{code:'network'}}
+    askCtl.delete(ctl);
     j=await res.json().catch(()=>({}));clearTimeout(tid);askStage('read');
     if(res.status===400&&TH[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
     if(res.ok&&known[tk]!==i){known[tk]=i;store.set('dt_think_v1',known)}
@@ -308,7 +313,7 @@ const textRules=(lvl,{plan=true}={})=>LANG.P.textRules({plan,lvl});
 const targetRule=w=>w&&w.length?LANG.P.targetWords({w}):'';
 const redoNote=prev=>prev?LANG.P.redoNote({prev}):'';
 function failMsg(e){
-  const c=e&&e.code;if(c!=='no_key')window.DT.track?.fail(e);
+  const c=e&&e.code;if(c==='cancelled')return'أُلغي الطلب.';if(c!=='no_key')window.DT.track?.fail(e);
   if(c==='no_key'){if(window.DT&&window.DT.needKey)setTimeout(()=>window.DT.needKey(),0);return'هذه الميزة تحتاج مفتاح Gemini المجاني.'}
   if(c==='rate_limited')return'وصلتِ إلى حدّ الاستخدام المجاني مؤقتاً. انتظري دقيقة ثم حاولي مرة أخرى، وإن تكرّر فحدّ اليوم انتهى ويتجدّد غداً.';
   if(c==='bad_key')return'المفتاح أو النموذج غير صالح. افتحي «الإعدادات» وجرّبي حفظ المفتاح أو اختيار نموذج آخر.'+(e.message?' ('+e.message+')':'');
@@ -544,6 +549,6 @@ function importAll(obj){
 window.DT={fixed:!!LANG.SHIPPED,aiMark,SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();
