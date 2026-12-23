@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const D=window.DT,{$,h,de,norm,S,LV,LEVELS}=D;
-const ST={done:'أكملتِه',path:'في مساركِ',new:'جديد'};
+const ST={done:'أكملتِه',path:'في مساركِ',new:'جديد',review:'تحتاج مراجعة'};
 /* search key: no case, no diacritics/tatweel, one form of alef */
 const plain=s=>norm(String(s||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا'));
 /* Arabic words are matched without the article and its prefixed forms (المجهول ~ للمجهول) */
@@ -30,10 +30,10 @@ function renderList(){
   const list=$('#gr-list');if(!list)return;
   const p=D.loadPath(),cur=(D.P().level)||'A2';const q=plain(($('#gr-q')||{}).value||'');
   list.replaceChildren(...LV.map(lv=>{
-    const rows=D.GRAMMAR[lv].map(g=>{const st=status(g,p);
+    const rows=D.GRAMMAR[lv].map((g,i)=>{const st=status(g,p),rv=D.gle&&D.gle.needsReview(lv,i);
       return h('div',{class:'gt-row','data-g':g[0],'data-k':plain(g[0]+' '+g[1])},
         h('div',{},de('b',g[0]),h('span',{class:'gt-ar',text:g[1]})),
-        h('span',{class:'gt-st badge'+(st==='done'?' m':''),text:ST[st]}),
+        h('span',{class:'gt-st badge'+(rv?' r':st==='done'?' m':''),text:ST[rv?'review':st]}),
         h('button',{class:'mini',type:'button',text:'افتحي الدرس',onclick:()=>open(g,lv)}))});
     const done=D.GRAMMAR[lv].filter(g=>status(g,p)==='done').length;
     return h('details',{class:'gt-lv','data-lv':lv,open:lv===cur},h('summary',{},h('b',{text:LEVELS[lv][0]}),h('small',{class:'gt-n',text:`${done}/${rows.length}`})),...rows);

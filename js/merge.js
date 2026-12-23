@@ -9,11 +9,11 @@ const PARTS={
   main:['dt_profile_v1','dt_prefs_v1','dt_path_v1','dt_paths_v1','dt_start_v1','dt_abc_v1','dt_forms_v1','dt_units_done_v1','dt_units_log_v1','dt_comp_v1','dt_tours_v1','dt_claimed_v1','dt_friends_v1'],
   words:['dt_words_v1','dt_deleted_v1','dt_dictcards_v1','dt_lookups_v1','dt_srctexts_v1'],
   mistakes:['dt_mistakes_v1','dt_trfix_v1'],
-  activity:['dt_days_v1','dt_xp_v1','dt_scores_v1','dt_sounds_v1','dt_bank_seen_v1','dt_bridge_bank_seen_v1','dt_place_seen_v1','dt_pron_sent_v1','dt_genus_v1','dt_genus_course_v1'],
+  activity:['dt_days_v1','dt_xp_v1','dt_scores_v1','dt_sounds_v1','dt_bank_seen_v1','dt_bridge_bank_seen_v1','dt_place_seen_v1','dt_pron_sent_v1','dt_genus_v1','dt_genus_course_v1','dt_gram_v1'],
   content:['dt_lessons_v1','dt_stories_v1','dt_graph_v1','dt_bridge_v1']
 };
 /* stays on the device: secrets, sign-ins, caches, the place on a screen, and lists whose texts are only in this device's IndexedDB (dt_reads_v1) */
-const LOCAL=/^dt_(key|keys_v1|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|backup_\w+|lang_chosen|onb_native|namefix_skip|dev_v1|fb_queue_v1|fb_sent_v1|links_v1|share_pending_v1|shared_\w+|think_v1|exchk_v1|wforms_v1|cloze_v1|draft_\w*|cardpos_v1|readpos_v1|session_v1|plan_snooze|key_snooze|key_away|reads_v1|resume_v1|ytpos_v1|sync_\w+|trk_v1|trk_q_v1)$/;
+const LOCAL=/^dt_(key|keys_v1|gh_v1|txkey_v1|fb_auth_v1|uid_v1|model_v2|livemodel_v1|lastcall_v1|hublast_v1|backup_\w+|lang_chosen|onb_native|namefix_skip|dev_v1|fb_queue_v1|fb_sent_v1|links_v1|share_pending_v1|shared_\w+|think_v1|exchk_v1|wforms_v1|cloze_v1|draft_\w*|cardpos_v1|readpos_v1|session_v1|plan_snooze|key_snooze|key_away|reads_v1|resume_v1|ytpos_v1|sync_\w+|gramrun_v1|trk_v1|trk_q_v1)$/;
 /* settings of one device inside dt_prefs_v1 */
 const DEVICE_PREFS=['voice','fb','koBase','dictUrl','lang','ytOk','shareMine','setOpen','pathExtra']; // the last two are consents: given on this device, never carried to another
 
@@ -84,6 +84,23 @@ const newerMistake=(x,y)=>{const w=mistakeTime(x)>=mistakeTime(y)?x:y,o=w===x?y:
 const evidence=d=>num(d&&d.n)+3*((d&&d.checks)||[]).length;
 const compMerge=(b,l,r)=>pick(b,l,r,(x,y)=>({...x,dims:mapMerge(b&&b.dims,x.dims,y.dims,(p,q,s)=>pick(p,q,s,(u,v)=>evidence(u)>=evidence(v)?u:v))}));
 
+/* ---------- grammar skills (js/gle-learner.js) ----------
+   answers given on both sides add up; what they say about a kind of knowledge, and the next review, come from the side that practised last */
+const byTime=(a,k=x=>x[0])=>[...new Map(a.map(x=>[JSON.stringify(x),x])).values()].sort((x,y)=>k(x)-k(y));
+function skillMerge(b,l,r,join){return pick(b,l,r,(x,y)=>{
+  const w=num(x.last)>=num(y.last)?x:y,o=w===x?y:x,add=(p,q,s)=>join||!b?Math.max(num(q),num(s)):plus(p,q,s),B=b||{},out={...o,...w};
+  for(const k of['n','ok','bad','helped'])out[k]=add(B[k],x[k],y[k]);
+  out.lastOk=Math.max(num(x.lastOk),num(y.lastOk));out.dim=mapMerge(B.dim,x.dim,y.dim,(p,q,s,k)=>pick(p,q,s,()=>own(w.dim,k)));
+  out.ctx=mapMerge(B.ctx,x.ctx,y.ctx,(p,q,s)=>q&&s?[0,1].map(i=>add(p&&p[i],q[i],s[i])):q||s);out.errs=mapMerge(B.errs,x.errs,y.errs,(p,q,s)=>add(p,q,s));
+  out.mis=mapMerge(B.mis,x.mis,y.mis,(p,q,s)=>!q||!s?q||s:num(q.t)>=num(s.t)?q:s);
+  out.days=[...new Set([...(x.days||[]),...(y.days||[])])].sort((p,q)=>p-q).slice(-6);out.log=byTime([...(x.log||[]),...(y.log||[])]).slice(-12);return out})}
+function gramMerge(b,l,r,join){
+  if(!l||!r)return l||r;if(num(l.v)!==num(r.v))return num(l.v)>num(r.v)?l:r; // the older app cannot read the newer form
+  const B=b||{};return{...l,...r,skills:mapMerge(B.skills,l.skills,r.skills,(p,q,s)=>q&&s?skillMerge(p,q,s,join):q||s),seen:mapMerge({},l.seen,r.seen,(_,q,s)=>Math.max(num(q),num(s))),
+    lessons:mapMerge({},l.lessons,r.lessons,(_,q,s)=>{if(!q||!s)return q||s;const w=num(q.assessed)>=num(s.assessed)?q:s;const o=w===q?s:q;return{...o,...w,...(q.best!=null||s.best!=null?{best:Math.max(num(q.best),num(s.best))}:{}),...(q.done||s.done?{done:Math.min(...[q.done,s.done].filter(Boolean))}:{}),times:Math.max(num(q.times),num(s.times))}}),
+    skips:[...byTime([...(l.skips||[]),...(r.skips||[])],x=>x.t).reduce((m,x)=>m.set(x.c,x),new Map()).values()].slice(-30)};
+}
+
 /* ---------- the learning path ---------- */
 const started=p=>!!p&&(p.units||[]).some(u=>u.complete||Object.keys(u.done||{}).length);
 function pathJoin(x,y){ // steps are never undone, so what either side finished is finished
@@ -116,6 +133,7 @@ function mergePart(part,base,local,remote){
       case'dt_units_log_v1':put(k,logMerge(join?listShared(L,R):B,L,R));break;
       case'dt_units_done_v1':{const log=logMerge(join?listShared(l.dt_units_log_v1,r.dt_units_log_v1):b.dt_units_log_v1,l.dt_units_log_v1,r.dt_units_log_v1).length;
         put(k,join?Math.max(num(L),num(R),log):plus(B,L,R));break}
+      case'dt_gram_v1':put(k,gramMerge(B,L,R,join));break;
       case'dt_comp_v1':put(k,compMerge(B,L,R));break;
       case'dt_profile_v1':put(k,join&&L&&R?{...L,...R}:any(B,L,R));break; // an account's own profile stands when a device joins it
       case'dt_path_v1':case'dt_paths_v1':break; // below, together
