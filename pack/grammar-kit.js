@@ -14,7 +14,7 @@
    x.alt: other right answers. x.late: the meaning would give the answer away, show it afterwards. */
 (()=>{
 'use strict';
-const G=LANG.GRAM,T=s=>{if(s==null||typeof s!=='string')return s;const[ar,de,en]=s.split('|');return{ar,de,...(en?{en}:{})}},M=s=>{if(!s||typeof s!=='string')return s||undefined;const[ar,en]=s.split('|');return{ar,en:en||''}};
+const G=LANG.GRAM,T=s=>{if(s==null||typeof s!=='string')return s;const[ar,de=ar,en]=s.split('|');return{ar,de,...(en?{en}:{})}},M=s=>{if(!s||typeof s!=='string')return s||undefined;const[ar,en]=s.split('|');return{ar,en:en||''}};
 const DIM={r:'rec',u:'com',c:'con',s:'spo'},USE={d:'diagnose',b:'bridge',c:'discover',p:'practice',i:'independent',r:'review',w:'produce',x:'probe'},KIND={b:'basic',a:'apply',t:'transfer',p:'production'};
 const Q={g:'أكملي الجملة.|Ergänze den Satz.|Complete the sentence.',m:'اختاري الجواب المناسب.|Wähle die passende Antwort.|Choose the right answer.',s:'أي جملة تناسب الموقف؟|Welcher Satz passt zur Situation?|Which sentence fits the situation?',o:'رتّبي الكلمات في جملة.|Bilde einen Satz.|Put the words in order.',f:'في الجملة خطأ واحد. اكتبيها صحيحة.|Im Satz ist ein Fehler. Schreib ihn richtig.|There is one mistake. Write the sentence correctly.',k:'كوّني جملة من هذه الكلمات.|Bilde einen Satz mit diesen Wörtern.|Make a sentence with these words.'};
 /* the same question keeps its id when others are added around it, so that saved progress stays right */

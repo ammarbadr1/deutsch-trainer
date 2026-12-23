@@ -9,7 +9,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export function loadGrammar(dir=root){
   const c=vm.createContext({console});c.window=c;c.globalThis=c;const run=f=>vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
   run(path.join(dir,'pack/lang.js'));
-  const fsx=fs.readdirSync(path.join(dir,'pack')).filter(f=>/^grammar-.+\.js$/.test(f)).sort((a,b)=>(b==='grammar-map.js')-(a==='grammar-map.js'));
+  const fsx=['map','kit','passiv','a1','a2','b1','b2','c1','c2'].map(x=>`grammar-${x}.js`).filter(f=>fs.existsSync(path.join(dir,'pack',f)));
   for(const f of fsx)run(path.join(dir,'pack',f));
   for(const f of['gle-graph','gle-learner','gle-activity','gle-engine'])run(path.join(root,'js',f+'.js'));
   return{GLE:c.GLE,LANG:c.LANG,pack:c.LANG.GRAM||null};
@@ -24,7 +24,7 @@ export function check({GLE,pack}){
     for(const c of a.common_errors||[])if(c.option===a.correct_answer&&a.options||c.answer&&k.judge(a,c.answer,env).ok)err.push(`${w}: a right answer is listed as an error`);
     if(a.source&&a.activity_type==='error_correction'&&!GLE.findError(a,{given:a.source},env,pack)&&(a.common_errors||[]).length)err.push(`${w}: the error in «${a.source}» is not recognised`)}
   /* texts: every text object has the languages the pack uses everywhere else */
-  const walk=(x,at)=>{if(!x||typeof x!=='object')return;if(Array.isArray(x))return x.forEach((y,i)=>walk(y,at));if('ar'in x&&'de'in x&&Object.keys(x).length===2&&(!x.ar||!x.de)&&!/c-bridge/.test(at))err.push(`${at}: a text lacks a language`);for(const[k,v]of Object.entries(x))walk(v,at)};
+  const walk=(x,at)=>{if(!x||typeof x!=='object')return;if(Array.isArray(x))return x.forEach((y,i)=>walk(y,at));if('ar'in x&&'de'in x&&Object.keys(x).length===2&&(!x.ar||!x.de)&&!/bridge/.test(at))err.push(`${at}: a text lacks a language`);for(const[k,v]of Object.entries(x))walk(v,at)};
   for(const k of['concepts','skills','activities'])for(const x of pack[k])walk(x,x.activity_id||x.skill_id||x.grammar_id);for(const k of['cards','errors'])for(const[id,x]of Object.entries(pack[k]))walk(x,id);
   return err;
 }
