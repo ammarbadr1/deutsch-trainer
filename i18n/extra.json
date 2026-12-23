@@ -3822,5 +3822,11 @@
   "الفاصل عند موضع المشغّل": ["Break at the player's position", "Trennstelle an der Abspielposition"],
   "استمعي للتسجيل كاملاً أولاً": ["Listen to the whole recording first", "Höre zuerst die ganze Aufnahme"],
   "لم أجد فاصلاً واضحاً. حدّديه بنفسكِ من التسجيل كاملاً.": ["I found no clear break. Set it yourself from the whole recording.", "Keine klare Trennstelle gefunden. Lege sie selbst in der ganzen Aufnahme fest."],
-  "إن لم يكن الفاصل الصحيح بينها: استمعي للتسجيل كاملاً، وأوقفيه بين التمرينين، ثم اضغطي الزر التالي.": ["If the right break is not among them: listen to the whole recording, pause it between the two exercises, then tap the next button.", "Ist die richtige Trennstelle nicht dabei: Höre die ganze Aufnahme, halte sie zwischen den beiden Übungen an und tippe auf den nächsten Button."]
+  "إن لم يكن الفاصل الصحيح بينها: استمعي للتسجيل كاملاً، وأوقفيه بين التمرينين، ثم اضغطي الزر التالي.": ["If the right break is not among them: listen to the whole recording, pause it between the two exercises, then tap the next button.", "Ist die richtige Trennstelle nicht dabei: Höre die ganze Aufnahme, halte sie zwischen den beiden Übungen an und tippe auf den nächsten Button."],
+  "الأول: تم التدقيق": ["First: checked", "Erste: geprüft"],
+  "الثاني: تم التدقيق": ["Second: checked", "Zweite: geprüft"],
+  "الأول مدقَّق ✓": ["First is checked ✓", "Erste ist geprüft ✓"],
+  "الثاني مدقَّق ✓": ["Second is checked ✓", "Zweite ist geprüft ✓"],
+  "تم تدقيق الكل": ["All checked", "Alles geprüft"],
+  "الكل مدقَّق ✓": ["All are checked ✓", "Alles ist geprüft ✓"]
 }

@@ -451,7 +451,7 @@ async function open(){
   const tok=h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'github_pat_…',value:store.get(GH_KEY,{}).token||''});
   const repo=h('input',{type:'text',dir:'ltr',value:store.get(GH_KEY,{}).repo||repoGuess()});
   const pubBtn=h('button',{class:'btn ghost',type:'button',text:'ارفعي الكل'}),pubOkBtn=h('button',{class:'btn',type:'button',text:'ارفعي المدقَّق'});
-  const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div');
+  const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div'),todoBtn=h('button',{class:'btn ghost',type:'button',hidden:true,onclick:async()=>{lvSel.value='';await draw('todo');list.scrollIntoView({block:'start'})}});
   const HAND=lv=>lv==='abc'||lv==='start',PAIRED=[...LEVELS,...LEVELS.map(l=>'t-'+l)],pairLv=new Set(['c2']); /* sections made two in one request (Ammar, 2026-12-23) */
   const plan=xs=>{const one=xs.filter(it=>!it.group),{pairs,single}=pairUp(one.filter(it=>pairLv.has(it.lv)));return{batches:abcBatches(xs.filter(it=>it.group)),pairs,single:one.filter(it=>!pairLv.has(it.lv)||single.includes(it))}};
   const requests=xs=>{const p=plan(xs);return p.batches.length+p.pairs.length+p.single.length};
@@ -536,7 +536,7 @@ async function open(){
     /* recordings left unclear by the first version of cutPair: tried once more, without a request */
     for(const x of raws)if(x.pair&&!x.sure&&x.v!==2){const its=x.ids.map(id=>all.find(it=>it.id===id));if(its.some(it=>!it))continue;
       Object.assign(x,cutPair(x.pcm,x.rate,its));if(x.sure){await savePair(await madeBy(its,x),x,x.cuts[0]);for(const id of x.ids)local[id]=await db.get(id)}await db.put(x)}
-    raws.sort((x,y)=>!!x.sure-!!y.sure);drawRaw(raws);waiting=new Set(raws.filter(c=>!c.sure).flatMap(c=>c.ids));
+    raws.sort((x,y)=>!!x.sure-!!y.sure);drawRaw(raws,local);waiting=new Set(raws.filter(c=>!c.sure).flatMap(c=>c.ids));
     const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
@@ -571,6 +571,7 @@ async function open(){
         st[it.id]==='local'?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{stopAll();bar.hidden=true;await db.del(it.id);draw()}}):null,
         it.group||HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
           :st[it.id]==='wait'?null:h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
+    const left=all.filter(unchecked).length;todoBtn.hidden=busy||!left;todoBtn.textContent=`لم يُدقَّق بعد (${left})`;
     const mine=all.filter(it=>st[it.id]==='local'),ok=mine.filter(it=>info[it.id].rec.checked).length;
     pubBtn.disabled=!mine.length;pubOkBtn.disabled=!ok;pubBtn.textContent=`ارفعي الكل (${mine.length})`;pubOkBtn.textContent=`ارفعي المدقَّق (${ok})`;place();
     return st;
@@ -588,14 +589,17 @@ async function open(){
     undone.set(it.id,await unpublish(token,r,it.id));if(mine)await db.del(it.id);stopAll();bar.hidden=true;await siteNow(m=>{delete m[it.id]});toast('حُذف من الموقع. يمكن التراجع من الزر نفسه.')});
   const bringBack=(it,btn)=>onSite(btn,'أعيد التسجيل إلى الموقع…',async(token,r)=>{
     const was=undone.get(it.id);await putBack(token,r,it.id,was);undone.delete(it.id);await siteNow(m=>{m[it.id]=was.entry});toast('عاد التسجيل إلى الموقع.')});
+  /* «تم التدقيق» where the listening happens: for clips of this device, one or a whole recording */
+  const checkBtn=(clips,todo,done)=>{clips=clips.filter(c=>c&&c.mp3);if(!clips.length)return null;const all=clips.every(c=>c.checked);
+    return h('button',{class:'mini',type:'button','data-check':'','aria-pressed':String(all),text:all?done:todo,onclick:async()=>{for(const{id}of clips){const c=await db.get(id);if(c)await db.put({...c,checked:!all})}await draw()}})};
   /* recordings kept from the last requests: each piece can be heard and given to its letter or word by hand */
   const dropBtn=r=>r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}});
   /* saving takes seconds on a phone: the button says so at once */
   const saving=b=>{b.dataset.t=b.textContent;b.textContent='أحفظ التقطيع…';for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=true};
   const notSaved=(b,e)=>{b.textContent=b.dataset.t;for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=false;say('تعذّر حفظ التقطيع: '+(e&&e.message||e));toast('تعذّر حفظ التقطيع')};
   const showRaw=(id,open=true)=>{const e=[...rawBox.children].find(x=>x.dataset.ids.split(' ').includes(id));if(!e)return;if(open)e.querySelector('[data-review]').click();e.scrollIntoView({block:'center'})};
-  function drawRaw(raws){
-    rawBox.replaceChildren(...raws.map(r=>{const its=r.ids.map(id=>all.find(it=>it.id===id)).filter(Boolean);if(!its.length)return null;if(r.pair)return pairReview(r);
+  function drawRaw(raws,local){
+    rawBox.replaceChildren(...raws.map(r=>{const its=r.ids.map(id=>all.find(it=>it.id===id)).filter(Boolean);if(!its.length)return null;if(r.pair)return pairReview(r,local);
       const box=h('div');const show=()=>{
         const sel=r.segs.map((_,i)=>h('select',{dir:'ltr','aria-label':'المقطع '+(i+1)},h('option',{value:'',text:'تجاهلي'}),its.map((it,k)=>h('option',{value:it.id,text:it.title_ar,selected:k===(r.map?r.map[i]:i)?'':null}))));
         box.replaceChildren(h('p',{class:'hint',text:'إن قُسم نص واحد إلى مقطعين متتاليين، اختاري النص نفسه لكليهما، فيُحفظان معاً.'}),h('div',{class:'studio-list'},sel.map((x,i)=>h('div',{class:'acts',style:'margin:0'},h('b',{text:String(i+1)}),
@@ -613,12 +617,12 @@ async function open(){
         h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),
           h('button',{class:'mini',type:'button',text:'أعيدي التقطيع تلقائياً',onclick:async()=>{
             const n={...r,map:null,...cutList(r.pcm,r.rate,its.map(it=>it.say))};if(n.sure)await saveCut(await madeBy(its,r),n);await db.put(n);await draw();
-            toast(n.sure?'أُعيد التقطيع وحُفظ، بلا طلب جديد.':'أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.')}}),dropBtn(r)),box)}).filter(Boolean));
+            toast(n.sure?'أُعيد التقطيع وحُفظ، بلا طلب جديد.':'أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.')}}),r.sure?checkBtn(its.map(it=>local[it.id]),'تم تدقيق الكل','الكل مدقَّق ✓'):null,dropBtn(r)),box)}).filter(Boolean));
   }
   /* saved under the model that made the recording, not the one chosen now (older recordings do not name it) */
   const madeBy=(its,r)=>Promise.all(its.map(async it=>it&&r.model?{...it,model:r.model,key:await it.keyOf(r.model)}:it));
   /* two exercises in one recording: hear the likely pauses and take the one between the exercises */
-  function pairReview(r){
+  function pairReview(r,local){
     const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),name=i=>`${i+1}. ${its[i]?its[i].title_ar:''}`,title=its.filter(Boolean).map(it=>it.title_ar).join(' + ');
     const both=its.map((it,i)=>({title:name(i),lines:it?it.lines:[]})),edge=[{title:'نهاية الأول: '+(its[0]?its[0].title_ar:''),lines:its[0]?its[0].lines.slice(-1):[]},{title:'بداية الثاني: '+(its[1]?its[1].title_ar:''),lines:its[1]?its[1].lines.slice(0,1):[]}];
     const play=(e,a,b,what,lines,part)=>{a=Math.max(0,Math.round(a));hear(wav(r.pcm.slice(a,Math.round(b)),r.rate,false),what,lines,{at:e.currentTarget.parentElement,raw:r.id,off:a,part})};
@@ -633,7 +637,8 @@ async function open(){
         h('button',{class:'mini',type:'button',text:'الفاصل عند موضع المشغّل',onclick:e=>{if(now.raw!==r.id||bar.hidden){toast('استمعي للتسجيل كاملاً أولاً');return}player.pause();save(e.currentTarget,pauseAt(r.pcm,r.rate,Math.round(now.off+player.currentTime*r.rate)))}}))};
     return h('div',{class:'exm','data-ids':r.ids.join(' ')},h('b',{text:title}),
       h('p',{class:'why',text:cut?`✓ الفاصل محفوظ عند ${clock(cut[0]/r.rate)}، وكل تمرين تسجيل وحده.`:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
-      cut?h('div',{class:'acts',style:'margin:0'},its.map((it,i)=>it?h('button',{class:'mini spk',type:'button',text:i?'استمعي للثاني':'استمعي للأول',onclick:e=>i?play(e,cut[1],r.to,name(1),it.lines):play(e,r.from,cut[0],name(0),it.lines)}):null)):null,
+      cut?h('div',{class:'acts',style:'margin:0'},its.map((it,i)=>it?h('button',{class:'mini spk',type:'button',text:i?'استمعي للثاني':'استمعي للأول',onclick:e=>i?play(e,cut[1],r.to,name(1),it.lines):play(e,r.from,cut[0],name(0),it.lines)}):null),
+        its.map((it,i)=>it&&checkBtn([local[it.id]],i?'الثاني: تم التدقيق':'الأول: تم التدقيق',i?'الثاني مدقَّق ✓':'الأول مدقَّق ✓'))):null,
       h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:e=>play(e,0,r.pcm.length,title,both)}),
         dropBtn(r)),box);
   }
@@ -693,7 +698,7 @@ async function open(){
     pairRow,pairHint,
     h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
     h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
-    h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,stopBtn,allBtn),upHint,status,rawBox,slot,list,
+    h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,todoBtn,stopBtn,allBtn),upHint,status,rawBox,slot,list,
     h('h3',{text:'الرفع إلى الموقع',style:'margin:16px 0 4px'}),
     h('p',{class:'hint',text:'«ارفعي المدقَّق» ينشر فقط ما ضُغط بجواره «تم التدقيق». حذف تسجيل من الموقع يعيد صوت الجهاز مكانه حتى يُرفع غيره.'}),
     h('p',{class:'hint',text:'يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.'}),
