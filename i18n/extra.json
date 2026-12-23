@@ -3828,5 +3828,11 @@
   "الأول مدقَّق ✓": ["First is checked ✓", "Erste ist geprüft ✓"],
   "الثاني مدقَّق ✓": ["Second is checked ✓", "Zweite ist geprüft ✓"],
   "تم تدقيق الكل": ["All checked", "Alles geprüft"],
-  "الكل مدقَّق ✓": ["All are checked ✓", "Alles ist geprüft ✓"]
+  "الكل مدقَّق ✓": ["All are checked ✓", "Alles ist geprüft ✓"],
+  "المتابعة تلقائياً بالنموذج الأدنى عند توقّف نموذج": ["Go on with the next lower model when one stops", "Mit dem nächstniedrigeren Modell weitermachen, wenn eines stoppt"],
+  "من الأعلى إلى الأدنى بين النماذج المجانية، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.": ["From best to lowest among the free models, without Pro. An existing recording is never replaced by one of a lesser model.", "Vom besten zum einfachsten kostenlosen Modell, ohne Pro. Eine vorhandene Aufnahme wird nie durch die eines schwächeren Modells ersetzt."],
+  "لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ، والحدّ اليومي يتجدّد عند منتصف الليل بتوقيت كاليفورنيا.": ["All free models have stopped for now. What was made is saved; the daily limit starts again at midnight California time.", "Alle kostenlosen Modelle haben vorerst gestoppt. Erzeugtes ist gespeichert; das Tageslimit beginnt um Mitternacht kalifornischer Zeit neu."],
+  "لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.": ["Not replaced: the model available now is lower than the one of the existing recording.", "Nicht ersetzt: Das jetzt verfügbare Modell ist schwächer als das der vorhandenen Aufnahme."],
+  "توقّف {0}، المتابعة بالنموذج {1}…": ["{0} has stopped, going on with {1}…", "{0} hat gestoppt, weiter mit {1}…"],
+  "توقّف {0}، المتابعة بالنموذج {1}": ["{0} has stopped, going on with {1}", "{0} hat gestoppt, weiter mit {1}"]
 }
