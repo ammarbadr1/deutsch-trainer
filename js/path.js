@@ -12,13 +12,13 @@ const STEP_AR={lesson:'الدرس',chat:'محادثة',listen:'استماع',rea
 const CATDE=LANG.CATDE;
 
 /* =================== path state =================== */
-const loadPath=()=>store.get('dt_path_v1',null);
+const loadPath=()=>fit(store.get('dt_path_v1',null));
 const savePath=p=>{store.set('dt_path_v1',p);D.emit()};
 /* paths of the other levels: kept when she moves on, so earlier levels stay open for review */
 const loadArch=()=>store.get('dt_paths_v1',{});
 const saveArch=a=>store.set('dt_paths_v1',a);
 const levelOf=unitId=>String(unitId).split('-')[0];
-function getPath(lv){const cur=loadPath();if(cur&&cur.level===lv)return cur;return loadArch()[lv]||makePath(lv)}
+function getPath(lv){const cur=loadPath();if(cur&&cur.level===lv)return cur;return fit(loadArch()[lv])||makePath(lv)}
 function putPath(p){const cur=loadPath();if(cur&&cur.level===p.level){savePath(p);return}const a=loadArch();a[p.level]=p;saveArch(a);D.emit()}
 let viewLv=null; /* level shown in «مساري»; null = her current level */
 function buildPath(force){
@@ -28,7 +28,7 @@ function buildPath(force){
   if(old&&old.level===lv&&force&&old.units.some(u=>Object.keys(u.done||{}).length))return old;
   const a=loadArch();
   if(old&&old.level!==lv&&old.units.some(u=>Object.keys(u.done||{}).length))a[old.level]=old;
-  const back=a[lv];delete a[lv];saveArch(a);
+  const back=fit(a[lv]);delete a[lv];saveArch(a);
   if(back){savePath(back);return back}
   const p=makePath(lv);savePath(p);return p;
 }
@@ -38,10 +38,31 @@ function makePath(lv){
   const needs=prof.needs||[];
   const order=['lesson','chat','listen','read','write'].sort((a,b)=>pri(b)-pri(a));
   function pri(s){if(s==='lesson')return 9;const m=LANG.needOf;return needs.includes(m[s])?2:needs.length?0:1}
-  return{level:lv,built:today(),order:[...order,'test'],units:GRAMMAR[lv].map((g,i)=>({id:lv+'-'+i,i,grammar:g,topic:tps[i%tps.length],done:{},scores:{},complete:false}))};
+  return fit({level:lv,built:today(),order:[...order,'test'],units:GRAMMAR[lv].map((g,i)=>({id:lv+'-'+i,i,grammar:g,topic:tps[i%tps.length],done:{},scores:{},complete:false}))});
 }
 D.buildPath=buildPath;
-const curUnit=p=>p&&p.units.find(u=>!u.complete);
+/* units on a new subject (D.COURSE_EXTRA.<LEVEL>, `after` = the grammar unit before them; Ammar, 2026-12-23) keep units with a returning
+   subject apart. They are units like the others: the same steps, the same test, the same card, one numbering (u.no). A path saved
+   before they existed gets them here, at every reading; `u.i` stays the index of a grammar unit, so saved progress keeps its place */
+const extraL=id=>Object.values(D.COURSE_EXTRA||{}).flat().find(L=>L.id===id)||null;
+function fit(p){
+  const X=p&&(D.COURSE_EXTRA||{})[p.level];if(!p||!Array.isArray(p.units))return p;
+  const had=new Map(p.units.filter(u=>u.x).map(u=>[u.x,u])),old=(X||[]).length?store.get(KS,{}):{},units=[];
+  for(const u of p.units){if(u.x)continue;units.push(u);
+    for(const L of X||[])if(L.after===u.i+1){const v=had.get(L.id)||{id:p.level+'-'+L.id.split('-')[1],x:L.id,done:{},scores:{},complete:false};
+      /* for one day these were single lessons with their result in dt_start_v1: a lesson passed then stays passed */
+      if(old[L.id]!=null&&!v.done.lesson){v.done.lesson=true;v.scores.lesson=old[L.id]}
+      units.push({...v,grammar:[L.grammar,L.title_ar],topic:L.topic||u.topic})}}
+  units.forEach((u,k)=>u.no=k+1);return{...p,units};
+}
+const begun=u=>!!u.complete||Object.keys(u.done||{}).length>0;
+/* a learner who is already in a later unit is not led back to a new one; it stays open for her */
+const passedBy=(p,k)=>!!p.units[k].x&&p.units.slice(k+1).some(begun);
+const isOpen=(p,k)=>k===0||p.units[k-1].complete||p.units[k].complete||passedBy(p,k-1)||passedBy(p,k);
+const curUnit=p=>p&&p.units.find((u,k)=>!u.complete&&!passedBy(p,k));
+/* the unit's shipped lesson and reading text */
+const lessonOf=(u,p)=>u.x?extraL(u.x):D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0])||null;
+const readOf=(u,p)=>{const B=(D.BANK||{})[p.level]||{};return(u.x?(B.extraRead||[]).find(x=>x.id===u.x+'-read'):(B.unitRead||[])[u.i])||null};
 function nextStep(u,p){return u&&p.order.find(s=>!u.done[s])}
 const openAbc=()=>D.alphabetOpen($('#p-area'),{back:{text:'رجوع إلى المسار',fn:()=>{$('#p-area').replaceChildren();pathShow()}}});
 /* «البداية: أشكال الحروف» (js/letterforms.js): only for a script whose letters change their shape */
@@ -62,54 +83,29 @@ D.startOpen=(area,back)=>{const L=startL();if(!L)return;
     if(first){D.chime('done');D.act&&D.act('path');toast('✓ أكملتِ «البداية: الضمائر»')}D.emit&&D.emit()}})};
 D.startListen=()=>{const L=startL();if(L&&L.listen&&D.skillsOpenShared)D.skillsOpenShared({kind:'listen',level:'A1',key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})};
 const openStart=()=>D.startOpen($('#p-area'),{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}});
-/* lessons between two units (D.COURSE_EXTRA.<LEVEL>, `after` = the number of the unit before it; Ammar, 2026-12-23): new subjects
-   that keep units with a returning subject apart. Not path units: they never lock a unit, and their result is in dt_start_v1 */
-const extrasOf=(lv,after)=>((D.COURSE_EXTRA||{})[lv]||[]).filter(L=>L.after===after);
-const extraDone=L=>store.get(KS,{})[L.id]!=null;
-/* it comes next only until she has started the unit after it: a learner who is further on is not led back */
-const extraNext=p=>{const u=curUnit(p);if(!u||!u.i||Object.keys(u.done||{}).length)return null;return extrasOf(p.level,u.i).find(L=>!extraDone(L))||null};
-const toNext=(title)=>{const n=D.pathNext();if(n)D.flowBar({title,steps:[],nextT:n.title||n.label,go:n.go,secs:8})};
-function openExtra(L,lv){
-  CTX.unit=null;CTX.step=null;CTX.flow=null;CTX.grammar=L.grammar;D.flowBarClose&&D.flowBarClose();
-  D.courseView($('#p-area'),L,{level:lv,title:'مساري · '+lv,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{
-    if(sc<60){toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس');return}
-    const s=store.get(KS,{}),first=s[L.id]==null;s[L.id]=Math.max(s[L.id]||0,sc);store.set(KS,s);
-    if(first){D.chime('done');D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${L.title_ar}»`)}D.emit();
-    if(D.sessionStepDone&&D.sessionStepDone(L.title_ar))return;
-    if(L.listen&&D.skillsOpenShared)D.flowBar({title:'✓ '+L.title_ar,steps:[],nextT:STEP_AR.listen,go:()=>listenExtra(L,lv),secs:5});else toNext('✓ '+L.title_ar)}});
-}
-/* its listening belongs to it: it does not fill the listening step of a unit (D.onScore below) */
-function listenExtra(L,lv){CTX.unit=XU+L.id;CTX.step='listen';CTX.grammar=L.grammar;CTX.flow=null;
-  D.skillsOpenShared({kind:'listen',level:lv,key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})}
-const XU='x:';
-function extraCard(L,lv,open,isNext){const ok=extraDone(L);
-  return h('div',{class:'unit'+(ok?' done':!open?' locked':isNext?' cur':''),'data-extra':L.id},h('h3',{},L.title_ar,h('small',{text:ok?'مكتملة ✓':''})),h('p',{class:'g'},de('span',L.title_de)),
-    open?h('div',{class:'acts'},h('button',{class:ok?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:()=>openExtra(L,lv)}),
-      L.listen&&D.skillsOpenShared?h('button',{class:'btn ghost',type:'button',text:'استماع',onclick:()=>listenExtra(L,lv)}):null):null)}
 D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
   if(S.profile&&(D.P().level||'A2')==='A1'){const p0=loadPath(),fresh=!(p0&&p0.units.some(u=>Object.keys(u.done||{}).length));
     if(fresh&&D.abcDone&&!D.abcDone())return{label:'البداية: الأبجدية الألمانية',go:()=>{D.show('path');openAbc()}};
     if(fresh&&!formsDone())return{label:'البداية: أشكال الحروف',go:()=>{D.show('path');openForms()}};
     if(fresh&&!startDone())return{label:'البداية: الضمائر',go:()=>{D.show('path');openStart()}}}
-  const p=loadPath();const u=curUnit(p);if(!u)return null;const x=extraNext(p);
-  if(x)return{label:`الدرس: ${x.title_ar}`,title:`الدرس: ${x.title_ar}`,where:'',prev:'',go:()=>{D.show('path');openExtra(x,p.level)}};
+  const p=loadPath();const u=curUnit(p);if(!u)return null;
   const s=nextStep(u,p);if(!s)return null;
   /* where she is in the unit, and the step she finished last (the one before this) */
   const k=p.order.indexOf(s),prev=p.order.slice(0,k).reverse().find(x=>u.done[x]);
-  return{label:`${STEP_AR[s]} — الوحدة ${u.i+1}: ${u.grammar[1]}`,title:`${STEP_AR[s]}: ${u.grammar[1]}`,where:`الوحدة ${u.i+1} · الخطوة ${k+1} من ${p.order.length}`,prev:prev?STEP_AR[prev]:'',go:()=>{D.show('path');launch(u.id,s)}}};
+  return{label:`${STEP_AR[s]} — الوحدة ${u.no}: ${u.grammar[1]}`,title:`${STEP_AR[s]}: ${u.grammar[1]}`,where:`الوحدة ${u.no} · الخطوة ${k+1} من ${p.order.length}`,prev:prev?STEP_AR[prev]:'',go:()=>{D.show('path');launch(u.id,s)}}};
 
 function completeStep(unitId,step,score,{stay=false}={}){
   if(!S.profile)return;const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const first=!u.done[step];u.done[step]=true;u.scores[step]=Math.max(u.scores[step]||0,Math.round(score));putPath(p);
   D.trk('step_done',{unit:unitId,step,score});
-  if(first){D.chime('done');D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.i+1}`)}
+  if(first){D.chime('done');D.act('path');D.gainXP(10);toast(`✓ أكملتِ «${STEP_AR[step]}» في الوحدة ${u.no}`)}
   if(stay)return; // done inside a lesson: nothing starts by itself, she is still in it
   /* «جلسة اليوم» waits for this step: it leads on to its summary instead (session.js) */
   if(D.sessionStepDone&&D.sessionStepDone(STEP_AR[step]))return;
   /* unit session: a step started from the path leads straight to the unit's next step */
   if(CTX.flow===unitId&&CTX.step===step){const nx=p.order.find(s=>!u.done[s]&&canRun(p,u,s));
-    if(nx)setTimeout(()=>D.flowBar({title:`الوحدة ${u.i+1} · ✓ ${STEP_AR[step]}`,steps:p.order.map(s=>({done:!!u.done[s],cur:s===nx})),nextT:STEP_AR[nx],
+    if(nx)setTimeout(()=>D.flowBar({title:`الوحدة ${u.no} · ✓ ${STEP_AR[step]}`,steps:p.order.map(s=>({done:!!u.done[s],cur:s===nx})),nextT:STEP_AR[nx],
       go:()=>launch(unitId,nx),secs:step==='write'?0:step==='chat'?8:5}),step==='lesson'?0:600)}
 }
 D.completeStep=completeStep;D.loadPath=loadPath;
@@ -146,7 +142,7 @@ function pathShow(){
       h('div',{class:'acts'},h('button',{class:ok||!ready?'btn ghost':'btn',type:'button',text:ok?'راجعي الدرس':'افتحي الدرس',onclick:openStart}),
         L0.listen&&D.skillsOpenShared?h('button',{class:'btn ghost',type:'button',text:'استماع',onclick:D.startListen}):null)))}
   p.units.forEach((u,i)=>{
-    const unlocked=review||i===0||p.units[i-1].complete||u.complete;const isCur=cu&&cu.id===u.id;
+    const unlocked=review||isOpen(p,i);const isCur=cu&&cu.id===u.id;
     /* numbered steps in their order; the next one is the filled button */
     const nx=unlocked&&!u.complete?nextStep(u,p):null,nDone=p.order.filter(s=>u.done[s]).length;
     const steps=h('div',{class:'stepsrow'},p.order.map((s,k)=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(nx===s?' next':''),disabled:!unlocked,'aria-current':nx===s?'step':false,onclick:()=>launch(u.id,s)},
@@ -156,7 +152,6 @@ function pathShow(){
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:nDone?`${nDone} من ${p.order.length}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
     if(isCur&&!review)list.append(extraPractice(p)); // right under the unit she is on
-    for(const L of extrasOf(lv,i+1))list.append(extraCard(L,lv,review||u.complete,!review&&extraNext(p)===L));
   });
   if(!list.querySelector('.pextra'))list.append(extraPractice(p));
   if(!cu&&!review)list.append(h('div',{class:'celebrate'},h('b',{text:`أنهيتِ كل وحدات ${lv}! 🎉`}),h('p',{text:'هل أنتِ مستعدّة للمستوى التالي؟'}),LV.indexOf(lv)<5?h('button',{class:'btn',type:'button',text:'اختبار الانتقال إلى '+LV[LV.indexOf(lv)+1],onclick:levelUpTest}):h('p',{text:'وصلتِ إلى أعلى مستوى. استمرّي في الممارسة!'})));
@@ -166,21 +161,21 @@ D.pathShow=pathShow;D.on(()=>{if(!$('#v-path').hidden&&!$('#p-area').dataset.bus
 function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();delete a.dataset.keep}
 
 /* without a Gemini key only the steps with shipped content can start (the same rule as in launch) */
-function canRun(p,u,step){if(S.key)return true;const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);if(!C)return false;
-  return step==='lesson'||step==='test'||(step==='listen'&&!!C.listen&&!!D.skillsOpenShared)||(step==='write'&&!!C.write)||(step==='read'&&!!(D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]))}
+function canRun(p,u,step){if(S.key)return true;const C=lessonOf(u,p);if(!C)return false;
+  return step==='lesson'||step==='test'||(step==='listen'&&!!C.listen&&!!D.skillsOpenShared)||(step==='write'&&!!C.write)||(step==='read'&&!!(D.skillsOpenShared&&readOf(u,p)))}
 function launch(unitId,step){
   const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
-  const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
+  const C=lessonOf(u,p),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
   /* the unit's own reading text (js/bank-*.js) and the course writing task: no request to write them */
-  const ur=step==='read'&&C&&D.skillsOpenShared&&D.BANK&&D.BANK[p.level]&&(D.BANK[p.level].unitRead||[])[u.i]||null,cw=step==='write'&&C&&C.write||null;
+  const ur=step==='read'&&C&&D.skillsOpenShared&&readOf(u,p)||null,cw=step==='write'&&C&&C.write||null;
   if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!(cw&&D.fixed)&&!S.key){D.needKey();return}
   D.trk('step_start',{unit:u.id,step});
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;CTX.flow=u.id;D.flowBarClose&&D.flowBarClose();
   if(ur){D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
   if(cw){D.show('skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
   if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
-  if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.i+1} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
-  if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.i+1} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
+  if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.no} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
+  if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.no} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='test'){unitTest(u,p);return}
   if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
   D.show('skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
@@ -188,7 +183,6 @@ function launch(unitId,step){
 D.onScore((skill,score,extra)=>{
   if(!['listen','read','write'].includes(skill))return;
   if(D.aiMark(skill,extra))return; // writing counts by D.pathWrote, not by Gemini's mark; stories and own content do not count
-  if(CTX.step===skill&&String(CTX.unit||'').startsWith(XU)){toNext('✓ '+STEP_AR[skill]);return}
   if(CTX.unit&&CTX.step===skill){if(score>=50)completeStep(CTX.unit,skill,score);else toast('تحتاجين 50% لإكمال هذه الخطوة. جرّبي تمريناً آخر.');return}
   /* the path is the backbone (Ammar, 2026-12-23): practice outside the path at her path level, 60% or more, fills the open step of the same kind */
   const o=D.pathOpenFor(skill);if(o&&score>=60&&(!extra||!extra.lvl||extra.lvl===o.level))credit(o,skill,score);
@@ -197,13 +191,12 @@ D.onScore((skill,score,extra)=>{
 D.pathOpenFor=kind=>{
   if(!S.profile||!['listen','read','write','chat'].includes(kind))return null;
   const p=loadPath(),u=curUnit(p);if(!u||u.done[kind]||!p.order.includes(kind))return null;
-  return{unit:u.id,i:u.i,level:p.level,label:`«${STEP_AR[kind]}» في الوحدة ${u.i+1}`};
+  return{unit:u.id,no:u.no,level:p.level,label:`«${STEP_AR[kind]}» في الوحدة ${u.no}`};
 };
 /* a text of the asked length completes the writing step, whatever Gemini says about it and even when it does not answer
    (LANG.SHIPPED). The correction is help for the learner, not a mark that opens or closes the path. */
 D.pathWrote=lvl=>{
   if(!D.fixed)return;
-  if(CTX.step==='write'&&String(CTX.unit||'').startsWith(XU)){toNext('✓ '+STEP_AR.write);return}
   if(CTX.unit&&CTX.step==='write'){completeStep(CTX.unit,'write',100);return}
   const o=D.pathOpenFor('write');if(o&&(!lvl||lvl===o.level))credit(o,'write',100)};
 function credit(o,kind,score){completeStep(o.unit,kind,score,{stay:document.body.dataset.view!=='skills'&&D.inLesson()});D.trk('path_credit',{unit:o.unit,step:kind});toast(`✓ حُسب لمساركِ: ${o.label}`)}
@@ -392,20 +385,20 @@ function extraPractice(p){
   const xs=[['skills-listen','استماع','listen'],['skills-read','قراءة','read'],['skills-write','كتابة','write'],['genus','جنس الكلمة: كلماتكِ المحفوظة','']].filter(([v])=>D.hasView(v.split('-')[0]));
   const d=h('details',D.S.prefs.pathExtra?{class:'unit pextra',open:true}:{class:'unit pextra'},h('summary',{},h('b',{text:'تمارين إضافية بمستواكِ'}),h('small',{text:'استماع، قراءة، كتابة، جنس الكلمة'})),
     h('div',{class:'stepsrow'},xs.map(([v,t,k])=>{const o=k&&D.pathOpenFor&&D.pathOpenFor(k);
-      return h('button',{type:'button',class:'step',onclick:()=>{const[a,b]=v.split('-');D.show(a,b)}},h('span',{class:'sl',text:t}),o?h('small',{text:`يُحسب للوحدة ${o.i+1}`}):null)})));
+      return h('button',{type:'button',class:'step',onclick:()=>{const[a,b]=v.split('-');D.show(a,b)}},h('span',{class:'sl',text:t}),o?h('small',{text:`يُحسب للوحدة ${o.no}`}):null)})));
   d.addEventListener('toggle',()=>D.savePrefs({pathExtra:d.open}));
   return d}
 /* the optional exercise «جنس الكلمة» on the unit's 20 most important nouns (Ammar, 2026-12-23): after the steps, it does not count
    for the unit; its best score is kept in scores.genus */
-function genusOf(u,p){const C=D.genusUnit&&D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}
+function genusOf(u,p){const C=D.genusUnit&&lessonOf(u,p);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}
 function genusGo(u,p){const id=genusOf(u,p);if(!id)return;D.trk('unit_genus',{unit:u.id,done:false});
-  D.genusUnit(id,u.i+1,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)})}
+  D.genusUnit(id,u.no,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)})}
 async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
-    const C=D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);
+    const C=lessonOf(u,p);
     const r=C?{exercises:courseTest(C)}:D.fixed?{exercises:(D.drill({grammar:u.grammar[0],level:p.level})||{}).items}:await D.ask(LANG.P.unitTest({p,u,D}));if(!area.dataset.busy)return;
-    area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.i+1}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
+    area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.no}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
         if(out)out.remove();
@@ -414,9 +407,9 @@ async function unitTest(u,p){
           for(const s of pp.order)uu.done[s]=uu.done[s]||(s!=='chat'&&s!=='listen'&&s!=='read'&&s!=='write'?true:uu.done[s]);
           putPath(pp);
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
-          D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
+          D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.no}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
             /* straight into the next unit's first step; at the end of the level, back to the path */
-            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2),x2=extraNext(p2);if(x2&&p2.level===(loadPath()||{}).level){openExtra(x2,p2.level)}else if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}}),
+            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}}),
             genusOf(u,p)?h('p',{class:'why gn-offer'},h('span',{text:`اختياري: ما جنس أهم ${D.genusUnitWords(genusOf(u,p)).length} اسماً في هذه الوحدة؟`}),h('button',{class:'btn ghost',type:'button',text:'تمرين جنس الكلمة',onclick:()=>{area.replaceChildren();D.flowBarClose();genusGo(u,p)}})):null));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
       },{level:p.level,shipped:!!C,hints:false}));
@@ -614,7 +607,7 @@ function summary(){
   const kpi=(v,l)=>h('div',{class:'ps-k'},h('b',{text:v}),h('span',{text:l}));
   const u=p&&curUnit(p),doneU=p?p.units.filter(x=>x.complete).length:0;
   const path=p?h('div',{class:'ps-path'},
-    h('div',{class:'ps-ph'},h('small',{text:'مساري · '+lv}),h('b',{text:u?`الوحدة ${u.i+1} من ${p.units.length}: ${u.grammar[1]}`:`أكملتِ وحدات ${lv}`})),
+    h('div',{class:'ps-ph'},h('small',{text:'مساري · '+lv}),h('b',{text:u?`الوحدة ${u.no} من ${p.units.length}: ${u.grammar[1]}`:`أكملتِ وحدات ${lv}`})),
     h('div',{class:'bar ps-bar',role:'img','aria-label':`${doneU} من ${p.units.length} وحدات`},h('i',{style:`width:${Math.round(doneU/p.units.length*100)}%`})),
     u?h('ol',{class:'ps-steps'},p.order.map(st=>h('li',{class:u.done[st]?'ok':st===nextStep(u,p)?'cur':''},h('i',{'aria-hidden':'true',text:u.done[st]?'✓':''}),h('span',{text:STEP_AR[st]})))):null,
     h('p',{class:'hint',style:'margin:6px 0 0',text:'تمارين الاستماع والقراءة خارج المسار تُحسب لخطوة الوحدة المفتوحة إذا كانت بمستواكِ ونتيجتها 60% أو أكثر. وتُحسب الكتابة إذا بلغ النص الطول المطلوب، والمحادثة بعد 8 جمل.'})):null;

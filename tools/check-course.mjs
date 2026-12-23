@@ -49,7 +49,7 @@ for(const f of files){
   const S0=((win.DT.COURSE_START||{})[level])||[];
   /* lessons between units (D.COURSE_EXTRA.<LEVEL>): `after` names the unit before it, the grammar comes from that unit or an earlier one */
   const X0=((win.DT.COURSE_EXTRA||{})[level])||[];
-  for(const L of X0){const w=`${level} extra ${L.id||'?'}`,gi=G.findIndex(g=>g[0]===L.grammar);if(!(L.after>=1&&L.after<G.length))err(w,'after must be the number of a unit that has a next one');if(gi<0||gi>=L.after)err(w,'grammar must be the grammar of a unit up to `after`')}
+  for(const L of X0){const w=`${level} extra ${L.id||'?'}`,gi=G.findIndex(g=>g[0]===L.grammar);if(!(L.after>=1&&L.after<G.length))err(w,'after must be the number of a unit that has a next one');if(gi<0||gi>=L.after)err(w,'grammar must be the grammar of a unit up to `after`');if(!/^[a-c][12]-x\d+$/.test(L.id||''))err(w,'id must be <level>-x<n>');if(!L.topic)err(w,'missing topic (a TOPICS id)');if(!L.listen||!L.write)err(w,'it is a unit: needs listen and write')}
   [...S0.map((L,i)=>[L,i,true]),...X0.map((L,i)=>[L,i,true]),...C.map((L,i)=>[L,i,false])].forEach(([L,i,start])=>{
     const w=X0.includes(L)?`${level} extra ${L.id||'?'}`:start?`${level} start ${i+1} (${L.id||'?'})`:`${level} unit ${i+1} (${L.id||'?'})`;
     if(ids.has(L.id))err(w,'duplicate id');ids.add(L.id);
@@ -147,13 +147,16 @@ for(const f of bankFiles){
   if(!sw.includes(`pack/${f}`))err(f,'missing from the SHELL list in sw.js');
   const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(packRoot,'pack',f),'utf8'),{window:win});
   const B=((win.DT.BANK||{})[level])||null;if(!B){err(f,`does not define D.BANK.${level}`);continue}
-  const course=(()=>{const cf=path.join(packRoot,'pack',`course-${level.toLowerCase()}.js`);if(!fs.existsSync(cf))return[];const w2={DT:{}};vm.runInNewContext(fs.readFileSync(cf,'utf8'),{window:w2});return(w2.DT.COURSE||{})[level]||[]})();
+  const extra=[],course=(()=>{const cf=path.join(packRoot,'pack',`course-${level.toLowerCase()}.js`);if(!fs.existsSync(cf))return[];const w2={DT:{}};vm.runInNewContext(fs.readFileSync(cf,'utf8'),{window:w2});extra.push(...(((w2.DT.COURSE_EXTRA||{})[level])||[]));return(w2.DT.COURSE||{})[level]||[]})();
   const id=(w,x)=>{if(!x.id||allIds.has(x.id))err(w,`missing or duplicate id ${x.id}`);allIds.add(x.id)};
   const topic=(w,x)=>{if(TOPIC_IDS&&!TOPIC_IDS.has(x.topic))err(w,`unknown topic "${x.topic}"`)};
   const read=(w,x)=>{if(!x.title_de||!x.text_de)err(w,'reading needs title_de and text_de');if(!x.translation_ar)warn(w,'no translation_ar');if((x.glossary||[]).length<4)warn(w,'glossary has fewer than 4 words');checkQs(w,x.questions,{min:5})};
   const listen=(w,x)=>{if(!(x.lines||[]).length)err(w,'no lines');for(const l of x.lines||[]){if(!l.speaker||!l.de)err(w,'line without speaker or de');if(!['m','f'].includes(l.gender))err(w,`line of ${l.speaker} needs gender m or f`)}
     if(new Set((x.lines||[]).map(l=>l.speaker)).size>2)err(w,'at most 2 speakers (TTS limit)')};
   (B.unitRead||[]).forEach((x,i)=>{const w=`${f} unitRead ${i+1} (${x.id||'?'})`;if(x.id!==`${level.toLowerCase()}-${i+1}-read`)err(w,`id must be ${level.toLowerCase()}-${i+1}-read`);id(w,x);read(w,x);genderWarn(w,x)});
+  (B.extraRead||[]).forEach(x=>{const w=`${f} extraRead ${x.id||'?'}`;id(w,x);read(w,x);genderWarn(w,x)});
+  for(const L of extra){if(!(B.extraRead||[]).some(x=>x.id===L.id+'-read'))err(f,`extraRead has no text ${L.id}-read`);if(TOPIC_IDS&&!TOPIC_IDS.has(L.topic))err(f,`${L.id}: unknown topic "${L.topic}"`)}
+  if((B.extraRead||[]).length!==extra.length)err(f,`extraRead has ${(B.extraRead||[]).length} texts for ${extra.length} lessons between units`);
   if(course.length&&(B.unitRead||[]).length!==course.length)err(f,`unitRead has ${(B.unitRead||[]).length} texts for ${course.length} units`);
   const need={listen:['dialog','announce','story'],read:['email','ads','info','story'],write:['email','sms','describe','opinion']};
   for(const x of B.listen||[]){const w=`${f} listen ${x.id||'?'}`;id(w,x);topic(w,x);if(!need.listen.includes(x.kind))err(w,`kind must be ${need.listen.join('|')}`);listen(w,x);if(!x.translation_ar)warn(w,'no translation_ar');checkQs(w,x.questions);genderWarn(w,x)}
@@ -170,7 +173,7 @@ for(const f of bankFiles){
   /* the skills page uses a bank item when its topic matches: spread the topics */
   for(const k of['listen','read','write']){const ts=new Set((B[k]||[]).map(x=>x.topic));if(n(k)>=8&&ts.size<6)warn(f,`${k}: only ${ts.size} different topics, spread them wider`)}
   /* the right option must not give itself away as the longest one */
-  {let all=0,long=0;for(const k of['unitRead','listen','read','comp','compRead'])for(const x of B[k]||[])for(const q of x.questions||[]){const o=q.options_de||q.options_ar;if(!o)continue;all++;const len=o.map(t=>t.length),rest=len.filter((_,i)=>i!==q.answer);if(len[q.answer]>Math.max(...rest))long++}
+  {let all=0,long=0;for(const k of['unitRead','extraRead','listen','read','comp','compRead'])for(const x of B[k]||[])for(const q of x.questions||[]){const o=q.options_de||q.options_ar;if(!o)continue;all++;const len=o.map(t=>t.length),rest=len.filter((_,i)=>i!==q.answer);if(len[q.answer]>Math.max(...rest))long++}
     if(long>all*.75)warn(f,`the right option is the longest in ${long} of ${all} questions`)}
   console.log(`${f}: ${n('unitRead')} unit texts, ${n('listen')} listen, ${n('read')} read, ${n('diktat')} diktat, ${n('write')} write, ${n('comp')} competency listening, ${n('compRead')} competency reading`);
 }

@@ -374,7 +374,7 @@ D.COURSE.B2.forEach((x,i)=>{x.listen=LISTEN[i]});
 /* ---------- دروس بين الوحدات (Ammar, 2026-12-23): new topics between units whose subject returns; see course-b1.js ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.B2=[
-{id:'b2-x1',after:1,grammar:'Passiv mit Modalverben und im Perfekt',minutes:15,
+{id:'b2-x1',after:1,topic:'meinung',grammar:'Passiv mit Modalverben und im Perfekt',minutes:15,
  title_de:'Die Stadt im Klimawandel',title_ar:'المدينة وتغيّر المناخ',
  context_ar:'بعد صيف شديد الحرارة تدعو البلدية السكان إلى لقاء مفتوح. Tom وSamira يسألان موظّفة البلدية Frau Demir كيف تستعدّ المدينة لموجات الحر.',
  goals_ar:['أن تفهمي نقاشاً عن خطط المدينة لمواجهة الحر.','أن تتحدّثي عن إجراءات تمّت وأخرى مطلوبة بصيغة المجهول.','أن تقدّمي اقتراحاً لحيّكِ مع ذكر السبب.'],
@@ -422,7 +422,7 @@ D.COURSE_EXTRA.B2=[
    TF('Kinder dürfen kurz im geparkten Auto bleiben.','يجوز ترك الأطفال قليلاً في السيارة المتوقّفة.',false,'«auch nicht für wenige Minuten»'),TF('Das Sportfest findet später statt.','سيُقام المهرجان الرياضي لاحقاً.',true,'في 14 أيلول.')],
   words:[{de:'die Hitze',ar:'الحر الشديد'},{de:'sich ausruhen',ar:'يستريح'},{de:'verlegen',ar:'ينقل (موعداً)'},{de:'nachholen',ar:'يعوّض، يقيم لاحقاً'}]}},
 
-{id:'b2-x2',after:2,grammar:'Indirekte Rede mit Konjunktiv I',minutes:15,
+{id:'b2-x2',after:2,topic:'meinung',grammar:'Indirekte Rede mit Konjunktiv I',minutes:15,
  title_de:'Stimmt das wirklich?',title_ar:'كشف الأخبار الكاذبة',
  context_ar:'وصلت Samira رسالة منتشرة في مجموعة العائلة عن خبر مقلق. قبل أن ترسلها إلى الآخرين تسأل Lina عن رأيها.',
  goals_ar:['أن تنقلي ما ورد في خبر دون تأكيد صحّته.','أن تعرفي مصدر الخبر وتاريخه.','أن تعبّري عن الشك بأدب.'],
@@ -469,7 +469,7 @@ D.COURSE_EXTRA.B2=[
    TF('Laut Frau Vogt braucht man für eine Prüfung meistens mehrere Stunden.','بحسب Frau Vogt يحتاج الفحص غالباً إلى ساعات.',false,'«zwei Minuten reichen meistens»'),TF('Wer etwas Falsches geteilt hat, soll es richtigstellen.','من نشر شيئاً خاطئاً عليه أن يصحّحه.',true)],
   words:[{de:'die Meldung',ar:'الخبر'},{de:'überprüfen',ar:'يتحقّق من'},{de:'der Stausee',ar:'بحيرة السدّ'},{de:'löschen',ar:'يحذف'}]}},
 
-{id:'b2-x3',after:5,grammar:'Zweiteilige Konnektoren (je … desto, sowohl … als auch)',minutes:15,
+{id:'b2-x3',after:5,topic:'verkehr',grammar:'Zweiteilige Konnektoren (je … desto, sowohl … als auch)',minutes:15,
  title_de:'Reisen ohne schlechtes Gewissen?',title_ar:'السفر وحماية البيئة',
  context_ar:'Tom وSamira يخطّطان لإجازة الصيف كلٌّ مع عائلته. Samira تفضّل القطار حمايةً للبيئة، وTom يفكّر في الطائرة لأنها أسرع.',
  goals_ar:['أن تقارني بين وسائل السفر وتذكري المزايا والعيوب.','أن تربطي بين فكرتين بأدوات مثل zwar … aber وje … desto.','أن تصلي في نقاش إلى حلّ وسط.'],

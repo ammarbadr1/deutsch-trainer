@@ -98,7 +98,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.CAT_LESSONS` | For each mistake category the course lessons that practise it: `{kasus:['a1-3',…]}`. Used by the focus lessons (`js/drill.js`). |
 | `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
 | `LANG.GRAM` | Grammar map and lessons for the Grammar Learning Engine (`docs/grammar-engine.md`). Without it the units keep their old grammar cards. |
-| `D.COURSE_EXTRA` | In `pack/course-<level>.js`: lessons between two units (`after`), see `docs/course-guide.md`. |
+| `D.COURSE_EXTRA` | In `pack/course-<level>.js`: units on a new subject between the grammar units (`after`), with their reading text in `D.BANK.<LEVEL>.extraRead`; see `docs/course-guide.md`. |
 | `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 

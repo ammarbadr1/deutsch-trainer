@@ -65,8 +65,8 @@ let lines=null;
 D.shippedCloze=word=>{
   const w=String(word||'').replace(LANG.re.articleReflI,'').trim();if(w.length<3||/\s/.test(w))return null;
   if(!lines){lines=[];for(const lv of LV){const k=LV.indexOf(lv),add=t=>{for(const s of String(t||'').split(/(?<=[.!?])\s+/))if(s.length>=20&&s.length<=130&&!/\n/.test(s))lines.push([k,s])};
-    for(const C of (D.COURSE||{})[lv]||[])for(const l of C.text||[])add(l.de);
-    const B=(D.BANK||{})[lv]||{};for(const c of['unitRead','read'])for(const x of B[c]||[])add(x.text_de);for(const x of B.listen||[])for(const l of x.lines||[])add(l.de)}}
+    for(const C of[...((D.COURSE||{})[lv]||[]),...((D.COURSE_EXTRA||{})[lv]||[])])for(const l of C.text||[])add(l.de);
+    const B=(D.BANK||{})[lv]||{};for(const c of['unitRead','extraRead','read'])for(const x of B[c]||[])add(x.text_de);for(const x of B.listen||[])for(const l of x.lines||[])add(l.de)}}
   const me=Math.max(0,LV.indexOf(D.P().level||'A2')),T=D.TL,re=new RegExp(`(^|[^${T}])(${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})(?![${T}])`,'g');
   const hits=lines.filter(([k,s])=>k<=me&&[...s.matchAll(re)].length===1);if(!hits.length)return null;
   const s=take(hits,1)[0][1],m=[...s.matchAll(re)][0],i=m.index+m[1].length;

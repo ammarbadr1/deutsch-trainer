@@ -455,7 +455,7 @@ D.COURSE.C1.forEach((x,i)=>{x.listen=LISTEN[i]});
 /* ---------- lessons between units (D.COURSE_EXTRA, see docs/course-guide.md): new topics that keep returning subjects apart ---------- */
 D.COURSE_EXTRA=D.COURSE_EXTRA||{};
 D.COURSE_EXTRA.C1=[
-{id:'c1-x1',after:2,grammar:'Erweiterte Partizipialattribute',minutes:15,
+{id:'c1-x1',after:2,topic:'freizeit',grammar:'Erweiterte Partizipialattribute',minutes:15,
  title_de:'Eine Theaterkritik',title_ar:'نقد مسرحي',
  context_ar:'شاهدت Lina وSamira مساء أمس مسرحية. اليوم تقرأ Lina النقد المنشور في الجريدة، وSamira لا توافق الناقد في كل شيء.',
  goals_ar:['أن تفهمي لغة النقد المسرحي المكثّفة.','أن تفهمي تركيب الصفات الموسّعة وتعيدي صياغتها.','أن تعبّري عن حكم فنّي معلّل ومتوازن.'],
@@ -503,7 +503,7 @@ D.COURSE_EXTRA.C1=[
    TF('Die Proben dauern länger, weil Laien und Profis zusammenspielen.','البروفات أطول لأن الهواة والمحترفين يمثّلون معاً.',true),TF('Frau Lenz erzählt ausführlich von ihrem nächsten Stück.','تتحدّث Frau Lenz بالتفصيل عن مسرحيتها القادمة.',false,'«Mehr verrate ich nicht.»')],
   words:[{de:'jemandem etwas zumuten',ar:'يطلب من شخص أن يتحمّل شيئاً'},{de:'der Laie',ar:'الهاوي، غير المتخصّص'},{de:'aufgreifen',ar:'يلتقط فكرة ويستعملها'},{de:'die Probe',ar:'التدريب المسرحي'}]}},
 
-{id:'c1-x2',after:6,grammar:'Textkohärenz und komplexe Konnektoren',minutes:15,
+{id:'c1-x2',after:6,topic:'meinung',grammar:'Textkohärenz und komplexe Konnektoren',minutes:15,
  title_de:'Bürger reden mit',title_ar:'السكان يشاركون في القرار',
  context_ar:'تريد المدينة إعادة تصميم ساحة Lindenplatz واختارت سكاناً بالقرعة ليناقشوا المشروع. Tom أحدهم، ويحكي لـ Samira عن الجلسة الأولى.',
  goals_ar:['أن تتابعي نقاشاً عن المشاركة في قرارات المدينة.','أن تربطي بين حجج متعارضة ربطاً دقيقاً.','أن تعرضي موقفاً متوازناً وتذكري شروطه.'],
@@ -551,7 +551,7 @@ D.COURSE_EXTRA.C1=[
    TF('Die Anmerkungen werden im Internet veröffentlicht.','ستُنشر الملاحظات على الإنترنت.',true),TF('Der Stadtrat stimmt im Juni ab.','يصوّت مجلس المدينة في حزيران.',false,'في أيلول؛ أما حزيران فموعد نشر الملاحظات.')],
   words:[{de:'am Herzen liegen',ar:'يهمّه كثيراً'},{de:'der Entwurf',ar:'التصميم، المسوّدة'},{de:'beschlossene Sache sein',ar:'يكون أمراً محسوماً'},{de:'protokollieren',ar:'يدوّن في محضر'}]}},
 
-{id:'c1-x3',after:7,grammar:'Subjektive Bedeutung der Modalverben',minutes:15,
+{id:'c1-x3',after:7,topic:'arbeit',grammar:'Subjektive Bedeutung der Modalverben',minutes:15,
  title_de:'KI im Alltag',title_ar:'الذكاء الاصطناعي في حياتنا',
  context_ar:'Leonie، المتدرّبة في شركة Tom، تستعمل برنامج ذكاء اصطناعي لكتابة عروض الأسعار. Tom يشكّ في الأمر، فيناقشان حدود هذه الأدوات.',
  goals_ar:['أن تفهمي نقاشاً عن فوائد الذكاء الاصطناعي ومخاطره.','أن تنقلي ادعاءات الآخرين دون أن تتبنّيها.','أن تعبّري عن تخمينات بدرجات يقين مختلفة.'],
