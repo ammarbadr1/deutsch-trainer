@@ -24,7 +24,8 @@ const next=p=>p.evaluate(()=>(DT.pathNext()||{}).label);
 const shot=async(p,n)=>{if(SHOTS){await p.waitForTimeout(400);await p.screenshot({path:`${SHOTS}/${n}.png`,fullPage:n.startsWith('path')})}};
 
 test('the new lessons stand between the units whose subject returns',async()=>{
-  for(const[level,want]of[['B1',[1,2,3,'b1-x1',4,5,'b1-x2',6,7,'b1-x3',8]],['B2',[1,'b2-x1',2,'b2-x2',3,4,5,'b2-x3',6,7,8]]]){
+  for(const[level,want]of[['A1',[1,2,3,'a1-x1',4,'a1-x2',5,6,'a1-x3',7,8]],['A2',[1,'a2-x1',2,3,'a2-x2',4,5,6,'a2-x3',7,8]],
+    ['C1',[1,2,'c1-x1',3,4,5,6,'c1-x2',7,'c1-x3',8]],['C2',[1,'c2-x1',2,3,4,'c2-x2',5,6,7,'c2-x3',8]],['B1',[1,2,3,'b1-x1',4,5,'b1-x2',6,7,'b1-x3',8]],['B2',[1,'b2-x1',2,'b2-x2',3,4,5,'b2-x3',6,7,8]]]){
     const p=await learner({level,done:7}),got=await p.evaluate(()=>[...document.querySelectorAll('#p-units .unit')].filter(e=>e.dataset.extra||/^الوحدة/.test(e.querySelector('h3')?.textContent||'')).map(e=>e.dataset.extra||+e.querySelector('h3').textContent.match(/\d+/)[0]));
     assert.deepEqual(got,want);await shot(p,'path-'+level);assert.deepEqual(p.errors,[]);await p.context().close()}
 });
