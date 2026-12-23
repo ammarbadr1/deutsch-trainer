@@ -870,6 +870,10 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
 .studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
+.studio-over table{width:100%;border-collapse:collapse;margin:0 0 8px}
+.studio-over :is(th,td){padding:4px 6px;text-align:start;border-bottom:1px solid light-dark(#e5e2da,#334155)}
+.studio-over .sum :is(th,td){font-weight:700;border-bottom:0}
+.studio-by{margin:4px 0 0;text-align:left;overflow-wrap:anywhere}
 .studio-row.now{outline:2px solid light-dark(#6d28d9,#c4b5fd)}
 .studio-mark{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .abc-gap{color:var(--red);letter-spacing:.1em}

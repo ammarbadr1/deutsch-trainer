@@ -68,7 +68,7 @@ async function items(model,abcModel=model){
     const lines=x.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
     const level=lv.toUpperCase(),voices=await castVoices(lines);
     const it={id:L.id,lv,level,text:textKey(x.lines),kind:x.kind,title_ar:x.title_ar,unit:L.title_de,lines,voices,style:style(level,{...x,lines}),model};
-    it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
+    it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines]));it.key=await it.keyOf(model);
     it.file=`audio/${lv}/${it.id}-listen.mp3`;
     out.push(it);
   }
@@ -77,7 +77,7 @@ async function items(model,abcModel=model){
     const c=D.lessonClips(L),level=lv.toUpperCase();
     const add=async(id,lines0,more,file=`audio/${lv}/${id}.mp3`)=>{const lines=lines0.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
       const it={id,lv:'start',level,text:textKey(lines0),lines,voices:await castVoices(lines),unit:L.title_ar,file,model:abcModel,...more};
-      it.key=await sha1(JSON.stringify([abcModel,it.style,it.voices,it.lines]));out.push(it)};
+      it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines]));it.key=await it.keyOf(abcModel);out.push(it)};
     for(const[i,t]of c.text.entries())await add(t.id,t.lines,{kind:'dialog',title_ar:`نص الدرس، الجزء ${i+1}`,style:START_STYLE});
     if(L.listen)await add(L.id,L.listen.lines,{kind:'dialog',title_ar:'الاستماع: '+L.listen.title_ar,style:START_STYLE},`audio/${lv}/${L.id}-listen.mp3`);
     for(const p of c.phrases)await add(p.id,p.lines,{kind:'announce',group:'phrases',voices:{Beispiel:'Kore'},say:D.spoken(p.lines[0].de),title_ar:p.lines[0].de,unit:ABC_NAME.phrases,style:ABC_STYLE.phrases});
@@ -85,7 +85,7 @@ async function items(model,abcModel=model){
   /* «الأبجدية»: letter names, sounds of letters read together and the exercise words, one voice for all */
   for(const x of(D.ABC_CLIPS||[])){
     const it={id:x.id,lv:'abc',group:x.group,level:'A1',text:textKey(x.lines),kind:'announce',title_ar:x.title,unit:ABC_NAME[x.group],lines:x.lines,voices:{Alphabet:'Kore'},say:x.group==='sounds'?x.say:D.spoken(x.say),ipa:x.ipa,style:ABC_STYLE[x.group],model:abcModel};
-    it.key=await sha1(JSON.stringify([abcModel,it.style,it.voices,it.lines,it.say]));
+    it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines,it.say]));it.key=await it.keyOf(abcModel);
     it.file=`audio/abc/${x.id}.mp3`;
     out.push(it);
   }
@@ -96,7 +96,7 @@ async function items(model,abcModel=model){
       const lines=x0.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
       const level=lv.toUpperCase(),voices=await castVoices(lines);
       const it={id:x0.id,lv,level,text:textKey(x0.lines),kind:x0.kind,title_ar:x0.title_ar||'',unit:x0.comp?'Kompetenztest':LANG.P.unitExercise,lines,voices,style:style(level,{...x0,lines}),model};
-      it.key=await sha1(JSON.stringify([model,it.style,it.voices,it.lines]));
+      it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines]));it.key=await it.keyOf(model);
       it.file=`audio/${lv}/${it.id}-listen.mp3`;
       out.push(it);
     }}
@@ -123,7 +123,17 @@ D.courseAudio=async(id,lines)=>{
   return published?published(id,lines):null;
 };
 let siteMf=null;
-const siteManifest=()=>siteMf||(siteMf=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})));
+/* null when it could not be read: then nothing may be called «never made» (404 = an app without recordings yet) */
+const siteManifest=()=>siteMf||(siteMf=fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():r.status===404?{}:null).catch(()=>null).then(m=>{if(!m)siteMf=null;return m}));
+/* what exists for a clip, whatever model made it: the model chosen for new recordings plays no part here.
+   none: never made · stale: made for an older text, never played · temp: Piper stand-in · local: on this device, newer than the site · site */
+function recorded(it,c,p){
+  const lc=c&&c.mp3&&c.text===it.text,pc=p&&p.file&&p.text===it.text;
+  if(lc&&!(pc&&(p.made||'')>=(c.made||'')))return{st:'local',rec:c};
+  if(pc)return{st:/^piper/.test(p.key||'')?'temp':'site',rec:p};
+  const rec=c&&c.mp3?c:p&&p.file?p:null;return{st:rec?'stale':'none',rec};
+}
+const MISSING=['none','stale','temp'];
 
 /* ---------- Gemini TTS ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -277,24 +287,42 @@ async function open(){
   const marked=new Set();let playing=0;
   let all=[],stop=false,busy=false;const player=new Audio();window.addEventListener('dt:quiet',()=>{playing=0;player.pause();allBtn.textContent='استمعي للكل'});
   const say=t=>{status.textContent=t};
-  async function state(it,mf,local){const c=local[it.id],p=mf[it.id];
-    if(c&&c.key===it.key&&!(p&&p.key===it.key))return'local';
-    if(p&&p.key===it.key)return'site';
-    if(p&&p.text===it.text)return'site-old';
-    return'none'}
-  const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد','site-old':'منشور بإعدادات أقدم',none:'لم يُولَّد'};
-  async function draw(){
+  const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد',temp:'صوت مؤقت (Piper)، سيُستبدل',stale:'مسجّل لنص قديم، يلزم توليده',none:'لم يُولَّد أبداً'};
+  const LV={abc:'الأبجدية',start:'درس الضمائر'},lvName=l=>LV[l]||l.toUpperCase();
+  const viewSel=h('select',{}),overview=h('div',{class:'studio-over'});
+  const modelOf=r=>r.rec?r.rec.model||'?':'';
+  /* the whole picture: every section with what is recorded and what never was, then the clips of each model; a tap filters the list */
+  function drawOverview(info){
+    const lvs=[...LEVELS,'abc','start'].filter(l=>all.some(it=>it.lv===l)),n=(l,f)=>all.filter(it=>(!l||it.lv===l)&&f(info[it.id])).length;
+    const go=(l,v)=>{lvSel.value=l;draw(v)},num=(l,v,k)=>k?h('button',{class:'mini',type:'button',text:String(k),onclick:()=>go(l,v)}):h('span',{text:'0'});
+    const row=l=>h('tr',{class:l?null:'sum'},h('th',{scope:'row',text:l?lvName(l):'المجموع'}),h('td',{text:String(n(l,()=>true))}),h('td',{text:String(n(l,r=>r.st!=='none'))}),h('td',{},num(l,'st:none',n(l,r=>r.st==='none'))));
+    const by={};for(const it of all){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
+    overview.replaceChildren(h('table',{},h('thead',{},h('tr',{},['القسم','الكل','مسجّل','لم يُولَّد أبداً'].map(t=>h('th',{scope:'col',text:t})))),h('tbody',{},lvs.map(row),row(''))),
+      h('p',{class:'hint',text:'عدد التسجيلات حسب النموذج الذي ولّدها:'}),
+      h('div',{class:'acts',style:'margin:0'},Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([m,k])=>h('button',{class:'mini',type:'button',dir:'ltr',text:`${m} · ${k}`,onclick:()=>go('','m:'+m)}))));
+  }
+  function drawViews(inLv,info,want){
+    const by={};for(const it of inLv){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
+    const n=k=>inLv.filter(it=>info[it.id].st===k).length;
+    viewSel.replaceChildren(h('option',{value:'',text:'كل التسجيلات'}),...['none','stale','temp','local','site'].filter(k=>k==='none'||n(k)||want==='st:'+k).map(k=>h('option',{value:'st:'+k,text:`${LABEL[k]} (${n(k)})`})),
+      ...[...new Set([...Object.keys(by),...(want.startsWith('m:')?[want.slice(2)]:[])])].map(m=>h('option',{value:'m:'+m,text:`${m} (${by[m]||0})`})));
+    viewSel.value=want;
+  }
+  async function draw(view=viewSel.value){
     const abcView=HAND(lvSel.value);modelSel.value=abcView?abcModel:model;
-    all=await items(model,abcModel);const mf=await siteManifest(),saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));drawRaw(saved.filter(c=>/^raw:/.test(c.id)));
-    const shown=all.filter(it=>!lvSel.value||it.lv===lvSel.value);const st={};
-    for(const it of all)st[it.id]=await state(it,mf,local);
-    const count=k=>shown.filter(it=>st[it.id]===k).length;
-    const need=shown.filter(it=>st[it.id]==='none'||st[it.id]==='site-old');
-    say(abcView?`${shown.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد${need.length?` في ${requests(need)} طلبات فقط`:''}.`
-      :`${shown.length} تمريناً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} لم يُولَّد.`);
-    for(const id of marked)if(!shown.some(it=>it.id===id))marked.delete(id);
+    all=await items(model,abcModel);const mf=await siteManifest();
+    if(!mf){overview.replaceChildren();list.replaceChildren();say('تعذّر تحميل قائمة التسجيلات المنشورة، فلا يمكن معرفة الناقص الآن. تحقّقي من الاتصال وأعيدي فتح الاستوديو.');return null}
+    const saved=await db.all(),local=Object.fromEntries(saved.map(c=>[c.id,c]));drawRaw(saved.filter(c=>/^raw:/.test(c.id)));
+    const info={},st={},oldSet={};for(const it of all){const r=info[it.id]=recorded(it,local[it.id],mf[it.id]);st[it.id]=r.st;
+      oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
+    const inLv=all.filter(it=>!lvSel.value||it.lv===lvSel.value);drawOverview(info);drawViews(inLv,info,view);
+    const shown=inLv.filter(it=>!view||(view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
+    const count=k=>inLv.filter(it=>st[it.id]===k).length,need=inLv.filter(it=>MISSING.includes(st[it.id]));
+    say(abcView?`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد${need.length?` في ${requests(need)} طلبات فقط`:''}.`
+      :`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد.`);
+    for(const id of marked)if(!inLv.some(it=>it.id===id))marked.delete(id);
     const redoText=()=>{redoBtn.hidden=!marked.size||busy;redoBtn.textContent=`أعيدي توليد المحدّد (${marked.size})`};redoText();
-    allBtn.hidden=!abcView;const src=it=>{const c=local[it.id];return c&&c.key===it.key?URL.createObjectURL(c.mp3):(mf[it.id]||{}).file};
+    allBtn.hidden=!abcView;const src=it=>{const{rec}=info[it.id];return rec.mp3?URL.createObjectURL(rec.mp3):rec.file};
     /* the whole list by ear: each row is marked while it plays, a tap on «أعيدي» collects the bad ones for one request */
     allBtn.onclick=async()=>{if(playing){playing=0;player.pause();allBtn.textContent='استمعي للكل';return}
       const me=playing=Date.now();allBtn.textContent='إيقاف';
@@ -302,8 +330,9 @@ async function open(){
         row.classList.add('now');row.scrollIntoView({block:'nearest'});player.src=src(it);
         await new Promise(r=>{player.onended=player.onerror=player.onpause=r;player.play().catch(r)});await sleep(350);row.classList.remove('now')}
       if(playing===me){playing=0;allBtn.textContent='استمعي للكل'}};
-    list.replaceChildren(...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
-      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:st[it.id]==='site-old'&&/^piper/.test((mf[it.id]||{}).key||'')?'صوت مؤقت (Piper)، سيُستبدل':LABEL[st[it.id]]})),
+    list.replaceChildren(...(shown.length?[]:[h('p',{class:'hint',text:'لا تسجيلات في هذا العرض.'})]),...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
+      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries(it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
+        info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null),
       h('div',{class:'acts',style:'margin:0'},
         st[it.id]!=='none'?h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:()=>{playing=0;allBtn.textContent='استمعي للكل';player.src=src(it);player.play().catch(()=>toast('تعذّر التشغيل'))}}):null,
         st[it.id]==='local'&&HAND(it.lv)?h('button',{class:'mini',type:'button',text:'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
@@ -332,7 +361,7 @@ async function open(){
   async function run(list0,force){
     if(busy)return;busy=true;redoBtn.hidden=true;playing=0;player.pause();allBtn.textContent='استمعي للكل';stop=false;runBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0;
     try{
-      const st=await draw();let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&(st[it.id]==='none'||st[it.id]==='site-old'));
+      const st=await draw();if(!st)return;let todo=list0||all.filter(it=>(!lvSel.value||it.lv===lvSel.value)&&MISSING.includes(st[it.id]));
       if(!todo.length){say('كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
       /* the alphabet page: a few requests for all of it, cut at the pauses (one request per clip would hit the daily free limit) */
       const batches=abcBatches(todo.filter(it=>it.group));todo=todo.filter(it=>!it.group);let unclear=0;
@@ -357,20 +386,25 @@ async function open(){
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
-  modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=draw;
+  modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=viewSel.onchange=()=>draw();
   pubBtn.onclick=async()=>{
     const token=tok.value.trim(),r=repo.value.trim();if(!token){toast('ضعي رمز GitHub أولاً');tok.focus();return}
     store.set(GH_KEY,{token,repo:r});pubBtn.disabled=true;
-    try{const mf=await siteManifest();const clips=(await db.all()).filter(c=>{const it=all.find(x=>x.id===c.id);return it&&c.key===it.key&&!(mf[c.id]&&mf[c.id].key===c.key)});
+    try{const mf=await siteManifest();if(!mf)throw new Error('تعذّر تحميل قائمة التسجيلات المنشورة.');
+      /* every newer clip of this device, whatever model made it */
+      const clips=(await db.all()).filter(c=>{const it=all.find(x=>x.id===c.id);return it&&recorded(it,c,mf[c.id]).st==='local'});
       if(!clips.length){say('لا مقاطع جديدة للرفع.');return}
       const sha=await publish(token,r,clips,say);
       for(const c of await db.all())if(/^raw:/.test(c.id)&&c.sure)await db.del(c.id);
-      siteMf=null;const m=await siteManifest();for(const c of clips)m[c.id]={file:c.file,text:c.text,key:c.key};siteMf=Promise.resolve(m);
+      siteMf=null;const m={...(await siteManifest()||mf)};for(const c of clips)m[c.id]={file:c.file,text:c.text,key:c.key,model:c.model,made:c.made};siteMf=Promise.resolve(m);
       await draw();say(`رُفع ${clips.length} مقطعاً إلى GitHub (${sha.slice(0,7)}). يسمعها المستخدمون بعد أن يُحدَّث الموقع، عادة خلال دقيقة أو دقيقتين.`);
     }catch(e){say('تعذّر الرفع: '+(e.message||e))}finally{pubBtn.disabled=false}
   };
   box.replaceChildren(
-    h('div',{class:'grid2'},h('label',{class:'f'},'النموذج',modelSel),h('label',{class:'f'},'المستوى',lvSel)),
+    overview,
+    h('div',{class:'grid2'},h('label',{class:'f'},'المستوى',lvSel),h('label',{class:'f'},'العرض',viewSel)),
+    h('label',{class:'f'},'نموذج التوليد الجديد',modelSel),
+    h('p',{class:'hint',text:'يُستعمل للتوليد الجديد فقط. القائمة تعرض كل تسجيل موجود أياً كان النموذج الذي ولّده.'}),
     h('label',{class:'f'},'انتظار بين الطلبات (ثوانٍ)',delay),
     h('p',{class:'hint',text:'كل تمرين استماع طلب واحد، أما الأبجدية فطلب واحد لعشرات المقاطع معاً.'}),
     h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
@@ -381,7 +415,7 @@ async function open(){
     h('div',{class:'grid2'},h('label',{class:'f'},'رمز GitHub',tok),h('label',{class:'f'},'الريبو',repo)),
     h('div',{class:'acts'},pubBtn));
   /* start-lesson or alphabet clips still missing: open on them, so «ولّدي الناقص» makes only them (a few requests) */
-  const st0=await draw();const open1=['start','abc'].find(lv=>all.some(it=>it.lv===lv&&st0[it.id]!=='site'));if(open1){lvSel.value=open1;await draw()}
+  const st0=await draw('');if(!st0)return;const open1=['start','abc'].find(lv=>all.some(it=>it.lv===lv&&MISSING.includes(st0[it.id])));if(open1){lvSel.value=open1;await draw()}
 }
 D.audioStudioMount=mount;D.audioStudioItems=items;
 /* one commit of text files to the site (used by «كتاب يوتيوب» to add a video to the ready library).
