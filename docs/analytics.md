@@ -33,6 +33,8 @@ The names and fields are the table `EV` in `js/track.js`. What needs an explanat
 - `empty_seen` / `empty_go`: an empty list with its one next step (`D.emptyBox`); seen once per visit of the screen, not per redraw. `where` names the list.
 - `tour`: sent once when a tour ends by a tap. `auto` 1 = it started by itself (one per visit, see `js/tour.js`), `done` 1 = every step seen, 0 = «تخطّي» or Escape. A tour that vanished because its screen was redrawn sends nothing.
 - `help`: what was picked in the header «؟» menu.
+- `path_credit`: practice outside the path filled the open step of the current unit (listening, reading or writing at the path level with 60% or more; 8 sentences of free conversation). The step's own `step_done` follows it.
+- `unit_genus`: the optional exercise «جنس الكلمة» on the unit's 20 most important nouns, from the path. Sent when it opens (`done` false) and when the round ends (`done` true, `score`). It is no step of the unit: it never sends `step_done`.
 - `ai_ok`: Gemini answered, at most once per visit of a screen. Live calls are not covered.
 - `rage_click`: 3 taps on one element within a second; listening, speed, next/previous and keyboard buttons are left out (`REPEAT`). `dead_click`: nothing changed within a second. Both are hints to look, not proof.
 

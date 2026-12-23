@@ -45,6 +45,8 @@ const EV={
   empty_go:{where:['review','cards','mistakes','graph','learn']},
   tour:{id:'s',auto:'b',done:'b'},
   help:{pick:['tour','report']},
+  path_credit:{unit:'s',step:['listen','read','write','chat']},
+  unit_genus:{unit:'s',done:'b',score:'n'},
   op_fail:{code:'s'},
   js_error:{at:'s'},
   rage_click:{el:'s',n:'n'},

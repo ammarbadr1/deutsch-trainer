@@ -1259,6 +1259,38 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #onb-dots{margin-bottom:18px}
 #onb-dots:empty{display:none}
 #onb input::placeholder{color:var(--mut);opacity:.7}
+/* ---- settings in groups (ux-evolution 05) ---- */
+.setsearch{width:100%;margin:4px 0 10px}
+details.sgroup{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:2px 14px 6px}
+details.sgroup[open]{padding-bottom:14px}
+details.sgroup>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;list-style:none}
+details.sgroup>summary::-webkit-details-marker{display:none}
+details.sgroup>summary::after{content:'';margin-inline-start:auto;width:10px;height:10px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+details.sgroup[open]>summary::after{transform:rotate(-135deg)}
+details.sgroup>summary .sg-t{font-weight:700;font-size:18px}
+details.sgroup>summary .hint{margin:0;font-weight:400;flex-basis:100%;order:3}
+details.sgroup>.card:first-of-type{margin-top:6px}
+.s-off{display:none!important}
+/* ---- «تقدّمي»: the path first (ux-evolution 04, Ammar 2026-12-23) ---- */
+.psum{display:grid;gap:10px;margin:4px 0 14px}
+.psum .ps-path{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.psum .ps-ph{display:flex;flex-direction:column;gap:2px}.psum .ps-ph small{color:var(--mut)}.psum .ps-ph b{font-size:18px}
+.psum .ps-bar{margin:10px 0 8px}
+.psum .ps-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.psum .ps-steps li{display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.psum .ps-steps li.ok{color:var(--ink);background:var(--bg)}.psum .ps-steps li.cur{border-color:var(--ink);color:var(--ink);font-weight:700}
+.psum .ps-steps li i{font-style:normal}
+.psum .ps-go .btn{width:100%}
+.psum .ps-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.psum .ps-k{display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line);text-align:center}
+.psum .ps-k b{font-size:20px}.psum .ps-k span{font-size:13px;color:var(--mut)}
+.lh-card .lh-pathtag{font-size:13px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:0 8px;justify-self:start}
+.sk-intro .sk-path{margin:8px 0 0;font-weight:600}
+/* «جنس الكلمة» on the words of a path unit (js/genus.js D.genusUnit): its own title instead of the level choice */
+#v-genus:not(.gn-unit) #gn-utitle,#v-genus.gn-unit .gn-head{display:none}
+.step.opt{border-style:dashed;grid-column:1/-1}
+.gn-offer{margin-top:12px}
+.gn-offer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 
 /* the chat or the call inside a lesson (js/talk.js): its topic and level are the lesson's */
 .talkin{margin-top:12px}

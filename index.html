@@ -120,12 +120,11 @@
 
 <!-- ================= PROGRESS ================= -->
 <section id="v-progress" hidden>
+  <div id="p-sum" class="psum"></div>
   <div class="subtabs">
     <button class="mini" data-g="comp" aria-pressed="true">مستواي</button>
-    <button class="mini" data-g="weak" aria-pressed="false">نقاط ضعفي</button>
+    <button class="mini" data-g="report" aria-pressed="false">ما تعلّمته</button>
     <button class="mini" data-g="chal" aria-pressed="false">إنجازاتي</button>
-    <button class="mini" data-g="friends" aria-pressed="false">أصدقائي</button>
-    <button class="mini" data-g="report" aria-pressed="false">تقرير الشهر</button>
   </div>
   <div id="g-area" class="s-area"></div>
 </section>
@@ -244,6 +243,7 @@
     <button class="mini" type="button" data-gn="course" aria-pressed="false">القواعد المتقدّمة</button>
   </div>
   <div id="gn-play">
+  <h2 class="h2" id="gn-utitle"></h2>
   <div class="gn-head"><h2 class="h2">ما جنس هذه الكلمة؟</h2><label class="f">المستوى<select id="gn-level"></select></label></div>
   <div id="gn-area"></div>
   <div id="gn-wrong"></div>
@@ -320,16 +320,17 @@
 
 <!-- ================= SETTINGS ================= -->
 <section id="v-settings" hidden>
-  <h2 class="h2 sgrp">حسابي</h2>
+  <h2 class="h2 sgrp">الإعدادات</h2>
+  <input type="search" id="setSearch" class="setsearch" placeholder="ابحثي في الإعدادات" aria-label="ابحثي في الإعدادات" autocomplete="off">
+  <p class="hint" id="setNone" hidden>لا إعداد بهذا الاسم.</p>
+  <details class="sgroup" data-sg="account" open>
+    <summary><span class="sg-t">الحساب والبيانات</span> <span class="hint">حسابي، ملفّي، النسخة الاحتياطية، الخصوصية</span></summary>
   <div class="card" id="acctCard" hidden></div>
   <div class="card">
     <h2 class="h2" style="margin-top:0">ملفّي وأهدافي</h2>
     <p class="why" id="profSum"></p>
-    <h3 style="margin:12px 0 0;font-size:16px">صيغة المخاطبة</h3>
-    <div class="goals" id="genderSet" role="group" aria-label="صيغة المخاطبة"></div>
     <button class="btn ghost" id="editProf" type="button" style="margin-top:12px">تعديل الاسم والأهداف</button>
   </div>
-  <div class="card" id="langCard"></div>
   <div class="card">
     <h2 class="h2" style="margin-top:0">نسخة احتياطية</h2>
     <p class="why">كل التقدّم (الأخطاء، الكلمات، البطاقات، أيام التدريب) محفوظ في هذا المتصفح. انقليه إلى جهاز آخر بملف.</p>
@@ -339,29 +340,48 @@
     </div>
     <p class="hint" id="backupMsg"></p>
   </div>
-  <h2 class="h2 sgrp">التعلّم</h2>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">الخصوصية</h2>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="ytOk"> <span>عرض فيديوهات YouTube داخل التطبيق (تصل بيانات إلى Google)</span></label>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="shareMine"> <span>نشر الدروس والأمثلة المأخوذة من كلماتي وروابطي في مكتبة المجتمع</span></label>
+  </div>
+  <div class="card" id="trkSet" hidden></div>
+  <div class="acts"><button class="btn ghost" id="contactBtn" type="button">تواصل معنا</button><a class="btn ghost" href="https://ammarbadr1.github.io/deutsch-trainer/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></div>
+  </details>
+  <details class="sgroup" data-sg="learning">
+    <summary><span class="sg-t">تفضيلات التعلّم</span> <span class="hint">هدف اليوم، الانتقال التلقائي</span></summary>
+  <div class="card">
+    <div class="grid2">
+      <label class="f">هدف اليوم (دقائق)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+      <label class="f">كمية النص على أسطوانة «كتاب يوتيوب»<select id="drumSize"><option value="1">أقل</option><option value="1.2">عادية</option><option value="1.45">أكثر</option><option value="1.75">أكثر بكثير</option></select></label>
+    </div>
+    <label class="acts" style="align-items:center;margin:12px 0 0"><input type="checkbox" id="autoNext" checked> <span>الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية</span></label>
+  </div>
+  </details>
+  <details class="sgroup" data-sg="lang">
+    <summary><span class="sg-t">اللغة والصوت</span> <span class="hint">لغة التطبيق، المخاطبة، الصوت</span></summary>
+  <div class="card" id="langCard"></div>
+  <div class="card">
+    <h3 style="margin:0;font-size:16px">صيغة المخاطبة</h3>
+    <div class="goals" id="genderSet" role="group" aria-label="صيغة المخاطبة"></div>
+  </div>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">الصوت</h2>
+    <div class="grid2">
+      <label class="f">الصوت الألماني للقراءة<select id="voice"><option value="">تلقائي</option></select></label>
+      <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
+    </div>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="sounds" checked> <span>أصوات الإجابة: نغمة عند الإجابة الصحيحة وأخرى عند الخطأ، ولحن قصير عند إنهاء مرحلة أو وحدة.</span></label>
+  </div>
+  </details>
+  <details class="sgroup" data-sg="ai">
+    <summary><span class="sg-t">الذكاء الاصطناعي والتكاملات</span> <span class="hint">مفتاح Gemini، النماذج، المعجم، مكتبة المجتمع</span></summary>
   <div class="card">
     <h2 class="h2" style="margin-top:0">مفتاح Gemini <span class="status" id="keyStatus"></span></h2>
     <p class="why">إعداد لمرة واحدة، دقيقتان تقريباً. المفتاح يُحفظ في هذا الجهاز فقط، ولا يُرسل إلا إلى Google.</p>
     <div id="keyBox"></div>
     <p class="hint">لا تضيفي بطاقة دفع في AI Studio حتى تبقى الخدمة مجانية، ولا تكتبي في المحادثة معلومات شخصية حساسة.</p>
   </div>
-  <div class="card">
-    <h2 class="h2" style="margin-top:0">الصوت وهدف اليوم</h2>
-    <div class="grid2">
-      <label class="f">الصوت الألماني للقراءة<select id="voice"><option value="">تلقائي</option></select></label>
-      <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
-      <label class="f">هدف اليوم (دقائق)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
-      <label class="f">كمية النص على أسطوانة «كتاب يوتيوب»<select id="drumSize"><option value="1">أقل</option><option value="1.2">عادية</option><option value="1.45">أكثر</option><option value="1.75">أكثر بكثير</option></select></label>
-    </div>
-    <label class="acts" style="align-items:center;margin:12px 0 0"><input type="checkbox" id="autoNext" checked> <span>الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية</span></label>
-    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="sounds" checked> <span>أصوات الإجابة: نغمة عند الإجابة الصحيحة وأخرى عند الخطأ، ولحن قصير عند إنهاء مرحلة أو وحدة.</span></label>
-    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="reportBtn" checked> <span>«أبلغي عن مشكلة هنا» في زر المساعدة ؟ أعلى الشاشة (مرحلة التطوير)</span></label>
-    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="ytOk"> <span>عرض فيديوهات YouTube داخل التطبيق (تصل بيانات إلى Google)</span></label>
-    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="shareMine"> <span>نشر الدروس والأمثلة المأخوذة من كلماتي وروابطي في مكتبة المجتمع</span></label>
-  </div>
-  <details class="adv">
-    <summary>إعدادات متقدّمة <span class="hint">النماذج، مصدر المعجم، مكتبة المجتمع</span></summary>
   <div class="card">
     <h2 class="h2" style="margin-top:0">نماذج Gemini</h2>
     <div class="grid2">
@@ -381,10 +401,14 @@
     <div id="trFix" class="trfix"></div>
   </div>
   <div class="card" id="sharedCard"></div>
+  </details>
+  <details class="sgroup" data-sg="adv">
+    <summary><span class="sg-t">إعدادات متقدّمة</span> <span class="hint">الإبلاغ عن مشكلة، أدوات التطوير</span></summary>
+  <div class="card">
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="reportBtn" checked> <span>«أبلغي عن مشكلة هنا» في زر المساعدة ؟ أعلى الشاشة (مرحلة التطوير)</span></label>
+  </div>
   <div class="card devonly" id="audioCard"></div>
   </details>
-  <div class="card" id="trkSet" style="margin-top:14px" hidden></div>
-  <div class="acts"><button class="btn ghost" id="contactBtn" type="button">تواصل معنا</button><a class="btn ghost" href="https://ammarbadr1.github.io/deutsch-trainer/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></div>
 </section>
 
 </main>
@@ -423,6 +447,7 @@
 <script src="pack/lang.js"></script>
 <script src="pack/prompts.js"></script>
 <script src="pack/genus-bank.js"></script>
+<script src="pack/course-genus.js"></script>
 <script src="pack/genus-lesson.js"></script>
 <script src="js/core.js"></script>
 <script src="js/flow.js"></script>

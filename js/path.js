@@ -124,6 +124,8 @@ function pathShow(){
     const nx=unlocked&&!u.complete?nextStep(u,p):null,nDone=p.order.filter(s=>u.done[s]).length;
     const steps=h('div',{class:'stepsrow'},p.order.map((s,k)=>h('button',{type:'button',class:'step'+(u.done[s]?' ok':'')+(nx===s?' next':''),disabled:!unlocked,'aria-current':nx===s?'step':false,onclick:()=>launch(u.id,s)},
       h('span',{class:'sn',text:u.done[s]?'✓':String(k+1)}),h('span',{class:'sl',text:STEP_AR[s]}),u.scores[s]!=null&&s!=='chat'&&s!=='lesson'?h('small',{class:'de',text:u.scores[s]+'%'}):null)));
+    if(unlocked&&genusOf(u,p))steps.append(h('button',{type:'button',class:'step opt'+(u.scores.genus!=null?' ok':''),title:'تمرين اختياري لا يُحسب لإكمال الوحدة',onclick:()=>genusGo(u,p)},
+      h('span',{class:'sn',text:u.scores.genus!=null?'✓':'+'}),h('span',{class:'sl',text:'تمرين اختياري: جنس أهم كلمات الوحدة'}),u.scores.genus!=null?h('small',{class:'de',text:u.scores.genus+'%'}):null));
     list.append(h('div',{class:'unit'+(u.complete?' done':isCur?' cur':!unlocked?' locked':'')},h('h3',{},`الوحدة ${i+1}: ${u.grammar[1]}`,h('small',{text:u.complete?'مكتملة ✓':!unlocked?`تُفتح بعد إكمال الوحدة ${i}`:nDone?`${nDone} من ${p.order.length}`:''})),h('p',{class:'g'},de('span',u.grammar[0]),' · الموضوع: '+TOPICS[u.topic][0]),unlocked?steps:null,
       !review&&!u.complete&&unlocked&&!u.done.lesson?h('p',{class:'hint',text:'تعرفين هذه القواعد جيداً؟ اختبار الوحدة مباشرة يتجاوزها إذا نجحتِ.'}):null));
   });
@@ -153,14 +155,28 @@ function launch(unitId,step){
   if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
   D.show('skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
 }
-D.onChatSentence=good=>{
-  if(CTX.step!=='chat'||!CTX.unit)return;CTX.count++;if(good)CTX.good++;
-  if(CTX.count===8)completeStep(CTX.unit,'chat',Math.round(CTX.good/8*100));
-};
-D.onScore((skill,score)=>{
-  if(!CTX.unit||CTX.step!==skill||!['listen','read','write'].includes(skill))return;
-  if(score>=50)completeStep(CTX.unit,skill,score);else toast('تحتاجين 50% لإكمال هذه الخطوة. جرّبي تمريناً آخر.');
+D.onScore((skill,score,extra)=>{
+  if(!['listen','read','write'].includes(skill))return;
+  if(CTX.unit&&CTX.step===skill){if(score>=50)completeStep(CTX.unit,skill,score);else toast('تحتاجين 50% لإكمال هذه الخطوة. جرّبي تمريناً آخر.');return}
+  /* the path is the backbone (Ammar, 2026-12-23): practice outside the path at her path level, 60% or more, fills the open step of the same kind */
+  const o=D.pathOpenFor(skill);if(o&&score>=60&&(!extra||!extra.lvl||extra.lvl===o.level))credit(o,skill,score);
 });
+/* {unit, i, level, label} when the current unit's step of this kind (listen, read, write, chat) is still open */
+D.pathOpenFor=kind=>{
+  if(!S.profile||!['listen','read','write','chat'].includes(kind))return null;
+  const p=loadPath(),u=curUnit(p);if(!u||u.done[kind]||!p.order.includes(kind))return null;
+  return{unit:u.id,i:u.i,level:p.level,label:`«${STEP_AR[kind]}» في الوحدة ${u.i+1}`};
+};
+function credit(o,kind,score){completeStep(o.unit,kind,score);D.trk('path_credit',{unit:o.unit,step:kind});toast(`✓ حُسب لمساركِ: ${o.label}`)}
+/* a free conversation at her path level: 8 sentences count as the unit's conversation step */
+const freeChat={n:0,good:0,unit:''};
+D.onChatSentence=good=>{
+  if(CTX.step==='chat'&&CTX.unit){CTX.count++;if(good)CTX.good++;if(CTX.count===8)completeStep(CTX.unit,'chat',Math.round(CTX.good/8*100));return}
+  const o=D.pathOpenFor('chat'),lv=$('#level')&&$('#level').value;if(!o||(lv&&lv!==o.level))return;
+  if(freeChat.unit!==o.unit)Object.assign(freeChat,{n:0,good:0,unit:o.unit});
+  freeChat.n++;if(good)freeChat.good++;
+  if(freeChat.n===8){const sc=Math.round(freeChat.good/8*100);Object.assign(freeChat,{n:0,good:0});credit(o,'chat',sc)}
+};
 
 /* =================== lesson + exercises component =================== */
 D.exercisesBlock=(items,onScore,opts)=>exercisesBlock(items,onScore,opts);
@@ -329,6 +345,11 @@ function courseTest(C){
     const o=shuffle([x.de,...others.map(y=>y.de)]);return{type:'mc',q_ar:`اختاري التعبير الذي يعني: «${x.ar}»`,options:o,answer:o.indexOf(x.de),explain_ar:`${x.de} = ${x.ar}`}}).filter(Boolean):[];
   return shuffle([...g,...voc]);
 }
+/* the optional exercise «جنس الكلمة» on the unit's 20 most important nouns (Ammar, 2026-12-23): after the steps, it does not count
+   for the unit; its best score is kept in scores.genus */
+function genusOf(u,p){const C=D.genusUnit&&D.courseLesson&&D.courseLesson(p.level,u.i,u.grammar[0]);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}
+function genusGo(u,p){const id=genusOf(u,p);if(!id)return;D.trk('unit_genus',{unit:u.id,done:false});
+  D.genusUnit(id,u.i+1,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)})}
 async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
@@ -345,7 +366,8 @@ async function unitTest(u,p){
           if(!was){store.set('dt_units_done_v1',store.get('dt_units_done_v1',0)+1);const lg=store.get('dt_units_log_v1',[]);lg.push(today());store.set('dt_units_log_v1',lg);D.gainXP(50+(sc>=90?25:0));D.act('path')}
           D.chime('done');area.append(out=h('div',{class:'celebrate'},h('b',{text:`أنهيتِ الوحدة ${u.i+1}! 🎉`}),h('p',{text:`نتيجتكِ ${sc}% · +${50+(sc>=90?25:0)} نقطة${sc>=90?' (مكافأة التفوّق)':''}`}),h('button',{class:'btn',type:'button',text:'الوحدة التالية',onclick:()=>{area.replaceChildren();D.flowBarClose();
             /* straight into the next unit's first step; at the end of the level, back to the path */
-            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}})));
+            const p2=getPath(p.level),u2=curUnit(p2),s2=u2&&nextStep(u2,p2);if(s2&&p2.level===(loadPath()||{}).level){launch(u2.id,s2)}else{pathShow();window.scrollTo({top:0})}}}),
+            genusOf(u,p)?h('p',{class:'why gn-offer'},h('span',{text:`اختياري: ما جنس أهم ${D.genusUnitWords(genusOf(u,p)).length} اسماً في هذه الوحدة؟`}),h('button',{class:'btn ghost',type:'button',text:'تمرين جنس الكلمة',onclick:()=>{area.replaceChildren();D.flowBarClose();genusGo(u,p)}})):null));
         }else area.append(out=h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:'لم تكتمل الوحدة بعد. راجعي الدرس ثم أعيدي الاختبار.'}),h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'راجعي الدرس',onclick:()=>launch(u.id,'lesson')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي الاختبار',onclick:()=>unitTest(u,p)}))));
       },{level:p.level,hints:false}));
   }catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}))}
@@ -518,8 +540,52 @@ D.renderChallenges=(el,which)=>{
 
 /* =================== progress tab =================== */
 let gtab='comp';
-D.progressShow=sub=>{if(sub)gtab=sub;for(const b of document.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===gtab);({comp:()=>D.compShow&&D.compShow($('#g-area')),weak:()=>{gtab='comp';D.show('book','mistakes');requestAnimationFrame(()=>{const w=$('#b-weak');if(w&&w.firstChild)w.scrollIntoView({block:'start'})})},chal:chalView,friends:friendsView,report:reportView})[gtab]()};
-for(const b of document.querySelectorAll('[data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
+/* «تقدّمي» (ux-evolution 04, Ammar 2026-12-22): a summary with ONE suggested action, then three tabs.
+   Nothing was removed: «نقاط ضعفي» is a line in «مستواي» (it always led to «أخطائي»), «أصدقائي» opens from «إنجازاتي»,
+   «تقرير الشهر» is «ما تعلّمته». Old links (#progress-weak, #progress-friends, #progress-report) still work. */
+const TABS=['comp','report','chal'];
+const tabOf=g=>g==='friends'?'chal':g;
+function weekMins(){let m=0;for(let i=0;i<7;i++)m+=(S.days[D.addDays(-i)]||{}).mins||0;return Math.floor(m)}
+/* the one suggested action: always the path first (Ammar, 2026-12-23: the path is the backbone) */
+function suggestion(){
+  const n=D.pathNext&&D.pathNext();
+  if(n)return{t:'تابعي: '+STEP_AR_OF(n),go:n.go};
+  if(!D.pathStarted||!D.pathStarted())return{t:'ابدئي الدرس الأول',go:()=>D.goNextLesson?D.goNextLesson():D.show('path')};
+  return{t:'افتحي مساري: اختبار الانتقال',go:()=>D.show('path')};
+}
+const STEP_AR_OF=n=>(n.title||n.label||'').split(':')[0].split(' — ')[0];
+function summary(){
+  const box=$('#p-sum');if(!box)return;const s=suggestion(),p=S.profile?buildPath(false):null,lv=(p&&p.level)||D.P().level||'A2';
+  const kpi=(v,l)=>h('div',{class:'ps-k'},h('b',{text:v}),h('span',{text:l}));
+  const u=p&&curUnit(p),doneU=p?p.units.filter(x=>x.complete).length:0;
+  const path=p?h('div',{class:'ps-path'},
+    h('div',{class:'ps-ph'},h('small',{text:'مساري · '+lv}),h('b',{text:u?`الوحدة ${u.i+1} من ${p.units.length}: ${u.grammar[1]}`:`أكملتِ وحدات ${lv}`})),
+    h('div',{class:'bar ps-bar',role:'img','aria-label':`${doneU} من ${p.units.length} وحدات`},h('i',{style:`width:${Math.round(doneU/p.units.length*100)}%`})),
+    u?h('ol',{class:'ps-steps'},p.order.map(st=>h('li',{class:u.done[st]?'ok':st===nextStep(u,p)?'cur':''},h('i',{'aria-hidden':'true',text:u.done[st]?'✓':''}),h('span',{text:STEP_AR[st]})))):null,
+    h('p',{class:'hint',style:'margin:6px 0 0',text:'تمارين الاستماع والقراءة والكتابة والمحادثة خارج المسار تُحسب لخطوة الوحدة المفتوحة إذا كانت بمستواكِ ونتيجتها 60% أو أكثر.'})):null;
+  box.replaceChildren(path,h('div',{class:'ps-go'},h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})),
+    h('div',{class:'ps-row'},kpi(D.streak(),'أيام متتالية'),kpi(weekMins(),'دقيقة هذا الأسبوع'),kpi(doneU,'وحدات مكتملة')));
+  D.applyGender&&D.applyGender();
+}
+let innerSet=false;
+D.progressShow=sub=>{
+  if(sub)gtab=sub;if(!['comp','report','chal','friends','weak'].includes(gtab))gtab='comp';
+  if(!innerSet){innerSet=true;const prev=D.inner.progress;D.inner.progress=()=>gtab==='friends'?{fn:()=>D.progressShow('chal')}:(prev?prev():null)}
+  summary();
+  for(const b of document.querySelectorAll('#v-progress .subtabs [data-g]'))b.setAttribute('aria-pressed',b.dataset.g===tabOf(gtab));
+  ({comp:compView,weak:()=>{gtab='comp';D.show('book','mistakes');requestAnimationFrame(()=>{const w=$('#b-weak');if(w&&w.firstChild)w.scrollIntoView({block:'start'})})},
+    chal:chalView,friends:friendsView,report:reportView})[gtab]();
+  D.navChanged&&D.navChanged();
+};
+function compView(){
+  const a=$('#g-area'),comp=h('div',{id:'g-comp'});
+  const cn=D.compNext&&D.compNext();
+  a.replaceChildren(cn?h('div',{class:'card ptest'},h('p',{class:'why',style:'margin:0 0 6px',text:cn.why}),h('button',{class:'btn ghost',type:'button',text:cn.t,onclick:cn.go})):null,comp,h('div',{class:'card pweak'},h('h3',{text:'ما تحتاجين العمل عليه',style:'margin:0 0 4px'}),
+    h('p',{class:'why',style:'margin:0 0 6px',text:'أخطاؤكِ المتكرّرة وأضعف مهاراتكِ، مع تمرين مركّز على كل منها.'}),
+    h('button',{class:'linkbtn','data-g':'weak',type:'button',text:'نقاط ضعفي ←',onclick:()=>D.progressShow('weak')})));
+  D.compShow&&D.compShow(comp);D.applyGender&&D.applyGender();
+}
+for(const b of document.querySelectorAll('#v-progress .subtabs [data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
 
 /* her most frequent open mistake types: [[cat,{n,w,ex}],…] (w counts repeats) */
 function weakCats(){
@@ -554,6 +620,9 @@ function chalView(){
     h('p',{class:'why',text:'التحديات مبنية على تعلّم حقيقي (جمل صحيحة، نتائج جيدة، أخطاء أتقنتِها) وليس على عدد النقرات. تتجدّد يومياً وكل يوم إثنين.'}));
   D.renderChallenges($('#g-day'),'day');D.renderChallenges($('#g-week'),'week');
   D.renderStats&&D.renderStats(a);
+  a.append(h('div',{class:'card'},h('h3',{text:'أصدقائي',style:'margin:0 0 4px'}),h('p',{class:'why',style:'margin:0 0 6px',text:'ترتيب الأسبوع مع صديقاتكِ، ومتابعة الأصدقاء إن كان لكِ حساب.'}),
+    h('button',{class:'linkbtn','data-g':'friends',type:'button',text:'افتحي أصدقائي ←',onclick:()=>{D.progressShow('friends');window.scrollTo({top:0})}})));
+  D.notifySync&&D.notifySync();
 }
 
 /* friends: share codes, no server */

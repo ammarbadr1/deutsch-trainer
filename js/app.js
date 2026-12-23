@@ -61,7 +61,7 @@ function show(v,sub,opt={}){
   if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');
   if(v==='book')bookTab(bookSub);
-  if(v==='settings')renderSettings();
+  if(v==='settings'){renderSettings();if(sub&&D.settingsOpen)D.settingsOpen(sub)}
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
   if(v==='grammar'&&D.grammarShow)D.grammarShow();
@@ -98,7 +98,9 @@ const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء ال�
 const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();if(v==='song'&&D.songHome)return D.songHome();if(v==='learn'&&D.learnTop)D.learnTop();const[a,b]=v.split('-');show(a,b)};
 function learnHub(){
   const n=D.pathNext&&D.pathNext();
-  const card=(v,t,d,k)=>h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null);
+  const kindOf=v=>({'skills-listen':'listen','skills-read':'read','skills-write':'write',chat:'chat'})[v];
+  const card=(v,t,d,k)=>{const o=kindOf(v)&&D.pathOpenFor&&D.pathOpenFor(kindOf(v));
+    return h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,o?h('span',{class:'lh-pathtag',text:'يُحسب للوحدة '+(o.i+1)}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null)};
   const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&hasView(x[0])&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
   $('#lh-body').replaceChildren(
     h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
