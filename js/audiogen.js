@@ -21,6 +21,9 @@ const GH_KEY='dt_gh_v1';
 /* which model is the better one: the newer version, then pro over flash over flash-lite; 0 for a stand-in or an unknown one */
 const rank=m=>{const v=((m||'').match(/gemini-(\d+(?:\.\d+)?)/)||[])[1];return v?+v*10+(/lite/.test(m)?0:/pro/.test(m)?2:1):0};
 
+/* the model to go on with when m has stopped: the next lower one, never Pro (no free requests), never one that has stopped too */
+const lowerModel=(m,models,out)=>models.filter(x=>rank(x)&&rank(x)<rank(m)&&!/pro/.test(x)&&!out(x)).sort((a,b)=>rank(b)-rank(a))[0]||'';
+
 /* ---------- same helpers as tools/tts-listening.mjs ---------- */
 const sha1=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
@@ -178,7 +181,7 @@ async function tts(it,stopped,say){
     if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. تابعي غداً، وما وُلّد محفوظ.'};
     const hint=+((body.match(/"retryDelay":\s*"(\d+)/)||[])[1]||0);
     if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,Math.max(hint+2,15*2**(attempt-1)));say(`الخادم يطلب الانتظار (${r.status})، أنتظر ${w} ثانية… السبب: ${msg.slice(0,120)}`);await sleep(w*1000);continue}
-    throw{code:r.status===429?'quota':'net',message:`HTTP ${r.status}: ${msg}`};
+    throw{code:r.status===429?'quota':r.status>=500||r.status===404?'down':'net',message:`HTTP ${r.status}: ${msg}`};
   }
 }
 /* ---------- the alphabet page: many pieces in one recording, cut at the pauses ---------- */
@@ -463,6 +466,26 @@ async function open(){
   /* good recordings made by a lesser model than the one chosen now */
   let older=[];const upBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),upHint=h('p',{class:'hint',hidden:true,text:'الترقية تعيد توليد النصوص نفسها بالنموذج المختار. يبقى القديم على الموقع حتى ترفعي الجديد، ويمكنكِ سماع الاثنين قبل ذلك.'});
   const pairRow=h('label',{class:'studio-mark'},pairBox,h('span',{text:'تمرينان في كل طلب'})),pairHint=h('p',{class:'hint',text:'يُقصّ التسجيل بعد وصوله إلى تمرينين. الفاصل أوضح مع gemini-3.8 وما بعده.'});
+  /* a model that has stopped: until midnight Pacific time when its daily limit is reached or the key has no free requests for it,
+     else for this run only */
+  const downBox=h('input',{type:'checkbox',checked:''}),dayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),outDay=new Map(),outRun=new Set();
+  const isOut=m=>outRun.has(m)||outDay.get(m)===dayPT(),short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,'');
+  const STOPPED=['quota_day','quota_model','quota','down'];
+  /* one request, with the next lower model when this one stops. job(list): the same clips, set up for the model used.
+     A recording that exists is never replaced by one of a lesser model; up: only by a better one */
+  let recs={};
+  async function withModel(list,up,job){
+    let m=list[0].model,its=list,last=null;const down=downBox.checked,floor=Math.max(0,...list.map(it=>recs[it.id]?rank(recs[it.id].model)+(up?.5:0):0));
+    for(;;){
+      if(!(down&&isOut(m)))try{return{made:await job(its),model:m}}
+        catch(e){if(!down||stop||!e||!STOPPED.includes(e.code))throw e;last=e;if(e.code==='quota_day'||e.code==='quota_model')outDay.set(m,dayPT());else outRun.add(m)}
+      const next=lowerModel(m,models,isOut);
+      if(!next)throw{code:'all_out',message:'لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ، والحدّ اليومي يتجدّد عند منتصف الليل بتوقيت كاليفورنيا.'};
+      if(rank(next)<floor)throw{code:'lower',message:'لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.'};
+      if(last){say(`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}…`);toast(`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}`);last=null}
+      m=next;const xs=await items(m,m);its=list.map(it=>xs.find(x=>x.id===it.id));
+    }
+  }
   const marked=new Set(),openText=new Set();let playing=0;
   let all=[],stop=false,busy=false;
   /* one player for the whole studio: the words to be said, and moving inside the recording to check them */
@@ -508,7 +531,7 @@ async function open(){
   function drawOverview(info){
     const go=(l,v)=>{lvSel.value=l;draw(v)},of=l=>all.filter(it=>it.lv===l),none=xs=>xs.filter(it=>info[it.id].st==='none').length;
     /* recorded of all; a cell with something missing is a button that lists it */
-    const short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,''),tally=xs=>{const m={};for(const it of xs){const k=modelOf(info[it.id]);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>rank(b[0])-rank(a[0])).map(([k,n])=>h('div',{class:'why studio-model',dir:'ltr',title:k,text:`${n} · ${short(k)}`}))};
+    const tally=xs=>{const m={};for(const it of xs){const k=modelOf(info[it.id]);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>rank(b[0])-rank(a[0])).map(([k,n])=>h('div',{class:'why studio-model',dir:'ltr',title:k,text:`${n} · ${short(k)}`}))};
     const cell=l=>{const xs=of(l),k=none(xs),t=`${xs.length-k}/${xs.length}`;return h('td',{},!xs.length?'':k?h('button',{class:'mini',type:'button',dir:'ltr',text:t,onclick:()=>go(l,'st:none')}):h('span',{dir:'ltr',text:t+' ✓'}),tally(xs))};
     const miss=none(all),rest=['abc','start'].filter(l=>of(l).length);
     const by={};for(const it of all){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
@@ -537,8 +560,9 @@ async function open(){
     for(const x of raws)if(x.pair&&!x.sure&&x.v!==2){const its=x.ids.map(id=>all.find(it=>it.id===id));if(its.some(it=>!it))continue;
       Object.assign(x,cutPair(x.pcm,x.rate,its));if(x.sure){await savePair(await madeBy(its,x),x,x.cuts[0]);for(const id of x.ids)local[id]=await db.get(id)}await db.put(x)}
     raws.sort((x,y)=>!!x.sure-!!y.sure);drawRaw(raws,local);waiting=new Set(raws.filter(c=>!c.sure).flatMap(c=>c.ids));
-    const info={},st={},oldSet={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
+    const info={},st={},oldSet={};recs={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
+      if(r.st==='site'||r.st==='local')recs[it.id]=r.rec;
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
     const inLv=all.filter(inSec);drawOverview(info);drawViews(inLv,info,view);
     const unchecked=it=>st[it.id]==='local'&&!info[it.id].rec.checked;
@@ -570,7 +594,7 @@ async function open(){
         undone.has(it.id)?h('button',{class:'mini',type:'button',text:'تراجع عن الحذف',onclick:e=>bringBack(it,e.currentTarget)}):null,
         st[it.id]==='local'?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{stopAll();bar.hidden=true;await db.del(it.id);draw()}}):null,
         it.group||HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
-          :st[it.id]==='wait'?null:h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
+          :st[it.id]==='wait'?null:h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it])})))));
     const left=all.filter(unchecked).length;todoBtn.hidden=busy||!left;todoBtn.textContent=`لم يُدقَّق بعد (${left})`;
     const mine=all.filter(it=>st[it.id]==='local'),ok=mine.filter(it=>info[it.id].rec.checked).length;
     pubBtn.disabled=!mine.length;pubOkBtn.disabled=!ok;pubBtn.textContent=`ارفعي الكل (${mine.length})`;pubOkBtn.textContent=`ارفعي المدقَّق (${ok})`;place();
@@ -642,8 +666,11 @@ async function open(){
       h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:e=>play(e,0,r.pcm.length,title,both)}),
         dropBtn(r)),box);
   }
-  async function run(list0,force){
-    if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0,toShow='';
+  async function run(list0,up){
+    if(busy)return;busy=true;redoBtn.hidden=upBtn.hidden=upHint.hidden=true;stopAll();stop=false;runBtn.hidden=tryBtn.hidden=true;stopBtn.hidden=false;let made=0,failed=0,kept=0,toShow='',end='';const by={};outRun.clear();
+    const count=(x,n)=>{made+=n;if(n)by[x.model]=(by[x.model]||0)+n},tally=()=>{const e=Object.entries(by);return e.length>1?`(${e.map(([m,n])=>`${short(m)}: ${n}`).join('، ')})`:''};
+    /* true: nothing more can be made now */
+    const over=(e,n)=>{if(e&&e.code==='lower'){kept+=n;return false}failed+=n;if(e&&(STOPPED.slice(0,3).includes(e.code)||e.code==='all_out')){end=e.message;return true}return false};
     try{
       const st=await draw();if(!st)return;let todo=list0||all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]));
       if(!todo.length){const w=all.find(it=>inSec(it)&&st[it.id]==='wait');toShow=w&&w.id;say(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');return}
@@ -652,20 +679,19 @@ async function open(){
       for(let i=0;i<batches.length&&!stop;i++){const b=batches[i];
         const two=!b[0].group;
         say(two?`طلب ${i+1} من ${batches.length}: ${b[0].title_ar} + ${b[1].title_ar}…`:`طلب ${i+1} من ${batches.length}: ${b[0].unit} (${b.length} مقطعاً)…`);
-        try{const n=await(two?genPair:genAbc)(b,()=>stop,say);made+=n;if(n)for(const it of b)marked.delete(it.id);else unclear++;await draw()}
-        catch(e){failed+=b.length;const t=e&&e.message?e.message:two?'تعذّر توليد التمرينين':'تعذّر توليد الأبجدية';say(t);if(e&&(e.code==='quota_day'||e.code==='quota_model'||e.code==='quota'))return;await sleep(3000)}
+        try{const x=await withModel(b,up===true,its=>(two?genPair:genAbc)(its,()=>stop,say)),n=x.made;count(x,n);if(n)for(const it of b)marked.delete(it.id);else unclear++;await draw()}
+        catch(e){say(e&&e.message?e.message:two?'تعذّر توليد التمرينين':'تعذّر توليد الأبجدية');if(over(e,b.length))break;if(e.code==='lower')continue;await sleep(3000)}
         if((i+1<batches.length||todo.length)&&!stop)await sleep(Math.max(+delay.value||0,batches.length+todo.length>3?21:0)*1000)} /* free keys: 3 requests a minute */
-      const unclearMsg=()=>say(`وُلّد ${made} مقطعاً، و${unclear} تسجيلات تحتاج مراجعة التقطيع أدناه، بلا طلب جديد.`);
-      if(unclear&&!todo.length){unclearMsg();return}
-      for(let i=0;i<todo.length&&!stop;i++){const it=todo[i];
+      for(let i=0;i<todo.length&&!stop&&!end;i++){const it=todo[i];
         say(`أولّد ${i+1} من ${todo.length}: ${it.level} · ${it.title_ar}…`);
-        try{const{pcm,rate}=await tts(it,()=>stop,say);const secs=pcm.length/rate,words=it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
-          await saveClip(it,pcm,rate,{even:it.lv==='start'});marked.delete(it.id);made++;
-          if(secs<words*.25)toast(`${it.title_ar}: المقطع أقصر من المتوقع، استمعي إليه`);
-        }catch(e){failed++;if(e&&(e.code==='quota_day'||e.code==='quota_model')){say(e.message);break}say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(todo.length>1)await sleep(3000)}
+        try{const x=await withModel([it],up===true,async([y])=>{const{pcm,rate}=await tts(y,()=>stop,say);const secs=pcm.length/rate,words=y.lines.map(l=>l.de).join(' ').split(/\s+/).length;
+          await saveClip(y,pcm,rate,{even:y.lv==='start'});
+          if(secs<words*.25)toast(`${y.title_ar}: المقطع أقصر من المتوقع، استمعي إليه`);return 1});count(x,1);marked.delete(it.id);
+        }catch(e){say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(over(e,1))break;if(e.code==='lower')continue;if(todo.length>1)await sleep(3000)}
         await draw();if(i<todo.length-1&&!stop)await sleep(Math.max(+delay.value||0,it.lv==='start'&&batches.length+todo.length>3?21:0)*1000);
       }
-      if(unclear)unclearMsg();else if(!/حدّ اليوم|لا يتيح النموذج/.test(status.textContent))say(`انتهى: وُلّد ${made}${failed?`، وتعذّر ${failed}`:''}. استمعي إليها ثم ارفعيها إلى الموقع.`);
+      say([end,unclear?`وُلّد ${made} مقطعاً، و${unclear} تسجيلات تحتاج مراجعة التقطيع أدناه، بلا طلب جديد.`:`انتهى: وُلّد ${made}${failed&&!end?`، وتعذّر ${failed}`:''}.`+(made?' استمعي إليها ثم ارفعيها إلى الموقع.':''),
+        tally(),kept?`بقي ${kept} كما هو: النموذج المتاح الآن أدنى من نموذجه.`:''].filter(Boolean).join(' '));
     }finally{busy=false;if(all.length){const t=status.textContent;await draw();status.textContent=t;if(toShow)showRaw(toShow)}runBtn.hidden=false;stopBtn.hidden=true;redoBtn.hidden=!marked.size}
   }
   runBtn.onclick=()=>run(null);stopBtn.onclick=()=>{stop=true;say('سأتوقّف بعد المقطع الحالي…')};
@@ -673,7 +699,7 @@ async function open(){
   upBtn.onclick=()=>run(older,true);
   /* one request first, to hear the result before the others are spent */
   tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]))).pairs[0];if(p)run(p)};
-  redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
+  redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)));
   modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=viewSel.onchange=()=>draw();
   const upload=async only=>{
     if(siteBusy)return;const a=access();if(!a)return;siteBusy=true;pubBtn.disabled=pubOkBtn.disabled=true;let done='';
@@ -694,6 +720,8 @@ async function open(){
     h('div',{class:'grid2'},h('label',{class:'f'},'القسم',lvSel),h('label',{class:'f'},'العرض',viewSel)),
     h('label',{class:'f'},'نموذج التوليد الجديد',modelSel),
     h('p',{class:'hint',text:'يُستعمل للتوليد الجديد فقط. القائمة تعرض كل تسجيل موجود أياً كان النموذج الذي ولّده.'}),
+    h('label',{class:'studio-mark'},downBox,h('span',{text:'المتابعة تلقائياً بالنموذج الأدنى عند توقّف نموذج'})),
+    h('p',{class:'hint',text:'من الأعلى إلى الأدنى بين النماذج المجانية، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.'}),
     h('label',{class:'f'},'انتظار بين الطلبات (ثوانٍ)',delay),
     pairRow,pairHint,
     h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
