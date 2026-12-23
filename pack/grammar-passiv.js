@@ -165,6 +165,8 @@ pick('p-zus-2','context_selection',C,'com',1,'fahrrad','practice',Q.which,['Das 
 gap('p-zus-3',C,2,'laden','practice',T('wird أم ist؟','wird oder ist?'),'Schnell! Die Tür ___ gerade geschlossen.','wird',T('gerade: الفعل يحدث الآن ← wird.','gerade: Es passiert jetzt → wird.'),oops(['ist','sein_for_werden']));
 gap('p-zus-4',C,2,'kueche','practice',T('wird أم ist؟','wird oder ist?'),'Wir können essen. Der Tisch ___ schon gedeckt.','ist',T('schon: انتهى ← ist.','schon: Es ist fertig → ist.'),oops(['wird','werden_for_state']));
 
+add('p-zus-5','matching',C,'com',2,'haus','practice review',T('ما معنى كل جملة؟','Was bedeuten die Sätze?'),{pairs:[['Das Fenster wird geöffnet.',T('أحدهم يفتحها الآن','Jemand öffnet es gerade')],['Das Fenster ist geöffnet.',T('هي مفتوحة','Es ist offen')],['Der Müll wird abgeholt.',T('الشاحنة أمام البيت الآن','Der Müllwagen ist gerade da')],['Der Müll ist abgeholt.',T('الحاويات فارغة','Die Tonnen sind leer')]]},T('wird: يحدث الآن. ist: هذه هي النتيجة.','wird: Es passiert gerade. ist: Das ist das Ergebnis.'));
+
 /* independent practice: mixed, whole sentences */
 pick('i-use-1','context_selection',Uz,'com',1,'laden','independent',T('أي جملة تكتبينها على اللافتة؟','Welcher Satz passt auf das Schild?'),['Die Tür wird um 20 Uhr geschlossen.','Herr Koch schließt um 20 Uhr die Tür.'],0,T('من يُغلق الباب لا يهمّ الزبائن.','Wer die Tür schließt, ist für die Kunden nicht wichtig.'),{situation:T('تكتبين لافتة لباب المتجر. المهم للزبائن هو وقت الإغلاق.','Du schreibst ein Schild für die Ladentür. Für die Kunden zählt nur die Uhrzeit.'),...oops([1,'active_chosen'])});
 pick('i-use-2','context_selection',Uz,'com',2,'fahrrad','independent',Q.which,['Er repariert sein Rad.','Sein Rad wird repariert.'],0,T('السؤال عمّا يفعله توم، فالجملة العادية أنسب.','Gefragt ist, was Tom macht. Aktiv passt besser.'),{situation:T('صديقتكِ تسأل: «أين توم؟ ماذا يفعل الآن؟»','Eine Freundin fragt: Wo ist Tom? Was macht er gerade?'),...oops([1,'passive_overused'])});
@@ -225,7 +227,7 @@ const isPart=w=>!NOT.has(w)&&(STRONG.has(w)||new RegExp('^'+PRE+'?ge[a-zäöüß
 const detect={passiv:(text,a)=>{
   const hits=[],notes=[],N=a.nouns||{sg:[],pl:[]};
   let list=false; // «das Brot und der Salat werden …»: a part without a verb belongs to the subject of the next one
-  for(const cl of text.split(/([.!?;:\n]+)|,|\b(?:und|aber|oder|dann)\b/i)){if(cl==null)continue;if(/^[.!?;:\n]+$/.test(cl)){list=false;continue}
+  for(const cl of text.split(/([.!?;:\n]+)|,|\b(?:und|aber|oder)\b/i)){if(cl==null)continue;if(/^[.!?;:\n]+$/.test(cl)){list=false;continue}
     const ws=cl.toLowerCase().replace(/[^a-zäöüß\s]/g,' ').split(/\s+/).filter(Boolean),p=ws.find(isPart),t=cl.trim();if(!ws.length)continue;
     const v=ws.find(w=>/^(werde|wirst|wird|werden|werdet)$/.test(w)),joined=list;list=!v&&!p;
     if(!v){if(p&&ws.some(w=>/^(würde[n]?|wuerden?)$/.test(w)))notes.push({text:t,note:T('würde للتخيّل. للحاضر: wird أو werden.','würde ist Fantasie. Im Präsens: wird oder werden.')});
@@ -240,7 +242,7 @@ const detect={passiv:(text,a)=>{
   return{hits,notes}}};
 
 LANG.GRAM.add({skills,cards,errors,error_sets,activities,detect,
- lessons:[{lesson_id:'passiv-praesens-1',grammar_id:'passiv-praesens',version:1,focus:'function',minutes:20,
+ lessons:[{lesson_id:'passiv-praesens-1',grammar_id:'passiv-praesens',version:1,focus:'function',minutes:35,
    title:T('المبني للمجهول في الحاضر','Passiv im Präsens'),
    skills:[Uz,F,W,Z,S,O,V,C],
    need:'c-need',context:'c-context',noticing:['n-focus'],discovery:['d-agree'],

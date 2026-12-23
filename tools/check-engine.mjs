@@ -21,7 +21,7 @@ const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähl
 const GERMAN=/\b(richtig|falsch|Schreib\w*|Antwort|Kapitel|Seiten|Inhalt|Was|Meine|Wer|der|die|das|und|ist|nicht|Gib|Niveau|eine[nmr]?|Erstelle|für|Lernerin\w*|deutsch\w*|Deutsch\w*|German)\b/;
 const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
-const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered','GENUS','isVerb','REPEATS']);
+const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered','GENUS','isVerb','REPEATS','GRAM']);
 
 /* string and template literals of a file, comments and regular expressions left out */
 function strings(s){

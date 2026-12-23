@@ -269,7 +269,7 @@ function exercisesBlock(items,onScore,opts={}){
     const i=live.indexOf(x),lbl=i+1<live.length?'التالي':'النتيجة';let right;
     if(x._ob){right=x._sel===+x.answer;[...x._ob.children].forEach((c,k)=>{if(k===x._sel)c.classList.add(right?'right':'wrong')})}
     else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true}
-    x._st=right?'right':'wrong';trk?.answer(i,x._ob?'mc':'gap',right,!!x._hint);x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
+    x._st=right?'right':'wrong';trk?.answer(i,x._ob?'mc':'gap',right,!!x._hint);D.gle&&D.gle.fromExercise(x,right,!!x._hint);x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
     if(right&&x._hint)x._row.append(h('p',{class:'withhint',text:'صحيح بتلميح'}));
     const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',text:x.explain_ar}):null;
     if(right){if(x._ob)[...x._ob.children].forEach(c=>c.disabled=true);if(ex)x._row.append(ex);D.autoNext(x._row,next,{delay:ex?2200:900,label:lbl});return}

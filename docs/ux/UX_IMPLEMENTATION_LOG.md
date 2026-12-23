@@ -74,3 +74,14 @@
 - `merge`: 14 من 14.
 - `check-engine`: 0 خطأ.
 - الشاشات الأربع عشرة: لا أخطاء JavaScript، ولا مخالفات axe.
+
+## Grammar Learning Engine, pilot b1-4 (dt-v193)
+Answers to the 8 questions of `UX_GOVERNANCE.md` for the new lesson card:
+1. Problem: a wrong answer in a grammar lesson was not explained by its cause, and the app did not know which skill was missing (audit of 2026-12-23).
+2. Who: learners at B1 unit 4 for now.
+3. How often: once per lesson; the review card only when a grammar skill is due.
+4. Where: inside the lesson (card 2 and the last card), and one card in «أراجع».
+5. Merged: it replaces the cards «grammar», «exercises» and «test» of this unit; no new section.
+6. Mental load: one step at a time, one button on. The only new choice is the offer to review first, with «لا، إلى الدرس».
+7. New destination: none.
+8. Measured by: `assessment_done.score`, `review_completed`, `prerequisite_skipped`. Look again after 4 weeks or 30 finished lessons.

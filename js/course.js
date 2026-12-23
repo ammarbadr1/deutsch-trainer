@@ -58,9 +58,13 @@ function courseView(area,L,{level,title='',onDone,back}={}){
 
   const result=(sc,cb)=>h('div',{class:'result'},h('div',{class:'big de',text:sc+'%'}),h('p',{text:sc>=80?'ممتاز!':sc>=60?'جيد!':'راجعي الدرس وحاولي مرة أخرى.'}),cb||null);
   const testBox=h('div');
-  const test=D.exercisesBlock(clone(L.test),(sc,_ok,_n,rev)=>{if(!rev)D.trk('lesson_done',{id:L.id,score:sc});
+  /* a unit that the Grammar Learning Engine teaches (js/gle-app.js): its lesson and its test stand in for the cards «grammar», «exercises» and «test» */
+  const gle=D.gle&&D.gle.forCourse(L.id);
+  const finished=(sc,rev)=>{if(!rev)D.trk('lesson_done',{id:L.id,score:sc});
+    cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc)};
+  const test=gle?null:D.exercisesBlock(clone(L.test),(sc,_ok,_n,rev)=>{
     testBox.replaceChildren(result(sc,h('div',{class:'acts'},back?h('button',{class:'btn',type:'button',text:back.text,onclick:()=>{area.replaceChildren();back.fn()}}):null)));
-    cardDone(area,'test');D.activityDone&&D.activityDone('path');D.addScore('grammar',sc,{grammar:L.grammar,course:L.id});D.gainXP&&D.gainXP(Math.round(sc/20));onDone&&onDone(sc);
+    finished(sc,rev);
   },{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.test'});
 
   /* each expression has its own «+» to add it to her words (Ammar, 2026-12-21); already saved → ✓ */
@@ -74,24 +78,29 @@ function courseView(area,L,{level,title='',onDone,back}={}){
   const qBox=textLines();
   const qShow=h('button',{class:'btn ghost',type:'button',text:'أظهري النص','aria-expanded':'false',onclick:()=>{qBox.hidden=!qBox.hidden;qShow.textContent=qBox.hidden?'أظهري النص':'أخفي النص';qShow.setAttribute('aria-expanded',String(!qBox.hidden))}});
   const qText=lines.length?h('div',{class:'qtext'},h('div',{class:'acts'},qShow),qBox):null;
-  area.replaceChildren(
+  /* started when its card is opened, so that the test is made from what she knows by then */
+  function gleBox(part,o){const b=h('div',{class:'gle-box'});b._start=()=>{b._start=null;D.gle.mount(b,L.id+'.'+part,{lesson:gle.lesson_id,part},o)};return b}
+  if(gle)area.addEventListener('toggle',e=>{const b=e.target.open&&e.target.querySelector&&e.target.querySelector('.gle-box');if(b&&b._start)b._start()},true);
+  area.replaceChildren(...[
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},h('p',{class:'why',style:'margin:0',text:title}),h('p',{style:'font-weight:700;font-size:20px',text:L.title_ar}),de('p',L.title_de,''),
       h('p',{style:'opacity:.85;margin-top:6px',text:L.context_ar||''})),
-      h('div',{style:'flex-basis:100%;display:flex;gap:6px'},h('span',{class:'badge',text:level}),h('span',{class:'badge',text:`${L.minutes||15} دقيقة`}))),
-    sec('goals','ماذا ستتعلّمين',h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
+      h('div',{style:'flex-basis:100%;display:flex;gap:6px'},h('span',{class:'badge',text:level}),h('span',{class:'badge',text:`${gle&&gle.minutes||L.minutes||15} دقيقة`}))),
+    sec('goals','ماذا ستتعلّمين',gle?h('div',{},h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),D.gle.panel(gle.lesson_id)):h('ul',{class:'goals'},(L.goals_ar||[]).map(t=>h('li',{text:t}))),true),
+    gle?sec('grammar','القاعدة خطوة خطوة',gleBox('lesson',{})):null,
     sec('text','النص',h('div',{},h('p',{class:'hint',text:'استمعي أولاً دون أن تقرئي، ثم أجيبي عن الأسئلة، ثم اقرئي النص.'}),h('div',{class:'acts'},play,show),textBox,
       latin&&LANG.LATIN_NOTE?h('p',{class:'hint',text:LANG.LATIN_NOTE}):null,h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'})),true),
     sec('questions','أسئلة الفهم',h('div',{},qText,D.questionsBlock(clone(L.questions),(sc)=>{done.questions=sc;textBox.hidden=false;show.textContent='أخفي النص';cardDone(area,'questions')},{text:lines.map(l=>l.de).join(' '),level,set:L.id+'.questions'}))),
     sec('chunks','التعابير والمفردات',h('div',{},h('div',{class:'examples'},chunks.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),h('div',{class:'exm-acts'},sayP(x.de),addOne(x))))),
       chunks.length>1?h('p',{class:'lh-more'},h('button',{class:'linkbtn',type:'button',text:'أضيفي كلها',onclick:e=>{for(const b of e.currentTarget.closest('details').querySelectorAll('.addone:not([disabled])'))b.click();e.currentTarget.disabled=true}})):null)),
-    sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
+    gle?null:sec('grammar','القواعد من النص',h('div',{},g.intro_ar?h('p',{text:g.intro_ar}):null,table,
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
-    sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
+    gle?null:sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       D.writeBlock({...L.write,kind:'lesson'},level))):h('span'),
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),D.talkBox({id:key,labels:{chat:'محادثة مكتوبة',live:'مكالمة صوتية'},topic:()=>[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})]}))):h('span'),
-    sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox)));
+    gle?sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'أسئلة جديدة في مواقف جديدة. تحتاجين 60% لإكمال الدرس.'}),gleBox('assess',{onReport:s=>finished(s.score)}))):
+    sec('test','اختبار قصير',h('div',{},h('p',{class:'hint',text:'تحتاجين 60% لإكمال الدرس.'}),test,testBox))].filter(Boolean));
   if(D.focusOn)D.focusOn(area,{kicker:title,title:L.title_ar,close:back?back.fn:null,cards:key,share:{course:L,title:L.title_ar,level}});else area.scrollIntoView({block:'start'});
 }
 const cardDone=(area,k)=>{const d=area.querySelector(`details.lsec[data-k=${k}]`);if(d)d.dispatchEvent(new CustomEvent('card-done',{bubbles:true}))};

@@ -81,3 +81,14 @@ test('a key that vanished is not a deletion, and keys of a newer version survive
   const b=words(W('a'));assert.deepEqual(wm(b,{},b).map(x=>x.id),['a']);assert.deepEqual(wm(b,b,{}).map(x=>x.id),['a']);
   assert.deepEqual(mergePart('words',null,{},{dt_future_v9:{x:1}}).dt_future_v9,{x:1});
 });
+
+/* ---------- grammar skills (dt_gram_v1) ---------- */
+await import('../js/gle-learner.js');
+{const GLE=globalThis.GLE,t0=1.8e12,D1=864e5,gm=(b,l,r)=>mergePart('activity',b&&{dt_gram_v1:b},{dt_gram_v1:l},{dt_gram_v1:r}).dt_gram_v1,cl=x=>JSON.parse(JSON.stringify(x)),rec=(s,sk,ok,t,x={})=>{GLE.record(s,{id:x.id||'q'+t,skills:[sk],dim:x.dim||'con',ok,ctx:x.ctx||'a',err:ok?null:'e'},t);return s};
+test('grammar skills: answers of both devices add up, each once',()=>{const b=rec(GLE.fresh(),'s',true,t0),l=rec(rec(cl(b),'s',true,t0+D1),'x',true,t0+D1),r=rec(rec(cl(b),'s',false,t0+2*D1),'s',false,t0+2*D1+1),m=gm(b,l,r),s=m.skills.s;
+  assert.deepEqual([s.n,s.ok,s.bad],[4,2,2]);assert.equal(s.log.length,4);assert.deepEqual(s.errs,{e:2});assert.equal(s.run,2);assert.equal(s.lastOk,t0+D1);assert.equal(s.rev.due,r.skills.s.rev.due);assert.equal(m.skills.x.n,1);assert.deepEqual(s.ctx.a,[2,4]);
+  assert.deepEqual(gm(m,m,m),m);const back=gm(b,r,l).skills.s;assert.deepEqual([back.n,back.log.length,back.rev.due],[4,4,s.rev.due]);assert.deepEqual(back.dim,s.dim)});
+test('grammar skills: joining an account counts nothing twice; one side only is kept',()=>{const a=rec(rec(GLE.fresh(),'s',true,t0),'s',true,t0+1);const m=gm(null,cl(a),cl(a));assert.deepEqual(m,a);assert.deepEqual(gm(null,a,undefined),a);assert.deepEqual(gm(null,undefined,a),a)});
+test('grammar skills: lessons, skips and seen questions stay; a newer form is never cut down',()=>{const l=GLE.fresh(),r=GLE.fresh();l.lessons.p={done:5,times:1};r.lessons.p={done:9,score:80,best:80,assessed:10,times:1};l.seen.q=3;r.seen.q=7;GLE.skipped(l,'c',['s'],4);GLE.skipped(r,'c',['s','t'],6);const m=gm(null,l,r);
+  assert.deepEqual(m.lessons.p,{done:5,times:1,score:80,best:80,assessed:10});assert.equal(m.seen.q,7);assert.deepEqual(m.skips,[{c:'c',k:['s','t'],t:6}]);const n={v:2,skills:{},neu:1};assert.deepEqual(gm(null,l,n),n)});
+}

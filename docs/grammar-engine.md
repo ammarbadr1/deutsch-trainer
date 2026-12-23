@@ -1,0 +1,41 @@
+# Grammar Learning Engine
+
+Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Pilot: Passiv im Präsens (unit b1-4). Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
+
+## Three layers
+| Layer | Files | Must not |
+|---|---|---|
+| Content | `pack/grammar-map.js` (all rules and how they depend on each other), `pack/grammar-<rule>.js` (one rule) | decide anything |
+| Engine | `js/gle-graph.js`, `gle-learner.js`, `gle-activity.js`, `gle-engine.js` | touch the page, storage or a language |
+| App | `js/gle-app.js` (saving, events, which unit), `js/gle-ui.js` (screens) | decide what comes next |
+
+A pack without `LANG.GRAM` has no `D.gle`; nothing changes for it. A unit without an entry in `LANG.GRAM.course` keeps its old cards.
+
+## How it decides
+- **Skill state** (`dt_gram_v1`, merged in `js/merge.js`): for each skill four kinds of knowledge, `rec` recognises, `com` understands, `con` forms, `spo` uses freely. Each holds evidence for and against; older answers fade. No entry means *unknown*, never weak. All numbers are in `GLE.RULES`; they are sensible starting values, not measured ones.
+- **Mastered** needs every kind the skill has (`dims`), success on 2 days and in 2 situations. Chosen answers alone never reach it.
+- **Before a lesson**: hard prerequisites without data get one question, a second one after a mistake. Two misses = weak → an offer to review, which can be refused. The refusal is stored in `skips`, and `GLE.skipEffect` shows later errors in those skills.
+- **Order of a lesson**: `GLE.TEMPLATES[focus]` (`function`, `form`, `contrast`, `style`), minus parts without content or need. `segments` are small pieces: a card, then its practice. How many questions: `DOSE` by state; two right in a row end the piece.
+- **Errors**: `common_errors` name a known error → what is seen, what was right, rule, why, example. Causes are only *suspected*; each may have a `probe` question. Wrong probe = *confirmed*, all right = a slip. No known error = the general explanation, no guess.
+- **Test**: only questions with `use:'assess'`, unseen first, from situations no lesson question uses. Lesson finished, test score, mastery and retention are reported apart.
+- **Review**: 1, 3, 7, 16, 35, 90 days. Only a review that was due moves up. An error goes two steps back.
+
+## Add a rule
+1. In `pack/grammar-map.js` the unit already is a concept with relations. Add `ready:true, about, goals, skills`, and correct `needs` (`!` = hard, `concept:skill,skill` = only these skills).
+2. Copy the shape of `pack/grammar-passiv.js` to `pack/grammar-<rule>.js`. Reuse skills that exist (`werden.present.forms`, `partizip2.formation` …) before writing new ones; a skill belongs to no lesson.
+3. Choose `focus` by the rule: `form` for endings, `contrast` for weil/denn, `function` when the use is the difficulty, `style` for register. Leave out parts that do not help.
+4. Write: 2 `diagnose` questions for each prerequisite, `bridge` questions, practice in several situations, errors with causes and probes, test questions in situations of their own.
+5. `LANG.GRAM.add({... course:{'<unit id>':'<lesson id>'}})`. Load the file in `index.html`, list it in `sw.js`.
+6. `node tools/check-grammar.mjs` finds missing relations, circles, questions without a right answer, test questions that repeat a situation, prerequisites without questions. Then the tests below.
+
+Texts are `{ar,de}` (add `en` when there is one; English falls back to German). A card with `langs:['ar']` is only for that language. Never rename a `skill_id`: put `aliases:{old:'new'}` so that saved progress follows. Raise `version` of a lesson when its content changes: unfinished sittings of the old one are dropped, answers stay.
+
+## Add a kind of activity
+`GLE.activity('name',{proves:['con'],check:a=>[errors],judge:(a,answer,env)=>({ok,given})})` and a view `D.gle.views.name=(a,send)=>({el,fix})`. `proves` limits what it can show about a skill.
+
+## Limits
+- The free text is checked by a detector in the pack: it finds werden + participle and judges the number only for nouns the task knows. It says nothing about the rest of the text.
+- `dt_gram_v1` keeps the last 12 answers of a skill and no text of the learner.
+
+## Tests
+`node --test tests/grammar-engine.test.mjs` (logic, no browser), `tests/grammar-lesson.test.mjs` (phone-sized browser), `tests/merge.test.mjs` (two devices).

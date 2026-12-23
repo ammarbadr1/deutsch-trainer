@@ -61,9 +61,9 @@ D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0
 /* ---------------- overview ---------------- */
 let box=null;
 D.memShow=el=>{box=el||box;if(!box)return;if(D.dictCards)D.dictCards.promote();if(sess)return renderQ();overview()};
-D.inner.review=()=>sess||box&&box.querySelector('.score')?{fn:()=>{sess=null;overview()}}:null;
+D.inner.review=()=>sess||box&&box.querySelector('.score,.gle')?{fn:()=>{sess=null;overview()}}:null;
 function overview(){
-  const all=items();box.replaceChildren();
+  const all=items();box.replaceChildren();const gram=D.gle&&D.gle.reviewCard(box,overview);if(gram)box.append(gram);
   if(!all.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'review'));return}
   const due=D.memDue(),weak=D.memWeak();const strength=Math.round(all.reduce((a,it)=>a+(M(it.x).reps?R(M(it.x)):0),0)/Math.max(1,all.filter(it=>M(it.x).reps).length)*100);
   const fc=[...Array(7)].map((_,i)=>{const start=new Date();start.setHours(0,0,0,0);const a=start.getTime()+i*DAY,b=a+DAY;return all.filter(it=>{const t=dueAt(M(it.x));return i===0?t<b:t>=a&&t<b}).length});

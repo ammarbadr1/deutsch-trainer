@@ -137,13 +137,14 @@ GLE.engine=(pack,env={})=>{
     /* a free text without enough sentences of the wanted kind shows nothing about the skill: ask for more, charge nothing */
     if(free&&!res.ok&&!(res.hits||[]).some(h=>!h.ok)){if(!x.more){x.more=true;return{ok:false,incomplete:true,feedback:fb,res}}}
     const src=run.part==='assess'?'assess':run.part==='review'?'review':x.check?'diagnose':x.probe?'probe':free?'production':'practice';
-    let changes=[];
-    if(free){for(const h of res.hits||[])changes.push(...GLE.record(state,{skills:h.skills||a.target_skills,dim:a.dim,ok:h.ok,help,d:a.difficulty,ctx:a.context,src,err:h.error},now));state.seen[a.activity_id]=now}
+    let changes=[];const due=s=>state.skills[s]&&state.skills[s].rev?state.skills[s].rev.due:0,was=a.target_skills.map(due);
+    if(free){const hits=res.hits||[]; // one text is one success, however many good sentences it has
+      for(const h of[...hits.filter(h=>h.ok).slice(0,1),...hits.filter(h=>!h.ok)])changes.push(...GLE.record(state,{skills:h.skills||a.target_skills,dim:a.dim,ok:h.ok,help,d:a.difficulty,ctx:a.context,src,err:h.error},now));state.seen[a.activity_id]=now}
     else changes=GLE.record(state,{id:a.activity_id,skills:a.target_skills,dim:a.dim,ok:res.ok,help,d:a.difficulty,ctx:a.context,src,err,blame:err?uniq(fb.causes.map(c=>c.skill)):null},now);
     run.used.push(a.activity_id);run.res.push({id:a.activity_id,ok:res.ok,help,kind:a.kind||'',err});
     emit(run,'activity_answered',{activity:a.activity_id,kind:a.activity_type,comp:x.comp,ok:res.ok,help:help!=='none'},now);
     for(const c of changes)emit(run,'skill_mastery_updated',c,now);
-    for(const s of a.target_skills)if(state.skills[s]&&state.skills[s].rev)emit(run,'review_scheduled',{skill:s,days:Math.max(0,Math.round((state.skills[s].rev.due-now)/864e5))},now);
+    a.target_skills.forEach((s,i)=>{if(due(s)!==was[i])emit(run,'review_scheduled',{skill:s,days:Math.max(0,Math.round((due(s)-now)/864e5))},now)});
     if(x.check)checkStep(run,state,x,res.ok,now);
     else if(x.probe)probeStep(run,state,x,res.ok,fb,now);
     else if(run.part!=='assess')after(run,state,x,a,res.ok,err,fb,now);
