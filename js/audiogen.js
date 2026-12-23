@@ -176,9 +176,13 @@ function stretches(en,th,gap,min){
 }
 /* {segs, sure}. sure: exactly n pieces, with pauses clearly longer than any gap inside a piece. Several limits are tried, because
    sounds like «sch» or «f» are much quieter than vowels; the cut with the clearest pauses wins */
-function cutPieces(pcm,rate,n){
+function energy(pcm,rate){
   const fr=Math.round(rate*.01),F=Math.floor(pcm.length/fr),en=new Float32Array(F);let peak=1;
   for(let f=0;f<F;f++){let m=0;for(let i=f*fr;i<(f+1)*fr;i++)m+=pcm[i]*pcm[i];en[f]=Math.sqrt(m/fr);if(en[f]>peak)peak=en[f]}
+  return{fr,en,peak};
+}
+function cutPieces(pcm,rate,n){
+  const{fr,en,peak}=energy(pcm,rate);
   let best=null;
   for(const k of[.012,.02,.03,.045,.07])for(const gap of[16,22,30,40,55])for(const min of[3,6]){
     const segs=stretches(en,peak*k,gap,min);if(segs.length!==n)continue;
@@ -186,6 +190,45 @@ function cutPieces(pcm,rate,n){
     const score=pause/gap;if(!best||score>best.score)best={segs,score}}
   const sure=!!best&&best.score>=1.15&&best.segs.every(([a,b])=>b-a<=250),segs=sure?best.segs:stretches(en,peak*.02,25,4);
   return{sure,segs:segs.map(([a,b])=>[a*fr,b*fr])};
+}
+/* A text with a comma or a full stop inside has a pause of its own, sometimes as long as the one after it. So the stretches are
+   shared out by the texts: how long each should last, how many pauses it may hold, and the longest pauses as borders.
+   {segs, map, sure}: map[i] is the text that stretch i belongs to */
+const inside=t=>(t.trim().replace(/[.!?…]+$/,'').match(/[.,;:!?…–]+(?=\s)/g)||[]).length;
+function cutTexts(pcm,rate,texts){
+  const{fr,en,peak}=energy(pcm,rate),segs=stretches(en,peak*.02,14,4),m=segs.length,n=texts.length;if(m<n)return null;
+  const gap=segs.slice(1).map((x,i)=>x[0]-segs[i][1]),ref=n>1?[...gap].sort((a,b)=>b-a)[n-2]:100,size=t=>t.replace(/[^\p{L}\p{N}]/gu,'').length+3;
+  const unit=segs.reduce((t,[a,b])=>t+b-a,0)/texts.reduce((t,x)=>t+size(x),0),stops=texts.map(inside),want=texts.map((t,i)=>size(t)*unit+stops[i]*45);
+  const off=(a,b,k)=>Math.log((segs[b][1]-segs[a][0]+12)/(want[k]+12));
+  const cost=(a,b,k)=>{let c=1.5*off(a,b,k)**2,long=0;for(let i=a;i<b;i++){c+=Math.min(gap[i]/ref,1.5)**2;if(gap[i]>30)long++}return c+1.5*Math.max(0,long-stops[k])};
+  /* the cheapest way to share them out; ban: a border that may not be used, to see how clear it is */
+  const solve=ban=>{
+    let row=Array(m+1).fill(Infinity);row[0]=0;const back=[];
+    for(let k=0;k<n;k++){const next=Array(m+1).fill(Infinity),from=Array(m+1).fill(-1);
+      for(let e=k+1;e<=m-(n-1-k);e++){if(k<n-1&&e===ban)continue;const edge=k<n-1?1.2*Math.max(0,1-gap[e-1]/ref)**2:0;
+        for(let a=Math.max(k,e-10);a<e;a++){if(row[a]===Infinity)continue;const c=row[a]+cost(a,e-1,k)+edge;if(c<next[e]){next[e]=c;from[e]=a}}}
+      back.push(from);row=next}
+    if(row[m]===Infinity)return null;const ends=[];for(let k=n-1,e=m;k>=0;k--){ends[k]=e;e=back[k][e]}return{c:row[m],ends}};
+  const best=solve(-1);if(!best)return null;
+  const map=segs.map((_,i)=>best.ends.findIndex(e=>i<e));let clear=Infinity;
+  for(const e of best.ends.slice(0,-1)){const o=solve(e);if(o)clear=Math.min(clear,o.c-best.c)}
+  const sure=clear>=.4&&best.ends.every((e,k)=>Math.abs(off(k?best.ends[k-1]:0,e-1,k))<Math.log(2.2));
+  /* short pauses inside a text are nothing to look at */
+  const out=[],to=[];segs.forEach((x,i)=>{if(i&&map[i]===map[i-1]&&gap[i-1]<25)out[out.length-1][1]=x[1];else{out.push([...x]);to.push(map[i])}});
+  return{segs:out.map(([a,b])=>[a*fr,b*fr]),map:to,sure};
+}
+/* texts without a pause inside keep the plain cut when it is clear */
+function cutList(pcm,rate,texts){
+  const plain=cutPieces(pcm,rate,texts.length);if(plain.sure&&!texts.some(inside))return plain;
+  return cutTexts(pcm,rate,texts)||{...plain,sure:false};
+}
+/* neighbouring stretches of one text put together: [{k, seg}], in order; k: text number, -1 for one left out */
+function joined(segs,map){
+  const out=[];segs.forEach(([a,b],i)=>{const k=map?map[i]:i,l=out[out.length-1];if(l&&k>=0&&l.k===k)l.seg[1]=b;else out.push({k,seg:[a,b]})});return out;
+}
+async function saveCut(list,r){
+  const parts=joined(r.segs,r.map),segs=parts.map(x=>x.seg);
+  for(let i=0;i<parts.length;i++){const it=list[parts[i].k];if(it)await saveClip(it,piece(r.pcm,r.rate,segs,i),r.rate)}
 }
 /* one piece: a little air on both sides (never into the next piece) and soft edges */
 function piece(pcm,rate,segs,i){
@@ -199,10 +242,10 @@ const saveClip=async(it,pcm,rate,{even=true,voices=it.voices}={})=>db.put({id:it
 async function genAbc(list,stopped,say){
   const m=list[0],style=m.style+(m.ipa?` Pronunciation in order: ${list.map(it=>`[${it.ipa}]`).join(' ')}.`:'')+(newTts(m.model)?'':' Make a pause of about one second after each one.');
   const{pcm,rate}=await tts({model:m.model,body:old=>abcRequest(m.model,style,list.map(it=>it.say),old)},stopped,say);
-  const{segs,sure}=cutPieces(pcm,rate,list.length);
-  await db.put({id:'raw:'+list[0].id,ids:list.map(it=>it.id),pcm,rate,segs,sure,made:new Date().toISOString()});
-  if(!sure)return 0;
-  for(let i=0;i<list.length;i++)await saveClip(list[i],piece(pcm,rate,segs,i),rate);
+  const raw={id:'raw:'+list[0].id,ids:list.map(it=>it.id),model:m.model,pcm,rate,map:null,...cutList(pcm,rate,list.map(it=>it.say)),made:new Date().toISOString()};
+  await db.put(raw);
+  if(!raw.sure)return 0;
+  await saveCut(list,raw);
   return list.length;
 }
 /* ---------- two listening exercises in one recording ----------
@@ -239,8 +282,7 @@ const wordsOf=it=>it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
 /* the pause between the two: near the place the word counts give, and clearly longer than the pauses between the lines.
    cuts: the likely pauses, best first, as [end of the first, start of the second]; from, to: where the sound begins and ends */
 function cutPair(pcm,rate,list){
-  const fr=Math.round(rate*.01),F=Math.floor(pcm.length/fr),en=new Float32Array(F);let peak=1;
-  for(let f=0;f<F;f++){let m=0;for(let i=f*fr;i<(f+1)*fr;i++)m+=pcm[i]*pcm[i];en[f]=Math.sqrt(m/fr);if(en[f]>peak)peak=en[f]}
+  const{fr,en,peak}=energy(pcm,rate);
   const segs=stretches(en,peak*.02,20,4);if(!segs.length)return{cuts:[],sure:false,from:0,to:pcm.length};
   const from=segs[0][0],to=segs[segs.length-1][1],[w1,w2]=list.map(wordsOf),want=from+(to-from)*w1/(w1+w2);
   const gaps=segs.slice(1).map((x,i)=>({a:segs[i][1],b:x[0],n:x[0]-segs[i][1]})),off=g=>Math.abs((g.a+g.b)/2-want)/(to-from);
@@ -405,26 +447,32 @@ async function open(){
   function drawRaw(raws){
     rawBox.replaceChildren(...raws.map(r=>{const its=r.ids.map(id=>all.find(it=>it.id===id)).filter(Boolean);if(!its.length)return null;if(r.pair)return pairReview(r);
       const box=h('div');const show=()=>{
-        const sel=r.segs.map((_,i)=>h('select',{dir:'ltr','aria-label':'المقطع '+(i+1)},h('option',{value:'',text:'تجاهلي'}),its.map((it,k)=>h('option',{value:it.id,text:it.title_ar,selected:k===i?'':null}))));
-        box.replaceChildren(h('div',{class:'studio-list'},sel.map((x,i)=>h('div',{class:'acts',style:'margin:0'},h('b',{text:String(i+1)}),
+        const sel=r.segs.map((_,i)=>h('select',{dir:'ltr','aria-label':'المقطع '+(i+1)},h('option',{value:'',text:'تجاهلي'}),its.map((it,k)=>h('option',{value:it.id,text:it.title_ar,selected:k===(r.map?r.map[i]:i)?'':null}))));
+        box.replaceChildren(h('p',{class:'hint',text:'إن قُسم نص واحد إلى مقطعين متتاليين، اختاري النص نفسه لكليهما، فيُحفظان معاً.'}),h('div',{class:'studio-list'},sel.map((x,i)=>h('div',{class:'acts',style:'margin:0'},h('b',{text:String(i+1)}),
           h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:async()=>{player.src=URL.createObjectURL(await mp3(piece(r.pcm,r.rate,r.segs,i),r.rate,true));player.play().catch(()=>toast('تعذّر التشغيل'))}}),x,
           /* everything after this piece moves one place: for one piece too many or one missing */
           h('button',{class:'mini',type:'button',text:'التالي منه بالترتيب',onclick:()=>{const from=its.findIndex(it=>it.id===x.value);sel.slice(i+1).forEach((y,k)=>{y.value=(its[(from<0?its.findIndex(it=>it.id===(sel[i-1]||{}).value):from)+1+k]||{}).id||''})}})))),
           h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'احفظي التقطيع',onclick:async()=>{
-            const used=sel.map(x=>x.value).filter(Boolean);if(new Set(used).size!==used.length){toast('اخترتِ الحرف أو الكلمة نفسها لمقطعين');return}
-            for(let i=0;i<sel.length;i++){const it=its.find(y=>y.id===sel[i].value);if(it)await saveClip(it,piece(r.pcm,r.rate,r.segs,i),r.rate)}
-            await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}})))};
+            /* the same text for two neighbours joins them */
+            const map=sel.map(x=>its.findIndex(y=>y.id===x.value)),used=joined(r.segs,map).map(x=>x.k).filter(k=>k>=0);
+            if(new Set(used).size!==used.length){toast('اخترتِ النص نفسه لمقطعين غير متجاورين');return}
+            await saveCut(await madeBy(its,r),{...r,map});await db.put({...r,map,sure:true});await draw();toast('حُفظ التقطيع')}})))};
       return h('div',{class:'exm'},h('b',{text:`${its[0].unit}: تسجيل من ${its.length} مقطعاً`}),
-        r.sure?null:h('p',{class:'why',text:r.segs.length===its.length?'التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.':`وجدتُ ${r.segs.length} مقطعاً بدل ${its.length}. استمعي وحدّدي لكل مقطع حرفه أو كلمته، بلا طلب جديد.`}),
-        h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show})),box)}).filter(Boolean));
+        r.sure?null:h('p',{class:'why',text:r.map||r.segs.length===its.length?'التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.':`وجدتُ ${r.segs.length} مقطعاً بدل ${its.length}. استمعي وحدّدي لكل مقطع حرفه أو كلمته، بلا طلب جديد.`}),
+        h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),
+          h('button',{class:'mini',type:'button',text:'أعيدي التقطيع تلقائياً',onclick:async()=>{
+            const n={...r,map:null,...cutList(r.pcm,r.rate,its.map(it=>it.say))};if(n.sure)await saveCut(await madeBy(its,r),n);await db.put(n);await draw();
+            toast(n.sure?'أُعيد التقطيع وحُفظ، بلا طلب جديد.':'أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.')}})),box)}).filter(Boolean));
   }
+  /* saved under the model that made the recording, not the one chosen now (older recordings do not name it) */
+  const madeBy=(its,r)=>Promise.all(its.map(async it=>it&&r.model?{...it,model:r.model,key:await it.keyOf(r.model)}:it));
   /* two exercises in one recording: hear the likely pauses and take the one between the exercises */
   function pairReview(r){
     const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),clock=n=>{const t=Math.round(n/r.rate);return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
     const play=async(a,b)=>{player.src=URL.createObjectURL(await mp3(r.pcm.slice(Math.max(0,a),b),r.rate,false));player.play().catch(()=>toast('تعذّر التشغيل'))};
     const show=()=>box.replaceChildren(h('div',{class:'studio-list'},r.cuts.length?r.cuts.map(([a,b])=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(a)}),
         h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:()=>play(a-4*r.rate,b+4*r.rate)}),
-        h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:async()=>{await savePair(await Promise.all(its.map(async it=>it&&{...it,model:r.model,key:await it.keyOf(r.model)})),r,[a,b]);await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.'})));
+        h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:async()=>{await savePair(await madeBy(its,r),r,[a,b]);await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.'})));
     return h('div',{class:'exm'},h('b',{text:its.filter(Boolean).map(it=>it.title_ar).join(' + ')}),
       r.sure?null:h('p',{class:'why',text:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
       h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length)}),

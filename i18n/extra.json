@@ -3739,5 +3739,10 @@
   "لا شيء لتوليده الآن. تسجيلات أدناه تنتظر مراجعة التقطيع.": ["Nothing to generate now. Recordings below are waiting for their cut to be checked.", "Jetzt nichts zu erzeugen. Unten warten Aufnahmen auf die Prüfung des Schnitts."],
   "طلب {0} من {1}: {2} + {3}…": ["Request {0} of {1}: {2} + {3}…", "Anfrage {0} von {1}: {2} + {3}…"],
   "تعذّر توليد التمرينين": ["The two exercises could not be generated", "Die beiden Übungen konnten nicht erzeugt werden"],
-  "الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.": ["Alphabet and lesson expressions: one request for dozens of clips.", "Alphabet und Ausdrücke der Lektion: eine Anfrage für Dutzende Clips."]
+  "الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.": ["Alphabet and lesson expressions: one request for dozens of clips.", "Alphabet und Ausdrücke der Lektion: eine Anfrage für Dutzende Clips."],
+  "إن قُسم نص واحد إلى مقطعين متتاليين، اختاري النص نفسه لكليهما، فيُحفظان معاً.": ["If one text was split into two neighbouring clips, choose the same text for both; they are saved as one.", "Wurde ein Text in zwei benachbarte Abschnitte geteilt, wähle für beide denselben Text; sie werden zusammen gespeichert."],
+  "اخترتِ النص نفسه لمقطعين غير متجاورين": ["You chose the same text for two clips that are not neighbours", "Du hast denselben Text für zwei nicht benachbarte Abschnitte gewählt"],
+  "أعيدي التقطيع تلقائياً": ["Cut again automatically", "Automatisch neu schneiden"],
+  "أُعيد التقطيع وحُفظ، بلا طلب جديد.": ["Cut again and saved, without a new request.", "Neu geschnitten und gespeichert, ohne neue Anfrage."],
+  "أُعيد التقطيع. راجعيه بالاستماع ثم احفظيه.": ["Cut again. Check it by ear, then save it.", "Neu geschnitten. Prüfe es beim Anhören und speichere es dann."]
 }
