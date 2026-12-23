@@ -2883,5 +2883,75 @@
   },
   "seconds": 63.8,
   "made": "2026-12-23T10:49:14.349Z"
+ },
+ "c2-2": {
+  "file": "audio/c2/c2-2-listen.mp3",
+  "text": "9e3b2547",
+  "key": "4371f92653103282354915c9dc64aad6309939e6",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Reporter": "Algieba"
+  },
+  "seconds": 42.6,
+  "made": "2026-12-23T11:52:07.558Z"
+ },
+ "c2-4": {
+  "file": "audio/c2/c2-4-listen.mp3",
+  "text": "8a3d20f7",
+  "key": "d0201fe3a44381e1bab831d34901cb17fc46c017",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Bürgermeisterin Vogt": "Zephyr"
+  },
+  "seconds": 44.7,
+  "made": "2026-12-23T11:52:08.138Z"
+ },
+ "cp-b2-1": {
+  "file": "audio/b2/cp-b2-1-listen.mp3",
+  "text": "e35a5f96",
+  "key": "39c8763ce959d34b5b0b98edfd854bed9e11160d",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Nina": "Gacrux",
+   "Philipp": "Achird"
+  },
+  "seconds": 49.4,
+  "made": "2026-12-23T11:51:12.701Z"
+ },
+ "cp-b2-3": {
+  "file": "audio/b2/cp-b2-3-listen.mp3",
+  "text": "1476a049",
+  "key": "861ae44cc76b9661a68ed8ec6723c05e03be04bf",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Frau Lang": "Gacrux",
+   "Herr Kühn": "Achird"
+  },
+  "seconds": 42.5,
+  "made": "2026-12-23T11:51:13.366Z"
+ },
+ "sb-b2-l2": {
+  "file": "audio/b2/sb-b2-l2-listen.mp3",
+  "text": "754b1496",
+  "key": "5e33f838d36b947754a46fad89ffead76ad1a048",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Sabine": "Achernar",
+   "Jonas": "Umbriel"
+  },
+  "seconds": 55.7,
+  "made": "2026-12-23T12:11:46.505Z"
+ },
+ "sb-b2-l6": {
+  "file": "audio/b2/sb-b2-l6-listen.mp3",
+  "text": "3018aac9",
+  "key": "2535ce68a414fef3a3c591d19637ba51300a6d84",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Herr Keller": "Umbriel",
+   "Dilara": "Achernar"
+  },
+  "seconds": 64.9,
+  "made": "2026-12-23T12:11:55.816Z"
  }
 }
