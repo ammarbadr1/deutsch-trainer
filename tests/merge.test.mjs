@@ -13,7 +13,7 @@ test('every saved key is synced or declared local, never both',()=>{
   for(const k of seen){if(k==='dt_')continue;assert.ok(synced.includes(k)||LOCAL.test(k),`${k}: add it to PARTS or LOCAL in js/merge.js`)}
   for(const k of synced)assert.ok(!LOCAL.test(k),k);
   assert.equal(new Set(synced).size,synced.length);
-  for(const k of['dt_key','dt_gh_v1','dt_txkey_v1','dt_fb_auth_v1'])assert.ok(LOCAL.test(k)&&!synced.includes(k),k);
+  for(const k of['dt_key','dt_keys_v1','dt_gh_v1','dt_txkey_v1','dt_fb_auth_v1'])assert.ok(LOCAL.test(k)&&!synced.includes(k),k);
 });
 test('minutes and points of two devices add up',()=>{
   const m=act({...days({'2026-12-01':{mins:10,xp:5}}),dt_xp_v1:100},{...days({'2026-12-01':{mins:15,xp:7}}),dt_xp_v1:102},{...days({'2026-12-01':{mins:12,xp:5},'2026-12-02':{mins:3}}),dt_xp_v1:110});

@@ -222,6 +222,34 @@ const EXAM=LANG.EXAM;
 
 /* ---------- Gemini ---------- */
 const API='https://generativelanguage.googleapis.com/v1beta/';
+/* Developer tools (?dev) only: more keys besides the learner's own. A key that answers 429 is left alone for that model until its
+   limit is over, and the next one is asked. Without ?dev, or with one key, every request goes out with S.key as before. */
+const keyOutAt=new Map(); // key|model → time from which it may be asked again
+const keyList=()=>store.get('dt_dev_v1',0)?[...new Set([S.key,...store.get('dt_keys_v1',[])])].filter(Boolean):[S.key];
+const keyOutTill=(k,model='')=>{const t=keyOutAt.get(k+'|'+model)||0;return t>Date.now()?t:0};
+const keyOutAny=k=>Math.max(0,...[...keyOutAt].filter(([x,t])=>x.startsWith(k+'|')&&t>Date.now()).map(x=>x[1]));
+const nextDayPT=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return Date.now()+(86400-p.hour*3600-p.minute*60-p.second)*1e3}; // daily limits start again at midnight Pacific time
+const keyOut=(k,model,body='')=>{const wait=+((String(body).match(/"retryDelay":\s*"(\d+)/)||[])[1]||60);
+  keyOutAt.set(k+'|'+(model||''),/per.?day|daily|limit:\s*0\b/i.test(body)?nextDayPT():Date.now()+(wait+1)*1e3);window.dispatchEvent(new CustomEvent('dt-keys'))};
+/* the keys to try for a model, in their order; when all have reached their limit, the one that is free again first */
+const keysFor=(model='')=>{const all=keyList(),free=all.filter(k=>!keyOutTill(k,model));return free.length?free:[...all].sort((a,b)=>keyOutTill(a,model)-keyOutTill(b,model)).slice(0,1)};
+const keyFree=model=>keyList().some(k=>!keyOutTill(k,model));
+let keyLast='';
+const keyUsed=k=>{const all=keyList();if((keyLast||S.key)!==k&&all.length>1&&all.includes(k))toast(`المفتاح المستخدم الآن: ${all.indexOf(k)+1} من ${all.length}`);keyLast=k};
+/* a file uploaded to Google can be read only with the key that uploaded it */
+const fileKey=new Map();
+async function gfetch(path,init,{model='',key=''}={}){
+  const send=k=>fetch(API+path+(path.includes('?')?'&':'?')+'key='+encodeURIComponent(k),init);
+  if(key||keyList().length<2)return send(key||S.key);
+  let best=null,till=Infinity;
+  for(const k of keysFor(model)){
+    const res=await send(k);
+    if(res.status===429){keyOut(k,model,await res.clone().text().catch(()=>''));const t=keyOutTill(k,model);if(t<till){till=t;best=res}continue}
+    if(k!==S.key&&(res.status===401||res.status===403||res.status===400&&/API.?key/i.test(await res.clone().text().catch(()=>'')))){best=best||res;continue} // an extra key that no longer works
+    if(res.ok)keyUsed(k);return res;
+  }
+  return best;
+}
 const THINK=[{thinkingLevel:'minimal'},{thinkingLevel:'low'},{thinkingBudget:0},null];
 const THINK_DEEP=[{thinkingLevel:'medium'},{thinkingLevel:'low'},{thinkingBudget:2048},null]; // careful checks (exercise review, disputes)
 const parseJSON=t=>{const s=String(t);const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));return JSON.parse(s.slice(a,b+1))};
@@ -257,7 +285,7 @@ async function askOnce(prompt,{json,temp,extra,tools,model,deep}){
     /* a time limit, so a lost answer ends with a message instead of waiting forever: 90 s, 4 min with a video or file */
     const ctl=new AbortController(),lim=(window.DT&&window.DT.askTimeoutMs)||(extra&&extra.some(p=>p&&p.fileData)?240e3:90e3);
     const tid=setTimeout(()=>ctl.abort(),lim);askStage(askLive.stage==='retry'?'retry':'wait');
-    try{res=await fetch(API+'models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})})}
+    try{res=await gfetch('models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(extra||[])]}],generationConfig:gc,...(tools?{tools}:{})})},{model,key:(extra||[]).map(p=>p&&p.fileData&&fileKey.get(p.fileData.fileUri)).find(Boolean)||''})}
     catch(e){clearTimeout(tid);if(ctl.signal.aborted)throw{code:'timeout'};throw{code:'network'}}
     j=await res.json().catch(()=>({}));clearTimeout(tid);askStage('read');
     if(res.status===400&&TH[i]&&/think/i.test((j.error&&j.error.message)||''))continue;
@@ -511,6 +539,6 @@ function importAll(obj){
 window.DT={SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

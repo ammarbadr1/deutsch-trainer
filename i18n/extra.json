@@ -3757,5 +3757,21 @@
   "احذفي الجديد": ["Delete the new one", "Neue löschen"],
   "وُلّد، ينتظر مراجعة التقطيع": ["Generated, its cut needs checking", "Erzeugt, Schnitt noch zu prüfen"],
   "وُلّد، ينتظر مراجعة التقطيع ({0})": ["Generated, its cut needs checking ({0})", "Erzeugt, Schnitt noch zu prüfen ({0})"],
-  "لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.": ["Nothing to generate: what is left was generated already and waits below for its cut to be checked.", "Nichts zu erzeugen: Der Rest wurde schon erzeugt und wartet unten auf die Prüfung des Schnitts."]
+  "لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.": ["Nothing to generate: what is left was generated already and waits below for its cut to be checked.", "Nichts zu erzeugen: Der Rest wurde schon erzeugt und wartet unten auf die Prüfung des Schnitts."],
+  "مفاتيح Gemini إضافية": ["More Gemini keys", "Weitere Gemini-Schlüssel"],
+  "للتطوير فقط، في هذا الجهاز. عند بلوغ حد مفتاح ينتقل التطبيق إلى التالي، ومنه استوديو الأصوات والمكالمة.": ["For development only, on this device. When a key reaches its limit, the app moves on to the next one, in the audio studio and the call too.", "Nur für die Entwicklung, auf diesem Gerät. Erreicht ein Schlüssel sein Limit, nimmt die App den nächsten, auch im Tonstudio und im Anruf."],
+  "المفاتيح من مشروع Google واحد تتقاسم الحد نفسه.": ["Keys of one Google project share the same limit.", "Schlüssel desselben Google-Projekts teilen sich ein Limit."],
+  "مفتاح إضافي": ["Additional key", "Weiterer Schlüssel"],
+  "هذا المفتاح مضاف من قبل.": ["This key was already added.", "Dieser Schlüssel wurde schon hinzugefügt."],
+  "جارٍ التحقّق من المفتاح…": ["Checking the key…", "Schlüssel wird geprüft …"],
+  "تعذّر الوصول إلى Google، ولم يُحفظ المفتاح.": ["Google could not be reached; the key was not saved.", "Google war nicht erreichbar; der Schlüssel wurde nicht gespeichert."],
+  "لم يقبل Google هذا المفتاح.": ["Google did not accept this key.", "Google hat diesen Schlüssel nicht akzeptiert."],
+  "أُضيف المفتاح ✓": ["Key added ✓", "Schlüssel hinzugefügt ✓"],
+  "متاح": ["Available", "Verfügbar"],
+  "الأساسي · متاح": ["Main · available", "Haupt · verfügbar"],
+  "بلغ الحد حتى {0}": ["Limit reached until {0}", "Limit erreicht bis {0}"],
+  "الأساسي · بلغ الحد حتى {0}": ["Main · limit reached until {0}", "Haupt · Limit erreicht bis {0}"],
+  "المفتاح المستخدم الآن: {0} من {1}": ["Key now in use: {0} of {1}", "Jetzt verwendeter Schlüssel: {0} von {1}"],
+  "إضافة": ["Add", "Hinzufügen"],
+  "حذف المفتاح {0}": ["Delete key {0}", "Schlüssel {0} löschen"]
 }

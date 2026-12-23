@@ -70,13 +70,13 @@ async function start(opts={}){
   }catch{if(my!==L.run)return;btn.disabled=false;cleanup();state('تعذّر تشغيل الصوت في هذا المتصفح.');return}
   if(my!==L.run)return;
   const model=S.liveModel||'gemini-2.5-flash-native-audio-preview-12-2025';
-  const ws=L.ws=new WebSocket(WS+'?key='+encodeURIComponent(S.key));
+  const dial=()=>{const key=D.keysFor(model)[0],ws=L.ws=new WebSocket(WS+'?key='+encodeURIComponent(key));
   L.ws.onopen=()=>send({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:sysPrompt()}]},inputAudioTranscription:{},outputAudioTranscription:{}}});
   L.ws.onmessage=async e=>{
     let msg;try{msg=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch{return}
     if(L.ws!==ws)return;
     if(msg.setupComplete){
-      L.on=true;btn.disabled=false;btn.classList.add('on');btn.setAttribute('aria-label','إنهاء المكالمة');state('المكالمة جارية… تكلّمي');
+      D.keyUsed(key);L.on=true;btn.disabled=false;btn.classList.add('on');btn.setAttribute('aria-label','إنهاء المكالمة');state('المكالمة جارية… تكلّمي');
       L.src=L.ctxIn.createMediaStreamSource(L.stream);L.node=new AudioWorkletNode(L.ctxIn,'pcm-cap');L.node.port.onmessage=ev=>onPCM(ev.data);L.src.connect(L.node);
       L.t0=Date.now();L.timer=setInterval(tick,1000);tick();
       try{L.wake=await navigator.wakeLock.request('screen')}catch{}
@@ -93,7 +93,11 @@ async function start(opts={}){
     if(msg.goAway)state('ستنتهي المكالمة قريباً (حدّ مدة الجلسة).');
   };
   L.ws.onerror=()=>{};
-  L.ws.onclose=e=>{if(L.ws!==ws)return;const was=L.on;btn.disabled=false;if(!was){cleanup();state(e.reason?'تعذّر الاتصال: '+e.reason:'تعذّر الاتصال. تحقّقي من المفتاح ومن «نموذج المكالمة» في الإعدادات.');return}stop(true)};
+  L.ws.onclose=e=>{if(L.ws!==ws)return;const was=L.on;
+    if(D.keyList().length>1&&/quota|RESOURCE_EXHAUSTED/i.test(e.reason||'')){D.keyOut(key,model,e.reason);if(!was&&D.keyFree(model)){dial();return}} // developer tools: the next key
+    btn.disabled=false;if(!was){cleanup();state(e.reason?'تعذّر الاتصال: '+e.reason:'تعذّر الاتصال. تحقّقي من المفتاح ومن «نموذج المكالمة» في الإعدادات.');return}stop(true)};
+  };
+  dial();
 }
 function tick(){const s=Math.floor((Date.now()-L.t0)/1000);$('#l-time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function cleanup(){

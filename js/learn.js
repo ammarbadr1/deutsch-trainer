@@ -23,7 +23,7 @@ function ytNorm(u){const m=u.match(YT);return m?'https://www.youtube.com/watch?v
 const outText=j=>{if(typeof j.output_text==='string')return j.output_text;if(Array.isArray(j.outputs)){const t=j.outputs.filter(o=>o&&typeof o.text==='string').map(o=>o.text);if(t.length)return t[t.length-1]}
   if(Array.isArray(j.steps)){const ts=[];for(const s of j.steps){if(s.type==='user_input')continue;for(const c of s.content||[])if(typeof c.text==='string')ts.push(c.text)}if(ts.length)return ts.join('')}return''};
 async function interact(input,tools){ // newer Interactions API, used as a fallback
-  const res=await fetch(D.API+'interactions?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:S.model||'gemini-flash-lite-latest',input,...(tools?{tools}:{})})});
+  const res=await D.gfetch('interactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:S.model||'gemini-flash-lite-latest',input,...(tools?{tools}:{})})},{model:S.model||'gemini-flash-lite-latest'});
   const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:res.status===429?'rate_limited':'http',message:j.error&&j.error.message};
   const t=outText(j);if(!t)throw{code:'empty'};return JSON.parse(t.slice(t.search(/[\[{]/),Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1));
 }
@@ -43,12 +43,13 @@ async function fromUrl(url,seg){
   catch(e){if(e&&e.code==='rate_limited')throw e;return interact([{type:'text',text:prompt}],[{type:'url_context'}])}
 }
 async function upload(file){ // Files API (resumable) for files too large to send inline
-  const start=await fetch(D.API.replace('/v1beta/','/upload/v1beta/')+'files?key='+encodeURIComponent(S.key),{method:'POST',headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':String(file.size),'X-Goog-Upload-Header-Content-Type':file.type||'application/octet-stream','Content-Type':'application/json'},body:JSON.stringify({file:{display_name:file.name}})});
+  const key=D.keysFor(S.model||'gemini-flash-lite-latest')[0];
+  const start=await fetch(D.API.replace('/v1beta/','/upload/v1beta/')+'files?key='+encodeURIComponent(key),{method:'POST',headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':String(file.size),'X-Goog-Upload-Header-Content-Type':file.type||'application/octet-stream','Content-Type':'application/json'},body:JSON.stringify({file:{display_name:file.name}})});
   const url=start.headers.get('x-goog-upload-url');if(!url)throw{code:'http',message:'upload not allowed'};
   const up=await fetch(url,{method:'POST',headers:{'X-Goog-Upload-Offset':'0','X-Goog-Upload-Command':'upload, finalize'},body:file});
   const j=await up.json();if(!j.file||!j.file.uri)throw{code:'http',message:'upload failed'};
-  for(let i=0;i<30&&j.file.state==='PROCESSING';i++){await new Promise(r=>setTimeout(r,2000));const g=await fetch(D.API+j.file.name+'?key='+encodeURIComponent(S.key));Object.assign(j.file,await g.json())}
-  return j.file;
+  for(let i=0;i<30&&j.file.state==='PROCESSING';i++){await new Promise(r=>setTimeout(r,2000));const g=await fetch(D.API+j.file.name+'?key='+encodeURIComponent(key));Object.assign(j.file,await g.json())}
+  D.fileKey.set(j.file.uri,key);return j.file;
 }
 const b64file=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
 async function fromMediaFile(file,seg,what){

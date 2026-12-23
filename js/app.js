@@ -1109,7 +1109,7 @@ async function refreshModels(quiet){
 /* the one way to save a key (js/ux.js, the settings card): a key Google refuses is not kept; one that could not be checked (offline, server busy) is */
 D.setKey=async k=>{const prev=S.key;S.key=k;store.set('dt_key',k);status('يتحقّق …',true);const r=await refreshModels(true);keyTrk(r);
   if(!r.ok&&r.err&&r.err.code==='bad_key'){S.key=prev;store.set('dt_key',prev||'');if(prev)refreshModels(true);else status('',true);return r}
-  if(D.keyCardsClear)D.keyCardsClear();D.emit();return r};
+  if(D.keyCardsClear)D.keyCardsClear();keysCard();D.emit();return r};
 const keyTrk=r=>{if(r){if(!r.ok&&r.err&&r.err.code==='bad_key')D.trk('key_error',{why:'refused'});else D.trk('key_saved',{ok:r.ok})}};
 /* Gemini key. Google AI Studio gives two formats: the classic «AIza…» (39 characters) and, for newer accounts, «AQ.…» (53).
    findKey takes the key out of whatever was copied around it (GEMINI_API_KEY=…, a line of code, quotes). The format is only a first,
@@ -1169,6 +1169,24 @@ function keyBox({id,type='text',onSaved}={}){
 }
 D.keyBox=keyBox;D.findKey=findKey;
 $('#keyBox').replaceWith(keyBox({id:'key',type:'password'}));
+/* developer tools: more keys, asked in turn when one has reached its limit (gfetch in js/core.js) */
+function keysCard(){
+  const box=$('#keysCard');if(!box||!document.body.classList.contains('dev'))return;
+  const all=D.keyList(),tail=k=>'…'+k.slice(-4),msg=h('p',{class:'hint',role:'status'}),inp=h('input',{type:'password',dir:'ltr',placeholder:'AIza… / AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح إضافي'});
+  const state=k=>{const t=D.keyOutAny(k);return t?'بلغ الحد حتى '+new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'متاح'};
+  const add=async e=>{e.preventDefault();const k=findKey(inp.value);if(!k){msg.textContent=KEY_BAD;return}
+    if(D.keyList().includes(k)){msg.textContent='هذا المفتاح مضاف من قبل.';return}
+    msg.textContent='جارٍ التحقّق من المفتاح…';let r;try{r=await fetch(D.API+'models?pageSize=1&key='+encodeURIComponent(k))}catch{msg.textContent='تعذّر الوصول إلى Google، ولم يُحفظ المفتاح.';return}
+    if([400,401,403].includes(r.status)){msg.textContent='لم يقبل Google هذا المفتاح.';return}
+    store.set('dt_keys_v1',[...store.get('dt_keys_v1',[]),k]);keysCard();toast('أُضيف المفتاح ✓')};
+  box.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مفاتيح Gemini إضافية'}),
+    h('p',{class:'why',text:'للتطوير فقط، في هذا الجهاز. عند بلوغ حد مفتاح ينتقل التطبيق إلى التالي، ومنه استوديو الأصوات والمكالمة.'}),
+    h('ul',{class:'devkeys'},all.map((k,i)=>h('li',{},h('span',{text:String(i+1)}),h('bdi',{dir:'ltr',text:tail(k)}),h('span',{class:'hint',text:(k===S.key?'الأساسي · ':'')+state(k)}),
+      k===S.key?null:h('button',{class:'mini',type:'button',text:'حذف','aria-label':'حذف المفتاح '+tail(k),onclick:()=>{store.set('dt_keys_v1',store.get('dt_keys_v1',[]).filter(x=>x!==k));keysCard()}})))),
+    h('form',{class:'keyrow',onsubmit:add},inp,h('button',{class:'btn ghost',type:'submit',text:'إضافة'})),msg,
+    h('p',{class:'hint',text:'المفاتيح من مشروع Google واحد تتقاسم الحد نفسه.'}));
+}
+window.addEventListener('dt-keys',keysCard);window.addEventListener('load',keysCard);D.keysCard=keysCard;
 $('#model').addEventListener('change',()=>{S.model=$('#model').value;store.set('dt_model_v2',S.model)});
 $('#liveModel').addEventListener('change',()=>{S.liveModel=$('#liveModel').value;store.set('dt_livemodel_v1',S.liveModel)});
 $('#goal').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,goalMin:+$('#goal').value})});

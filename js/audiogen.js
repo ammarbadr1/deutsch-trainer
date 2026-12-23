@@ -156,7 +156,7 @@ function pcmOf(u,rate){
 async function tts(it,stopped,say){
   let old=false;
   for(let attempt=1;;attempt++){
-    const r=await fetch(D.API+'models/'+encodeURIComponent(it.model)+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request(it,old))});
+    const r=await D.gfetch('models/'+encodeURIComponent(it.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request(it,old))},{model:it.model});
     if(r.ok){const j=await r.json();const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=p.find(x=>x.inlineData);
       if(!a)throw new Error('لم يصل صوت في الردّ');
       const rate=+((a.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;
