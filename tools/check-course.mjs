@@ -47,8 +47,11 @@ for(const f of files){
   const ids=new Set();
   /* start lessons (D.COURSE_START.<LEVEL>): shown before unit 1, not tied to a GRAMMAR unit */
   const S0=((win.DT.COURSE_START||{})[level])||[];
-  [...S0.map((L,i)=>[L,i,true]),...C.map((L,i)=>[L,i,false])].forEach(([L,i,start])=>{
-    const w=start?`${level} start ${i+1} (${L.id||'?'})`:`${level} unit ${i+1} (${L.id||'?'})`;
+  /* lessons between units (D.COURSE_EXTRA.<LEVEL>): `after` names the unit before it, the grammar comes from that unit or an earlier one */
+  const X0=((win.DT.COURSE_EXTRA||{})[level])||[];
+  for(const L of X0){const w=`${level} extra ${L.id||'?'}`,gi=G.findIndex(g=>g[0]===L.grammar);if(!(L.after>=1&&L.after<G.length))err(w,'after must be the number of a unit that has a next one');if(gi<0||gi>=L.after)err(w,'grammar must be the grammar of a unit up to `after`')}
+  [...S0.map((L,i)=>[L,i,true]),...X0.map((L,i)=>[L,i,true]),...C.map((L,i)=>[L,i,false])].forEach(([L,i,start])=>{
+    const w=X0.includes(L)?`${level} extra ${L.id||'?'}`:start?`${level} start ${i+1} (${L.id||'?'})`:`${level} unit ${i+1} (${L.id||'?'})`;
     if(ids.has(L.id))err(w,'duplicate id');ids.add(L.id);
     if(start){if(!L.grammar)err(w,'missing grammar')}
     else if(!G[i]||L.grammar!==G[i][0])err(w,`grammar must be exactly "${G[i]&&G[i][0]}"`);
@@ -85,7 +88,7 @@ for(const f of files){
         for(const wd of left)if(/^(ت|ي)\S+ين$/.test(wd)&&!/(سنين|عشرين|ثلاثين|أربعين|خمسين|ستين|سبعين|ثمانين|تسعين|الذين|اللذين)/.test(wd))warn(w,`gender.js may leave «${wd}» feminine in: ${m}`)}
     }
   });
-  console.log(`${f}: ${C.length} lessons${S0.length?` + ${S0.length} start lesson(s)`:''} checked`);
+  console.log(`${f}: ${C.length} lessons${S0.length?` + ${S0.length} start lesson(s)`:''}${X0.length?` + ${X0.length} between units`:''} checked`);
 }
 /* a pack whose texts for the learner come in several languages ('English‖Deutsch', LANG.two): every part must be there.
    LANG.PARTS names them ('English‖Deutsch' without it) */
@@ -94,7 +97,7 @@ if(/\bLANG\.two=/.test(pathSrc))for(const f of fs.readdirSync(path.join(packRoot
   const win={DT:{}};vm.runInNewContext(fs.readFileSync(path.join(packRoot,'pack',f),'utf8'),{window:win});
   const walk=(v,k,w)=>{if(typeof v==='string'){if(!/^ar$|_ar$/.test(k)||!v)return;const p=v.split('‖');if(p.length!==PARTS.length||p.some(x=>!x.trim()))err(f,`${w}: needs '${PARTS.join('‖')}' in ${k}: ${v.slice(0,60)}`)}
     else if(v&&typeof v==='object')for(const[a,b]of Object.entries(v))walk(b,Array.isArray(v)?k:a,v.id||w)};
-  walk(win.DT.COURSE||{},'','');walk(win.DT.COURSE_START||{},'','');walk(win.DT.BANK||{},'','')}
+  walk(win.DT.COURSE||{},'','');walk(win.DT.COURSE_START||{},'','');walk(win.DT.COURSE_EXTRA||{},'','');walk(win.DT.BANK||{},'','')}
 /* placement bank (pack/placement-bank.js): used by the placement and level-up tests instead of Gemini */
 const bankFile=path.join(packRoot,'pack/placement-bank.js');
 if(!only&&fs.existsSync(bankFile)){

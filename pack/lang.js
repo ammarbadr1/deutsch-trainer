@@ -139,6 +139,8 @@ LANG.MONO=[
 
 /* ---------- core.js: levels, topics, goals, exam, mistake categories, speech ---------- */
 LANG.LEVELS={A1:['A1 — مبتدئة','sehr einfache, kurze Sätze, nur Präsens, häufige Alltagswörter'],A2:['A2 — أساسي','einfache Sätze, Präsens und Perfekt, Alltagswortschatz'],B1:['B1 — متوسط','normale Alltagssprache, auch Nebensätze mit weil/dass/wenn'],B2:['B2 — فوق المتوسط','natürliche Sprache mit Nebensätzen und Redewendungen'],C1:['C1 — متقدّم','komplexe, präzise Sprache, Nominalstil, idiomatische Wendungen, anspruchsvolle Themen'],C2:['C2 — متمكّن','muttersprachnahe, nuancierte Sprache mit feinen Stil- und Registerunterschieden']};
+/* bank exercises whose situation the learner already met at a lower level: js/skills.js never shows two of them in a row */
+LANG.REPEATS=['sb-a2-l2','sb-a2-l3','sb-a2-r3','sb-a2-w2','sb-a2-w8','sb-b1-l1','sb-b1-l3','sb-b1-r3','sb-b1-w7','sb-b2-w3','sb-b2-w4','sb-c1-l2','sb-c1-w3','sb-c1-w5','sb-c2-w4'];
 LANG.TOPICS={
  alltag:['الحياة اليومية والعائلة','Alltag und Familie'],
  einkaufen:['التسوّق','Einkaufen im Supermarkt oder auf dem Markt (du spielst den Verkäufer)'],

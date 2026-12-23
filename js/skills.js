@@ -82,10 +82,12 @@ D.bankPrep=x=>{const r=JSON.parse(JSON.stringify(x));const key=['options_de','op
 D.bankPick=(cat,lvl,kind,topic,{redo,personal}={})=>{
   if(redo||personal)return null;
   const xs=((D.BANK&&D.BANK[lvl]&&D.BANK[lvl][cat])||[]).filter(x=>!kind||!x.kind||x.kind===kind);if(!xs.length)return null;
-  const seen=store.get(BANK_SEEN,[]),fresh=xs.filter(x=>!seen.includes(x.id)),one=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
-  const x=one(fresh.filter(x=>!topic||x.topic===topic))||(!S.key?one(fresh)||one(xs):null);
+  const seen=store.get(BANK_SEEN,[]),rep=LANG.REPEATS||[],
+    /* an exercise whose situation returns from a lower level (LANG.REPEATS) never follows another one, while there is a choice (Ammar, 2026-12-23) */
+    apart=a=>{const b=rep.includes(seen[seen.length-1])?a.filter(x=>!rep.includes(x.id)):a;return b.length?b:a},fresh=apart(xs.filter(x=>!seen.includes(x.id))),one=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+  const x=one(fresh.filter(x=>!topic||x.topic===topic))||(!S.key?one(fresh)||one(apart(xs)):null);
   if(!x)return null;
-  if(!seen.includes(x.id)){seen.push(x.id);store.set(BANK_SEEN,seen.slice(-600))}
+  store.set(BANK_SEEN,[...seen.filter(id=>id!==x.id),x.id].slice(-600)); // the last one shown is the last in the list
   return D.bankPrep(x);
 };
 const fromBank=(kind,lvl,sub)=>D.bankPick(kind,lvl,kind==='diktat'?'':sub,$('#s-topic').value==='frei'?'':$('#s-topic').value,{redo:!!redoPrev,personal:!!(D.focusText&&D.focusText().trim())});

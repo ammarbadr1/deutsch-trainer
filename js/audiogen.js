@@ -71,7 +71,7 @@ function abcRequest(model,style,pieces,old){
 }
 async function items(model,abcModel=model){
   const out=[];
-  for(const lv of LEVELS)for(const L of(D.COURSE[lv.toUpperCase()]||[])){
+  for(const lv of LEVELS)for(const L of[...(D.COURSE[lv.toUpperCase()]||[]),...((D.COURSE_EXTRA||{})[lv.toUpperCase()]||[])]){
     const x=L.listen;if(!x||!(x.lines||[]).length)continue;
     const lines=x.lines.map(l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}));
     const level=lv.toUpperCase(),voices=await castVoices(lines);
@@ -92,7 +92,7 @@ async function items(model,abcModel=model){
   }
   /* the other lessons: their texts (section t-a1 …) and their expressions and examples (p-a1 …). One cast for the whole lesson, so
      nobody changes voice between two parts of a text */
-  for(const lv of LEVELS)for(const L of(D.COURSE[lv.toUpperCase()]||[])){
+  for(const lv of LEVELS)for(const L of[...(D.COURSE[lv.toUpperCase()]||[]),...((D.COURSE_EXTRA||{})[lv.toUpperCase()]||[])]){
     const c=D.lessonClips(L),level=lv.toUpperCase(),clean=l=>({speaker:String(l.speaker).trim(),gender:l.gender,de:String(l.de).trim()}),cast=await castVoices(c.text.flatMap(t=>t.lines.map(clean)));
     const add=async it=>{it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines]));it.key=await it.keyOf(it.model);out.push(it)};
     for(const[i,t]of c.text.entries()){const lines=t.lines.map(clean),voices=Object.fromEntries(lines.map(l=>[l.speaker,cast[l.speaker]])),many=c.text.length>1;

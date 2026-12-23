@@ -83,6 +83,8 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.GENUS.course` | Optional, in `pack/genus-lesson.js`: the second tab of that exercise, «القواعد المتقدّمة» (`js/genuslesson.js`). Short lessons `{id, lv, t, d, steps}`; a step is a rule (`k:'rule'` with `sure`, five examples or more, exceptions with their reason, `src` the source) or an exercise (`w`, `sort`, `q`, `odd`, `fix`, `gap`, described at the top of the pack file). The progress is saved by lesson `id` and step, so ids must not change. `LANG.GENUS.extra` lists the nouns asked there as single words, for the list of mistakes. Figures in the German rules come from `tools/genus-stats.mjs`. |
 | `LANG.gendered` | The language speaks differently to a man and to a woman, so the app asks for the learner's gender in every interface language. |
 | `LANG.isVerb(word)` | Optional: the word looks like a verb. In the review the wrong options are then meanings of verbs too (`js/gloss.js`). |
+| `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
+| `D.COURSE_EXTRA` | In `pack/course-<level>.js`: lessons between two units (`after`), see `docs/course-guide.md`. |
 | `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
 | `LANG.LATIN_NOTE` | One sentence that explains the signs of that transcription. |
 

@@ -42,7 +42,7 @@ async function fetchDoc(col,id){
 
 /* ---------- finding shipped content by id ---------- */
 function findCourse(id){
-  for(const src of[D.COURSE||{},D.COURSE_START||{}])for(const lv in src)for(const L of src[lv]||[])if(L&&L.id===id)return{L,level:lv};
+  for(const src of[D.COURSE||{},D.COURSE_START||{},D.COURSE_EXTRA||{}])for(const lv in src)for(const L of src[lv]||[])if(L&&L.id===id)return{L,level:lv};
   return null;
 }
 const BANK_KIND={read:'read',unitRead:'read',compRead:'read',listen:'listen',comp:'listen',diktat:'diktat',write:'write'};
