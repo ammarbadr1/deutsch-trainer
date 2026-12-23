@@ -208,24 +208,29 @@ function cutPieces(pcm,rate,n){
    shared out by the texts: how long each should last, how many pauses it may hold, and the longest pauses as borders.
    {segs, map, sure}: map[i] is the text that stretch i belongs to */
 const inside=t=>(t.trim().replace(/[.!?…]+$/,'').match(/[.,;:!?…–]+(?=\s)/g)||[]).length;
-function cutTexts(pcm,rate,texts){
-  const{fr,en,peak}=energy(pcm,rate),segs=stretches(en,peak*.02,14,4),m=segs.length,n=texts.length;if(m<n)return null;
-  const gap=segs.slice(1).map((x,i)=>x[0]-segs[i][1]),ref=n>1?[...gap].sort((a,b)=>b-a)[n-2]:100,size=t=>t.replace(/[^\p{L}\p{N}]/gu,'').length+3;
+function cutTexts(pcm,rate,texts,quick){ /* quick: only the map, not how sure it is */
+  const{fr,en,peak}=energy(pcm,rate),segs=stretches(en,peak*.02,14,4),m=segs.length,n=texts.length;if(m<n/2)return null;
+  const gap=segs.slice(1).map((x,i)=>x[0]-segs[i][1]),ref=n>1?[...gap].sort((a,b)=>b-a)[Math.min(n-2,gap.length-1)]||100:100,size=t=>t.replace(/[^\p{L}\p{N}]/gu,'').length+3;
   const unit=segs.reduce((t,[a,b])=>t+b-a,0)/texts.reduce((t,x)=>t+size(x),0),stops=texts.map(inside),want=texts.map((t,i)=>size(t)*unit+stops[i]*45);
   const off=(a,b,k)=>Math.log((segs[b][1]-segs[a][0]+12)/(want[k]+12));
   const cost=(a,b,k)=>{let c=1.5*off(a,b,k)**2,long=0;for(let i=a;i<b;i++){c+=Math.min(gap[i]/ref,1.5)**2;if(gap[i]>30)long++}return c+1.5*Math.max(0,long-stops[k])};
-  /* the cheapest way to share them out; ban: a border that may not be used, to see how clear it is */
-  const solve=ban=>{
-    let row=Array(m+1).fill(Infinity);row[0]=0;const back=[];
-    for(let k=0;k<n;k++){const next=Array(m+1).fill(Infinity),from=Array(m+1).fill(-1);
-      for(let e=k+1;e<=m-(n-1-k);e++){if(k<n-1&&e===ban)continue;const edge=k<n-1?1.2*Math.max(0,1-gap[e-1]/ref)**2:0;
-        for(let a=Math.max(k,e-10);a<e;a++){if(row[a]===Infinity)continue;const c=row[a]+cost(a,e-1,k)+edge;if(c<next[e]){next[e]=c;from[e]=a}}}
-      back.push(from);row=next}
-    if(row[m]===Infinity)return null;const ends=[];for(let k=n-1,e=m;k>=0;k--){ends[k]=e;e=back[k][e]}return{c:row[m],ends}};
+  /* the cheapest way to share them out. Gemini may leave a text out, or say one twice: both are possible at a price (LOST, EXTRA),
+     and then the cut is never sure. ban: a border that may not be used, to see how clear it is */
+  const LOST=1.6,EXTRA=1.3;
+  const solve=(ban,price=1)=>{
+    const row=Array.from({length:n+1},()=>Array(m+1).fill(Infinity)),back=row.map(r=>r.map(()=>null));row[0][0]=0;
+    const put=(k,e,c,from)=>{if(c<row[k][e]){row[k][e]=c;back[k][e]=from}};
+    for(let k=0;k<=n;k++)for(let e=0;e<=m;e++){const c=row[k][e];if(c===Infinity)continue;
+      if(e<m)put(k,e+1,c+EXTRA*price,[k,e,-1]);
+      if(k===n)continue;put(k+1,e,c+LOST*price,[k,e,-1]);
+      for(let z=e+1;z<=Math.min(m,e+25);z++){if(z<m&&z===ban)continue;put(k+1,z,c+cost(e,z-1,k)+(z<m?1.2*Math.max(0,1-gap[z-1]/ref)**2:0),[k,e,k])}}
+    if(row[n][m]===Infinity)return null;
+    const map=Array(m).fill(-1);let k=n,e=m,lost=0;while(k||e){const[pk,pe,t]=back[k][e];if(t>=0)for(let i=pe;i<e;i++)map[i]=t;else if(pk<k)lost++;k=pk;e=pe}
+    return{c:row[n][m],map,odd:lost>0||map.includes(-1)}};
   const best=solve(-1);if(!best)return null;
-  const map=segs.map((_,i)=>best.ends.findIndex(e=>i<e));let clear=Infinity;
-  for(const e of best.ends.slice(0,-1)){const o=solve(e);if(o)clear=Math.min(clear,o.c-best.c)}
-  const sure=clear>=.4&&best.ends.every((e,k)=>Math.abs(off(k?best.ends[k-1]:0,e-1,k))<Math.log(2.2));
+  const map=best.map;let clear=Infinity;
+  if(!quick)for(let e=1;e<m;e++)if(map[e]!==map[e-1]){const o=solve(e);if(o)clear=Math.min(clear,o.c-best.c)}
+  const sure=!quick&&!best.odd&&clear>=.4&&!solve(-1,.6).odd&&texts.every((_,k)=>Math.abs(off(map.indexOf(k),map.lastIndexOf(k),k))<Math.log(2.2));
   /* short pauses inside a text are nothing to look at */
   const out=[],to=[];segs.forEach((x,i)=>{if(i&&map[i]===map[i-1]&&gap[i-1]<25)out[out.length-1][1]=x[1];else{out.push([...x]);to.push(map[i])}});
   return{segs:out.map(([a,b])=>[a*fr,b*fr]),map:to,sure};
@@ -243,14 +248,18 @@ async function saveCut(list,r){
   const parts=joined(r.segs,r.map),segs=parts.map(x=>x.seg);
   for(let i=0;i<parts.length;i++){const it=list[parts[i].k];if(it)await saveClip(it,piece(r.pcm,r.rate,segs,i),r.rate)}
 }
-/* one piece: a little air on both sides (never into the next piece) and soft edges */
+/* one piece: air on both sides (never into the next piece), so a quiet beginning or end is not lost, and soft edges */
 function piece(pcm,rate,segs,i){
   const[a,b]=segs[i],lo=i?Math.floor((segs[i-1][1]+a)/2):0,hi=i+1<segs.length?Math.floor((b+segs[i+1][0])/2):pcm.length;
-  const s=pcm.slice(Math.max(lo,a-Math.round(rate*.06)),Math.min(hi,b+Math.round(rate*.14))),f=Math.min(Math.round(rate*.012),s.length>>1);
-  for(let k=0;k<f;k++){s[k]=s[k]*k/f;s[s.length-1-k]=s[s.length-1-k]*k/f}
-  return s;
+  return pcm.slice(Math.max(lo,a-Math.round(rate*.15)),Math.min(hi,b+Math.round(rate*.35)));
 }
-const saveClip=async(it,pcm,rate,{even=true,voices=it.voices}={})=>db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices,seconds:Math.round(pcm.length/rate*10)/10,made:new Date().toISOString(),mp3:await mp3(pcm,rate,even)});
+/* silence around a clip: many players swallow the first and last tenth of a second */
+function padded(pcm,rate){
+  const f=Math.min(Math.round(rate*.012),pcm.length>>1),n=Math.round(rate*.1),out=new Int16Array(n+pcm.length+Math.round(rate*.3));out.set(pcm,n);
+  for(let k=0;k<f;k++){out[n+k]=out[n+k]*k/f;const e=n+pcm.length-1-k;out[e]=out[e]*k/f}
+  return out;
+}
+const saveClip=async(it,pcm,rate,{even=true,voices=it.voices}={})=>db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices,seconds:Math.round(pcm.length/rate*10)/10,made:new Date().toISOString(),mp3:await mp3(padded(pcm,rate),rate,even)});
 /* one request for the list. The recording itself is kept (raw:…), so an unclear cut is put right by ear without a new request */
 async function genAbc(list,stopped,say){
   const m=list[0],style=m.style+(m.ipa?` Pronunciation in order: ${list.map(it=>`[${it.ipa}]`).join(' ')}.`:'')+(newTts(m.model)?'':' Make a pause of about one second after each one.');
@@ -315,6 +324,12 @@ function cutPair(pcm,rate,list){
   const more=gap.map((n,i)=>({a:segs[i][1],b:segs[i+1][0],n})).filter(x=>Math.abs((x.a+x.b)/2-want)<=(to-from)*.2&&!cuts.some(y=>y.a===x.a)).sort((x,y)=>y.n-x.n).slice(0,5-cuts.length);
   return{cuts:[...cuts,...more].map(x=>[x.a*fr,x.b*fr]),sure,from:from*fr,to:to*fr,v:2};
 }
+/* the pause nearest to a place in the recording, or the place itself when there is none within 1.5 s */
+function pauseAt(pcm,rate,at){
+  const{fr,en,peak}=energy(pcm,rate),segs=stretches(en,peak*.02,14,4),x=at/fr;let best=null;
+  for(let i=1;i<segs.length;i++){const a=segs[i-1][1],b=segs[i][0],d=x<a?a-x:x>b?x-b:0;if(d<=150&&(!best||d<best.d))best={d,a,b}}
+  return best?[best.a*fr,best.b*fr]:[at,at];
+}
 async function savePair(list,raw,[a,b]){
   const segs=[[raw.from,a],[b,raw.to]];
   for(let i=0;i<2;i++)if(list[i])await saveClip(list[i],piece(raw.pcm,raw.rate,segs,i),raw.rate,{even:false,voices:raw.voices[i]});
@@ -339,12 +354,29 @@ function evenGain(pcm,rate,peak){
   e.sort((a,b)=>b-a);const top=e.slice(0,Math.max(1,e.length>>2)),rms=Math.sqrt(top.reduce((a,b)=>a+b,0)/top.length)||1;
   return Math.min(8,5200/rms,30000/peak); /* 5200 = −16 dBFS */
 }
+function leveled(pcm,rate,even){
+  let peak=1;for(let i=0;i<pcm.length;i++){const v=Math.abs(pcm[i]);if(v>peak)peak=v}
+  const g=even?evenGain(pcm,rate,peak):Math.min(4,27500/peak),s=new Int16Array(pcm.length);for(let i=0;i<pcm.length;i++)s[i]=Math.max(-32768,Math.min(32767,Math.round(pcm[i]*g)));
+  return s;
+}
+/* to listen at once: no waiting for the MP3 */
+function wav(pcm,rate,even){
+  const v=new DataView(new ArrayBuffer(44)),t=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0))),n=pcm.length*2;
+  t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n,true);
+  return new Blob([v,leveled(pcm,rate,even)],{type:'audio/wav'});
+}
+/* where each line begins, in seconds (null: not found) */
+async function lineTimes(src,texts){
+  const buf=src instanceof Blob?await src.arrayBuffer():await(await fetch(src)).arrayBuffer(),R=24000,x=(await new OfflineAudioContext(1,1,R).decodeAudioData(buf)).getChannelData(0);
+  const pcm=new Int16Array(x.length);for(let i=0;i<x.length;i++)pcm[i]=x[i]*32767;
+  const c=cutTexts(pcm,R,texts,true);return texts.map((_,k)=>{const i=c?c.map.indexOf(k):-1;return i<0?null:c.segs[i][0]/R});
+}
 async function mp3(pcm,rate,even){
   await loadLame();
-  let peak=1;for(let i=0;i<pcm.length;i++){const v=Math.abs(pcm[i]);if(v>peak)peak=v}
-  const g=even?evenGain(pcm,rate,peak):Math.min(4,27500/peak);const s=new Int16Array(pcm.length);for(let i=0;i<pcm.length;i++)s[i]=Math.max(-32768,Math.min(32767,Math.round(pcm[i]*g)));
+  const s=leveled(pcm,rate,even);let last=performance.now();
   const enc=new window.lamejs.Mp3Encoder(1,rate,64),out=[];
-  for(let i=0;i<s.length;i+=1152){const b=enc.encodeBuffer(s.subarray(i,i+1152));if(b.length)out.push(b)}
+  for(let i=0;i<s.length;i+=1152){const b=enc.encodeBuffer(s.subarray(i,i+1152));if(b.length)out.push(b);
+    if(performance.now()-last>40){await sleep(0);last=performance.now()}} /* the screen stays alive on a phone */
   const f=enc.flush();if(f.length)out.push(f);
   return new Blob(out,{type:'audio/mpeg'});
 }
@@ -359,11 +391,21 @@ async function gh(token,method,url,body){
   if(!r.ok){const t=(await r.text()).slice(0,200);throw new Error(r.status===401?'رمز GitHub غير صالح أو انتهت صلاحيته.':r.status===403||r.status===404?'الرمز لا يملك صلاحية الكتابة على هذا الريبو (Contents: Read and write).':`GitHub ${r.status}: ${t}`)}
   return r.status===204?null:r.json();
 }
-async function publish(token,repo,clips,say){
+/* one commit on main; edit(manifest) changes the manifest and returns the files as tree entries (sha null: deleted) */
+async function commit(token,repo,message,edit){
   const ref=await gh(token,'GET',`repos/${repo}/git/ref/heads/main`);if(!ref)throw new Error('لم أجد الفرع main في '+repo);
   const head=ref.object.sha,base=(await gh(token,'GET',`repos/${repo}/git/commits/${head}`)).tree.sha;
   const cur=await gh(token,'GET',`repos/${repo}/contents/audio/manifest.json?ref=main`);
   const manifest=cur?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))):{};
+  const tree=await edit(manifest);
+  const mf=await gh(token,'POST',`repos/${repo}/git/blobs`,{content:utf8b64(JSON.stringify(manifest,null,1)+'\n'),encoding:'base64'});
+  tree.push({path:'audio/manifest.json',mode:'100644',type:'blob',sha:mf.sha});
+  const t=await gh(token,'POST',`repos/${repo}/git/trees`,{base_tree:base,tree});
+  const cm=await gh(token,'POST',`repos/${repo}/git/commits`,{message,tree:t.sha,parents:[head]});
+  await gh(token,'PATCH',`repos/${repo}/git/refs/heads/main`,{sha:cm.sha});
+  return cm.sha;
+}
+const publish=(token,repo,clips,say)=>commit(token,repo,`Add audio: ${clips.length>12?`${clips.length} clips`:clips.map(c=>c.id).join(', ')}\n\nGenerated in the app (استوديو الأصوات) with ${[...new Set(clips.map(c=>c.model))].join(', ')}.`,async manifest=>{
   const tree=[];let n=0;
   for(const c of clips){
     say(`أرفع ${++n} من ${clips.length}: ${c.id}…`);
@@ -371,13 +413,19 @@ async function publish(token,repo,clips,say){
     tree.push({path:c.file,mode:'100644',type:'blob',sha:blob.sha});
     manifest[c.id]={file:c.file,text:c.text,key:c.key,model:c.model,voices:c.voices,seconds:c.seconds,made:c.made};
   }
-  const mf=await gh(token,'POST',`repos/${repo}/git/blobs`,{content:utf8b64(JSON.stringify(manifest,null,1)+'\n'),encoding:'base64'});
-  tree.push({path:'audio/manifest.json',mode:'100644',type:'blob',sha:mf.sha});
-  const t=await gh(token,'POST',`repos/${repo}/git/trees`,{base_tree:base,tree});
-  const cm=await gh(token,'POST',`repos/${repo}/git/commits`,{message:`Add audio: ${clips.length>12?`${clips.length} clips`:clips.map(c=>c.id).join(', ')}\n\nGenerated in the app (استوديو الأصوات) with ${[...new Set(clips.map(c=>c.model))].join(', ')}.`,tree:t.sha,parents:[head]});
-  await gh(token,'PATCH',`repos/${repo}/git/refs/heads/main`,{sha:cm.sha});
-  return cm.sha;
+  return tree;
+});
+/* takes a recording off the site; what comes back is enough for putBack (the file itself stays in the history of the repo) */
+async function unpublish(token,repo,id){
+  let was=null;
+  await commit(token,repo,`Remove audio: ${id}\n\nDeleted in the app (استوديو الأصوات)`,async manifest=>{
+    const entry=manifest[id];if(!entry)throw new Error('هذا التسجيل غير موجود على الموقع.');
+    delete manifest[id];const f=await gh(token,'GET',`repos/${repo}/contents/${entry.file}?ref=main`);was={entry,sha:f&&f.sha};
+    return f&&!Object.values(manifest).some(x=>x.file===entry.file)?[{path:entry.file,mode:'100644',type:'blob',sha:null}]:[];
+  });
+  return was;
 }
+const putBack=(token,repo,id,{entry,sha})=>commit(token,repo,`Restore audio: ${id}`,async manifest=>{manifest[id]=entry;return sha?[{path:entry.file,mode:'100644',type:'blob',sha}]:[]});
 
 /* ---------- UI ---------- */
 function mount(){
@@ -402,9 +450,9 @@ async function open(){
   const runBtn=h('button',{class:'btn',type:'button',text:'ولّدي الناقص'}),stopBtn=h('button',{class:'btn ghost',type:'button',text:'إيقاف',hidden:true});
   const tok=h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'github_pat_…',value:store.get(GH_KEY,{}).token||''});
   const repo=h('input',{type:'text',dir:'ltr',value:store.get(GH_KEY,{}).repo||repoGuess()});
-  const pubBtn=h('button',{class:'btn',type:'button',text:'ارفعي إلى الموقع'});
+  const pubBtn=h('button',{class:'btn ghost',type:'button',text:'ارفعي الكل'}),pubOkBtn=h('button',{class:'btn',type:'button',text:'ارفعي المدقَّق'});
   const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div');
-  const HAND=lv=>lv==='abc'||lv==='start',PAIRED=[...LEVELS,...LEVELS.map(l=>'t-'+l)],pairLv=new Set(['c2',...LEVELS.map(l=>'t-'+l)]); /* sections made two in one request (Ammar, 2026-12-23) */
+  const HAND=lv=>lv==='abc'||lv==='start',PAIRED=[...LEVELS,...LEVELS.map(l=>'t-'+l)],pairLv=new Set(['c2']); /* sections made two in one request (Ammar, 2026-12-23) */
   const plan=xs=>{const one=xs.filter(it=>!it.group),{pairs,single}=pairUp(one.filter(it=>pairLv.has(it.lv)));return{batches:abcBatches(xs.filter(it=>it.group)),pairs,single:one.filter(it=>!pairLv.has(it.lv)||single.includes(it))}};
   const requests=xs=>{const p=plan(xs);return p.batches.length+p.pairs.length+p.single.length};
   /* recorded, but the cut waits for a check by ear: not asked for again */
@@ -419,22 +467,37 @@ async function open(){
   let all=[],stop=false,busy=false;
   /* one player for the whole studio: the words to be said, and moving inside the recording to check them */
   const player=new Audio(),clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;let blobUrl='',ended=null;
-  const seek=h('input',{type:'range',min:'0',max:'1',step:'0.05',value:'0',dir:'ltr','aria-label':'موضع التسجيل'}),timeEl=h('span',{class:'why',dir:'ltr'}),nowTitle=h('b',{}),nowText=h('div',{class:'studio-text'});
+  const seek=h('input',{type:'range',min:'0',max:'1',step:'0.05',value:'0',dir:'ltr','aria-label':'موضع التسجيل'}),timeEl=h('span',{class:'why',dir:'ltr'}),nowTitle=h('b',{}),nowText=h('div',{class:'studio-text'}),lineHint=h('p',{class:'hint',hidden:true,text:'اضغطي على سطر لسماعه من بدايته.'});
   const jump=n=>{if(isFinite(player.duration))player.currentTime=Math.min(player.duration,Math.max(0,player.currentTime+n))};
   const playBtn=h('button',{class:'mini',type:'button',text:'إيقاف مؤقت',onclick:()=>player.paused?player.play().catch(()=>toast('تعذّر التشغيل')):player.pause()});
-  const bar=h('div',{class:'exm studio-player',hidden:true},nowTitle,nowText,h('div',{class:'studio-seek',dir:'ltr'},seek,timeEl),
-    h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button',text:'تأخير 5 ثوانٍ',onclick:()=>jump(-5)}),playBtn,h('button',{class:'mini',type:'button',text:'تقديم 5 ثوانٍ',onclick:()=>jump(5)})));
-  const tick=()=>{const d=isFinite(player.duration)?player.duration:0;seek.max=String(d||1);seek.value=String(player.currentTime);timeEl.textContent=`${clock(player.currentTime)} / ${clock(d)}`;playBtn.textContent=player.paused?'تشغيل':'إيقاف مؤقت'};
+  const step=(n,label)=>h('button',{class:'mini',type:'button',text:(n<0?'−':'+')+Math.abs(n),'aria-label':label,title:label,onclick:()=>jump(n)});
+  const bar=h('div',{class:'studio-player',hidden:true},nowTitle,nowText,lineHint,h('div',{class:'studio-seek',dir:'ltr'},seek,timeEl),
+    h('div',{class:'studio-steps',dir:'ltr'},step(-5,'تأخير 5 ثوانٍ'),step(-1,'تأخير ثانية'),playBtn,step(1,'تقديم ثانية'),step(5,'تقديم 5 ثوانٍ')));
+  /* the player stands where the recording is: inside its row, or under the piece being checked; again after each redraw */
+  const slot=h('div');let now={},lineAt=[];
+  const place=()=>{for(const e of box.querySelectorAll('.studio-row.now'))e.classList.remove('now');
+    const e=typeof now.at==='string'?box.querySelector(now.at):now.at&&now.at.isConnected?now.at:null;
+    if(!e)slot.append(bar);else if(e.matches('.studio-row')){e.append(bar);if(!bar.hidden)e.classList.add('now')}else e.after(bar)};
+  /* the line being said */
+  const follow=()=>{let k=-1;lineAt.forEach((t,i)=>{if(t!=null&&t<=player.currentTime+.05)k=i});
+    [...nowText.querySelectorAll('p.de')].forEach((p,i)=>{const on=i===k;if(on===p.classList.contains('on'))return;p.classList.toggle('on',on);if(on)nowText.scrollTop+=p.getBoundingClientRect().top-nowText.getBoundingClientRect().top-24})};
+  const tick=()=>{const d=isFinite(player.duration)?player.duration:0;seek.max=String(d||1);seek.value=String(player.currentTime);timeEl.textContent=`${clock(player.currentTime)} / ${clock(d)}`;playBtn.textContent=player.paused?'تشغيل':'إيقاف مؤقت';follow()};
   for(const e of['timeupdate','loadedmetadata','durationchange','play','pause','ended','seeked'])player.addEventListener(e,tick);
   seek.oninput=()=>{if(isFinite(player.duration))player.currentTime=+seek.value};
   const linesEl=lines=>lines.map(l=>h('p',{class:'de',lang:'de',dir:'ltr'},lines.length>1||l.speaker!=='Beispiel'&&l.speaker!=='Alphabet'?h('b',{text:l.speaker+': '}):null,h('span',{text:l.de})));
   /* what the clip must say; letters and sounds are asked for in another spelling than the one shown */
   const textOf=it=>it.group&&it.say!==it.lines.map(l=>l.de).join(' ')?[...it.lines,{speaker:'TTS',de:it.say}]:it.lines;
-  const start=(src,title,lines)=>{if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';if(src instanceof Blob)src=blobUrl=URL.createObjectURL(src);
-    nowTitle.textContent=title;nowText.replaceChildren(...linesEl(lines));bar.hidden=false;player.src=src;return player.play()};
+  /* lines, or several texts one under the other: [{title,lines}]. opt.at: where the player stands; opt.raw, opt.off: which kept
+     recording this is and where in it the sound begins; opt.part: only a part of the text is heard, so its lines have no place */
+  const start=(src,title,lines,opt={})=>{if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';const from=src;if(src instanceof Blob)src=blobUrl=URL.createObjectURL(src);
+    const texts=lines[0]&&lines[0].lines?lines:[{lines}],flat=texts.flatMap(t=>t.lines),me=now=opt;lineAt=[];lineHint.hidden=true;
+    nowTitle.textContent=title;nowText.replaceChildren(...texts.flatMap(t=>[t.title?h('b',{class:'studio-part',text:t.title}):null,...linesEl(t.lines)]).filter(Boolean));nowText.scrollTop=0;bar.hidden=false;place();bar.scrollIntoView({block:'nearest'});player.src=src;
+    if(flat.length>1&&!opt.part)lineTimes(from,flat.map(l=>l.de)).then(ts=>{if(now!==me)return;lineAt=ts;lineHint.hidden=!ts.some(t=>t!=null);
+      [...nowText.querySelectorAll('p.de')].forEach((p,i)=>{if(ts[i]==null)return;p.classList.add('go');p.tabIndex=0;p.setAttribute('role','button');const go=()=>{player.currentTime=Math.max(0,ts[i]-.1);player.play().catch(()=>{})};p.onclick=e=>{e.stopPropagation();go()};p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}).catch(()=>{});
+    return player.play()};
   /* a pause by hand does not end «استمعي للكل»; only the end of the clip or stopAll does */
   const stopAll=()=>{playing=0;player.pause();allBtn.textContent='استمعي للكل';if(ended)ended()};
-  const hear=(src,title,lines)=>{stopAll();start(src,title,lines).catch(e=>{if(!e||e.name!=='AbortError')toast('تعذّر التشغيل')})};
+  const hear=(src,title,lines,opt)=>{stopAll();start(src,title,lines,opt).catch(e=>{if(!e||e.name!=='AbortError')toast('تعذّر التشغيل')})};
   window.addEventListener('dt:quiet',stopAll);
   const say=t=>{status.textContent=t};
   const LABEL={site:'منشور ✓',local:'على جهازكِ، لم يُرفع بعد',temp:'صوت مؤقت (Piper)، سيُستبدل',stale:'مسجّل لنص قديم، يلزم توليده',none:'لم يُولَّد أبداً',wait:'وُلّد، ينتظر مراجعة التقطيع'};
@@ -461,6 +524,7 @@ async function open(){
     viewSel.replaceChildren(h('option',{value:'',text:'كل التسجيلات'}),...['none','wait','stale','temp','local','site'].filter(k=>k==='none'||n(k)||want==='st:'+k).map(k=>h('option',{value:'st:'+k,text:`${LABEL[k]} (${n(k)})`})),
       ...[...new Set([...Object.keys(by),...(want.startsWith('m:')?[want.slice(2)]:[])])].map(m=>h('option',{value:'m:'+m,text:`${m} (${by[m]||0})`})));
     const up=inLv.filter(it=>info[it.id].up).length;if(up||want==='up')viewSel.append(h('option',{value:'up',text:`بنموذج أقل من المختار (${up})`}));
+    const todo=inLv.filter(it=>info[it.id].st==='local'&&!info[it.id].rec.checked).length;if(todo||want==='todo')viewSel.append(h('option',{value:'todo',text:`لم يُدقَّق بعد (${todo})`}));
     viewSel.value=want;
   }
   async function draw(view=viewSel.value){
@@ -477,7 +541,8 @@ async function open(){
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await it.keyOf(r.rec.model)}
     const inLv=all.filter(inSec);drawOverview(info);drawViews(inLv,info,view);
-    const shown=inLv.filter(it=>!view||(view==='up'?info[it.id].up:view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
+    const unchecked=it=>st[it.id]==='local'&&!info[it.id].rec.checked;
+    const shown=inLv.filter(it=>!view||undone.has(it.id)||(view==='up'?info[it.id].up:view==='todo'?unchecked(it):view.startsWith('m:')?modelOf(info[it.id])===view.slice(2):st[it.id]===view.slice(3)));
     const count=k=>inLv.filter(it=>st[it.id]===k).length,need=inLv.filter(it=>MISSING.includes(st[it.id]));
     const n=requests(need);tryBtn.hidden=busy||!plan(need).pairs.length;
     older=inLv.filter(it=>info[it.id].up&&!waiting.has(it.id));upBtn.hidden=upHint.hidden=busy||!older.length;upBtn.textContent=`ترقية الأقدم (${older.length})، الطلبات: ${requests(older)}`;
@@ -485,46 +550,66 @@ async function open(){
       :`${inLv.length} مقطعاً: ${count('site')} منشور، ${count('local')} على جهازكِ ينتظر الرفع، ${need.length} للتوليد.`);
     for(const id of marked)if(!inLv.some(it=>it.id===id))marked.delete(id);
     const redoText=()=>{redoBtn.hidden=!marked.size||busy;redoBtn.textContent=`أعيدي توليد المحدّد (${marked.size})`};redoText();
-    const src=rec=>rec.mp3||rec.file,name=it=>it.group?it.title_ar:`${it.level} · ${it.title_ar}`;allBtn.hidden=!shown.some(it=>info[it.id].rec);
+    const here=it=>({at:`.studio-row[data-id="${it.id}"]`}),src=rec=>rec.mp3||rec.file,name=it=>it.group?it.title_ar:`${it.level} · ${it.title_ar}`;allBtn.hidden=!shown.some(it=>info[it.id].rec);
     /* the whole list by ear: each row is marked while it plays, a tap on «أعيدي» collects the bad ones for one request */
     allBtn.onclick=async()=>{if(playing){stopAll();return}
       const me=playing=Date.now();allBtn.textContent='إيقاف';
-      for(const it of shown){if(!info[it.id].rec)continue;if(playing!==me)return;const row=list.querySelector(`[data-id="${it.id}"]`);if(!row)break;
-        row.classList.add('now');row.scrollIntoView({block:'nearest'});
-        await new Promise(res=>{ended=player.onended=player.onerror=res;start(src(info[it.id].rec),name(it),textOf(it)).catch(res)});ended=player.onended=player.onerror=null;row.classList.remove('now');if(playing===me)await sleep(350)}
+      for(const it of shown){if(!info[it.id].rec)continue;if(playing!==me)return;
+        await new Promise(res=>{ended=player.onended=player.onerror=res;start(src(info[it.id].rec),name(it),textOf(it),here(it)).catch(res)});ended=player.onended=player.onerror=null;if(playing===me)await sleep(350)}
       if(playing===me){playing=0;allBtn.textContent='استمعي للكل'}};
     list.replaceChildren(...(shown.length?[]:[h('p',{class:'hint',text:'لا تسجيلات في هذا العرض.'})]),...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
-      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries((info[it.id].rec||{}).voices||it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
+      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries((info[it.id].rec||{}).voices||it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),st[it.id]==='local'&&info[it.id].rec.checked?h('span',{class:'badge m',text:'مدقَّق ✓'}):null,oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
         info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null,
         h('details',{open:openText.has(it.id)?'':null,ontoggle:e=>openText[e.target.open?'add':'delete'](it.id)},h('summary',{text:'النص'}),h('div',{class:'studio-text'},linesEl(textOf(it))))),
       h('div',{class:'acts',style:'margin:0'},
         st[it.id]==='wait'?h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:()=>showRaw(it.id)}):null,
-        info[it.id].rec?h('button',{class:'mini spk',type:'button',text:info[it.id].pub?'استمعي للجديد':'استمعي',onclick:()=>hear(src(info[it.id].rec),name(it),textOf(it))}):null,
-        info[it.id].pub?h('button',{class:'mini spk',type:'button',text:'استمعي للمنشور',onclick:()=>hear(info[it.id].pub.file,`${name(it)} (${info[it.id].pub.model||'?'})`,textOf(it))}):null,
-        st[it.id]==='local'&&(it.group||HAND(it.lv)||info[it.id].pub)?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{await db.del(it.id);draw()}}):null,
+        info[it.id].rec?h('button',{class:'mini spk',type:'button',text:info[it.id].pub?'استمعي للجديد':'استمعي',onclick:()=>hear(src(info[it.id].rec),name(it),textOf(it),here(it))}):null,
+        info[it.id].pub?h('button',{class:'mini spk',type:'button',text:'استمعي للمنشور',onclick:()=>hear(info[it.id].pub.file,`${name(it)} (${info[it.id].pub.model||'?'})`,textOf(it),here(it))}):null,
+        st[it.id]==='local'?h('button',{class:'mini',type:'button','data-check':'',text:info[it.id].rec.checked?'إلغاء التدقيق':'تم التدقيق',onclick:async()=>{const c=await db.get(it.id);if(!c)return;await db.put({...c,checked:!c.checked});await draw()}}):null,
+        info[it.id].pub||st[it.id]==='site'||st[it.id]==='temp'?h('button',{class:'mini',type:'button',text:'احذفي من الموقع',onclick:e=>takeOff(it,st[it.id]!=='local',e.currentTarget)}):null,
+        undone.has(it.id)?h('button',{class:'mini',type:'button',text:'تراجع عن الحذف',onclick:e=>bringBack(it,e.currentTarget)}):null,
+        st[it.id]==='local'?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{stopAll();bar.hidden=true;await db.del(it.id);draw()}}):null,
         it.group||HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
           :st[it.id]==='wait'?null:h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it],true)})))));
-    pubBtn.disabled=!count('local')&&!Object.values(st).includes('local');
+    const mine=all.filter(it=>st[it.id]==='local'),ok=mine.filter(it=>info[it.id].rec.checked).length;
+    pubBtn.disabled=!mine.length;pubOkBtn.disabled=!ok;pubBtn.textContent=`ارفعي الكل (${mine.length})`;pubOkBtn.textContent=`ارفعي المدقَّق (${ok})`;place();
     return st;
   }
+  /* taking a published recording off the site, and the way back as long as the studio is open */
+  const undone=new Map();let siteBusy=false;
+  const access=()=>{const token=tok.value.trim(),r=repo.value.trim();if(!token){toast('ضعي رمز GitHub أولاً');tok.focus();return null}store.set(GH_KEY,{token,repo:r});return[token,r]};
+  /* the site needs a minute to follow; until then the studio goes by what was just committed */
+  const siteNow=async edit=>{const m={...await siteManifest()||{}};edit(m);siteMf=Promise.resolve(m)};
+  async function onSite(btn,doing,fn){
+    if(siteBusy)return;const a=access();if(!a)return;siteBusy=true;const t=btn.textContent;btn.disabled=true;btn.textContent=doing;
+    try{await fn(...a);await draw()}catch(e){btn.disabled=false;btn.textContent=t;say('تعذّر ذلك: '+(e.message||e));toast('تعذّر ذلك: '+(e.message||e))}finally{siteBusy=false}
+  }
+  const takeOff=(it,mine,btn)=>onSite(btn,'أحذف من الموقع…',async(token,r)=>{
+    undone.set(it.id,await unpublish(token,r,it.id));if(mine)await db.del(it.id);stopAll();bar.hidden=true;await siteNow(m=>{delete m[it.id]});toast('حُذف من الموقع. يمكن التراجع من الزر نفسه.')});
+  const bringBack=(it,btn)=>onSite(btn,'أعيد التسجيل إلى الموقع…',async(token,r)=>{
+    const was=undone.get(it.id);await putBack(token,r,it.id,was);undone.delete(it.id);await siteNow(m=>{m[it.id]=was.entry});toast('عاد التسجيل إلى الموقع.')});
   /* recordings kept from the last requests: each piece can be heard and given to its letter or word by hand */
   const dropBtn=r=>r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}});
-  const showRaw=id=>{const e=[...rawBox.children].find(x=>x.dataset.ids.split(' ').includes(id));if(!e)return;e.querySelector('[data-review]').click();e.scrollIntoView({block:'center'})};
+  /* saving takes seconds on a phone: the button says so at once */
+  const saving=b=>{b.dataset.t=b.textContent;b.textContent='أحفظ التقطيع…';for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=true};
+  const notSaved=(b,e)=>{b.textContent=b.dataset.t;for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=false;say('تعذّر حفظ التقطيع: '+(e&&e.message||e));toast('تعذّر حفظ التقطيع')};
+  const showRaw=(id,open=true)=>{const e=[...rawBox.children].find(x=>x.dataset.ids.split(' ').includes(id));if(!e)return;if(open)e.querySelector('[data-review]').click();e.scrollIntoView({block:'center'})};
   function drawRaw(raws){
     rawBox.replaceChildren(...raws.map(r=>{const its=r.ids.map(id=>all.find(it=>it.id===id)).filter(Boolean);if(!its.length)return null;if(r.pair)return pairReview(r);
       const box=h('div');const show=()=>{
         const sel=r.segs.map((_,i)=>h('select',{dir:'ltr','aria-label':'المقطع '+(i+1)},h('option',{value:'',text:'تجاهلي'}),its.map((it,k)=>h('option',{value:it.id,text:it.title_ar,selected:k===(r.map?r.map[i]:i)?'':null}))));
         box.replaceChildren(h('p',{class:'hint',text:'إن قُسم نص واحد إلى مقطعين متتاليين، اختاري النص نفسه لكليهما، فيُحفظان معاً.'}),h('div',{class:'studio-list'},sel.map((x,i)=>h('div',{class:'acts',style:'margin:0'},h('b',{text:String(i+1)}),
-          h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:async()=>{const it=its.find(y=>y.id===x.value);hear(await mp3(piece(r.pcm,r.rate,r.segs,i),r.rate,true),'المقطع '+(i+1),it?textOf(it):[])}}),x,
+          h('button',{class:'mini spk',type:'button',text:'استمعي',onclick:e=>{const it=its.find(y=>y.id===x.value);hear(wav(padded(piece(r.pcm,r.rate,r.segs,i),r.rate),r.rate,true),'المقطع '+(i+1),it?textOf(it):[],{at:e.currentTarget.parentElement})}}),x,
           /* everything after this piece moves one place: for one piece too many or one missing */
           h('button',{class:'mini',type:'button',text:'التالي منه بالترتيب',onclick:()=>{const from=its.findIndex(it=>it.id===x.value);sel.slice(i+1).forEach((y,k)=>{y.value=(its[(from<0?its.findIndex(it=>it.id===(sel[i-1]||{}).value):from)+1+k]||{}).id||''})}})))),
-          h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'احفظي التقطيع',onclick:async()=>{
+          h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'احفظي التقطيع',onclick:async e=>{const b=e.currentTarget;
             /* the same text for two neighbours joins them */
             const map=sel.map(x=>its.findIndex(y=>y.id===x.value)),used=joined(r.segs,map).map(x=>x.k).filter(k=>k>=0);
             if(new Set(used).size!==used.length){toast('اخترتِ النص نفسه لمقطعين غير متجاورين');return}
-            await saveCut(await madeBy(its,r),{...r,map});await db.put({...r,map,sure:true});await draw();toast('حُفظ التقطيع')}})))};
+            saving(b);await sleep(30);
+            try{await saveCut(await madeBy(its,r),{...r,map});await db.put({...r,map,sure:true});await draw();showRaw(r.ids[0],false);toast('✓ حُفظ التقطيع')}catch(x){notSaved(b,x)}}})))};
       return h('div',{class:'exm','data-ids':r.ids.join(' ')},h('b',{text:`${its[0].unit}: تسجيل من ${its.length} مقطعاً`}),
-        r.sure?null:h('p',{class:'why',text:r.map||r.segs.length===its.length?'التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.':`وجدتُ ${r.segs.length} مقطعاً بدل ${its.length}. استمعي وحدّدي لكل مقطع حرفه أو كلمته، بلا طلب جديد.`}),
+        r.sure?h('p',{class:'why',text:'✓ التقطيع محفوظ.'}):h('p',{class:'why',text:r.map||r.segs.length===its.length?'التقطيع غير مؤكّد. استمعي وتحقّقي من كل مقطع، بلا طلب جديد.':`وجدتُ ${r.segs.length} مقطعاً بدل ${its.length}. استمعي وحدّدي لكل مقطع حرفه أو كلمته، بلا طلب جديد.`}),
         h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),
           h('button',{class:'mini',type:'button',text:'أعيدي التقطيع تلقائياً',onclick:async()=>{
             const n={...r,map:null,...cutList(r.pcm,r.rate,its.map(it=>it.say))};if(n.sure)await saveCut(await madeBy(its,r),n);await db.put(n);await draw();
@@ -534,14 +619,22 @@ async function open(){
   const madeBy=(its,r)=>Promise.all(its.map(async it=>it&&r.model?{...it,model:r.model,key:await it.keyOf(r.model)}:it));
   /* two exercises in one recording: hear the likely pauses and take the one between the exercises */
   function pairReview(r){
-    const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),title=its.filter(Boolean).map(it=>it.title_ar).join(' + '),all2=its.flatMap(it=>it?it.lines:[]),edge=[its[0]&&its[0].lines.at(-1),its[1]&&its[1].lines[0]].filter(Boolean);
-    const play=async(a,b,lines)=>hear(await mp3(r.pcm.slice(Math.max(0,a),b),r.rate,false),title,lines);
-    const show=()=>box.replaceChildren(h('div',{class:'studio-list'},r.cuts.length?r.cuts.map(([a,b])=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(a/r.rate)}),
-        h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:()=>play(a-4*r.rate,b+4*r.rate,edge)}),
-        h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:async()=>{await savePair(await madeBy(its,r),r,[a,b]);await db.put({...r,sure:true});await draw();toast('حُفظ التقطيع')}}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. احذفي هذا التسجيل وولّدي التمرينين من جديد.'})));
+    const its=r.ids.map(id=>all.find(it=>it.id===id)),box=h('div'),name=i=>`${i+1}. ${its[i]?its[i].title_ar:''}`,title=its.filter(Boolean).map(it=>it.title_ar).join(' + ');
+    const both=its.map((it,i)=>({title:name(i),lines:it?it.lines:[]})),edge=[{title:'نهاية الأول: '+(its[0]?its[0].title_ar:''),lines:its[0]?its[0].lines.slice(-1):[]},{title:'بداية الثاني: '+(its[1]?its[1].title_ar:''),lines:its[1]?its[1].lines.slice(0,1):[]}];
+    const play=(e,a,b,what,lines,part)=>{a=Math.max(0,Math.round(a));hear(wav(r.pcm.slice(a,Math.round(b)),r.rate,false),what,lines,{at:e.currentTarget.parentElement,raw:r.id,off:a,part})};
+    const cut=r.sure?r.cut||r.cuts[0]:null,same=c=>cut&&c[0]===cut[0];
+    const save=async(b,c)=>{saving(b);await sleep(30);
+      try{await savePair(await madeBy(its,r),r,c);await db.put({...r,sure:true,cut:c});await draw();showRaw(r.ids[0]);toast('✓ حُفظ الفاصل، وصار كل تمرين تسجيلاً وحده')}catch(e){notSaved(b,e)}};
+    const show=()=>{const cuts=[...(cut&&!r.cuts.some(same)?[cut]:[]),...r.cuts];
+      box.replaceChildren(h('div',{class:'studio-list'},cuts.length?cuts.map(c=>h('div',{class:'acts',style:'margin:0'},h('b',{dir:'ltr',text:clock(c[0]/r.rate)}),
+        h('button',{class:'mini spk',type:'button',text:'استمعي حول الفاصل',onclick:e=>play(e,c[0]-4*r.rate,c[1]+4*r.rate,title,edge,true)}),
+        same(c)?h('b',{class:'studio-cut',text:'✓ الفاصل المحفوظ'}):h('button',{class:'mini',type:'button',text:'هذا هو الفاصل',onclick:e=>save(e.currentTarget,c)}))):h('p',{class:'why',text:'لم أجد فاصلاً واضحاً. حدّديه بنفسكِ من التسجيل كاملاً.'})),
+        h('p',{class:'hint',text:'إن لم يكن الفاصل الصحيح بينها: استمعي للتسجيل كاملاً، وأوقفيه بين التمرينين، ثم اضغطي الزر التالي.'}),
+        h('button',{class:'mini',type:'button',text:'الفاصل عند موضع المشغّل',onclick:e=>{if(now.raw!==r.id||bar.hidden){toast('استمعي للتسجيل كاملاً أولاً');return}player.pause();save(e.currentTarget,pauseAt(r.pcm,r.rate,Math.round(now.off+player.currentTime*r.rate)))}}))};
     return h('div',{class:'exm','data-ids':r.ids.join(' ')},h('b',{text:title}),
-      r.sure?null:h('p',{class:'why',text:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
-      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:()=>play(0,r.pcm.length,all2)}),
+      h('p',{class:'why',text:cut?`✓ الفاصل محفوظ عند ${clock(cut[0]/r.rate)}، وكل تمرين تسجيل وحده.`:'التقطيع غير مؤكّد. استمعي حول كل فاصل واختاري الصحيح، بلا طلب جديد.'}),
+      cut?h('div',{class:'acts',style:'margin:0'},its.map((it,i)=>it?h('button',{class:'mini spk',type:'button',text:i?'استمعي للثاني':'استمعي للأول',onclick:e=>i?play(e,cut[1],r.to,name(1),it.lines):play(e,r.from,cut[0],name(0),it.lines)}):null)):null,
+      h('div',{class:'acts',style:'margin:0'},h('button',{class:'mini',type:'button','data-review':'',text:'راجعي التقطيع',onclick:show}),h('button',{class:'mini spk',type:'button',text:'التسجيل كاملاً',onclick:e=>play(e,0,r.pcm.length,title,both)}),
         dropBtn(r)),box);
   }
   async function run(list0,force){
@@ -562,8 +655,7 @@ async function open(){
       for(let i=0;i<todo.length&&!stop;i++){const it=todo[i];
         say(`أولّد ${i+1} من ${todo.length}: ${it.level} · ${it.title_ar}…`);
         try{const{pcm,rate}=await tts(it,()=>stop,say);const secs=pcm.length/rate,words=it.lines.map(l=>l.de).join(' ').split(/\s+/).length;
-          const blob=await mp3(pcm,rate,it.lv==='start');marked.delete(it.id);
-          await db.put({id:it.id,file:it.file,text:it.text,key:it.key,model:it.model,voices:it.voices,seconds:Math.round(secs*10)/10,made:new Date().toISOString(),mp3:blob});made++;
+          await saveClip(it,pcm,rate,{even:it.lv==='start'});marked.delete(it.id);made++;
           if(secs<words*.25)toast(`${it.title_ar}: المقطع أقصر من المتوقع، استمعي إليه`);
         }catch(e){failed++;if(e&&(e.code==='quota_day'||e.code==='quota_model')){say(e.message);break}say(`تعذّر ${it.title_ar}: ${e.message||e}`);if(todo.length>1)await sleep(3000)}
         await draw();if(i<todo.length-1&&!stop)await sleep(Math.max(+delay.value||0,it.lv==='start'&&batches.length+todo.length>3?21:0)*1000);
@@ -578,19 +670,20 @@ async function open(){
   tryBtn.onclick=async()=>{const st=await draw();if(!st)return;const p=plan(all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]))).pairs[0];if(p)run(p)};
   redoBtn.onclick=()=>run(all.filter(it=>marked.has(it.id)),true);
   modelSel.onchange=()=>{if(HAND(lvSel.value))abcModel=modelSel.value;else model=modelSel.value;draw()};lvSel.onchange=viewSel.onchange=()=>draw();
-  pubBtn.onclick=async()=>{
-    const token=tok.value.trim(),r=repo.value.trim();if(!token){toast('ضعي رمز GitHub أولاً');tok.focus();return}
-    store.set(GH_KEY,{token,repo:r});pubBtn.disabled=true;
+  const upload=async only=>{
+    if(siteBusy)return;const a=access();if(!a)return;siteBusy=true;pubBtn.disabled=pubOkBtn.disabled=true;let done='';
     try{const mf=await siteManifest();if(!mf)throw new Error('تعذّر تحميل قائمة التسجيلات المنشورة.');
-      /* every newer clip of this device, whatever model made it */
-      const clips=(await db.all()).filter(c=>{const it=all.find(x=>x.id===c.id);return it&&recorded(it,c,mf[c.id]).st==='local'});
-      if(!clips.length){say('لا مقاطع جديدة للرفع.');return}
-      const sha=await publish(token,r,clips,say);
-      for(const c of await db.all())if(/^raw:/.test(c.id)&&c.sure)await db.del(c.id);
-      siteMf=null;const m={...(await siteManifest()||mf)};for(const c of clips)m[c.id]={file:c.file,text:c.text,key:c.key,model:c.model,voices:c.voices,made:c.made};siteMf=Promise.resolve(m);
-      await draw();say(`رُفع ${clips.length} مقطعاً إلى GitHub (${sha.slice(0,7)}). يسمعها المستخدمون بعد أن يُحدَّث الموقع، عادة خلال دقيقة أو دقيقتين.`);
-    }catch(e){say('تعذّر الرفع: '+(e.message||e))}finally{pubBtn.disabled=false}
+      /* every newer clip of this device, whatever model made it; or only those checked by ear */
+      const mine=(await db.all()).filter(c=>{const it=all.find(x=>x.id===c.id);return it&&recorded(it,c,mf[c.id]).st==='local'}),clips=only?mine.filter(c=>c.checked):mine;
+      if(!clips.length){done='لا مقاطع جديدة للرفع.';return}
+      const sha=await publish(...a,clips,say),rest=new Set(mine.filter(c=>!clips.includes(c)).map(c=>c.id));
+      /* a kept recording goes when none of its pieces waits any more */
+      for(const c of await db.all())if(/^raw:/.test(c.id)&&c.sure&&!c.ids.some(id=>rest.has(id)))await db.del(c.id);
+      await siteNow(m=>{for(const c of clips){m[c.id]={file:c.file,text:c.text,key:c.key,model:c.model,voices:c.voices,made:c.made};undone.delete(c.id)}});
+      done=`رُفع ${clips.length} مقطعاً إلى GitHub (${sha.slice(0,7)}). يسمعها المستخدمون بعد أن يُحدَّث الموقع، عادة خلال دقيقة أو دقيقتين.`;
+    }catch(e){done='تعذّر الرفع: '+(e.message||e)}finally{siteBusy=false;await draw();say(done);toast(done)}
   };
+  pubBtn.onclick=()=>upload(false);pubOkBtn.onclick=()=>upload(true);
   box.replaceChildren(
     overview,
     h('div',{class:'grid2'},h('label',{class:'f'},'القسم',lvSel),h('label',{class:'f'},'العرض',viewSel)),
@@ -600,12 +693,13 @@ async function open(){
     pairRow,pairHint,
     h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
     h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'}),
-    h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,stopBtn,allBtn),upHint,status,rawBox,bar,list,
+    h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,stopBtn,allBtn),upHint,status,rawBox,slot,list,
     h('h3',{text:'الرفع إلى الموقع',style:'margin:16px 0 4px'}),
+    h('p',{class:'hint',text:'«ارفعي المدقَّق» ينشر فقط ما ضُغط بجواره «تم التدقيق». حذف تسجيل من الموقع يعيد صوت الجهاز مكانه حتى يُرفع غيره.'}),
     h('p',{class:'hint',text:'يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.'}),
     h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener',text:'أنشئي رمزاً على GitHub ↗'}),
     h('div',{class:'grid2'},h('label',{class:'f'},'رمز GitHub',tok),h('label',{class:'f'},'الريبو',repo)),
-    h('div',{class:'acts'},pubBtn));
+    h('div',{class:'acts'},pubOkBtn,pubBtn));
   /* start-lesson or alphabet clips still missing: open on them, so «ولّدي الناقص» makes only them (a few requests) */
   const st0=await draw('');if(!st0)return;const open1=SECTIONS.find(lv=>all.some(it=>it.lv===lv&&MISSING.includes(st0[it.id])));if(open1){lvSel.value=open1;await draw()}
 }

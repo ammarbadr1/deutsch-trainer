@@ -869,20 +869,29 @@ details.adv>summary .hint{margin:0;font-weight:400}
 .tl-rtl .lat-text .lat{text-align:right;font-size:14px;margin-top:-2px}
 .course-text p{margin:0 0 8px}
 ul.goals li,ul.rules li{margin:4px 0}
-.studio-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;margin:8px 0}
+.studio-list{display:flex;flex-direction:column;gap:8px;max-height:75vh;overflow:auto;margin:8px 0}
 .studio-over table{width:100%;border-collapse:collapse;margin:0 0 8px}
 .studio-over :is(th,td){padding:4px 3px;text-align:start;border-bottom:1px solid light-dark(#e5e2da,#334155)}
 .studio-over td{vertical-align:top}
 .studio-model{margin:2px 0 0;font-size:12px;text-align:start}
 .studio-by{margin:4px 0 0;text-align:left;overflow-wrap:anywhere}
-.studio-player{display:grid;gap:8px;margin:8px 0}
+.studio-player{display:grid;gap:8px;margin:8px 0;padding:12px;border-radius:12px;background:light-dark(#f5f3ff,#1e1b3a)}
+.studio-row:has(>.studio-player:not([hidden])) details{display:none}
+.studio-steps{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;gap:6px}
+.studio-steps .mini{min-height:44px;min-width:0;padding-inline:4px;justify-content:center;text-align:center}
+.studio-part{display:block;margin:10px 0 4px;padding-top:8px;border-top:1px solid light-dark(#c4b5fd,#4c1d95)}
+.studio-part:first-child{margin-top:0;padding-top:0;border-top:0}
+.studio-cut{align-self:center}
 .studio-player[hidden]{display:none}
 .studio-seek{display:flex;align-items:center;gap:8px}
 .studio-seek input{flex:1;min-width:0;min-height:44px}
 .studio-text{max-height:30vh;overflow:auto}
 .studio-text p{margin:0 0 4px}
 .studio-row summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-.studio-player .studio-text{max-height:20vh}
+.studio-player .studio-text{max-height:38vh}
+.studio-player .studio-text p{padding:6px 8px;border-radius:8px}
+.studio-player .studio-text p.go{cursor:pointer}
+.studio-player .studio-text p.on{background:light-dark(#ddd6fe,#4c1d95)}
 .studio-row.now{outline:2px solid light-dark(#6d28d9,#c4b5fd)}
 .studio-mark{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .abc-gap{color:var(--red);letter-spacing:.1em}
