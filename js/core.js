@@ -469,13 +469,13 @@ const sayBtn=(text,label='استمعي',clip)=>h('button',{class:'mini sayico',t
 
 /* ---------- speech in: stays on through pauses until stop() ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function makeListener({onText,onInterim,onState,onDenied}){
+function makeListener({onText,onInterim,onState,onDenied,lang}){ // lang: another language than the taught one (e.g. a report in Arabic)
   let rec=null,wanted=false,listening=false,base='',endWait=null;
   const lc=t=>t.toLowerCase();
   const join=results=>{let acc='';for(let i=0;i<results.length;i++){const r=results[i];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;if(!acc)acc=t;else if(lc(t).startsWith(lc(acc)))acc=t;else if(!lc(acc).endsWith(lc(t)))acc+=' '+t}return acc};
   const set=v=>{listening=v;onState&&onState(v)};
   function startRec(b){
-    base=b;rec=new SR();rec.lang=LANG.bcp;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    base=b;rec=new SR();rec.lang=lang||LANG.bcp;rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
     rec.onstart=()=>set(true);
     rec.onresult=e=>{const fin=join(e.results);let interim='';for(let i=0;i<e.results.length;i++)if(!e.results[i].isFinal)interim+=e.results[i][0].transcript;base&&fin;onText((base+' '+fin).trim(),!!fin);onInterim&&onInterim(interim)};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wanted=false;onDenied&&onDenied()}};

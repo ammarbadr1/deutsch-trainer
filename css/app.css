@@ -1394,3 +1394,7 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .restsheet{z-index:60}.t-rest{display:grid;gap:8px}.rsrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}.rsx{min-width:44px;font-size:20px}
 @media(min-width:700px){.restsheet{align-items:center}.restsheet .sheet-in{border-radius:20px;width:min(100%,460px)}}
 @media(max-width:480px){.gle-card .gtable th,.gle-card .gtable td{padding-inline:6px}.gle-card .gtable{font-size:14.5px}}
+/* report by voice: «تكلّمي» beside the label of the report box */
+.fb-lab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fb-mic{min-height:44px;padding-inline:14px}
+.fb-mic.on{background:var(--red);border-color:var(--red);color:#fff}

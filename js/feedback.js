@@ -109,15 +109,28 @@ function stopPick(ok){
 /* ---------- the sheet ---------- */
 const sheet=document.body.appendChild(h('div',{id:'fbsheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'fb-h',hidden:true,onclick:e=>{if(e.target.id==='fbsheet')close()}}));
 let ctx=null,kind='bug',text='';
-function close(){sheet.hidden=true;ring.hidden=true;picked=null;ctx=null;text='';kind='bug'}
+function close(){micOff();sheet.hidden=true;ring.hidden=true;picked=null;ctx=null;text='';kind='bug'}
+/* speaking instead of typing (Ammar, 2026-12-24): the browser's speech recognition in the language of the interface turns
+   her words into text in the box, to read over before sending; writing always stays. Where the browser has none, no button */
+const UIL={ar:'ar-SA',en:'en-US',de:'de-DE'};
+const uiBcp=()=>{const l=D.lang?D.lang():'ar',n=navigator.language||'';return n.split('-')[0]===l?n:UIL[l]||'ar-SA'};
+let mic=null;
+const L=D.makeListener?D.makeListener({lang:uiBcp(),
+  onText:t=>{text=t;const ta=$('#fb-text');if(ta)ta.value=text},
+  onInterim:t=>{const ta=$('#fb-text');if(ta)ta.value=(text+(t?' '+t:'')).trim()},
+  onState:on=>{if(mic){mic.textContent=on?'إيقاف':'تكلّمي';mic.classList.toggle('on',on);mic.setAttribute('aria-pressed',String(on))}},
+  onDenied:()=>toast('اسمحي باستخدام الميكروفون، أو اكتبي المشكلة')}):null;
+function micOff(){if(L&&L.active)L.stop()}
 function render(){
+  micOff();
+  mic=L&&L.supported?h('button',{class:'mini fb-mic',type:'button','aria-pressed':'false',text:'تكلّمي',onclick:()=>{if(L.active){L.stop();return}text=($('#fb-text')||{}).value||text;L.start(text)}}):null;
   const ta=h('textarea',{id:'fb-text',dir:'auto',rows:4,maxlength:2000,placeholder:'ماذا حدث؟ وماذا توقّعتِ أن يحدث؟',oninput:e=>{text=e.target.value}});ta.value=text;
   const el=picked&&describe(picked);
   sheet.replaceChildren(h('div',{class:'sheet-in'},
     h('div',{class:'sheet-top'},h('h3',{id:'fb-h',text:'أبلغي عن مشكلة'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
     h('p',{class:'hint',text:'بلاغكِ يصل إلى فريق التطوير مع اسم هذه الشاشة. لا نرسل اسمكِ ولا مفتاحكِ.'}),
     h('div',{class:'fb-kinds',role:'radiogroup','aria-label':'نوع المشكلة'},...KINDS.map(([k,l])=>h('button',{type:'button',class:'chip'+(k===kind?' on':''),role:'radio','aria-checked':String(k===kind),text:l,onclick:()=>{kind=k;render()}}))),
-    h('label',{class:'f',for:'fb-text',text:'صفي المشكلة'}),ta,
+    h('div',{class:'fb-lab'},h('label',{class:'f',for:'fb-text',text:mic?'صفي المشكلة بالكتابة أو بصوتكِ':'صفي المشكلة'}),mic),ta,
     h('div',{class:'fb-el'},
       el?h('div',{class:'fb-chosen'},h('b',{text:'العنصر المحدَّد: '}),h('span',{text:el.targetText?'«'+cut(el.targetText,80)+'»':el.target}))
         :h('span',{class:'hint',text:'اختياري: حدّدي العنصر الذي فيه المشكلة. سيصلنا النص الظاهر فيه بلا اسمكِ.'}),
@@ -127,6 +140,7 @@ function render(){
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أرسلي البلاغ',onclick:submit}))));
 }
 async function submit(){
+  if(L&&L.active)await L.stop();
   text=($('#fb-text')||{}).value||text;
   if(!text.trim()&&!picked){toast('اكتبي جملة قصيرة عن المشكلة، أو حدّدي العنصر');return}
   const rep=report({kind,text:cut(text,2000),view:ctx.view,sheet:ctx.sheet,...(picked?describe(picked):{})});
