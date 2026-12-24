@@ -1388,7 +1388,7 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .gle{scroll-margin-top:130px}
 /* while a step of the engine waits, «متابعة» is the only way on: the bar of the lesson comes back with the result (the dots above still lead anywhere) */
 .cards:has(>details.lsec:not([hidden]) .gle:not(.gle-done))>.fc-nav{display:none}
-.tl-rtl :is(.gle-src,.gle-diff,.gle-sol),.tl-rtl .gle .opt:is([lang=ar],[lang=he],:has(.de)){text-align:right}.tl-rtl .gle-words{direction:rtl}
+.tl-rtl :is(.gle-src,.gle-diff,.gle-sol),.tl-rtl .gle .opt:is([lang=ar],[lang=he],:has(.de)){text-align:right}.tl-rtl .gle-words{direction:rtl}.tl-rtl .gle .gle-sol:not(.de){text-align:start}
 .tl-rtl .gle-side b,.tl-rtl .gle-src{font-size:22px}.tl-rtl .gle :is(.exm .de,.gtable .de,.gle-w),.tl-rtl .gle .opt:is([lang=ar],[lang=he],:has(.de)),.tl-rtl .gle :is(textarea,input){font-size:20px}
 /* «خذي استراحة» (js/rest.js) */
 .restrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.restrow .qpos{margin:0}
