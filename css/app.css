@@ -669,7 +669,7 @@ label.namef{display:block;margin:10px 0 4px;font-weight:600}
 .ytb-drum.live .ytb-text,.ytb-drum.live .yts{transition:none}
 .ytb-how{margin:0 0 8px;padding-inline-start:20px}
 .ytb-how li{margin:2px 0}
-.ytb-add textarea{width:100%;box-sizing:border-box}
+.ytb-add :is(textarea,input[type=password]){width:100%;box-sizing:border-box}
 .ytb-mode{margin:4px 0}
 .ytb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
 .ytb-head h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

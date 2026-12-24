@@ -29,7 +29,7 @@ function box(key){
 }
 const setOn=(key,v)=>{const x=box(key);x.on=v;x.set=true;if(D.srcDb)v?D.srcDb.put(onKey(key),true):D.srcDb.del(onKey(key));window.dispatchEvent(new CustomEvent('dt:paratr',{detail:key}))};
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const drop=key=>{mem.delete(key);if(!D.srcDb)return;D.srcDb.del(onKey(key));D.srcDb.del('trsh_'+key);D.srcDb.del('trsh_'+key+'_src');for(const l of LANG.uiLangs)D.srcDb.del(dbKey(key,l))};
+const drop=key=>{mem.delete(key);if(!D.srcDb)return;D.srcDb.del(onKey(key));D.srcDb.del('trsh_'+key);D.srcDb.del('trcc_'+key);D.srcDb.del('trsh_'+key+'_src');for(const l of LANG.uiLangs)D.srcDb.del(dbKey(key,l))};
 
 async function translate(lines,before){
   const r=await D.ask(`Translate a text from ${nameOf(LANG.code)} into ${nameOf(lang())}${lang()==='ar'?' (without vowel signs)':''} for a language learner.
@@ -45,9 +45,10 @@ Answer ONLY with JSON, exactly one entry per line, i = the number of the line: {
 
 /* ---------- the rows of one text ----------
    rows: [{t: the text, el: where the translation is added, btn: its button}]; root: tells when the text has left the screen;
-   moved(): heights have changed. want(i): she is at row i now. */
-function attach(root,rows,{key,byHash=false,share=null,moved}={}){
-  const b=box(key),all=()=>avail()&&b.on,id=t=>byHash?'#'+D.hid(t):t,bad=new Set();let at=-1,timer=0,busy=false,stop=false;
+   moved(): heights have changed. want(i): she is at row i now.
+   whole(): a service that translates the whole text at once (clearcap.js) → Map(text → translation) or null; asked once, before Gemini */
+function attach(root,rows,{key,byHash=false,share=null,moved,whole=null}={}){
+  const b=box(key),all=()=>avail()&&b.on,id=t=>byHash?'#'+D.hid(t):t,bad=new Set();let at=-1,timer=0,busy=false,stop=false,tried=!whole;
   rows=rows.map(r=>({...r,open:false,p:null,has:HAS.test(r.t)}));
   const shown=r=>r.has&&(r.open||all())&&(!!S.key||b.m.has(id(r.t))||r.b.fly); // without a key: what is already there
   const paint=r=>{
@@ -119,6 +120,16 @@ function attach(root,rows,{key,byHash=false,share=null,moved}={}){
   }
   /* «ترجمة الكل»: first the block at her place, so that she sees it soon, then the whole text (Ammar, 2026-12-24): from there
      to the end, then what comes before, several blocks in one request. After a failure only a new place or «again» asks again */
+  const fill=async m=>{tried=true;for(const r of rows)if(r.has&&m.get(r.t))b.m.set(id(r.t),m.get(r.t));await b.ready;await save();if(root.isConnected)paintAll()};
+  /* worth a request only while most of the text is missing: what the library has is taken first */
+  async function byService(){
+    tried=true;if(!D.srcDb||await D.srcDb.get('trcc_'+key))return;const few=()=>rows.filter(r=>r.has&&!b.m.has(id(r.t))).length<rows.filter(r=>r.has).length/2;if(few())return;
+    const cs=blocks.filter(c=>!c.fly&&missing(c).length);cs.forEach(c=>{c.fly=true});paintAll();
+    try{if((await Promise.all(cs.map(found))).includes(true))await save();if(few())return;
+      let m;try{m=await whole()}catch(e){if(!e||!e.code)D.srcDb.put('trcc_'+key,true);throw e} // no code: it answered, and may be paid, but it is no use here
+      if(m)await fill(m)}
+    finally{cs.forEach(c=>{c.fly=false});if(root.isConnected)paintAll()}
+  }
   const todo=c=>missing(c).some(t=>!bad.has(t));
   function next(){
     const rs=rows.slice(Math.max(0,at-3),at+10).filter(r=>r.has&&!b.m.has(id(r.t)));
@@ -131,6 +142,7 @@ function attach(root,rows,{key,byHash=false,share=null,moved}={}){
   }
   async function near(tapped){
     if(busy||at<0||!all()||!root.isConnected)return;await b.ready;if(busy)return;if(!all())return tell();
+    if(!tried){busy=true;try{await byService()}catch(e){console.warn('whole translation',e)}finally{busy=false}if(!all())return tell()}
     const cs=next();if(!cs.length||!S.key&&cs[0].asked&&!tapped)return tell();
     let r;busy=true;try{r=await load(...cs)}finally{busy=false}
     if(r!=='key')return near();tell();if(tapped){if(!b.m.size)setOn(key,false);D.needKey()}
@@ -143,7 +155,7 @@ function attach(root,rows,{key,byHash=false,share=null,moved}={}){
   const out=e=>{if(!root.isConnected)window.removeEventListener('dt:parapub',out);else if(e.detail===key&&share&&share.ok&&share.ok()){if(card)card.remove();publish().then(()=>D.srcDb.put('trsh_'+(share.id||key),'yes')).catch(e=>console.warn('share translation',e))}};
   window.addEventListener('dt:parapub',out);
   b.ready.then(()=>{paintAll();near()});
-  return{want};
+  return{want,fill};
 }
 const rowBtn=()=>avail()?h('button',{class:'ptb',type:'button','aria-pressed':'false','aria-label':ui('ترجمة هذه الفقرة'),title:ui('ترجمة هذه الفقرة')},icon()):null;
 
@@ -180,5 +192,5 @@ function text(el,{key,src='',id,ok}){
   if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{for(const e of es){const i=rows.findIndex(r=>r.el===e.target);e.isIntersecting?seen.add(i):seen.delete(i)}if(seen.size)c.want(Math.min(...seen))},{rootMargin:'200px 0px'});rows.forEach(r=>io.observe(r.el))}
   else c.want(0);
 }
-D.paraTr={avail,allBtn,rowBtn,attach,text,split,drop,shared:key=>window.dispatchEvent(new CustomEvent('dt:parapub',{detail:key}))};
+D.paraTr={avail,lang,on:key=>setOn(key,true),allBtn,rowBtn,attach,text,split,drop,shared:key=>window.dispatchEvent(new CustomEvent('dt:parapub',{detail:key}))};
 })();

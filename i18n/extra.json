@@ -8074,5 +8074,69 @@
  "لا، تبقى عندي": [
   "No, it stays with me",
   "Nein, sie bleibt bei mir"
+ ],
+ "ترجمة كاملة بـClearCaption": [
+  "Full translation with ClearCaption",
+  "Ganze Übersetzung mit ClearCaption"
+ ],
+ "تترجم ClearCaption الفيديو كاملاً. قد يستغرق ذلك بضع دقائق…": [
+  "ClearCaption is translating the whole video. This can take a few minutes…",
+  "ClearCaption übersetzt das ganze Video. Das kann einige Minuten dauern …"
+ ],
+ "هذا الفيديو بلا ترجمة (CC).": [
+  "This video has no subtitles (CC).",
+  "Dieses Video hat keine Untertitel (CC)."
+ ],
+ "لم ترسل ClearCaption ترجمة لهذا الفيديو.": [
+  "ClearCaption sent no translation for this video.",
+  "ClearCaption hat für dieses Video keine Übersetzung geschickt."
+ ],
+ "ترجمة ClearCaption لا تطابق نص هذا الفيديو.": [
+  "ClearCaption’s translation does not match this video’s text.",
+  "Die Übersetzung von ClearCaption passt nicht zum Text dieses Videos."
+ ],
+ "✓ الترجمة من يوتيوب نفسه": [
+  "✓ Translation from YouTube itself",
+  "✓ Übersetzung von YouTube selbst"
+ ],
+ "✓ ترجمة آلية من ClearCaption": [
+  "✓ Machine translation from ClearCaption",
+  "✓ Maschinelle Übersetzung von ClearCaption"
+ ],
+ "احفظي وترجمي": [
+  "Save and translate",
+  "Speichern und übersetzen"
+ ],
+ "رمز Apify": [
+  "Apify token",
+  "Apify-Token"
+ ],
+ "تترجم الفيديو كله بطلب واحد دون رصيد Gemini، وتأخذ مكان الترجمة الموجودة.": [
+  "Translates the whole video in one request without Gemini, and replaces the existing translation.",
+  "Übersetzt das ganze Video in einer Anfrage ohne Gemini und ersetzt die vorhandene Übersetzung."
+ ],
+ "انسخي الرمز (API token) من حسابكِ المجاني في Apify والصقيه هنا. يبقى على هذا الجهاز فقط:": [
+  "Copy the API token from your free Apify account and paste it here. It stays on this device only:",
+  "Kopiere den API-Token aus deinem kostenlosen Apify-Konto und füge ihn hier ein. Er bleibt nur auf diesem Gerät:"
+ ],
+ "احذفي الرمز": [
+  "Delete the token",
+  "Token löschen"
+ ],
+ "حُذف الرمز من هذا الجهاز ✓": [
+  "Token deleted from this device ✓",
+  "Token von diesem Gerät gelöscht ✓"
+ ],
+ "تعذّر الاتصال بخدمة ClearCaption.": [
+  "Could not reach ClearCaption.",
+  "ClearCaption ist nicht erreichbar."
+ ],
+ "استغرقت ClearCaption أكثر من 5 دقائق دون رد.": [
+  "ClearCaption took more than 5 minutes without answering.",
+  "ClearCaption hat länger als 5 Minuten nicht geantwortet."
+ ],
+ "وصل ردّ فارغ من ClearCaption.": [
+  "ClearCaption sent an empty answer.",
+  "ClearCaption hat eine leere Antwort geschickt."
  ]
 }
