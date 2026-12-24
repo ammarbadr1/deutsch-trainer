@@ -108,6 +108,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.SHIPPED` | The bank and the course are complete enough that Gemini writes no exercises (see above). Needs `speak` and `adapt` in every bank. |
 | `LANG.CAT_LESSONS` | For each mistake category the course lessons that practise it: `{kasus:['a1-3',…]}`. Used by the focus lessons (`js/drill.js`). |
 | `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
+| `LANG.MAP` | Optional (`pack/map.js`): the stages of the skills map, `{stages:[{id,de,ar,topics}],houses:{topic:[[shape,sign,colour]]}}`. Without it «مهارات» keeps its menus. |
 | `LANG.GRAM` | Grammar map and lessons for the Grammar Learning Engine (`docs/grammar-engine.md`). Without it the units keep their old grammar cards. |
 | `D.COURSE_EXTRA` | In `pack/course-<level>.js`: units on a new subject between the grammar units (`after`), with their reading text in `D.BANK.<LEVEL>.extraRead`; see `docs/course-guide.md`. |
 | `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
@@ -116,3 +117,12 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 Its explanations come in two languages, written `'English‖Deutsch'` and split by `LANG.two()` in the pack. `tools/check-course.mjs` reports a string with only one half. The Hebrew app (`ammarbadr1/hebrew-trainer`) has three, `'English‖Deutsch‖العربية'`, named in `LANG.PARTS`.
 
 The engine tells from `LANG.letters` whether the taught language is written in Arabic script (`D.ARS`). Only then must its words be kept apart from the Arabic source texts of the interface.
+
+## The skills map («مهارات»)
+`js/skillmap.js` draws every shipped listening, reading, writing and dictation of a level as a stop on a road through a town (`LANG.MAP`, one stage per group of topics). It needs `LANG.MAP`, `LANG.SHIPPED` and a bank; otherwise `js/skills.js` shows its menus.
+
+- The order of the stops comes from the pack and the bank and is the same for everybody. A new bank text gets its stop by itself; its topic must belong to a stage (`tests/skillmap.test.mjs`).
+- A stop is done with 60% (writing: with the required length). Everything up to the bus is open, and the next stop of each kind, so one hard text never blocks the others.
+- Progress is `dt_map_v1`, by bank id: `finish()` in `js/skills.js` reports it, so a bank text practised inside a unit lights its stop too. The path stays the main journey: a stop still credits the open unit step of its kind (`D.pathOpenFor`).
+- The map shows whenever `#s-area` is empty; an open exercise has the header of a lesson (`D.mapHead`).
+- House shapes: `gable block shop awning hall post timber tower columns office factory`. The sign is in the language learned, up to about 11 letters.

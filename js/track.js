@@ -46,6 +46,7 @@ const EV={
   tour:{id:'s',auto:'b',done:'b'},
   help:{pick:['tour','report']},
   path_credit:{unit:'s',step:['listen','read','write','chat']},
+  map_stop:{level:'s',kind:'s',score:'n'},
   unit_genus:{unit:'s',done:'b',score:'n'},
   /* grammar engine (js/gle-app.js): names of skills and questions, never an answer */
   prerequisite_checked:{skill:'s',result:['known','uncertain','weak'],asked:'b'},

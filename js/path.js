@@ -730,9 +730,9 @@ function levelsCard(){
     h('h3',{text:'مستوياتي',style:'margin:0 0 4px'}),
     h('p',{class:'lv-path'},h('span',{text:'مستوى المسار: '}),h('b',{class:'de',text:pl})),
     h('p',{class:'why',style:'margin:0 0 8px',text:'يتغيّر فقط باختبار الانتقال أو اختبار تحديد المستوى أو عندما تختارين ذلك بنفسكِ، لا من تمرين واحد.'}),
-    h('table',{class:'lv-tab'},h('thead',{},h('tr',{},h('th',{text:'المهارة'}),h('th',{text:'الكفاءة'}),h('th',{text:'التمارين'}))),
+    h('table',{class:'lv-tab'},h('thead',{},h('tr',{},h('th',{text:'المهارة'}),h('th',{text:'الكفاءة'}),h('th',{text:'يناسب نتائجكِ'}))),
       h('tbody',{},Object.entries(SKILLS).map(([k,t])=>{const e=D.skillLevel(k);return h('tr',{},h('th',{text:t}),h('td',{class:'de',text:comp(k)}),h('td',{class:'de'+(e!==pl?' diff':''),text:e}))}))),
-    h('p',{class:'why',style:'margin:8px 0 0',text:'الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو الصعوبة التي تناسب نتائجكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%. تمارين «مهارات» تبدأ دائماً بمستوى مساركِ.'}));
+    h('p',{class:'why',style:'margin:8px 0 0',text:'الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. «مهارات» تبدأ دائماً بمستوى مساركِ. العمود الأخير اقتراح فقط: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.'}));
 }
 function compView(){
   const a=$('#g-area'),comp=h('div',{id:'g-comp'});

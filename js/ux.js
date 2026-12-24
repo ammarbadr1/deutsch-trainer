@@ -142,7 +142,7 @@ function levelLine(sel){
   const sync=()=>{const o=sel.selectedOptions&&sel.selectedOptions[0];val.textContent=o?o.textContent:'';const pl=D.S.profile&&D.P().level;
     if(sel.id==='s-level'){const b=document.querySelector('[data-s][aria-pressed=true]'),r=b&&D.skillLevel(b.dataset.s);
       hint.textContent=pl&&sel.value===pl?(r&&r!==pl?`مستوى مساركِ. نتائجكِ في هذه المهارة تناسب ${r}`:'مستوى مساركِ'):pl?`مستوى مساركِ ${pl}`:'';return}
-    hint.textContent=pl&&sel.value&&sel.value!==pl?`مساركِ ${pl}: صعوبة التمارين تتبع نتائجكِ في كل مهارة`:'يتكيّف تلقائياً مع أدائكِ'};
+    hint.textContent=pl&&sel.value&&sel.value!==pl?`مساركِ ${pl}: هنا تتبع الصعوبة نتائجكِ في هذه المهارة`:'يتكيّف تلقائياً مع أدائكِ'};
   lab.before(line);lab.hidden=true;
   sel.addEventListener('change',()=>{sync();lab.hidden=true;line.hidden=false;const b=line.querySelector('.linkbtn');if(b)b.focus()});
   new MutationObserver(sync).observe(sel,{childList:true});
@@ -157,7 +157,7 @@ D.levelLinesSync=()=>{for(const f of lvLines)f()};
 /* cards: a storage key. Then the lesson shows one section at a time, as a card (Ammar, 2026-12-21):
    «السابقة / التالية» at the bottom, a swipe, or a tap on the bar; the card she stopped at opens next time. */
 const CPOS='dt_cardpos_v1';
-D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
+D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null,keep=false}={})=>{
   if(area._focusOff)area._focusOff(); // what was open here ends now, not after the new header stands
   const old=area.querySelector(':scope > .focus-head');if(old)old.remove();
   const oldNav=area.querySelector(':scope > .fc-nav');if(oldNav)oldNav.remove();
@@ -165,7 +165,7 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
   const bar=h('div',{class:'fh-bar'}),cnt=h('small',{class:'fh-n'});
   const t=h('div',{class:'fh-t',tabindex:'-1'},h('small',{text:kicker}),h('b',{text:title}));
   const x=h('button',{class:'fh-x',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>{if(!D.back())leave()}},$('#backbtn svg').cloneNode(true));
-  const leave=()=>{D.quiet();D.talkHome&&D.talkHome();off();area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
+  const leave=()=>{D.quiet();D.talkHome&&D.talkHome();off();if(!keep)area.replaceChildren();if(close)close();else window.scrollTo({top:0})};
   const fb=D.feedback&&S.prefs.reportBtn!==false?h('button',{class:'fh-fb',type:'button','aria-label':'أبلغي عن مشكلة في هذا الدرس',title:'أبلغي عن مشكلة في هذا الدرس',onclick:()=>D.feedback.open()}):null; // the header with «؟» is hidden while a lesson is open
   if(fb)fb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>';
   const head=h('div',{class:'focus-head'},x,t,h('div',{class:'fh-acts'},share&&D.shareBtn?D.shareBtn(share,{icon:true}):null,fb,cnt),bar);

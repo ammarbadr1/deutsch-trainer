@@ -41,7 +41,7 @@ test(`${t}: opens on the path, back leads to the units`,async()=>{
 });
 test('the header button leads back too, and the step can be opened again',async()=>{
   const p=await open();for(let i=0;i<2;i++){await step(p,'قراءة');await inside(p,'.text.de');await p.waitForTimeout(200);await p.click('.focus-head .fh-x');await p.waitForFunction(()=>!document.querySelector('.stepin'));await home(p)}
-  await p.evaluate(()=>DT.show('skills'));assert.ok(await p.locator('#v-skills .sk-intro').isVisible());assert.deepEqual(p.errors,[]);
+  await p.evaluate(()=>DT.show('skills'));assert.ok(await p.locator('#s-map .sm-town').isVisible());assert.deepEqual(p.errors,[]);
 });
 test('a finished reading counts for the unit; the next step opens on the path; another exercise stays there',async()=>{
   const p=await open();await step(p,'قراءة');await inside(p,'.opt');

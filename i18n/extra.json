@@ -8110,5 +8110,171 @@
   "كلمات وتعابير:": ["Words and expressions:", "Wörter und Ausdrücke:"],
   "أخطاء صحّحتِها:": ["Mistakes you corrected:", "Korrigierte Fehler:"],
   "أخطائي ←": ["My mistakes ←", "Meine Fehler ←"],
-  "تفاصيل ذاكرتي": ["My memory in detail", "Mein Gedächtnis im Detail"]
+  "تفاصيل ذاكرتي": ["My memory in detail", "Mein Gedächtnis im Detail"],
+ "خريطة المهارات": [
+  "Skills map",
+  "Karte der Fertigkeiten"
+ ],
+ "إلى محطتي": [
+  "To my stop",
+  "Zu meiner Station"
+ ],
+ "غيّري المستوى": [
+  "Change level",
+  "Niveau ändern"
+ ],
+ "تُفتح بعد المحطات التي قبلها": [
+  "Opens after the stops before it",
+  "Öffnet sich nach den Stationen davor"
+ ],
+ "{0} جمل تسمعينها وتكتبينها.": [
+  "{0} sentences to hear and write down.",
+  "{0} Sätze zum Hören und Aufschreiben."
+ ],
+ "{0} أسئلة. تحتاجين {1}% لتنتقل الحافلة.": [
+  "{0} questions. You need {1}% for the bus to drive on.",
+  "{0} Fragen. Du brauchst {1} %, damit der Bus weiterfährt."
+ ],
+ "أفضل نتيجة: {0}%": [
+  "Best result: {0}%",
+  "Bestes Ergebnis: {0} %"
+ ],
+ "يُحسب لمساركِ: {0}.": [
+  "Counts for your path: {0}.",
+  "Zählt für deinen Lernpfad: {0}."
+ ],
+ "إلى الخريطة": [
+  "To the map",
+  "Zur Karte"
+ ],
+ "إلى خريطة {0}": [
+  "To the {0} map",
+  "Zur Karte {0}"
+ ],
+ "إلى المرحلة التالية": [
+  "To the next stage",
+  "Zur nächsten Etappe"
+ ],
+ "أنهيتِ هذه المرحلة 🎉": [
+  "You finished this stage 🎉",
+  "Du hast diese Etappe geschafft 🎉"
+ ],
+ "أضأتِ كل بيوت الحي. +20 نقطة": [
+  "You lit up every house here. +20 points",
+  "Alle Häuser im Viertel leuchten. +20 Punkte"
+ ],
+ "كل بيوت هذا الحي مضاءة.": [
+  "Every house here is lit.",
+  "Alle Häuser im Viertel leuchten."
+ ],
+ "الصحة والمواعيد": [
+  "Health",
+  "Gesundheit"
+ ],
+ "في المدينة": [
+  "In town",
+  "In der Stadt"
+ ],
+ "البيت والجيران": [
+  "Home",
+  "Zuhause"
+ ],
+ "الدوائر والرسائل": [
+  "Offices and letters",
+  "Ämter und Briefe"
+ ],
+ "الروضة والمدرسة والجامعة": [
+  "School and university",
+  "Schule und Uni"
+ ],
+ "العمل والمهنة": [
+  "Work",
+  "Beruf"
+ ],
+ "الرأي والنقاش": [
+  "Opinions",
+  "Meinungen"
+ ],
+ "استماع": [
+  "Listening",
+  "Hören"
+ ],
+ "استماع، مكتمل": [
+  "Listening, done",
+  "Hören, erledigt"
+ ],
+ "استماع، مفتوح": [
+  "Listening, open",
+  "Hören, offen"
+ ],
+ "استماع، مغلق": [
+  "Listening, locked",
+  "Hören, noch zu"
+ ],
+ "قراءة": [
+  "Reading",
+  "Lesen"
+ ],
+ "قراءة، مكتمل": [
+  "Reading, done",
+  "Lesen, erledigt"
+ ],
+ "قراءة، مفتوح": [
+  "Reading, open",
+  "Lesen, offen"
+ ],
+ "قراءة، مغلق": [
+  "Reading, locked",
+  "Lesen, noch zu"
+ ],
+ "كتابة": [
+  "Writing",
+  "Schreiben"
+ ],
+ "كتابة، مكتمل": [
+  "Writing, done",
+  "Schreiben, erledigt"
+ ],
+ "كتابة، مفتوح": [
+  "Writing, open",
+  "Schreiben, offen"
+ ],
+ "كتابة، مغلق": [
+  "Writing, locked",
+  "Schreiben, noch zu"
+ ],
+ "إملاء، مكتمل": [
+  "Dictation, done",
+  "Diktat, erledigt"
+ ],
+ "إملاء، مفتوح": [
+  "Dictation, open",
+  "Diktat, offen"
+ ],
+ "إملاء، مغلق": [
+  "Dictation, locked",
+  "Diktat, noch zu"
+ ],
+ "ختام المرحلة": [
+  "End of the stage",
+  "Ende der Etappe"
+ ],
+ "ختام المرحلة، مكتمل": [
+  "End of the stage, done",
+  "Ende der Etappe, erledigt"
+ ],
+ "ختام المرحلة، مفتوح": [
+  "End of the stage, open",
+  "Ende der Etappe, offen"
+ ],
+ "ختام المرحلة، مغلق": [
+  "End of the stage, locked",
+  "Ende der Etappe, noch zu"
+ ],
+ "هنا تقف حافلتكِ. اضغطي المحطة لتبدئي تمرينها.": ["Your bus is here. Tap the stop to start its exercise.", "Hier steht dein Bus. Tippe auf die Station, um die Übung zu starten."],
+ "هذا مستوى مساركِ. اضغطي اللافتة لتزوري مستوى آخر.": ["This is the level of your path. Tap the sign to visit another level.", "Das ist das Niveau deines Lernpfads. Tippe auf das Schild, um ein anderes zu besuchen."],
+ "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. «مهارات» تبدأ دائماً بمستوى مساركِ. العمود الأخير اقتراح فقط: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.": ["Ability is an estimate for each skill from tests and exercises. “Skills” always starts at the level of your path. The last column is only a suggestion: in listening and reading it rises after 3 results above 85% and falls after 3 below 45%.", "Die Kompetenz ist eine Schätzung je Fertigkeit aus Tests und Übungen. „Fertigkeiten“ beginnt immer auf dem Niveau deines Lernpfads. Die letzte Spalte ist nur ein Vorschlag: Beim Hören und Lesen steigt sie nach 3 Ergebnissen über 85 % und fällt nach 3 unter 45 %."],
+ "مساركِ {0}: هنا تتبع الصعوبة نتائجكِ في هذه المهارة": ["Your path is {0}: here the difficulty follows your results in this skill", "Dein Lernpfad ist {0}: Hier richtet sich die Schwierigkeit nach deinen Ergebnissen"],
+ "يناسب نتائجكِ": ["Fits your results", "Passt zu deinen Ergebnissen"],
+ "{0}: نتائجكِ تناسب {1}": ["{0}: your results fit {1}", "{0}: Deine Ergebnisse passen zu {1}"]
 }

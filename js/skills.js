@@ -13,6 +13,9 @@ D.inner.skills=()=>{const a=$('#s-area');return a.firstChild&&!a.querySelector('
 /* ends the open exercise and shows the choice again; also when a step of the path gives the place back (js/over.js) */
 D.skillsStop=()=>{job++;if(ex)ex.stop=true;busy=false;redoPrev='';$('#s-go').disabled=false;ex=null;stat();intro()};
 const inStep=()=>!!D.stepView&&D.stepView()==='skills';
+/* the map (js/skillmap.js) stands in place of the menus; it shows whenever #s-area is empty (css) */
+const mapOn=()=>!!D.mapOn&&D.mapOn(),onMap=()=>mapOn()&&!inStep();
+D.skillKinds=()=>KINDS;
 
 /* the level is the one of her path at first (Ammar, 2026-12-24); the line above the menu says when her results fit another (ux.js) */
 function fill(){D.fillLevel($('#s-level'));D.fillTopics($('#s-topic'));const k=$('#s-kind');k.replaceChildren(...KINDS[cur].map(([v,t])=>h('option',{value:v,text:t})));const last=S.prefs['skind_'+cur];if(last&&KINDS[cur].some(x=>x[0]===last))k.value=last}
@@ -20,17 +23,18 @@ function stat(){
   const xs=S.scores.filter(s=>s.skill===cur);const avg=D.skillAvg(cur);const best=xs.length?Math.max(...xs.map(s=>s.score)):null;const t=xs.filter(s=>s.date===D.today()).length;
   $('#s-stat').replaceChildren(h('span',{},'تمارين: ',h('b',{text:xs.length})),h('span',{},'متوسط آخر 5: ',h('b',{text:avg==null?'—':avg+'%'})),h('span',{},'أفضل نتيجة: ',h('b',{text:best==null?'—':best+'%'})),h('span',{},'اليوم: ',h('b',{text:t})));
 }
-D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();if(opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
+D.skillsShow=(sk,opt)=>{if(sk&&KINDS[sk])cur=sk;if(opt&&opt.task&&sk==='write'){$('#v-skills').classList.toggle('mapmode',mapOn());for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();if(opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;stat();renderWrite(opt.task,$('#s-level').value);return}for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===cur);fill();
   if(opt&&opt.topic&&$('#s-topic').querySelector(`option[value="${opt.topic}"]`))$('#s-topic').value=opt.topic;
   if(opt&&opt.kind&&$('#s-kind').querySelector(`option[value="${opt.kind}"]`))$('#s-kind').value=opt.kind;
   if(opt&&opt.level&&$('#s-level').querySelector(`option[value="${opt.level}"]`))$('#s-level').value=opt.level;
-  stat();if(!ex||ex.skill!==cur||opt)intro();if(opt&&opt.go)gen()};
+  stat();if(opt&&(opt.go||opt.quiet)&&mapOn()){$('#v-skills').classList.add('mapmode');$('#s-area').replaceChildren()}else if(!ex||ex.skill!==cur||opt)intro(sk&&KINDS[sk]?sk:'',true);if(opt&&opt.go)gen()};
 for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{if(busy)return;D.speak&&D.stopSpeak();cur=b.dataset.s;ex=null;D.skillsShow()});
 $('#s-kind').addEventListener('change',()=>D.savePrefs({['skind_'+cur]:$('#s-kind').value}));
 D.on(()=>{if(!$('#v-skills').hidden)stat()});
 
-function intro(){
-  const a=$('#s-area');a.replaceChildren();
+function intro(kind,reset){
+  const a=$('#s-area');a.replaceChildren();$('#v-skills').classList.toggle('mapmode',mapOn());
+  if(mapOn()){if(inStep())return;D.mapHeadOff();if(document.body.dataset.view==='skills'){D.mapShow({kind,reset});history($('#s-map'))}return}
   const t={listen:['تمرين استماع','تسمعين نصاً بصوت ألماني دون أن تريه، ثم تجيبين عن أسئلة. بعدها يظهر النص مع الترجمة، وتُحفظ الكلمات الجديدة.'],
     read:['تمرين قراءة','نص قصير بمستواكِ من مواقف حقيقية (رسائل، إعلانات، معلومات). اضغطي على أي كلمة لترجمتها، ثم أجيبي عن الأسئلة.'],
     write:['تمرين كتابة','مهمة كتابة بنقاط محدّدة مثل الامتحان. تكتبين، ثم تحصلين على تصحيح مفصّل وتقييم ونموذج إجابة.']}[cur];
@@ -56,7 +60,7 @@ async function gen(){
 $('#s-go').addEventListener('click',gen);
 /* «the text makes no sense»: a new exercise with the same settings, told what was wrong */
 let redoPrev='';
-const redoBtn=prev=>h('button',{class:'mini',type:'button',text:'النص غير منطقي',title:'اكتب نصاً جديداً أوضح وأكثر منطقية',onclick:()=>{
+const redoBtn=prev=>onMap()?document.createTextNode(''):h('button',{class:'mini',type:'button',text:'النص غير منطقي',title:'اكتب نصاً جديداً أوضح وأكثر منطقية',onclick:()=>{
   const sid=ex&&ex.r&&ex.r._shared&&ex.r._shared.id;if(sid&&D.shared&&D.shared.enabled())D.shared.report(sid,'النص غير منطقي: '+String(prev).slice(0,200)).catch(()=>{});
   redoPrev=prev;gen()}});
 const TEXT_OPT={deep:true,temp:.6};
@@ -80,6 +84,7 @@ async function obtain(kind,lvl,sub,gen){
 const BANK_SEEN='dt_bank_seen_v1';
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* a copy with the options of every choice question in random order (the bank writes the right one first) */
+D.bankSeen=id=>store.set(BANK_SEEN,[...store.get(BANK_SEEN,[]).filter(x=>x!==id),id].slice(-600));
 D.bankPrep=x=>{const r=JSON.parse(JSON.stringify(x));const key=['options_de','options_ar','options'];
   r.questions=(r.questions||[]).map(q=>{const k=key.find(k=>Array.isArray(q[k]));if(!k||q.type==='tf')return q;
     const o=shuf(q[k].map((t,i)=>[t,i===+q.answer]));return{...q,[k]:o.map(x=>x[0]),answer:o.findIndex(x=>x[1])}});
@@ -116,12 +121,12 @@ const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
 /* «شاركي»: a link to this exercise, e.g. on WhatsApp (js/share.js) */
 const shareEx=(kind,lvl,r,title)=>D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind,level:lvl,title,data:r}))):null;
 /* open an exercise from «مكتبة المجتمع» */
-D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;if(!inStep())D.show('skills');D.skillsShow(sk,{level:x.level});busy=true;spin('يجهّز تمريناً جديداً…');
-  const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false};
+D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;if(!inStep())D.show('skills');D.skillsShow(sk,{level:x.level,quiet:true});busy=true;spin('يجهّز تمريناً جديداً…');
+  const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false;if(!inStep()&&x.data&&mapOn())D.mapHead(x.data._id)};
 /* «تماريني السابقة»: every exercise she did, to repeat without a request */
 async function history(a){
   if(!D.shared||!D.shared.history||!['read','listen'].includes(cur))return;
-  const xs=(await D.shared.history(cur==='read'?['read']:['listen','diktat'])).slice(0,20);if(!xs.length||busy||ex)return;
+  const xs=(await D.shared.history(cur==='read'?['read']:['listen','diktat'])).slice(0,20);if(!xs.length||busy||ex)return;for(const e of a.querySelectorAll('.hist'))e.remove();
   a.append(h('div',{class:'hist task-card'},h('h3',{text:'تماريني السابقة'}),...xs.map(d=>h('div',{class:'hist-item'},
     h('span',{},h('b',{text:d.title||'—'}),h('span',{class:'why',text:` · ${d.level} · ${new Date(d.t).toLocaleDateString(D.locale?D.locale():'ar')}`})),
     h('button',{class:'mini',type:'button',text:'افتحي',onclick:async()=>{if(busy)return;busy=true;const sub=String(d.key||'').split('|')[0];
@@ -183,10 +188,13 @@ D.rest.kind('skill',d=>{if(d.unit)D.stepResume(d.unit,d.step);D.skillsOpenShared
 D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
 function result(score,label,extra,again=true){
   const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
+  const id=ex&&ex.r&&(ex.r._id||ex.r.id);
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
+    again&&onMap()?h('div',{class:'acts'},score<60&&ex.skill!=='write'&&D.mapHas(id)?h('button',{class:'btn',type:'button',text:'أعيدي التمرين',onclick:()=>D.mapRetry(id)}):null,
+      h('button',{class:score<60&&ex.skill!=='write'?'btn ghost':'btn',type:'button',text:'إلى الخريطة',onclick:()=>{if(!D.back())intro()}})):
     again&&h('div',{class:'acts'},h('button',{class:inStep()?'btn ghost':'btn',type:'button',text:inStep()?'تمرين إضافي في هذه المهارة':'تمرين جديد',onclick:gen})));
 }
-function finish(skill,score,meta){if(!meta.inside&&D.activityDone)D.activityDone('skills');D.addScore(skill,score,{lvl:$('#s-level').value,...meta});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
+function finish(skill,score,meta){if(!meta.inside&&D.activityDone)D.activityDone('skills');if(skill!=='write'&&ex&&own(ex.r)&&D.mapDone)D.mapDone(ex.r._id,score);D.addScore(skill,score,{lvl:$('#s-level').value,...meta});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
 function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
 
@@ -294,7 +302,7 @@ function renderWrite(r,lvl,inside,onDone){
     if(D.fixed&&!inside&&D.CTX.unit&&D.CTX.step==='write'&&txt.split(/\s+/).length<len[0]){toast(`لتكتمل خطوة الكتابة اكتبي ${len[0]} كلمة على الأقل.`);return}
     if(inside){if(!S.key){D.needKey(a);return}if(D.CTX.step==='write'){D.CTX.unit=null;D.CTX.step=null}} // not the step she came from earlier
     btn.disabled=true;btn.textContent='يصحّح…';
-    const wrote=()=>{if(!counted&&D.fixed&&txt.split(/\s+/).length>=len[0]){counted=true;D.pathWrote&&D.pathWrote(lvl)}};
+    const wrote=()=>{if(!counted&&D.fixed&&txt.split(/\s+/).length>=len[0]){counted=true;D.pathWrote&&D.pathWrote(lvl);if(!inside&&D.mapDone)D.mapDone(r._id||r.id,0)}};
     try{
       const c=await D.ask(LANG.P.writeCheck({lvl,D,r,txt}));
       btn.hidden=true;ta.disabled=true;
@@ -310,5 +318,5 @@ function renderWrite(r,lvl,inside,onDone){
   }});
   const brk=D.rest.btn({where,n:0,of:0});a.append(h('div',{class:'acts'},btn,brk));
 }
-D.rest.kind('write',d=>{if(!(d.unit&&D.stepResume(d.unit,d.step)))D.show('skills');D.skillsShow('write',{task:d.r,level:d.lvl})});
+D.rest.kind('write',d=>{setTimeout(()=>{if(!inStep()&&mapOn())D.mapHead(d.r._id)},0);if(!(d.unit&&D.stepResume(d.unit,d.step)))D.show('skills');D.skillsShow('write',{task:d.r,level:d.lvl})});
 })();
