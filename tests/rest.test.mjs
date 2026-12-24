@@ -19,7 +19,7 @@ async function learner({level='B1',done=0,begun={},key=true,answer=null}={}){
     localStorage.setItem('dt_profile_v1',JSON.stringify({name:'سامي',nameLat:'Sami',goals:['dtz'],needs:[],level,goalMin:10,gender:'m',other:'',prof:'',planSet:true}))},[level,key]);
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.drill);assert.equal(await p.evaluate(()=>!!DT.S.key),key);
   await p.evaluate(([done,begun,answer])=>{window.asks=[];const own=DT.ask;DT.ask=async q=>{asks.push(String(q).slice(0,160));if(!DT.S.key)return own(q);if(!answer)throw{code:'busy'};return answer};
-    DT.buildPath();const x=DT.loadPath();x.units.forEach((u,i)=>{if(i<done){for(const s of x.order)u.done[s]=true;u.complete=true}else if(i===done)u.done=begun});localStorage.setItem(DT.SK('dt_path_v1'),JSON.stringify(x));DT.show('path');DT.pathShow()},[done,begun,answer]);
+    DT.buildPath();const x=DT.loadPath();if(isNaN(done))done=x.units.findIndex(u=>u.x===done);x.units.forEach((u,i)=>{if(i<done){for(const s of x.order)u.done[s]=true;u.complete=true}else if(i===done)u.done=begun});localStorage.setItem(DT.SK('dt_path_v1'),JSON.stringify(x));DT.show('path');DT.pathShow()},[done,begun,answer]);
   return p}
 const end=async p=>{assert.deepEqual(p.errors,[]);await p.context().close()};
 const shot=async(p,n)=>{if(SHOTS){await p.waitForTimeout(400);await p.screenshot({path:`${SHOTS}/${n}.png`,fullPage:true})}};
@@ -47,7 +47,7 @@ test('a unit: its questions, its listening, reading and test',async()=>{
   for(const s of['listen','read','test']){const done={lesson:true,chat:true,listen:true,read:true,write:true};delete done[s];
     const p=await learner({level:'C1',begun:done});await p.evaluate(()=>DT.pathNext().go());await p.waitForSelector('.restbtn:visible');await tap(p,1);await round(p,'unit-'+s,{n:2})}});
 test('the questions of a lesson without the grammar engine',async()=>{
-  const p=await learner({level:'C1'});await p.evaluate(()=>DT.pathNext().go());await p.waitForSelector('#p-area details.lsec');
+  const p=await learner({level:'C1',done:'c1-x1'});await p.evaluate(()=>DT.pathNext().go());await p.waitForSelector('#p-area details.lsec');
   for(let i=0;i<9&&!await p.locator('.restbtn:visible').count();i++){await p.locator('.fc-nav .btn:visible').last().click();await wait(150)}
   await tap(p,1);await round(p,'course',{n:2})});
 test('a grammar lesson with the engine: the same question, the same count',async()=>{

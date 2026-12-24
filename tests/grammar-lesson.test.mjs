@@ -82,8 +82,8 @@ test('«أراجع»: due skills have a card, the review ends there; the index s
   for(let n=0;n<8;n++){const x=await now(p,'review');if(!x||x.t==='report')break;await answer(p,x.a,true,'.gle');await on(p,x,'review')}
   assert.match(await p.locator('.gle').innerText(),/3 من 3/);await p.locator('.gle-go').click();await p.waitForFunction(()=>!document.querySelector('.gle-due')&&!document.querySelector('.gle'));
   const q=await open({state:week(),view:''});await q.evaluate(()=>DT.show('grammar'));assert.equal(await q.locator('.gt-row',{hasText:'Passiv im Präsens'}).locator('.gt-st').textContent(),'تحتاج مراجعة');assert.equal(await q.locator('.gt-st',{hasText:'تحتاج مراجعة'}).count(),1);assert.deepEqual([...p.errors,...q.errors],[])});
-test('lessons the engine does not teach (C1, C2) are as before',async()=>{
-  const p=await open({level:'C1',unit:4});assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#p-area details.lsec')].map(d=>d.dataset.k)),['goals','text','questions','chunks','grammar','exercises','write','talk','test']);assert.equal(await p.locator('.gle,.gle-box').count(),0);assert.deepEqual(p.errors,[])});
+test('lessons the engine does not teach (the units on a new subject) are as before',async()=>{
+  const p=await open({level:'C1',unit:'c1-x1'});assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#p-area details.lsec')].map(d=>d.dataset.k)),['goals','text','questions','chunks','grammar','exercises','write','talk','test']);assert.equal(await p.locator('.gle,.gle-box').count(),0);assert.deepEqual(p.errors,[])});
 test('a state of a newer app is not overwritten',async()=>{const p=await open({state:{v:9,skills:{},future:[1]}});await cardTo(p,'grammar');await p.locator(BOX).locator('.linkbtn').click();await p.locator('.gle-go').click();assert.deepEqual(await saved(p),{v:9,skills:{},future:[1]});assert.deepEqual(p.errors,[])});
 test('interface in German and English: no Arabic is left',async()=>{for(const lang of['de','en']){
   const p=await open({lang});await cardTo(p,'grammar');const left=new Set();const look=async()=>{for(const t of(await p.locator('#p-area .gle').innerText()).split('\n'))if(/[\u0600-\u06FF]/.test(t))left.add(t)};
@@ -91,7 +91,7 @@ test('interface in German and English: no Arabic is left',async()=>{for(const la
   const s=await p.evaluate(()=>[...document.querySelectorAll('.gle-report')].length);assert.equal(s,1);assert.deepEqual([...left],[],lang);assert.deepEqual(p.errors,[])}});
 
 /* every other lesson of the engine from the first question to the report, and its test; part of the answers are wrong. ONLY=a2-1,b2-3 for some */
-const UNITS=[...['A1','A2','B1','B2'].flatMap(l=>[0,1,2,3,4,5,6,7].map(i=>[l,i,`${l.toLowerCase()}-${i+1}`])),['A2','a2-x4','a2-x4']].filter(u=>u[2]!=='b1-4'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(u[2])));
+const UNITS=[...['A1','A2','B1','B2','C1','C2'].flatMap(l=>[0,1,2,3,4,5,6,7].map(i=>[l,i,`${l.toLowerCase()}-${i+1}`])),['A2','a2-x4','a2-x4']].filter(u=>u[2]!=='b1-4'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(u[2])));
 for(const[level,unit,id]of UNITS)test(`${id}: the whole lesson and its test`,async()=>{
   const p=await open({level,unit});await cardTo(p,'grammar');let n=0;const bad=[];
   const each=async x=>{const g=await p.locator(BOX).innerText();if(/undefined|\[\[|NaN|\bnull\b/.test(g))bad.push(x.id+': '+g.slice(0,200));if(x.t==='act'){assert.ok(await p.locator(BOX).locator('.restbtn').count(),x.id+': no break button');assert.match(g,/\d+ من \d+/,x.id+': no count')}};

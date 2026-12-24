@@ -7131,132 +7131,548 @@
   "To complete the writing step, write at least {0} words.",
   "Schreib mindestens {0} Wörter, um den Schreibschritt abzuschließen."
  ],
- "نجحتِ فيه": ["succeeded", "gelungen"],
- "بدأتِ به": ["started", "begonnen"],
- "لا نعرف بعد": ["not known yet", "noch unbekannt"],
- "أحسنتِ!": ["Well done!", "Sehr gut!"],
- "أسئلة قصيرة لنعرف من أين نبدأ. لا تُحسب في النتيجة.": ["A few quick questions to see where to start. They do not count.", "Ein paar kurze Fragen, damit wir wissen, wo wir anfangen. Sie zählen nicht."],
- "أفعال قد تفيدكِ:": ["Verbs that may help:", "Verben, die helfen können:"],
- "أكملي بقية الدرس، ثم الاختبار في آخره.": ["Finish the rest of the lesson, then take the test at the end.", "Mach die Lektion zu Ende und dann den Test am Schluss."],
- "أكملي درس القاعدة.": ["Finish the grammar lesson.", "Mach die Grammatiklektion zu Ende."],
- "أنهيتِ درس القاعدة ✓": ["Grammar lesson finished ✓", "Grammatiklektion beendet ✓"],
- "إلى «أراجع»": ["Back to review", "Zurück zum Wiederholen"],
- "إنهاء الدرس لا يعني الإتقان. تثبت المهارة عندما تنجحين فيها في أيام ومواقف مختلفة.": ["Finishing a lesson is not mastery. A skill is firm when you succeed on different days and in different situations.", "Eine Lektion beenden heißt noch nicht können. Sicher ist, was an verschiedenen Tagen und in verschiedenen Situationen klappt."],
- "ابدئي الدرس مباشرة": ["Start the lesson right away", "Direkt mit der Lektion anfangen"],
- "اختاري المعنى": ["Choose the meaning", "Wähle die Bedeutung"],
- "اختاري…": ["Choose…", "Wähle…"],
- "اختبار": ["Test", "Test"],
- "استعمليها في كتابتكِ أو محادثتكِ:": ["Use it in your writing or conversation:", "Benutze es beim Schreiben oder Sprechen:"],
- "اقتربتِ": ["Almost", "Fast"],
- "اكتبي أنتِ": ["Your turn to write", "Jetzt schreibst du"],
- "الاستعمال الحرّ": ["Free use", "Freier Gebrauch"],
- "التعرّف": ["Recognising", "Erkennen"],
- "التكوين": ["Forming", "Bilden"],
- "الفهم": ["Understanding", "Verstehen"],
- "الخطوة التالية:": ["Next step:", "Nächster Schritt:"],
- "الشرح": ["Explanation", "Erklärung"],
- "الشرح كاملاً": ["Full explanation", "Ganze Erklärung"],
- "الصحيح في إجابتكِ:": ["Right in your answer:", "Richtig in deiner Antwort:"],
- "القاعدة": ["The rule", "Die Regel"],
- "القاعدة خطوة خطوة": ["The rule step by step", "Die Regel Schritt für Schritt"],
- "القاعدة عندكِ واضحة، كان ذلك سهواً.": ["You know the rule. That was just a slip.", "Die Regel sitzt. Das war nur ein Flüchtigkeitsfehler."],
- "المهارة:": ["Skill:", "Fertigkeit:"],
- "الموقف": ["Situation", "Situation"],
- "تتعرّفين عليها": ["You recognise it", "Du erkennst es"],
- "تحتاج إلى تقوية": ["Needs practice", "Braucht Übung"],
- "تحتاج مراجعة": ["Needs review", "Wiederholen"],
- "تدريب": ["Practice", "Übung"],
- "تدريب مختلط": ["Mixed practice", "Gemischte Übung"],
- "تذكّر بعد أيام:": ["Remembered after days:", "Nach Tagen noch gewusst:"],
- "تذكّر سريع": ["Quick recall", "Kurz erinnern"],
- "تستعملينها في التمارين": ["You can use it in exercises", "In Übungen klappt es"],
- "تفهمينها": ["You understand it", "Du verstehst es"],
- "ثابتة": ["Firm", "Sicher"],
- "راجعي ما تخطّيتِه، فقد ظهر في أخطائكِ:": ["Review what you skipped, it shows in your mistakes:", "Wiederhole, was du übersprungen hast. Es zeigt sich in deinen Fehlern:"],
- "ربما نُسيت، مرّ وقت طويل": ["Maybe forgotten, it has been a while", "Vielleicht vergessen, es ist lange her"],
- "سؤال قصير لنعرف سبب الخطأ.": ["A short question to find the cause of the mistake.", "Eine kurze Frage, um die Ursache des Fehlers zu finden."],
- "سؤال للتأكّد": ["Checking", "Kurze Nachfrage"],
- "عندكِ مراجعة الآن في «أراجع».": ["You have a review waiting under “Review”.", "Unter «Wiederholen» wartet eine Wiederholung."],
- "المراجعة بعد {0} يوم في «أراجع».": ["Next review in {0} day(s), under “Review”.", "Nächste Wiederholung in {0} Tag(en) unter «Wiederholen»."],
- "في مواقف جديدة:": ["In new situations:", "In neuen Situationen:"],
- "قارني": ["Compare", "Vergleiche"],
- "قبل أن نبدأ": ["Before we start", "Bevor wir anfangen"],
- "قواعد حان وقت مراجعتها": ["Grammar due for review", "Grammatik zum Wiederholen"],
- "لا، إلى الدرس": ["No, on to the lesson", "Nein, zur Lektion"],
- "نعم، راجعي معي": ["Yes, review with me", "Ja, kurz wiederholen"],
- "لاحظي": ["Notice", "Beobachte"],
- "لم تُختبر بعد": ["Not tested yet", "Noch nicht geprüft"],
- "لماذا؟ ومثال آخر": ["Why? And another example", "Warum? Mit Beispiel"],
- "لننظر إلى القاعدة مرة أخرى.": ["Let us look at the rule again.", "Sehen wir uns die Regel noch einmal an."],
- "ما ثبت يبتعد موعده، وما أخطأتِ فيه يعود قريباً.": ["What you know comes back later, mistakes come back soon.", "Was sitzt, kommt später wieder. Fehler kommen bald wieder."],
- "مثال:": ["Example:", "Beispiel:"],
- "مراجعة": ["Review", "Wiederholung"],
- "مراجعة قصيرة قبل الدرس؟": ["A short review before the lesson?", "Kurz wiederholen vor der Lektion?"],
- "مقارنة بالعربية": ["Compared with Arabic", "Vergleich mit Arabisch"],
- "مهاراتكِ في هذه القاعدة": ["Your skills in this rule", "Deine Fertigkeiten bei dieser Regel"],
- "نتيجة الاختبار:": ["Test score:", "Testergebnis:"],
- "نحتاج إلى إجابات أكثر": ["We need more answers", "Noch zu wenige Antworten"],
- "نحتاج إلى جملة أخرى من هذا النوع": ["We need one more sentence of this kind", "Es fehlt noch ein Satz dieser Art"],
- "هذه القاعدة تُبنى على مهارات لم تثبت عندكِ بعد. دقيقتان الآن تجعلان الدرس أسهل.": ["This rule builds on skills that are not firm yet. Two minutes now make the lesson easier.", "Diese Regel baut auf Fertigkeiten auf, die noch nicht sitzen. Zwei Minuten jetzt machen die Lektion leichter."],
- "هل ما زلتِ تتذكّرين؟": ["Do you still remember?", "Weißt du es noch?"],
- "وجدنا السبب، وسنراجعه الآن.": ["We found the cause and will review it now.", "Wir haben die Ursache gefunden und wiederholen sie jetzt."],
- "يفحص التطبيق هنا صيغة القاعدة فقط، لا بقية النص.": ["Here the app checks only this rule, not the rest of the text.", "Hier prüft die App nur diese Regel, nicht den restlichen Text."],
- "راجعي القواعد ({0})": ["Review grammar ({0})", "Grammatik wiederholen ({0})"],
- "أسئلة جديدة في مواقف جديدة. تحتاجين 60% لإكمال الدرس.": ["New questions in new situations. You need 60% to complete the lesson.", "Neue Fragen in neuen Situationen. Für die Lektion brauchst du 60 %."],
- "تدرّبي على هذه المهارة:": ["Practise this skill:", "Übe diese Fertigkeit:"],
- "كيف الطقس؟": ["How is the weather?", "Wie ist das Wetter?"],
- "هاتفي الجديد": ["My new phone", "Mein neues Handy"],
- "عطلة في هامبورغ": ["A weekend in Hamburg", "Ein Wochenende in Hamburg"],
- "أعياد السنة": ["Holidays of the year", "Feste im Jahr"],
- "فرز القمامة": ["Sorting the rubbish", "Wohin kommt der Müll?"],
- "البحر أم الجبال؟": ["Sea or mountains?", "Meer oder Berge?"],
- "يوم في المتحف": ["A day at the museum", "Ein Tag im Museum"],
- "توفير الطاقة في البيت": ["Saving energy at home", "Energie sparen zu Hause"],
- "احتيال على الإنترنت": ["Online fraud", "Vorsicht, Betrug!"],
- "المدينة وتغيّر المناخ": ["The city and climate change", "Die Stadt im Klimawandel"],
- "كشف الأخبار الكاذبة": ["Spotting fake news", "Stimmt das wirklich?"],
- "السفر وحماية البيئة": ["Travel and the environment", "Reisen ohne schlechtes Gewissen?"],
- "نقد مسرحي": ["A theatre review", "Eine Theaterkritik"],
- "السكان يشاركون في القرار": ["Citizens have a say", "Bürger reden mit"],
- "الذكاء الاصطناعي في حياتنا": ["AI in everyday life", "KI im Alltag"],
- "قراءة قصة قصيرة": ["Reading a short story", "Eine Kurzgeschichte lesen"],
- "أخلاقيات العلم": ["The ethics of science", "Was darf Forschung?"],
- "ليلة سقوط الجدار": ["The night the Wall fell", "Als die Mauer fiel"],
- "الأبجدية: تمرين": ["Alphabet: exercise", "Alphabet: Übung"],
- "أشكال الحروف: تمرين": ["Letter shapes: exercise", "Buchstabenformen: Übung"],
- "مرة أخرى: سؤال أخطأتِ فيه": ["Again: a question you got wrong", "Noch einmal: eine Frage, die falsch war"],
- "اختبار أخطائي": ["Test of my mistakes", "Test meiner Fehler"],
- "اختبار التعابير": ["Expressions test", "Test der Redewendungen"],
- "{0} من {1}": ["{0} of {1}", "{0} von {1}"],
- "المرحلة {0}…": ["Stage {0}…", "Stufe {0} …"],
- "المرحلة {0} (4 مراحل كحدّ أقصى)": ["Stage {0} (4 stages at most)", "Stufe {0} (höchstens 4 Stufen)"],
- "المرحلة {0} (6 مراحل كحدّ أقصى) · السؤال {1} من {2}": ["Stage {0} (6 stages at most) · question {1} of {2}", "Stufe {0} (höchstens 6 Stufen) · Frage {1} von {2}"],
- "اختبار فهم المقروء": ["Reading test", "Lesetest"],
- "كلمات قد تفيدكِ:": ["Words that may help you:", "Wörter, die dir helfen können:"],
- "مراجعة القواعد": ["Grammar review", "Grammatik wiederholen"],
- "أنجزتِ {0} من {1} تمريناً": ["You have done {0} of {1} exercises", "{0} von {1} Übungen geschafft"],
- "{0} تمريناً في هذا الجزء": ["{0} exercises in this part", "{0} Übungen in diesem Teil"],
- "سؤال تمهيدي {0} من {1}": ["Warm-up question {0} of {1}", "Vorfrage {0} von {1}"],
- "قد يتغيّر العدد قليلاً حسب إجاباتكِ.": ["The number may change slightly with your answers.", "Die Zahl kann sich je nach deinen Antworten leicht ändern."],
- "اختبار خريطة المعاني": ["Meaning map test", "Test der Bedeutungskarte"],
- "اختبار الوحدة {0}": ["Unit {0} test", "Test zu Einheit {0}"],
- "خذي استراحة": ["Take a break", "Pause machen"],
- "تمرين متوقف": ["Paused exercise", "Pausierte Übung"],
- "وصلتِ إلى {0} من {1}": ["You reached {0} of {1}", "Du bist bei {0} von {1}"],
- "وصلتِ إلى {0} من {1}.": ["You reached {0} of {1}.", "Du bist bei {0} von {1}."],
- "احذفي التمرين المتوقف": ["Delete the paused exercise", "Pausierte Übung löschen"],
- "استراحة": ["Break", "Pause"],
- "☕ استراحة": ["☕ Break", "☕ Pause"],
- "مكانكِ محفوظ. تجدين التمرين في «اليوم» وتكملين متى شئتِ.": ["Your place is saved. You will find the exercise under «Today» and can go on whenever you like.", "Dein Platz ist gespeichert. Du findest die Übung unter «Heute» und machst weiter, wann du willst."],
- "إلى «اليوم»": ["To «Today»", "Zu «Heute»"],
- "الأفعال النظامية والشاذة والمنفصلة": ["Regular, irregular and separable verbs", "Regelmäßige, unregelmäßige und trennbare Verben"],
- "أهم الأفعال الشاذة": ["The most important irregular verbs", "Die wichtigsten unregelmäßigen Verben"],
- "تعلّمي كل يوم مجموعة صغيرة، ومع كل فعل جملة عن نفسكِ.": ["Learn a small group every day, and with each verb a sentence about yourself.", "Lerne jeden Tag eine kleine Gruppe und zu jedem Verb einen Satz über dich."],
- "الأكثر استعمالاً": ["The most common", "Am häufigsten"],
- "حرف العلة لا يتغيّر في Partizip II": ["Same vowel in the Partizip II", "Gleicher Vokal im Partizip II"],
- "e تصبح o في Partizip II": ["e becomes o in the Partizip II", "e wird im Partizip II zu o"],
- "i تصبح u أو o": ["i becomes u or o", "i wird zu u oder o"],
- "ei تصبح ie، وie تصبح o": ["ei becomes ie, ie becomes o", "ei wird zu ie, ie wird zu o"],
- "أشكال خاصة": ["Special forms", "Besondere Formen"],
- "منفصلة وشاذة": ["Separable and irregular", "Trennbar und unregelmäßig"]
+ "نجحتِ فيه": [
+  "succeeded",
+  "gelungen"
+ ],
+ "بدأتِ به": [
+  "started",
+  "begonnen"
+ ],
+ "لا نعرف بعد": [
+  "not known yet",
+  "noch unbekannt"
+ ],
+ "أحسنتِ!": [
+  "Well done!",
+  "Sehr gut!"
+ ],
+ "أسئلة قصيرة لنعرف من أين نبدأ. لا تُحسب في النتيجة.": [
+  "A few quick questions to see where to start. They do not count.",
+  "Ein paar kurze Fragen, damit wir wissen, wo wir anfangen. Sie zählen nicht."
+ ],
+ "أفعال قد تفيدكِ:": [
+  "Verbs that may help:",
+  "Verben, die helfen können:"
+ ],
+ "أكملي بقية الدرس، ثم الاختبار في آخره.": [
+  "Finish the rest of the lesson, then take the test at the end.",
+  "Mach die Lektion zu Ende und dann den Test am Schluss."
+ ],
+ "أكملي درس القاعدة.": [
+  "Finish the grammar lesson.",
+  "Mach die Grammatiklektion zu Ende."
+ ],
+ "أنهيتِ درس القاعدة ✓": [
+  "Grammar lesson finished ✓",
+  "Grammatiklektion beendet ✓"
+ ],
+ "إلى «أراجع»": [
+  "Back to review",
+  "Zurück zum Wiederholen"
+ ],
+ "إنهاء الدرس لا يعني الإتقان. تثبت المهارة عندما تنجحين فيها في أيام ومواقف مختلفة.": [
+  "Finishing a lesson is not mastery. A skill is firm when you succeed on different days and in different situations.",
+  "Eine Lektion beenden heißt noch nicht können. Sicher ist, was an verschiedenen Tagen und in verschiedenen Situationen klappt."
+ ],
+ "ابدئي الدرس مباشرة": [
+  "Start the lesson right away",
+  "Direkt mit der Lektion anfangen"
+ ],
+ "اختاري المعنى": [
+  "Choose the meaning",
+  "Wähle die Bedeutung"
+ ],
+ "اختاري…": [
+  "Choose…",
+  "Wähle…"
+ ],
+ "اختبار": [
+  "Test",
+  "Test"
+ ],
+ "استعمليها في كتابتكِ أو محادثتكِ:": [
+  "Use it in your writing or conversation:",
+  "Benutze es beim Schreiben oder Sprechen:"
+ ],
+ "اقتربتِ": [
+  "Almost",
+  "Fast"
+ ],
+ "اكتبي أنتِ": [
+  "Your turn to write",
+  "Jetzt schreibst du"
+ ],
+ "الاستعمال الحرّ": [
+  "Free use",
+  "Freier Gebrauch"
+ ],
+ "التعرّف": [
+  "Recognising",
+  "Erkennen"
+ ],
+ "التكوين": [
+  "Forming",
+  "Bilden"
+ ],
+ "الفهم": [
+  "Understanding",
+  "Verstehen"
+ ],
+ "الخطوة التالية:": [
+  "Next step:",
+  "Nächster Schritt:"
+ ],
+ "الشرح": [
+  "Explanation",
+  "Erklärung"
+ ],
+ "الشرح كاملاً": [
+  "Full explanation",
+  "Ganze Erklärung"
+ ],
+ "الصحيح في إجابتكِ:": [
+  "Right in your answer:",
+  "Richtig in deiner Antwort:"
+ ],
+ "القاعدة": [
+  "The rule",
+  "Die Regel"
+ ],
+ "القاعدة خطوة خطوة": [
+  "The rule step by step",
+  "Die Regel Schritt für Schritt"
+ ],
+ "القاعدة عندكِ واضحة، كان ذلك سهواً.": [
+  "You know the rule. That was just a slip.",
+  "Die Regel sitzt. Das war nur ein Flüchtigkeitsfehler."
+ ],
+ "المهارة:": [
+  "Skill:",
+  "Fertigkeit:"
+ ],
+ "الموقف": [
+  "Situation",
+  "Situation"
+ ],
+ "تتعرّفين عليها": [
+  "You recognise it",
+  "Du erkennst es"
+ ],
+ "تحتاج إلى تقوية": [
+  "Needs practice",
+  "Braucht Übung"
+ ],
+ "تحتاج مراجعة": [
+  "Needs review",
+  "Wiederholen"
+ ],
+ "تدريب": [
+  "Practice",
+  "Übung"
+ ],
+ "تدريب مختلط": [
+  "Mixed practice",
+  "Gemischte Übung"
+ ],
+ "تذكّر بعد أيام:": [
+  "Remembered after days:",
+  "Nach Tagen noch gewusst:"
+ ],
+ "تذكّر سريع": [
+  "Quick recall",
+  "Kurz erinnern"
+ ],
+ "تستعملينها في التمارين": [
+  "You can use it in exercises",
+  "In Übungen klappt es"
+ ],
+ "تفهمينها": [
+  "You understand it",
+  "Du verstehst es"
+ ],
+ "ثابتة": [
+  "Firm",
+  "Sicher"
+ ],
+ "راجعي ما تخطّيتِه، فقد ظهر في أخطائكِ:": [
+  "Review what you skipped, it shows in your mistakes:",
+  "Wiederhole, was du übersprungen hast. Es zeigt sich in deinen Fehlern:"
+ ],
+ "ربما نُسيت، مرّ وقت طويل": [
+  "Maybe forgotten, it has been a while",
+  "Vielleicht vergessen, es ist lange her"
+ ],
+ "سؤال قصير لنعرف سبب الخطأ.": [
+  "A short question to find the cause of the mistake.",
+  "Eine kurze Frage, um die Ursache des Fehlers zu finden."
+ ],
+ "سؤال للتأكّد": [
+  "Checking",
+  "Kurze Nachfrage"
+ ],
+ "عندكِ مراجعة الآن في «أراجع».": [
+  "You have a review waiting under “Review”.",
+  "Unter «Wiederholen» wartet eine Wiederholung."
+ ],
+ "المراجعة بعد {0} يوم في «أراجع».": [
+  "Next review in {0} day(s), under “Review”.",
+  "Nächste Wiederholung in {0} Tag(en) unter «Wiederholen»."
+ ],
+ "في مواقف جديدة:": [
+  "In new situations:",
+  "In neuen Situationen:"
+ ],
+ "قارني": [
+  "Compare",
+  "Vergleiche"
+ ],
+ "قبل أن نبدأ": [
+  "Before we start",
+  "Bevor wir anfangen"
+ ],
+ "قواعد حان وقت مراجعتها": [
+  "Grammar due for review",
+  "Grammatik zum Wiederholen"
+ ],
+ "لا، إلى الدرس": [
+  "No, on to the lesson",
+  "Nein, zur Lektion"
+ ],
+ "نعم، راجعي معي": [
+  "Yes, review with me",
+  "Ja, kurz wiederholen"
+ ],
+ "لاحظي": [
+  "Notice",
+  "Beobachte"
+ ],
+ "لم تُختبر بعد": [
+  "Not tested yet",
+  "Noch nicht geprüft"
+ ],
+ "لماذا؟ ومثال آخر": [
+  "Why? And another example",
+  "Warum? Mit Beispiel"
+ ],
+ "لننظر إلى القاعدة مرة أخرى.": [
+  "Let us look at the rule again.",
+  "Sehen wir uns die Regel noch einmal an."
+ ],
+ "ما ثبت يبتعد موعده، وما أخطأتِ فيه يعود قريباً.": [
+  "What you know comes back later, mistakes come back soon.",
+  "Was sitzt, kommt später wieder. Fehler kommen bald wieder."
+ ],
+ "مثال:": [
+  "Example:",
+  "Beispiel:"
+ ],
+ "مراجعة": [
+  "Review",
+  "Wiederholung"
+ ],
+ "مراجعة قصيرة قبل الدرس؟": [
+  "A short review before the lesson?",
+  "Kurz wiederholen vor der Lektion?"
+ ],
+ "مقارنة بالعربية": [
+  "Compared with Arabic",
+  "Vergleich mit Arabisch"
+ ],
+ "مهاراتكِ في هذه القاعدة": [
+  "Your skills in this rule",
+  "Deine Fertigkeiten bei dieser Regel"
+ ],
+ "نتيجة الاختبار:": [
+  "Test score:",
+  "Testergebnis:"
+ ],
+ "نحتاج إلى إجابات أكثر": [
+  "We need more answers",
+  "Noch zu wenige Antworten"
+ ],
+ "نحتاج إلى جملة أخرى من هذا النوع": [
+  "We need one more sentence of this kind",
+  "Es fehlt noch ein Satz dieser Art"
+ ],
+ "هذه القاعدة تُبنى على مهارات لم تثبت عندكِ بعد. دقيقتان الآن تجعلان الدرس أسهل.": [
+  "This rule builds on skills that are not firm yet. Two minutes now make the lesson easier.",
+  "Diese Regel baut auf Fertigkeiten auf, die noch nicht sitzen. Zwei Minuten jetzt machen die Lektion leichter."
+ ],
+ "هل ما زلتِ تتذكّرين؟": [
+  "Do you still remember?",
+  "Weißt du es noch?"
+ ],
+ "وجدنا السبب، وسنراجعه الآن.": [
+  "We found the cause and will review it now.",
+  "Wir haben die Ursache gefunden und wiederholen sie jetzt."
+ ],
+ "يفحص التطبيق هنا صيغة القاعدة فقط، لا بقية النص.": [
+  "Here the app checks only this rule, not the rest of the text.",
+  "Hier prüft die App nur diese Regel, nicht den restlichen Text."
+ ],
+ "راجعي القواعد ({0})": [
+  "Review grammar ({0})",
+  "Grammatik wiederholen ({0})"
+ ],
+ "أسئلة جديدة في مواقف جديدة. تحتاجين 60% لإكمال الدرس.": [
+  "New questions in new situations. You need 60% to complete the lesson.",
+  "Neue Fragen in neuen Situationen. Für die Lektion brauchst du 60 %."
+ ],
+ "تدرّبي على هذه المهارة:": [
+  "Practise this skill:",
+  "Übe diese Fertigkeit:"
+ ],
+ "كيف الطقس؟": [
+  "How is the weather?",
+  "Wie ist das Wetter?"
+ ],
+ "هاتفي الجديد": [
+  "My new phone",
+  "Mein neues Handy"
+ ],
+ "عطلة في هامبورغ": [
+  "A weekend in Hamburg",
+  "Ein Wochenende in Hamburg"
+ ],
+ "أعياد السنة": [
+  "Holidays of the year",
+  "Feste im Jahr"
+ ],
+ "فرز القمامة": [
+  "Sorting the rubbish",
+  "Wohin kommt der Müll?"
+ ],
+ "البحر أم الجبال؟": [
+  "Sea or mountains?",
+  "Meer oder Berge?"
+ ],
+ "يوم في المتحف": [
+  "A day at the museum",
+  "Ein Tag im Museum"
+ ],
+ "توفير الطاقة في البيت": [
+  "Saving energy at home",
+  "Energie sparen zu Hause"
+ ],
+ "احتيال على الإنترنت": [
+  "Online fraud",
+  "Vorsicht, Betrug!"
+ ],
+ "المدينة وتغيّر المناخ": [
+  "The city and climate change",
+  "Die Stadt im Klimawandel"
+ ],
+ "كشف الأخبار الكاذبة": [
+  "Spotting fake news",
+  "Stimmt das wirklich?"
+ ],
+ "السفر وحماية البيئة": [
+  "Travel and the environment",
+  "Reisen ohne schlechtes Gewissen?"
+ ],
+ "نقد مسرحي": [
+  "A theatre review",
+  "Eine Theaterkritik"
+ ],
+ "السكان يشاركون في القرار": [
+  "Citizens have a say",
+  "Bürger reden mit"
+ ],
+ "الذكاء الاصطناعي في حياتنا": [
+  "AI in everyday life",
+  "KI im Alltag"
+ ],
+ "قراءة قصة قصيرة": [
+  "Reading a short story",
+  "Eine Kurzgeschichte lesen"
+ ],
+ "أخلاقيات العلم": [
+  "The ethics of science",
+  "Was darf Forschung?"
+ ],
+ "ليلة سقوط الجدار": [
+  "The night the Wall fell",
+  "Als die Mauer fiel"
+ ],
+ "الأبجدية: تمرين": [
+  "Alphabet: exercise",
+  "Alphabet: Übung"
+ ],
+ "أشكال الحروف: تمرين": [
+  "Letter shapes: exercise",
+  "Buchstabenformen: Übung"
+ ],
+ "مرة أخرى: سؤال أخطأتِ فيه": [
+  "Again: a question you got wrong",
+  "Noch einmal: eine Frage, die falsch war"
+ ],
+ "اختبار أخطائي": [
+  "Test of my mistakes",
+  "Test meiner Fehler"
+ ],
+ "اختبار التعابير": [
+  "Expressions test",
+  "Test der Redewendungen"
+ ],
+ "{0} من {1}": [
+  "{0} of {1}",
+  "{0} von {1}"
+ ],
+ "المرحلة {0}…": [
+  "Stage {0}…",
+  "Stufe {0} …"
+ ],
+ "المرحلة {0} (4 مراحل كحدّ أقصى)": [
+  "Stage {0} (4 stages at most)",
+  "Stufe {0} (höchstens 4 Stufen)"
+ ],
+ "المرحلة {0} (6 مراحل كحدّ أقصى) · السؤال {1} من {2}": [
+  "Stage {0} (6 stages at most) · question {1} of {2}",
+  "Stufe {0} (höchstens 6 Stufen) · Frage {1} von {2}"
+ ],
+ "اختبار فهم المقروء": [
+  "Reading test",
+  "Lesetest"
+ ],
+ "كلمات قد تفيدكِ:": [
+  "Words that may help you:",
+  "Wörter, die dir helfen können:"
+ ],
+ "مراجعة القواعد": [
+  "Grammar review",
+  "Grammatik wiederholen"
+ ],
+ "أنجزتِ {0} من {1} تمريناً": [
+  "You have done {0} of {1} exercises",
+  "{0} von {1} Übungen geschafft"
+ ],
+ "{0} تمريناً في هذا الجزء": [
+  "{0} exercises in this part",
+  "{0} Übungen in diesem Teil"
+ ],
+ "سؤال تمهيدي {0} من {1}": [
+  "Warm-up question {0} of {1}",
+  "Vorfrage {0} von {1}"
+ ],
+ "قد يتغيّر العدد قليلاً حسب إجاباتكِ.": [
+  "The number may change slightly with your answers.",
+  "Die Zahl kann sich je nach deinen Antworten leicht ändern."
+ ],
+ "اختبار خريطة المعاني": [
+  "Meaning map test",
+  "Test der Bedeutungskarte"
+ ],
+ "اختبار الوحدة {0}": [
+  "Unit {0} test",
+  "Test zu Einheit {0}"
+ ],
+ "خذي استراحة": [
+  "Take a break",
+  "Pause machen"
+ ],
+ "تمرين متوقف": [
+  "Paused exercise",
+  "Pausierte Übung"
+ ],
+ "وصلتِ إلى {0} من {1}": [
+  "You reached {0} of {1}",
+  "Du bist bei {0} von {1}"
+ ],
+ "وصلتِ إلى {0} من {1}.": [
+  "You reached {0} of {1}.",
+  "Du bist bei {0} von {1}."
+ ],
+ "احذفي التمرين المتوقف": [
+  "Delete the paused exercise",
+  "Pausierte Übung löschen"
+ ],
+ "استراحة": [
+  "Break",
+  "Pause"
+ ],
+ "☕ استراحة": [
+  "☕ Break",
+  "☕ Pause"
+ ],
+ "مكانكِ محفوظ. تجدين التمرين في «اليوم» وتكملين متى شئتِ.": [
+  "Your place is saved. You will find the exercise under «Today» and can go on whenever you like.",
+  "Dein Platz ist gespeichert. Du findest die Übung unter «Heute» und machst weiter, wann du willst."
+ ],
+ "إلى «اليوم»": [
+  "To «Today»",
+  "Zu «Heute»"
+ ],
+ "الأفعال النظامية والشاذة والمنفصلة": [
+  "Regular, irregular and separable verbs",
+  "Regelmäßige, unregelmäßige und trennbare Verben"
+ ],
+ "أهم الأفعال الشاذة": [
+  "The most important irregular verbs",
+  "Die wichtigsten unregelmäßigen Verben"
+ ],
+ "تعلّمي كل يوم مجموعة صغيرة، ومع كل فعل جملة عن نفسكِ.": [
+  "Learn a small group every day, and with each verb a sentence about yourself.",
+  "Lerne jeden Tag eine kleine Gruppe und zu jedem Verb einen Satz über dich."
+ ],
+ "الأكثر استعمالاً": [
+  "The most common",
+  "Am häufigsten"
+ ],
+ "حرف العلة لا يتغيّر في Partizip II": [
+  "Same vowel in the Partizip II",
+  "Gleicher Vokal im Partizip II"
+ ],
+ "e تصبح o في Partizip II": [
+  "e becomes o in the Partizip II",
+  "e wird im Partizip II zu o"
+ ],
+ "i تصبح u أو o": [
+  "i becomes u or o",
+  "i wird zu u oder o"
+ ],
+ "ei تصبح ie، وie تصبح o": [
+  "ei becomes ie, ie becomes o",
+  "ei wird zu ie, ie wird zu o"
+ ],
+ "أشكال خاصة": [
+  "Special forms",
+  "Besondere Formen"
+ ],
+ "منفصلة وشاذة": [
+  "Separable and irregular",
+  "Trennbar und unregelmäßig"
+ ],
+ "صفي المشكلة بالكتابة أو بصوتكِ": [
+  "Describe the problem in writing or by voice",
+  "Beschreibe das Problem schriftlich oder per Sprache"
+ ],
+ "اسمحي باستخدام الميكروفون، أو اكتبي المشكلة": [
+  "Allow the microphone, or write the problem",
+  "Erlaube das Mikrofon oder schreib das Problem auf"
+ ],
+ "→ السابق": [
+  "← Previous",
+  "← Zurück"
+ ],
+ "عودي إلى الحالي": [
+  "Back to the current one",
+  "Zurück zur aktuellen"
+ ],
+ "للمراجعة فقط": [
+  "Review only",
+  "Nur zum Ansehen"
+ ],
+ "صحّحي الترجمة": [
+  "Correct the translation",
+  "Übersetzung korrigieren"
+ ],
+ "الترجمة الصحيحة": [
+  "Correct translation",
+  "Richtige Übersetzung"
+ ],
+ "حُفظ التصحيح ✓": [
+  "Correction saved ✓",
+  "Korrektur gespeichert ✓"
+ ]
 }

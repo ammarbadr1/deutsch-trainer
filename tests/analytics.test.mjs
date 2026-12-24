@@ -60,9 +60,9 @@ test('journey 1, a tester from the first screen: every step is stored in order, 
   assert.ok(nm.indexOf('onb_done')<nm.lastIndexOf('screen_view'));assert.doesNotMatch(JSON.stringify(await batches(a)),/Salma|سلمى|[\u0600-\u06ff]/);
   assert.deepEqual((await batches(a)).map(b=>[b.env,b.app,b.dev,b.v])[0],['test','dt','phone',1]);quiet(p);
 });
-/* a C1 unit: the units with a lesson of the Grammar Learning Engine have no card «exercises» (their events: grammar-lesson.test.mjs) */
+/* the first C1 unit as if the engine did not teach it: the units with a lesson of the Grammar Learning Engine have no card «exercises» (their events: grammar-lesson.test.mjs) */
 test('journey 2, a whole lesson: cards, answers, hints and scores as they happened',async()=>{
-  const p=await consenting();const L=await p.evaluate(()=>{DT.S.profile.level='C1';DT.buildPath(true);const u=DT.loadPath();const L=DT.courseLesson('C1',0,u.units[0].grammar[0]);DT.show('path');DT.pathNext().go();return JSON.parse(JSON.stringify(L))});
+  const p=await consenting();const L=await p.evaluate(()=>{delete LANG.GRAM.course['c1-1'];DT.S.profile.level='C1';DT.buildPath(true);const u=DT.loadPath();const L=DT.courseLesson('C1',0,u.units[0].grammar[0]);DT.show('path');DT.pathNext().go();return JSON.parse(JSON.stringify(L))});
   await p.locator('.focus-head').waitFor();const k=async name=>{for(let i=0;i<12;i++){if(await p.locator(`details.lsec[data-k=${name}]:not([hidden])`).count())return;await p.locator('.fc-nav .btn').last().click()}};
   await k('exercises');const box='details[data-k=exercises]';await p.locator(`${box} .ex-row:not([hidden]) .hintbtn`).click();await solve(p,box,L.exercises,[1]);
   await p.waitForTimeout(1600);await k('test');await solve(p,'details[data-k=test]',L.test);await flush(p);
@@ -77,7 +77,7 @@ test('journey 2, a whole lesson: cards, answers, hints and scores as they happen
   assert.doesNotMatch(JSON.stringify(ev),/xxprivatexx/);assert.deepEqual([...new Set(ev.map(e=>e.q))].length,ev.length);quiet(p);
 });
 test('a lesson closed in the middle is a lesson left, with the card she stopped at',async()=>{
-  const p=await consenting();await p.evaluate(()=>{DT.S.profile.level='C1';DT.buildPath(true);DT.show('path');DT.pathNext().go()});await p.locator('.fc-nav .btn').last().click();await p.locator('.fc-nav .btn').last().click();await p.locator('.fh-x').click();await flush(p);
+  const p=await consenting();await p.evaluate(()=>{delete LANG.GRAM.course['c1-1'];DT.S.profile.level='C1';DT.buildPath(true);DT.show('path');DT.pathNext().go()});await p.locator('.fc-nav .btn').last().click();await p.locator('.fc-nav .btn').last().click();await p.locator('.fh-x').click();await flush(p);
   const ev=await events(p.aid);assert.deepEqual(ev.filter(e=>e.n==='lesson_leave').map(e=>e.p.i),[3]);assert.equal(ev.filter(e=>e.n==='lesson_done').length,0);quiet(p);
 });
 test('journey 3, the Gemini key: blocked, opened, wrong format, refused, saved, used; the key itself is never recorded',async()=>{

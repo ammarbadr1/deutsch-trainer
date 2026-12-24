@@ -267,18 +267,20 @@ function exercisesBlock(items,onScore,opts={}){
       if(x._ob){x._sel=a.v;[...x._ob.children].forEach((c,k)=>{c.disabled=true;if(k===+x.answer)c.classList.add('right');else if(k===a.v)c.classList.add('wrong')})}
       else{x._in.value=a.v;x._in.disabled=true;x._in.closest('form')?.querySelector('button')?.remove();if(a.s==='wrong')x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]))}});
     cur=live.findIndex(x=>!x._st)}
-  const showX=()=>{if(wrap.dataset.done)return;trk?.shown();live.forEach((x,k)=>x._row.hidden=k!==cur);pos.textContent=live.length?`التمرين ${cur+1} من ${live.length}`:''};
+  const nav=D.prevNav({boxes:()=>live.map(x=>x._row),cur:()=>cur,done:k=>!!(live[k]&&live[k]._st),ended:()=>!!wrap.dataset.done,
+    setPos:(k,pk)=>{pos.textContent=live.length?`التمرين ${k+1} من ${live.length}`:''}});
+  const showX=()=>{if(wrap.dataset.done)return;trk?.shown();nav.render()};
   const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';rest.remove();place&&place.drop();where&&D.rest.done(where.k);wrap.querySelectorAll('.hintbtn').forEach(b=>b.remove());
     for(const x of live){x._row.hidden=false;if(x._st)continue;x._st='wrong';x._row.classList.add('wrong');
       if(x._ob)[...x._ob.children].forEach((c,k)=>{c.disabled=true;if(k===+x.answer)c.classList.add('right')});
       else{x._in.disabled=true;const f=x._in.closest('form');f&&f.querySelector('button')?.remove();x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]))}}
-    res=tally();trk?.done(res.sc);onScore(res.sc,res.ok,res.n)};
+    nav.render();res=tally();trk?.done(res.sc);onScore(res.sc,res.ok,res.n)};
   const next=()=>{if(wrap.dataset.done)return;if(live.some((x,k)=>k>cur&&!x._st)){cur=live.findIndex((x,k)=>k>cur&&!x._st);showX();const f=live[cur]._row.querySelector('.opt,input');f&&f.focus({preventScroll:true})}else end()};
   function judge(x){
     const i=live.indexOf(x),lbl=i+1<live.length?'التالي':'النتيجة';let right;
     if(x._ob){right=x._sel===+x.answer;[...x._ob.children].forEach((c,k)=>{if(k===x._sel)c.classList.add(right?'right':'wrong')})}
     else{const a=norm(x._in.value);right=String(x.answer_de||'').split('/').some(v=>norm(v)===a);x._in.disabled=true}
-    x._st=right?'right':'wrong';trk?.answer(i,x._ob?'mc':'gap',right,!!x._hint);D.gle&&D.gle.fromExercise(x,right,!!x._hint);x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
+    x._st=right?'right':'wrong';trk?.answer(i,x._ob?'mc':'gap',right,!!x._hint);queueMicrotask(()=>nav.render());D.gle&&D.gle.fromExercise(x,right,!!x._hint);x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
     keepPlace();
     if(right&&x._hint)x._row.append(h('p',{class:'withhint',text:'صحيح بتلميح'}));
     const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',text:x.explain_ar}):null;
@@ -290,7 +292,7 @@ function exercisesBlock(items,onScore,opts={}){
     else D.fixTyped(x._row.lastElementChild,v=>String(x.answer_de||'').split('/').some(a=>norm(a)===norm(v)),go);
   }
   const wait=h('p',{class:'hint',hidden:true,text:'لحظة، أراجع صحّة التمارين…'});
-  wrap.append(note,rest,wait,list);
+  wrap.append(note,rest,nav.el,wait,list);
   /* review the generated items before she submits (runs while she reads the lesson; at most once per set) */
   const exNeed=!(opts.shipped&&D.fixed)&&live.some(D.exNeedsReview);
   if(exNeed)showX();else{restore();showX()}
