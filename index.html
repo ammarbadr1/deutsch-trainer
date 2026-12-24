@@ -70,14 +70,12 @@
 <section id="v-today">
   <p class="hello" id="t-hello"></p>
   <div class="next2" id="t-next"></div>
-  <p class="tip" id="t-tip"></p>
-  <h2 class="h2" id="t-chal-h">تحديات اليوم</h2>
-  <div class="chal" id="t-chal"></div>
-  <div class="tiles" id="t-tiles">
-    <button class="tile" data-go="review-cards"><b id="t-due">0</b><span>للمراجعة الآن</span></button>
-    <button class="tile" data-go="book-mistakes"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
-    <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
-  </div>
+  <div class="t-cont" id="t-cont"></div>
+  <details class="t-more" id="t-more" hidden><summary id="t-more-s">تحديات اليوم</summary>
+    <div class="chal" id="t-chal"></div>
+    <p class="why" id="t-dict" hidden></p>
+    <p class="why" id="t-gram" hidden></p>
+  </details>
   <details class="plan" id="t-plan" hidden></details>
 </section>
 

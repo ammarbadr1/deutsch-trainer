@@ -8404,5 +8404,18 @@
   "رحلتاكِ: مساركِ المنظّم من A1 إلى C2، والتعلّم من فيديو أو نص تختارينه.": ["Your two journeys: your structured path from A1 to C2, and learning from a video or text you choose.", "Deine zwei Wege: dein strukturierter Lernpfad von A1 bis C2 und Lernen mit einem Video oder Text deiner Wahl."],
   "تدرّبي: محادثة ومكالمة ونطق، ومهارات، وامتحان DTZ، والأفعال، وجنس الكلمة.": ["Practise: chat, call and pronunciation, skills, the DTZ exam, verbs and noun gender.", "Üben: Chat, Anruf und Aussprache, Fertigkeiten, die DTZ-Prüfung, Verben und Genus."],
   "اعرفي: فهرس القواعد من A1 إلى C2، والتعابير، والقصص.": ["Know: the grammar index from A1 to C2, expressions and stories.", "Wissen: der Grammatikindex von A1 bis C2, Ausdrücke und Geschichten."],
-  "جنس الأسماء": ["Noun gender", "Genus der Nomen"]
+  "جنس الأسماء": ["Noun gender", "Genus der Nomen"],
+  "حقّقتِ هدف اليوم": ["Daily goal reached", "Tagesziel erreicht"],
+  "لماذا الآن؟": ["Why now?", "Warum jetzt?"],
+  "تأتي بعد «{0}» في مساركِ، بمستواكِ.": ["It comes after “{0}” in your path, at your level.", "Er kommt in deinem Lernpfad nach „{0}“, auf deinem Niveau."],
+  "هي خطوتكِ التالية في مساركِ: درس قصير ثم تمرين، بمستواكِ.": ["It is the next step in your path: a short lesson, then practice, at your level.", "Das ist dein nächster Schritt im Lernpfad: eine kurze Lektion, dann Übung, auf deinem Niveau."],
+  "أول درس قصير يبدأ مساركِ، ثم وحدات قصيرة لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.": ["A first short lesson starts your path, then short units for each level: grammar, conversation, listening, reading and writing.", "Eine erste kurze Lektion startet deinen Lernpfad, dann kurze Einheiten pro Niveau: Grammatik, Gespräch, Hören, Lesen und Schreiben."],
+  "تعلّمي من محتواكِ": ["Learn from your own content", "Lerne mit deinen eigenen Inhalten"],
+  "الصقي رابطاً، ويتحوّل إلى درس بمستواكِ.": ["Paste a link and it becomes a lesson at your level.", "Füge einen Link ein, und er wird zu einer Lektion auf deinem Niveau."],
+  "جلسة اليوم: مراجعة ثم درس المسار": ["Today's session: review, then the path lesson", "Heutige Sitzung: Wiederholung, dann die Lektion im Lernpfad"],
+  "{0} للمراجعة الآن": ["{0} to review now", "{0} jetzt zu wiederholen"],
+  "دقائق قليلة تثبّت ما تعلّمتِه.": ["A few minutes lock in what you learned.", "Ein paar Minuten festigen, was du gelernt hast."],
+  "تحديات اليوم: {0} من {1}": ["Today's challenges: {0} of {1}", "Heutige Challenges: {0} von {1}"],
+  "المزيد لليوم": ["More for today", "Mehr für heute"],
+  "تحديات اليوم": ["Today's challenges", "Heutige Challenges"]
 }
