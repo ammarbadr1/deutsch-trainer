@@ -7674,5 +7674,273 @@
  "حُفظ التصحيح ✓": [
   "Correction saved ✓",
   "Korrektur gespeichert ✓"
+ ],
+ "السؤال {0}": [
+  "Question {0}",
+  "Frage {0}"
+ ],
+ "الأفعال": [
+  "Verbs",
+  "Verben"
+ ],
+ "الأفعال الشاذة والمنفصلة": [
+  "Irregular and separable verbs",
+  "Unregelmäßige und trennbare Verben"
+ ],
+ "استماع، قراءة، كتابة، جنس الكلمة، الأفعال": [
+  "Listening, reading, writing, noun gender, verbs",
+  "Hören, Lesen, Schreiben, Genus, Verben"
+ ],
+ "ماذا تتدرّبين عليه؟": [
+  "What do you want to practise?",
+  "Was möchtest du üben?"
+ ],
+ "أشكال الفعل": [
+  "Verb forms",
+  "Verbformen"
+ ],
+ "الأفعال الشاذة: الماضي وPerfekt": [
+  "Irregular verbs: Präteritum and Perfekt",
+  "Unregelmäßige Verben: Präteritum und Perfekt"
+ ],
+ "أين يذهب الجزء المنفصل؟": [
+  "Where does the separable part go?",
+  "Wohin kommt der trennbare Teil?"
+ ],
+ "Präteritum وPerfekt": [
+  "Präteritum and Perfekt",
+  "Präteritum und Perfekt"
+ ],
+ "Perfekt فقط": [
+  "Perfekt only",
+  "Nur Perfekt"
+ ],
+ "Präteritum فقط": [
+  "Präteritum only",
+  "Nur Präteritum"
+ ],
+ "يُحسب الفعل متقناً حين تجيبين عن كل أشكاله إجابة صحيحة مرتين متتاليتين، والثانية كتابةً.": [
+  "A verb counts as mastered when you get all its forms right twice in a row, the second time in writing.",
+  "Ein Verb gilt als gelernt, wenn du alle Formen zweimal hintereinander richtig hast, beim zweiten Mal geschrieben."
+ ],
+ "يُحسب الفعل متقناً بعد إجابتين صحيحتين متتاليتين في جملتين.": [
+  "A verb counts as mastered after two right answers in a row, in two sentences.",
+  "Ein Verb gilt als gelernt nach zwei richtigen Antworten hintereinander, in zwei Sätzen."
+ ],
+ "haben أم sein؟ اختاري الفعل المساعد.": [
+  "haben or sein? Choose the helping verb.",
+  "haben oder sein? Wähle das Hilfsverb."
+ ],
+ "اكتبي الفعل في الماضي Präteritum.": [
+  "Write the verb in the Präteritum.",
+  "Schreib das Verb im Präteritum."
+ ],
+ "ما شكل الفعل في الماضي Präteritum؟": [
+  "What is the verb's form in the Präteritum?",
+  "Wie heißt das Verb im Präteritum?"
+ ],
+ "اكتبي Partizip II.": [
+  "Write the Partizip II.",
+  "Schreib das Partizip II."
+ ],
+ "ما شكل Partizip II الصحيح؟": [
+  "Which Partizip II is right?",
+  "Welches Partizip II ist richtig?"
+ ],
+ "مع sein: أفعال الانتقال من مكان إلى آخر أو تغيّر الحالة، ومعها sein وbleiben وgeschehen.": [
+  "With sein: verbs of moving from one place to another or of changing state, and also sein, bleiben and geschehen.",
+  "Mit sein: Verben der Ortsveränderung oder Zustandsänderung, dazu sein, bleiben und geschehen."
+ ],
+ "مع haben: معظم الأفعال، ومنها الأفعال التي لها مفعول به.": [
+  "With haben: most verbs, among them verbs with a direct object.",
+  "Mit haben: die meisten Verben, darunter Verben mit Akkusativobjekt."
+ ],
+ "فعل مختلط: يتغيّر حرف العلة، وتبقى النهاية -te و-t.": [
+  "Mixed verb: the vowel changes, the endings -te and -t stay.",
+  "Gemischtes Verb: Der Vokal ändert sich, die Endungen -te und -t bleiben."
+ ],
+ "من أفعال Modalverben: تسقط النقطتان وتبقى النهاية -te.": [
+  "A modal verb: the umlaut disappears, the ending -te stays.",
+  "Ein Modalverb: Der Umlaut fällt weg, die Endung -te bleibt."
+ ],
+ "أشكال هذا الفعل خاصة، تُحفظ كما هي.": [
+  "This verb has forms of its own; learn them by heart.",
+  "Dieses Verb hat eigene Formen, die man auswendig lernt."
+ ],
+ "النمط: {0}": [
+  "Pattern: {0}",
+  "Muster: {0}"
+ ],
+ "النمط: {0}، مثل {1}": [
+  "Pattern: {0}, like {1}",
+  "Muster: {0}, wie {1}"
+ ],
+ "النمط: {0}، مثل {1} و{2}": [
+  "Pattern: {0}, like {1} and {2}",
+  "Muster: {0}, wie {1} und {2}"
+ ],
+ "في Perfekt تدخل ge بين البادئة والفعل، والكل كلمة واحدة.": [
+  "In the Perfekt, ge goes between the prefix and the verb, all in one word.",
+  "Im Perfekt steht ge zwischen Vorsilbe und Verb, alles in einem Wort."
+ ],
+ "ما الشكل الصحيح في آخر الجملة؟": [
+  "Which form is right at the end of the sentence?",
+  "Welche Form ist am Satzende richtig?"
+ ],
+ "بعد فعل مثل kann أو muss أو will يأتي المصدر كاملاً في آخر الجملة، ولا ينفصل.": [
+  "After a verb like kann, muss or will, the whole infinitive stands at the end and is not separated.",
+  "Nach einem Verb wie kann, muss oder will steht der ganze Infinitiv am Ende und wird nicht getrennt."
+ ],
+ "ما الشكل الصحيح في الجملة التابعة؟": [
+  "Which form is right in the subordinate clause?",
+  "Welche Form ist im Nebensatz richtig?"
+ ],
+ "في الجملة التابعة يأتي الفعل المصرّف في آخرها، فتلتصق به البادئة من جديد.": [
+  "In a subordinate clause the conjugated verb stands at the end, so the prefix is joined to it again.",
+  "Im Nebensatz steht das konjugierte Verb am Ende, und die Vorsilbe hängt wieder daran."
+ ],
+ "ما الشكل الصحيح مع zu؟": [
+  "Which form is right with zu?",
+  "Welche Form ist mit zu richtig?"
+ ],
+ "تدخل zu بين البادئة والفعل، والكل كلمة واحدة.": [
+  "zu goes between the prefix and the verb, all in one word.",
+  "zu steht zwischen Vorsilbe und Verb, alles in einem Wort."
+ ],
+ "أين مكان «{0}»؟ اضغطي على المكان الصحيح.": [
+  "Where does «{0}» go? Tap the right place.",
+  "Wohin gehört «{0}»? Tippe auf die richtige Stelle."
+ ],
+ "البادئة في آخر جملتها، أي قبل und.": [
+  "The prefix stands at the end of its own clause, before und.",
+  "Die Vorsilbe steht am Ende ihres Satzteils, also vor und."
+ ],
+ "في الجملة الأساسية: الفعل في المكان الثاني، والبادئة في آخر الجملة.": [
+  "In a main clause the verb is in second place and the prefix at the end.",
+  "Im Hauptsatz steht das Verb an zweiter Stelle und die Vorsilbe am Ende."
+ ],
+ "في السؤال والطلب أيضاً تأتي البادئة في آخر الجملة.": [
+  "In questions and requests, too, the prefix stands at the end.",
+  "Auch in Fragen und Bitten steht die Vorsilbe am Ende."
+ ],
+ "الجملة الأساسية: البادئة في الآخر": [
+  "Main clause: the prefix at the end",
+  "Hauptsatz: Vorsilbe am Ende"
+ ],
+ "بعد kann وmuss وwill: كلمة واحدة في الآخر": [
+  "After kann, muss, will: one word at the end",
+  "Nach kann, muss, will: ein Wort am Ende"
+ ],
+ "Perfekt: تدخل ge في الوسط": [
+  "Perfekt: ge goes in the middle",
+  "Perfekt: ge in der Mitte"
+ ],
+ "جملة تابعة: كلمة واحدة في الآخر": [
+  "Subordinate clause: one word at the end",
+  "Nebensatz: ein Wort am Ende"
+ ],
+ "مع zu: تدخل zu في الوسط": [
+  "With zu: zu goes in the middle",
+  "Mit zu: zu in der Mitte"
+ ],
+ "بادئات أخرى": [
+  "Other prefixes",
+  "Andere Vorsilben"
+ ],
+ "مختلطة: حرف علة جديد مع -te": [
+  "Mixed: a new vowel with -te",
+  "Gemischt: neuer Vokal mit -te"
+ ],
+ "10 أفعال شاذة في Perfekt": [
+  "10 irregular verbs in the Perfekt",
+  "10 unregelmäßige Verben im Perfekt"
+ ],
+ "50 فعلاً شاذاً متقناً": [
+  "50 irregular verbs mastered",
+  "50 unregelmäßige Verben gelernt"
+ ],
+ "20 فعلاً منفصلاً متقناً": [
+  "20 separable verbs mastered",
+  "20 trennbare Verben gelernt"
+ ],
+ "20 جنساً صحيحاً على التوالي": [
+  "20 genders right in a row",
+  "20-mal Genus richtig in Folge"
+ ],
+ "50 جنساً صحيحاً متتالياً": [
+  "50 genders right in a row",
+  "50-mal Genus richtig in Folge"
+ ],
+ "التفوّق في الجنس والتصريف": [
+  "Excellent in gender and conjugation",
+  "Spitze bei Genus und Verbformen"
+ ],
+ "ميدالية جديدة": [
+  "New medal",
+  "Neue Medaille"
+ ],
+ "حصلتِ عليها": [
+  "Earned",
+  "Erreicht"
+ ],
+ "ميداليات الجنس والأفعال": [
+  "Medals for gender and verbs",
+  "Medaillen für Genus und Verben"
+ ],
+ "ميداليات جنس الكلمة": [
+  "Medals for noun gender",
+  "Medaillen für Genus"
+ ],
+ "الصحيح: ": [
+  "Right: ",
+  "Richtig: "
+ ],
+ "المكان {0}": [
+  "Place {0}",
+  "Stelle {0}"
+ ],
+ "اضغطي على المكان الصحيح للمتابعة": [
+  "Tap the right place to go on",
+  "Tippe auf die richtige Stelle, um weiterzumachen"
+ ],
+ "الأفعال المتقنة: {0} من {1}": [
+  "Verbs mastered: {0} of {1}",
+  "Gelernte Verben: {0} von {1}"
+ ],
+ "أفعال تحتاج إلى تكرار:": [
+  "Verbs to repeat:",
+  "Verben zum Wiederholen:"
+ ],
+ "أفعال أخطأتِ فيها": [
+  "Verbs you got wrong",
+  "Verben mit Fehlern"
+ ],
+ "تدرّبي على هذه الأفعال": [
+  "Practise these verbs",
+  "Diese Verben üben"
+ ],
+ "لا أخطاء الآن. كل فعل تخطئين فيه يظهر هنا.": [
+  "No mistakes now. Every verb you get wrong appears here.",
+  "Keine Fehler. Jedes Verb, das du falsch machst, erscheint hier."
+ ],
+ "القواعد مع مثال": [
+  "The rules with an example",
+  "Die Regeln mit Beispiel"
+ ],
+ "كل الأفعال حتى مستواكِ": [
+  "All verbs up to your level",
+  "Alle Verben bis zu deinem Niveau"
+ ],
+ "قسمان: أشكال الأفعال الشاذة، ومكان الجزء المنفصل في الجملة.": [
+  "Two parts: the forms of irregular verbs, and the place of the separable part in the sentence.",
+  "Zwei Teile: die Formen unregelmäßiger Verben und der Platz des trennbaren Teils im Satz."
+ ],
+ "أجيبي عن السؤال. في المرة الأولى تختارين، وبعدها تكتبين الشكل بنفسكِ.": [
+  "Answer the question. The first time you choose; after that you write the form yourself.",
+  "Beantworte die Frage. Beim ersten Mal wählst du aus, danach schreibst du die Form selbst."
+ ],
+ "هنا عدد الأفعال التي أتقنتِها، وتحته أخطاؤكِ وقائمة كل الأفعال.": [
+  "Here is the number of verbs you have mastered; below it your mistakes and the list of all verbs.",
+  "Hier steht, wie viele Verben du gelernt hast, darunter deine Fehler und die Liste aller Verben."
  ]
 }

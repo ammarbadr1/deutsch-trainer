@@ -96,3 +96,14 @@ Answers to the 8 questions of `UX_GOVERNANCE.md`:
 6. Mental load: one small button beside the number; the sheet has two choices, go on or to «اليوم».
 7. New destination: none.
 8. Measured by: `lesson_start` against `lesson_done` for A1–B2 and `assessment_done.score`. Look again after 4 weeks.
+
+## «الأفعال» and medals (dt-v201)
+Answers to the 8 questions of `UX_GOVERNANCE.md`:
+1. Problem: irregular and separable verbs were taught in one unit and nowhere practised as a whole. Evidence: a report from Ammar in the app, approved by him on 2026-12-24.
+2. Who: all levels; A1 and A2 start with Perfekt, Präteritum comes in from B1.
+3. How often: a few times a week, 12 questions a round.
+4. Where: «تمارين إضافية بمستواكِ» inside «مساري», beside «جنس الكلمة». Medals in «إنجازاتي».
+5. Merged: no, the forms of a verb and the place of a prefix are not a question of gender. It uses the same look, break button and end of a round.
+6. Mental load: level and forms are chosen for her and can be changed.
+7. New destination: one tab in «أتعلّم», no card on its first page.
+8. Measured by: `screen_view` and `screen_leave` of `verbs`. Look again after 4 weeks.

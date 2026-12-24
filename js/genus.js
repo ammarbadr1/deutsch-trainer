@@ -111,7 +111,7 @@ function round(list,kept){
       const rule=why||(!right&&G.none);
       extra.append(...[rule?h('p',{class:'gn-why'},right?null:h('b',{text:'القاعدة: '}),h('span',{text:rule})):null,why&&D.genusSure?D.genusSure(sureOf(w,g,why)):null,D.sayBtn(G.show(w,g))].filter(Boolean));
       b.classList.add(right?'right':'wrong');
-      now=null;if(!again){note(w,right);wrongList()}
+      now=null;if(!again){note(w,right);D.medals&&D.medals.genus(right);wrongList()}
       const lock=()=>[...opts.children].forEach(o=>o.disabled=true);
       if(right){done++;lock();D.autoNext(box,next,{delay:why?2400:1300})}
       else{if(!again)wrong.push(x);queue.push(x);D.fixChoice(opts,btn(g),()=>{lock();D.autoNext(box,next,{delay:900})})}
@@ -123,7 +123,7 @@ function round(list,kept){
     const ok=n-wrong.length,score=Math.round(ok/n*100);
     D.activityDone&&D.activityDone('genus');D.act('genus',n);D.gainXP(3+Math.round(score/10));D.chime('done');D.emit();
     pos.textContent='';src.remove();brk.remove();
-    box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),
+    box.replaceChildren(h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{class:'why',text:`${ok} من ${n} صحيحة`}),D.medals&&D.medals.won(),
       wrong.length?h('p',{class:'gn-rep',text:'كلمات تحتاج إلى تكرار:'}):null,
       wrong.length?h('div',{class:'gn-list'},wrong.map(row)):null,
       unit?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'عودي إلى مساري',onclick:()=>D.show('path')}),h('button',{class:'btn ghost',type:'button',text:'أعيدي التمرين',onclick:()=>round(shuffle(unit.list))}))

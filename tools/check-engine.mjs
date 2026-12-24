@@ -11,7 +11,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 /* runs pack/lang.js and pack/prompts.js without a browser and returns LANG */
 export function loadPack(dir){
   const win={};const ctx=vm.createContext({window:win,console});
-  for(const f of['lang.js','prompts.js','genus-bank.js','genus-lesson.js'])if(!f.startsWith('genus-')||fs.existsSync(path.join(dir,'pack',f)))vm.runInContext(fs.readFileSync(path.join(dir,'pack',f),'utf8'),ctx,{filename:'pack/'+f});
+  for(const f of['lang.js','prompts.js','genus-bank.js','genus-lesson.js','verbs.js'])if(!/^(genus-|verbs)/.test(f)||fs.existsSync(path.join(dir,'pack',f)))vm.runInContext(fs.readFileSync(path.join(dir,'pack',f),'utf8'),ctx,{filename:'pack/'+f});
   return win.LANG;
 }
 
@@ -21,7 +21,7 @@ const ALLOWED=[/^Deutsch$/,/^App auf Deutsch$/,/Choose the app language/,/^Wähl
 const GERMAN=/\b(richtig|falsch|Schreib\w*|Antwort|Kapitel|Seiten|Inhalt|Was|Meine|Wer|der|die|das|und|ist|nicht|Gib|Niveau|eine[nmr]?|Erstelle|für|Lernerin\w*|deutsch\w*|Deutsch\w*|German)\b/;
 const AR=/[\u0600-\u06FF]/;
 /* settings a pack may leave out (docs/engine.md) */
-const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered','GENUS','isVerb','REPEATS','SHIPPED','CAT_LESSONS','GRAM']);
+const OPTIONAL=new Set(['two','rtl','letters','norm','keyboard','ABC_FORMS','latin','latinDir','spoken','FORMS','COMBO_GAP','ABC_SIGNS','LATIN_NOTE','font','gendered','GENUS','VERBS','isVerb','REPEATS','SHIPPED','CAT_LESSONS','GRAM']);
 
 /* the same for texts in pack/prompts.js */
 const OPTIONAL_P=new Set(['reviewQuestions']);
@@ -64,6 +64,12 @@ function main(){
     /* the words of the gender exercise: a known gender, a meaning, none twice */
     if(L.GENUS){const seen=new Set(),gs=L.GENUS.cats.map(c=>c.g);for(const[lv,ws]of Object.entries(L.GENUS.words)){for(const[w,g,m]of ws){if(!w||!m||!gs.includes(g))err(`${dir}: genus-bank ${lv}: «${w}» lacks a gender or a meaning`);if(/[*+=;]/.test(w))err(`${dir}: genus-bank ${lv}: stray sign in «${w}»`);if(seen.has(w))err(`${dir}: genus-bank ${lv}: «${w}» is there twice`);seen.add(w)}
       for(const g of gs)if(ws.filter(x=>x[1]===g).length<6)err(`${dir}: genus-bank ${lv}: fewer than 6 words of gender ${g}`)}}
+    /* the verbs: every question can be asked, with one right answer among different options */
+    if(L.VERBS)for(const s of L.VERBS.sets)for(const k of s.keys(L.VERBS.levels.at(-1),''))for(const n of[0,1,2]){const t=L.VERBS.task(k,n),at=`${dir}: verbs ${k}`,ok=(x,m)=>{if(!x)err(`${at}: ${m}`)};
+      ok(t.verb&&t.ar&&t.ask&&t.after&&t.after.de&&t.after.why,'verb, meaning, question or reason missing');ok(L.VERBS.has(k)&&L.VERBS.row(t.verb,s.id),'not in the list');
+      if(t.kind==='choose')ok(new Set(t.opts).size===t.opts.length&&t.opts.length>1&&t.opts.filter(o=>o===t.right).length===1,'options are not different');
+      if(t.kind==='slot')ok(t.verbAt>=0&&t.at>t.verbAt&&t.at<=t.words.length&&t.part,'no place for the separable part');
+      else ok([t.sent,...(t.lines||[]).map(x=>x[1])].join(' ').split('___').length===2,'needs one gap')}
     /* the lessons with the advanced rules: nothing half finished, one right answer each */
     for(const c of L.GENUS&&L.GENUS.course||[]){const gs=L.GENUS.cats.map(x=>x.g);if(!c.id||!c.lv||!c.t||!c.steps.length)err(`${dir}: genus-lesson «${c.id}» lacks a level, a title or steps`);
       c.steps.forEach((s,i)=>{const at=`${dir}: genus-lesson ${c.id} step ${i+1} (${s.k})`,ok=(x,m)=>{if(!x)err(`${at}: ${m}`)},noun=x=>x&&x[0]&&gs.includes(x[1])&&x[2];

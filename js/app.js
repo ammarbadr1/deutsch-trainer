@@ -4,7 +4,7 @@
 const D=window.DT,{$,h,de,store,today,addDays,norm,toast,LEVELS,TOPICS,GOALS,CATS,SKILLS,EXAM,S}=D;
 
 /* =================== navigation =================== */
-const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','genus','stories','bridge','graph','exam','review','book','progress','settings'];
+const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills','pron','genus','verbs','stories','bridge','graph','exam','review','book','progress','settings'];
 /* ---- return to an interrupted activity (e.g. a lesson → another section → the same lesson); the way back is in back.js ---- */
 const ACT={};let curView='';
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
@@ -32,9 +32,9 @@ function resume(v){const y=(ACT[v]&&ACT[v].y)||0;show(v,undefined,{restore:true}
 /* four main sections; «أتعلّم» holds everything for learning and using German, its first screen is an overview of cards */
 /* parts a language does not use (LANG.has in pack/lang.js) disappear from the menus */
 const VIEW_PART={exam:'exam',bridge:'bridge',pron:'pronlab',stories:'stories'};
-const hasView=v=>v==='genus'?!!LANG.GENUS:!VIEW_PART[v]||LANG.has[VIEW_PART[v]]!==false;D.hasView=hasView;
-for(const v of[...Object.keys(VIEW_PART),'genus'])if(!hasView(v)){document.querySelectorAll(`.tabs [data-v=${v}],[data-go=${v}]`).forEach(b=>b.remove())}
-const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "genus", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
+const hasView=v=>v==='genus'?!!LANG.GENUS:v==='verbs'?!!LANG.VERBS:!VIEW_PART[v]||LANG.has[VIEW_PART[v]]!==false;D.hasView=hasView;
+for(const v of[...Object.keys(VIEW_PART),'genus','verbs'])if(!hasView(v)){document.querySelectorAll(`.tabs [data-v=${v}],[data-go=${v}]`).forEach(b=>b.remove())}
+const HUBS={"today": ["today"], "learn": ["learnhub", "path", "grammar", "learn", "stories", "chat", "live", "pron", "genus", "verbs", "skills", "bridge", "exam"], "review": ["review", "book", "graph"], "progress": ["progress"]};
 const hubOf=v=>Object.keys(HUBS).find(k=>HUBS[k].includes(v))||(v==='settings'?'progress':'');
 function revealTab(){const t=$('.tabs'),b=t&&t.querySelector('button[aria-selected=true]');if(!b)return;const r=b.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.left<tr.left+8||r.right>tr.right-8)t.scrollBy({left:(r.left+r.width/2)-(tr.left+tr.width/2),behavior:'smooth'})}
 function show(v,sub,opt={}){
@@ -70,6 +70,7 @@ function show(v,sub,opt={}){
   if(v==='grammar'&&D.grammarShow)D.grammarShow();
   if(v==='pron'&&D.pronLabShow)D.pronLabShow(sub);
   if(v==='genus'&&D.genusShow)D.genusShow();
+  if(v==='verbs'&&D.verbsShow)D.verbsShow();
   if(v==='graph'&&D.graphShow)D.graphShow();
   if(v==='stories'&&D.storiesShow)D.storiesShow();
   if(v==='bridge'&&D.bridgeShow)D.bridgeShow(sub);
@@ -181,11 +182,11 @@ function renderStats(box){
   const p=D.P(),goal=goalMin(),r=D.rank();
   const xp=h('div',{class:'xp'},h('div',{},h('b',{text:String(S.xp)}),' نقطة · ',h('span',{text:r.name})),h('div',{class:'bar'},h('i',{style:'width:'+(r.next?Math.min(100,(S.xp-r.from)/(r.next[0]-r.from)*100)+'%':'100%')})),
     h('p',{class:'hint',text:r.next?`${r.next[0]-S.xp} نقطة حتى «${r.next[1]}»`:'وصلتِ إلى أعلى رتبة!'}));
-  const badges=h('div',{class:'badges'},...D.BADGES.map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
+  const badges=h('div',{class:'badges'},...D.BADGES.filter(x=>!D.medals||!D.medals.ids.includes(x[0])).map(([id,t,f],i)=>{const on=f();return h('div',{class:'bdg'+(on?' on':'')},h('i',{text:on?'✓':String(i+1)}),t)}));
   const wk=h('div',{class:'week'});let max=1;
   const days=[...Array(7)].map((_,i)=>{const k=addDays(i-6);const x=S.days[k]||{};const v=(x.sent||0)+(x.cards||0)/2+(x.listen||0)*3+(x.read||0)*3+(x.write||0)*3;max=Math.max(max,v);return{k,v,s:x.mins||0}});
   for(const x of days){const dt=new Date(x.k+'T12:00');wk.append(h('div',{class:'day'},h('small',{text:x.v?Math.round(x.v):''}),h('i',{class:x.s>=goal?'goal':x.v?'on':'',style:`height:${Math.max(3,x.v/max*100)}%`}),h('span',{text:x.k===today()?'اليوم':DAYN[dt.getDay()]})))}
-  box.append(h('h3',{text:'نقاطي ورتبتي',style:'margin:16px 0 6px'}),xp,h('h3',{text:'آخر 7 أيام',style:'margin:16px 0 6px'}),wk,h('h3',{text:'أوسمتي',style:'margin:16px 0 6px'}),badges);
+  box.append(h('h3',{text:'نقاطي ورتبتي',style:'margin:16px 0 6px'}),xp,h('h3',{text:'آخر 7 أيام',style:'margin:16px 0 6px'}),wk,h('h3',{text:'أوسمتي',style:'margin:16px 0 6px'}),badges,D.medals?h('h3',{text:LANG.VERBS?'ميداليات الجنس والأفعال':'ميداليات جنس الكلمة',style:'margin:16px 0 6px'}):'',D.medals?D.medals.view():'');
 }
 D.renderStats=renderStats;
 /* the ways in (Ammar, 2026-12-21): the path is always there (its next step, after the one she finished last),

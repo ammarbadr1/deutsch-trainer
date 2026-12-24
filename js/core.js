@@ -135,7 +135,7 @@ function act(field,n=1){
     if(!busy&&Date.now()-lastIn>90000)return;
     const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});d.mins=(d.mins||0)+.25;store.set('dt_days_v1',S.days)},15000)}
 const addMinutes=m=>{const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});d.mins=(d.mins||0)+m;store.set('dt_days_v1',S.days);emit()};
-const activeDay=d=>d&&((d.sent||0)+(d.cards||0)+(d.pron||0)+(d.listen||0)+(d.read||0)+(d.write||0)+(d.exam||0)+(d.live||0)+(d.genus||0))>0;
+const activeDay=d=>d&&((d.sent||0)+(d.cards||0)+(d.pron||0)+(d.listen||0)+(d.read||0)+(d.write||0)+(d.exam||0)+(d.live||0)+(d.genus||0)+(d.verbs||0))>0;
 function streak(){let n=0,i=activeDay(S.days[today()])?0:1;while(activeDay(S.days[addDays(-i)])){n++;i++}return n}
 function gainXP(n,kind){
   const k=today();const d=S.days[k]||(S.days[k]={sent:0,good:0,mins:0,cards:0,pron:0});
