@@ -6274,5 +6274,156 @@
   },
   "seconds": 83.8,
   "made": "2026-12-24T12:51:24.571Z"
+ },
+ "cp-c1-2": {
+  "file": "audio/c1/cp-c1-2-listen.mp3",
+  "text": "25ec833b",
+  "key": "52a73f8e193d3c3d52fb24cdfdc5f42e16a44c09",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Moderatorin": "Achernar",
+   "Herr Lindner": "Alnilam"
+  },
+  "seconds": 57.6,
+  "made": "2026-12-24T13:11:35.075Z"
+ },
+ "cp-c1-3": {
+  "file": "audio/c1/cp-c1-3-listen.mp3",
+  "text": "d88c6807",
+  "key": "374d1ecb5aec5b0b41b065e15e876ba5fc04e028",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Jana": "Achernar",
+   "Omar": "Algieba"
+  },
+  "seconds": 48.2,
+  "made": "2026-12-24T13:20:38.871Z"
+ },
+ "cp-c2-2": {
+  "file": "audio/c2/cp-c2-2-listen.mp3",
+  "text": "88349a4f",
+  "key": "0620a816188b65b930b9578d85a90b21ed77345e",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Monika": "Achernar"
+  },
+  "seconds": 48.5,
+  "made": "2026-12-24T13:21:22.050Z"
+ },
+ "sb-b2-l18": {
+  "file": "audio/b2/sb-b2-l18-listen.mp3",
+  "text": "1f9ac9eb",
+  "key": "3de2d74e028e5d63df61815f90e5da450b6efed7",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Beraterin": "Autonoe",
+   "Herr Qasemi": "Iapetus"
+  },
+  "seconds": 45.4,
+  "made": "2026-12-24T13:19:56.904Z"
+ },
+ "sb-c1-l16": {
+  "file": "audio/c1/sb-c1-l16-listen.mp3",
+  "text": "eba99972",
+  "key": "e5b2366cce74ae8b0ae7daf22b523f86aa7239b1",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Moderator": "Alnilam"
+  },
+  "seconds": 64.6,
+  "made": "2026-12-24T13:09:06.383Z"
+ },
+ "sb-c1-l17": {
+  "file": "audio/c1/sb-c1-l17-listen.mp3",
+  "text": "a57041f0",
+  "key": "9ccc46673a7c9f03b17d4b657c8f013502ae2896",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Anwältin": "Sulafat",
+   "Herr Fontaine": "Sadaltager"
+  },
+  "seconds": 57.2,
+  "made": "2026-12-24T13:10:20.080Z"
+ },
+ "sb-c1-l18": {
+  "file": "audio/c1/sb-c1-l18-listen.mp3",
+  "text": "7ac07bf6",
+  "key": "08953ad518713d4a6c049fc0ecd93b33c0aabb4a",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Lehrer": "Sadaltager",
+   "Mutter": "Sulafat"
+  },
+  "seconds": 58.5,
+  "made": "2026-12-24T13:10:24.847Z"
+ },
+ "sb-c1-l19": {
+  "file": "audio/c1/sb-c1-l19-listen.mp3",
+  "text": "d7be9f45",
+  "key": "5132a5e959d885d96af697abe1c17aa5b67f66cf",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Sprecherin": "Sulafat"
+  },
+  "seconds": 70.5,
+  "made": "2026-12-24T13:09:12.598Z"
+ },
+ "sb-c1-l20": {
+  "file": "audio/c1/sb-c1-l20-listen.mp3",
+  "text": "a7c65ddd",
+  "key": "4b5dbdae20a40f5af76663658a7ffacaf69a039a",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Moderator": "Alnilam",
+   "Dr. Haddad": "Achernar"
+  },
+  "seconds": 56.1,
+  "made": "2026-12-24T13:11:30.431Z"
+ },
+ "sb-c2-l12": {
+  "file": "audio/c2/sb-c2-l12-listen.mp3",
+  "text": "656b645",
+  "key": "4c2fcd42103df142c9730b2e33946e98fe2cd72d",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Bettina": "Vindemiatrix",
+   "Kaspar": "Enceladus"
+  },
+  "seconds": 63.4,
+  "made": "2026-12-24T13:15:10.728Z"
+ },
+ "sb-c2-l14": {
+  "file": "audio/c2/sb-c2-l14-listen.mp3",
+  "text": "c30b72ab",
+  "key": "e777a1041b06ac726a24d070fbdf2d29cf459a9c",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Notarin": "Vindemiatrix",
+   "Herr Ostrowski": "Enceladus"
+  },
+  "seconds": 63.2,
+  "made": "2026-12-24T13:15:16.627Z"
+ },
+ "sb-c2-l7": {
+  "file": "audio/c2/sb-c2-l7-listen.mp3",
+  "text": "8631b7b3",
+  "key": "d3fb2f5347c48657a5062e502f9431a2d6dac973",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Professorin": "Gacrux"
+  },
+  "seconds": 68.1,
+  "made": "2026-12-24T13:12:46.077Z"
+ },
+ "sb-c2-l9": {
+  "file": "audio/c2/sb-c2-l9-listen.mp3",
+  "text": "b30355cd",
+  "key": "e033f19d5fa62b5e522c27f10c7ae5da73624d00",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Erzählerin": "Zephyr"
+  },
+  "seconds": 59.9,
+  "made": "2026-12-24T13:12:51.420Z"
  }
 }
