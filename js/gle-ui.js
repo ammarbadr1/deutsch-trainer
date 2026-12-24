@@ -26,10 +26,12 @@ const DIM={rec:'التعرّف',com:'الفهم',con:'التكوين',spo:'ال�
 /* ---------- explanation cards ---------- */
 const BLOCK={
   p:b=>tx('p',b.p),
-  ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?D.sayBtn(plain(x.de)):null))),
+  ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?sayOf(plain(x.de)):null))),
   pair:b=>h('div',{class:'gle-pair'},b.pair.map(x=>h('div',{class:'gle-side'},x.icon?h('span',{class:'gle-ic','aria-hidden':'true',text:x.icon}):null,typeof x.title==='string'?tl('small',x.title):tx('small',x.title),tl('b',x.de),trans(x.tr),x.note?tx('small',x.note,'why'):null))),
-  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
+  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.say?h('td',{},h('span',{class:'saycell'},tl('span',c.say),D.sayBtn?sayOf(plain(c.say)):null)):c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
 };
+/* a sentence or word with a studio recording in the course is played from there, everything else by the device voice */
+const sayOf=t=>D.sayBtn(t,undefined,D.startPhrase&&D.startPhrase(t));
 const plain=s=>String(s||'').replace(/\[\[|\]\]/g,'');
 /* the meaning of a German sentence in the language of the interface: {ar,en}, or a plain string, which is Arabic. None in the German one */
 const trans=(t,cls='')=>{const l=D.lang?D.lang():'ar',s=!t?'':typeof t==='string'?(l==='ar'?t:''):t[l]||'';return s?h('div',{class:('why gle-tr '+cls).trim(),dir:'auto','data-nog':'','data-noi18n':'',text:s}):null};

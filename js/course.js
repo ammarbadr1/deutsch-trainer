@@ -30,6 +30,8 @@ D.lessonClips=L=>{
     .map((t,i)=>({id:`${L.id}-p${i+1}`,lines:[{speaker:'Beispiel',gender:'f',de:t}]}));
   return{text,phrases};
 };
+/* the recording of a pronoun or an example of the lesson before the units, for the cards of the grammar engine */
+D.startPhrase=t=>{for(const L of Object.values(D.COURSE_START||{}).flat()){const p=D.lessonClips(L).phrases.find(p=>p.lines[0].de===t);if(p)return p}};
 /* table, rules and examples of a grammar box, for focused practice (js/drill.js) */
 D.grammarBox=g=>!g?null:h('div',{},g.head?h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:D.RTL&&!D.ARS&&D.lang()==='ar'?'rtl':'ltr'},
     h('thead',{},h('tr',{},g.head.map(c=>h('th',{text:c})))),

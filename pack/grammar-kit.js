@@ -25,7 +25,7 @@ G.unit=(level,index,spec)=>{
   for(const[k,s]of Object.entries(spec.skills)){if(typeof s==='string'){own[k]=s;const old=G.skills.find(x=>x.skill_id===s);if(spec.dims&&spec.dims[k])old.dims=[...spec.dims[k]].map(d=>DIM[d]);continue}
     const[name,dims,rule,x={}]=s;own[k]=`${id}.${k}`;skills.push({skill_id:own[k],name:T(name),dims:[...dims].map(d=>DIM[d]),rule:T(rule),...(spec.cards[k]?{card:`${u}:${k}`}:{}),...(x.needs?{needs:x.needs}:{})})}
   const all=[...G.skills,...skills],rule=k=>all.find(s=>s.skill_id===own[k]).rule;
-  /* cards: key → [title, block …]; 'text', {ex:[[sentence, meaning]…]}, {pair:[[title, sentence, meaning, note]…]}, {table:[[head…],[row…]…]} */
+  /* cards: key → [title, block …]; 'text', {ex:[[sentence, meaning]…]}, {pair:[[title, sentence, meaning, note]…]}, {table:[[head…],[row…]…]}; a cell {say:'[[ich]]'} gets a listen button */
   const cell=x=>Array.isArray(x)?{de:x[0],tr:M(x[1])}:/\|/.test(x)?T(x):x;
   const block=b=>typeof b==='string'?{p:T(b)}:b.ex?{ex:b.ex.map(([de,tr])=>({de,tr:M(tr)}))}:b.pair?{pair:b.pair.map(([t,de,tr,note])=>({title:T(t),de,tr:M(tr),...(note?{note:T(note)}:{})}))}:{table:{head:b.table[0].map(cell),rows:b.table.slice(1).map(r=>r.map(cell))}};
   for(const[k,[title,...bs]]of Object.entries(spec.cards)){const ar=k==='bridge';cards[`${u}:${k}`]={title:T(title),...(ar?{langs:['ar']}:{}),blocks:bs.map(block)}}

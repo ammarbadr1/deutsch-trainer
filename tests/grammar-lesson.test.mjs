@@ -19,7 +19,7 @@ async function open({state=null,lang='ar',unit=3,level='B1',gender='m',view='pat
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));p.on('console',m=>/unknown (event|field)/.test(m.text())&&p.errors.push(m.text()));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.acctUI);
   await p.evaluate(()=>{window.asked=0;DT.ask=async()=>{asked++;throw Error('no Gemini here')};window.ev=[];const t=DT.trk;DT.trk=(n,x)=>{ev.push([n,x]);t(n,x)}});
   p.unit=unit;p.level=level;if(view==='path')await lesson(p);return p}
-const lesson=p=>p.evaluate(([lv,i])=>{DT.show('path');window.score=null;DT.courseView(document.querySelector('#p-area'),typeof i==='string'?DT.COURSE_EXTRA[lv].find(L=>L.id===i):DT.COURSE[lv][i],{level:lv,title:'الدرس',back:{text:'رجوع',fn:()=>DT.pathShow()},onDone:s=>window.score=s})},[p.level,p.unit]);
+const lesson=p=>p.evaluate(([lv,i])=>{DT.show('path');window.score=null;DT.courseView(document.querySelector('#p-area'),typeof i==='string'?[...DT.COURSE_EXTRA[lv],...((DT.COURSE_START||{})[lv]||[])].find(L=>L.id===i):DT.COURSE[lv][i],{level:lv,title:'الدرس',back:{text:'رجوع',fn:()=>DT.pathShow()},onDone:s=>window.score=s})},[p.level,p.unit]);
 const cardTo=async(p,k)=>{await p.evaluate(k=>{const n=[...document.querySelectorAll('#p-area details.lsec')].findIndex(d=>d.dataset.k===k);document.querySelectorAll('.fh-bar button')[n].click()},k);await p.waitForSelector(`#p-area [data-k=${k}]:not([hidden]) .gle`)};
 const now=(p,name='b1-4.lesson')=>p.evaluate(n=>{const r=(JSON.parse(localStorage.getItem(DT.SK('dt_gramrun_v1')))||{})[n];if(!r)return null;const x=r.q[r.i];return x&&{...x,i:r.i,of:r.q.length,a:x.t==='act'?DT.gle.E.activity(x.id):null}},name);
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem(DT.SK('dt_gram_v1'))));
@@ -90,8 +90,13 @@ test('interface in German and English: no Arabic is left',async()=>{for(const la
   const seen=await run(p,a=>!/^(p-wer-1|dg-werden|p-ord-1|w-1)/.test(a.activity_id),{offer:/Nein|No/,each:look});await look();assert.ok(!seen.some(x=>x.comp==='arabic_bridge'));await shot(p,lang+'-report');
   const s=await p.evaluate(()=>[...document.querySelectorAll('.gle-report')].length);assert.equal(s,1);assert.deepEqual([...left],[],lang);assert.deepEqual(p.errors,[])}});
 
+test('the pronoun lesson: a listen button at every pronoun; its test completes the lesson before the units',async()=>{
+  const p=await open({level:'A1',unit:'a1-0',view:''});await p.evaluate(()=>{DT.show('path');DT.startOpen(document.querySelector('#p-area'),{text:'رجوع',fn(){}})});await cardTo(p,'grammar');let n=0;
+  await run(p,()=>true,{name:'a1-0.lesson',each:async()=>{n=Math.max(n,await p.locator(BOX).locator('.saycell .sayico').count())}});assert.equal(n,9);
+  assert.equal(await p.evaluate(()=>DT.startDone()),false,'the lesson alone does not complete it');await cardTo(p,'test');await run(p,()=>true,{name:'a1-0.assess'});assert.equal(await p.evaluate(()=>DT.startDone()),true);assert.deepEqual(p.errors,[])});
+
 /* every other lesson of the engine from the first question to the report, and its test; part of the answers are wrong. ONLY=a2-1,b2-3 for some */
-const UNITS=[...['A1','A2','B1','B2','C1','C2'].flatMap(l=>[0,1,2,3,4,5,6,7].map(i=>[l,i,`${l.toLowerCase()}-${i+1}`])),['A2','a2-x4','a2-x4']].filter(u=>u[2]!=='b1-4'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(u[2])));
+const UNITS=[...['A1','A2','B1','B2','C1','C2'].flatMap(l=>[0,1,2,3,4,5,6,7].map(i=>[l,i,`${l.toLowerCase()}-${i+1}`])),['A2','a2-x4','a2-x4'],['A1','a1-0','a1-0']].filter(u=>u[2]!=='b1-4'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(u[2])));
 for(const[level,unit,id]of UNITS)test(`${id}: the whole lesson and its test`,async()=>{
   const p=await open({level,unit});await cardTo(p,'grammar');let n=0;const bad=[];
   const each=async x=>{const g=await p.locator(BOX).innerText();if(/undefined|\[\[|NaN|\bnull\b/.test(g))bad.push(x.id+': '+g.slice(0,200));if(x.t==='act'){assert.ok(await p.locator(BOX).locator('.restbtn').count(),x.id+': no break button');assert.match(g,/\d+ من \d+/,x.id+': no count')}};

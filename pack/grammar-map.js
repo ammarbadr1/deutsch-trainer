@@ -12,7 +12,8 @@ function rel(from,needs,related,leads){for(const n of needs.split(' ').filter(Bo
   for(const to of related.split(' ').filter(Boolean))relations.push({from,to,type:'related_concept'});for(const to of leads.split(' ').filter(Boolean))relations.push({from,to,type:'advanced_extension'})}
 
 /* ---------- A1 ---------- */
-U('praesens','A1',0,'','','praeteritum',{skills:['praesens.endings']});
+X('personalpronomen','A1','الضمائر الشخصية','Personalpronomen','','','possessivartikel',{units:[['A1','0']]}); // the lesson before the first unit (D.COURSE_START)
+U('praesens','A1',0,'personalpronomen','','praeteritum',{skills:['praesens.endings']});
 X('werden-praesens','A1','الفعل werden في الحاضر','Das Verb werden im Präsens','!praesens','','passiv-praesens futur',{skills:['werden.present.forms']});
 U('artikel','A1',1,'','','adjektivdeklination');
 U('akkusativ','A1',2,'!artikel !praesens','','dativ',{skills:['kasus.akkusativ.object','satz.subject']});
