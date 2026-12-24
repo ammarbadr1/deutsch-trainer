@@ -31,11 +31,15 @@ const AR='\\u0621-\\u064A\\u064B-\\u0652\\u0670';
 const WORD=new RegExp(`(?<![${AR}])([وفلب]?س?)(${alt})(?![${AR}])`,'g');
 // "معلمة" etc. are content words in some scenarios; only convert them inside UI phrases that address the user
 const CONTENT_ONLY=new Set(['معلمة','صديقة','ممرضة','مهندسة']);
+// words that only look like an address to the learner: Hebrew, my grandfather / serious, his feet, I finish, was invited, it shows
+const CONTENT=/^(?:عبري|جدّ?ي|قدميه|أُ?نهي|دُعي|تُري)$/;
+// verbs of the speaker or of a third person: قرأتُ (I), توقّفت / توقّفتْ (she, it)
+const NOT_YOU=/ت[ُْ]?$/;
 function masc(s){
   if(!s||!/[؀-ۿ]/.test(s))return s;
-  let out=s.replace(WORD,(all,pre,w,at)=>{const k=strip(w);if(k==='تقدمي'&&!/(?:^|\s)(?:أن|لن|لم|لا|كي|حتى)\s$/.test(s.slice(0,at)))return all; // «تقدّمي» = my progress, not the verb
+  let out=s.replace(WORD,(all,pre,w,at)=>{const k=strip(w);if(CONTENT.test(w)||NOT_YOU.test(w))return all;if(k==='تقدمي'&&!/(?:^|\s)(?:أن|لن|لم|لا|كي|حتى)\s$/.test(s.slice(0,at)))return all; // «تقدّمي» = my progress, not the verb
     if(CONTENT_ONLY.has(k)&&!/(مثلاً|صديقة ترسل|كود صديقة|الصديقة|مهنتكِ|أصدقائي)/.test(s))return all;if(pre.endsWith('س')&&!/^ت/.test(k))return all;return pre+(MAPSH.get(keepSh(w))||MAP.get(k)||w)});
-  out=out.replace(/كِ(?=[^ء-يً-ْ]|$)/g,'ك').replace(/تِ(?=[^ء-يً-ْ]|$)/g,'تَ');
+  out=out.replace(/كِ(?=[^ء-يً-ْ]|$)/g,'ك').replace(/(?<!(?<![ء-ي])[وف]?[يتن]أ)تِ(?=[^ء-يً-ْ]|$)/g,'تَ'); // not «لم يأتِ»
   /* past tense with an object suffix: قرأتِه، أتقنتِها → قرأتَه، أتقنتَها */
   out=out.replace(/تِ(?=(?:ه|ها|هما|هم|ني|نا)(?![ء-يً-ْ]))/g,'تَ');
   /* adjectives describing the learner right after «أنتَ / كنتَ / كن …»: رائعة → رائع، طالبة مجتهدة → طالب مجتهد */
