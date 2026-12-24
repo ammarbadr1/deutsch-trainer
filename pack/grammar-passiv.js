@@ -191,6 +191,12 @@ gap('pb-part',P2,1,'laden','probe',Q.part,'Ich habe die Rechnung ___.','bezahlt'
 gap('pb-dativ',DA,1,'reise','probe',Q.art,'Ich komme von ___ Arbeit.','der',T('بعد von يأتي Dativ: die ← der.','Nach von steht Dativ: die → der.'),{cue:'die'});
 pick('pb-state','context_selection',C,'com',1,'kueche','probe',T('ماذا تعني الجملة؟','Was bedeutet der Satz?'),[T('الطعام جاهز.','Das Essen ist fertig.'),T('أحدهم يطبخ الآن.','Jemand kocht gerade.')],0,T('ist gekocht: النتيجة موجودة.','ist gekocht: Das Ergebnis ist da.'),{situation:T('تقرئين هذه الرسالة.','Du liest diese Nachricht.'),prompt:'Das Essen ist gekocht.'});
 
+/* what a later rule asks about this one (b2-1, b2-4) */
+change('dg-form-1',F,1,'post','diagnose','Man druckt die Briefe.','Die Briefe werden gedruckt.',T('die Briefe جمع ← werden، وdrucken ← gedruckt.','die Briefe ist Plural → werden, drucken → gedruckt.'),{common_errors:[{re:'drucken$',error:'infinitive'},{set:'sentence_pl'}]});
+gap('dg-form-2',F,1,'strasse','diagnose',Q.part,'Hier wird eine Brücke ___.','gebaut',T('werden + التصريف الثالث: gebaut.','werden + Partizip II: gebaut.'),part('bauen','gebauen'));
+pick('dg-use-1','context_selection',Uz,'com',1,'haus','diagnose',T('أي جملة تكتبينها على الباب؟','Welcher Satz passt auf ein Schild an der Tür?'),['Die Bibliothek wird um 18 Uhr geschlossen.','Frau Vogel schließt um 18 Uhr die Bibliothek.'],0,T('من يُغلق الباب لا يهمّ الزوّار.','Wer die Tür schließt, ist für die Besucher egal.'),{situation:T('لافتة لزوّار المكتبة.','Ein Schild für die Besucher der Bibliothek.')});
+pick('dg-use-2','multiple_choice',Uz,'com',1,'post','diagnose',T('عمّ تتكلّم الجملة؟','Worüber spricht der Satz?'),[T('عمّا يحدث للطرد','was mit dem Paket passiert'),T('عمّن يفتح الطرد','wer das Paket öffnet')],0,T('الشخص غير مذكور، والاهتمام بالطرد.','Die Person fehlt, es geht um das Paket.'),{prompt:'Das Paket wird geöffnet.'});
+
 /* only for later reviews */
 gap('r-1',[W,F],1,'kueche','review',Q.werden,'Das Brot ___ jeden Morgen frisch gebacken.','wird',T('das Brot مفرد ← wird.','das Brot ist Singular → wird.'),set('sg'));
 gap('r-2',Z,2,'post','review',Q.part,'Das Paket wird morgen ___.','abgeholt',T('فعل منفصل: ab-ge-holt.','Trennbar: ab-ge-holt.'),part('abholen','geabholt','abholt'));
@@ -218,6 +224,100 @@ change('t-t4',[Z,S],3,'stadtfest','assess','Eine Firma baut die Bühne auf.','Di
 add('t-p1','free_production',[F,Uz],'spo',2,'hotel','assess',T('ماذا يحدث كل صباح في الفندق؟ اكتبي جملتين في Passiv.','Was passiert jeden Morgen in einem Hotel? Schreib zwei Sätze im Passiv.'),{kind:'production',require:{feature:'passiv',min:2},nouns:{sg:['frühstück','bad','bett','gepäck'],pl:['betten','gäste','handtücher']},model:'Die Betten werden gemacht. Das Frühstück wird serviert.',words:['putzen','machen','servieren','wechseln']},T('المهم ما يحدث في الفندق، لا من يفعله.','Wichtig ist, was im Hotel passiert.'));
 add('t-p2','free_production',[F,Uz],'spo',2,'bibliothek','assess',T('ماذا يحدث كل يوم في المكتبة؟ اكتبي جملتين في Passiv.','Was passiert jeden Tag in einer Bibliothek? Schreib zwei Sätze im Passiv.'),{kind:'production',require:{feature:'passiv',min:2},nouns:{sg:['buch','raum'],pl:['bücher','räume','kunden']},model:'Bücher werden ausgeliehen. Am Abend werden die Computer ausgemacht.',words:['ausleihen','zurückbringen','sortieren','öffnen']},T('المهم ما يحدث، لا من يفعله.','Wichtig ist, was passiert.'));
 
+/* what the sentences mean: id=Arabic|English; «late»: shown only after the answer, because it would give it away */
+const MEAN=`
+dg-werden-1=الجو يبرد اليوم.|It is getting cold today.
+dg-werden-2=الأيام تطول الآن.|The days are getting longer now.
+br-werden-1=ستتعافى قريباً.|You will be well again soon.
+br-werden-2=لا بدّ أنكم تتعبون.|You are surely getting tired.
+dg-part-1=كتبتُ الرسالة.|I have written the letter.
+dg-part-2=صلّحنا السيارة.|We have repaired the car.
+br-part-1=فتح الباب.|He opened the door.
+br-part-2=طبخت الحساء.|She cooked the soup.
+dg-akk-1=الكعكة يأكلها أخي.|My brother is eating the cake.|late
+dg-akk-2=أقرأ الرسالة.|I am reading the letter.
+br-akk-1=هل ترى الكلب؟|Do you see the dog?
+br-akk-2=الكلب يُطعِمه الطفل.|The child is feeding the dog.|late
+dg-subj-1=اليوم تطبخ أختي الحساء.|Today my sister is cooking the soup.|late
+dg-subj-2=الرسالة يكتبها المدير.|The boss is writing the letter.|late
+br-subj-1=في المساء يطبخ والداي الأرز.|In the evening my parents cook rice.|late
+br-subj-2=اليوم تصل الطرود.|The parcels are coming today.
+dg-ord-1=اشتريتُ اليوم خبزاً.|I bought bread today.
+dg-ord-2=غداً يجب أن ينهض توم باكراً.|Tom has to get up early tomorrow.
+br-ord-1=شاهدنا أمس فيلماً.|We saw a film yesterday.
+br-ord-2=لينا تريد أن تقرأ الكتاب يوم الاثنين.|Lina wants to read the book on Monday.
+dg-pr-1=الطبّاخ يحضّر السلطة.|The cook is making the salad.
+dg-pr-2=تتعلّم الألمانية كل يوم.|You learn German every day.
+br-pr-1=نلعب اليوم كرة القدم.|We are playing football today.
+dg-dat-1=أذهب بالباص.|I go by bus.
+dg-dat-2=الهدية من الجارة.|The present is from the neighbour.
+br-dat-1=أتكلّم مع الطبيبة.|I am talking to the doctor.
+n-focus=1. الميكانيكي يصلّح الدرّاجة. 2. الدرّاجة تُصلَّح.|1. The mechanic repairs the bicycle. 2. The bicycle is being repaired.|late
+d-agree=الدرّاجة تُصلَّح. الدرّاجات تُصلَّح.|The bicycle is being repaired. The bicycles are being repaired.
+p-form-1=الدرّاجة تُنظَّف.|The bike is being cleaned.
+p-form-2=الرسالة تُرسَل اليوم.|The letter is being sent today.
+p-form-3=الحساء يُطبَخ.|The soup is being cooked.
+p-form-4=السيارة تُصلَّح.|The car is being repaired.
+p-wer-1=الدرّاجات تُفحَص اليوم.|The bikes are being checked today.
+p-wer-2=الطرد يُرسَل إلى برلين.|The parcel is being sent to Berlin.
+p-wer-3=الرسائل تُرسَل.|The letters are being sent.
+p-wer-4=ستُفحَص حالاً.|You will be examined in a moment.
+p-wer-5=ستُستقبَلون غداً في المحطة.|You will be picked up from the station tomorrow.
+p-part-1=هنا يُبنى بيت.|A house is being built here.
+p-part-2=الباب يُغلَق الساعة الثامنة.|The door is closed at eight o’clock.
+p-part-3=الضوء يُطفَأ.|The light is being switched off.
+p-part-4=هنا تُباع الفواكه.|Fruit is sold here.
+p-tra-1=الطبّاخ يغسل السلطة. السلطة تُغسَل.|The cook washes the salad. The salad is being washed.
+p-tra-2=الرسالة تُحضَر.|The letter is being brought.
+p-tra-3=البيوت تُبنى.|The houses are being built.
+p-tra-4=المائدة تُجهَّز.|The table is being laid.
+p-ord-1=المتجر يُغلَق الساعة الثامنة.|The shop is closed at eight o’clock.
+p-ord-2=الكعكة تُخبَز اليوم.|The cake is being baked today.
+p-von-1=الدرّاجة يصلّحها الميكانيكي.|The bike is being repaired by the mechanic.
+p-von-2=الحساء تطبخه الطاهية.|The soup is cooked by the cook.
+p-von-3=السقف يصلّحه أخي.|The roof is being repaired by my brother.
+p-zus-1=الدرّاجة قيد التصليح.|The bicycle is being repaired.
+p-zus-2=الدرّاجة مُصلَّحة وجاهزة.|The bicycle is repaired.
+p-zus-3=بسرعة! الباب يُغلَق الآن.|Quick! The door is just being closed.
+p-zus-4=يمكننا أن نأكل. المائدة جاهزة.|We can eat. The table is already laid.
+i-use-1=الباب يُغلَق الساعة 20.|The door is closed at 8 pm.
+i-use-2=هو يصلّح درّاجته.|He is repairing his bike.
+i-1=الشارع يُصلَّح.|The street is being repaired.
+i-2=الأوراق تُفحَص.|The documents are being checked.
+i-3=المريض تفحصه الطبيبة.|The patient is being examined by the doctor.
+i-4=في النمسا يُتكلَّم بالألمانية.|German is spoken in Austria.
+i-5=البيتزا تُخبَز في الفرن.|The pizza is baked in the oven.
+i-6=يمكنك الآن أن تستحمّ. الحمّام نظيف.|You can shower now. The bathroom has been cleaned.
+pb-werden=الناس يتعبون شيئاً فشيئاً.|People are slowly getting tired.
+pb-subject=الطرود تُحضَر.|The parcels are being brought.
+pb-akk=الطبّاخ يحتاج إلى القِدر.|The cook needs the pot.
+pb-part=دفعتُ الفاتورة.|I have paid the bill.
+pb-dativ=أنا قادم من العمل.|I am coming from work.
+r-1=الخبز يُخبَز طازجاً كل صباح.|The bread is baked fresh every morning.
+r-2=الطرد سيُستلَم غداً.|The parcel will be collected tomorrow.
+r-3=الشرفة تُجدَّد.|The balcony is being renovated.
+r-4=الفاتورة تُدفَع الأسبوع القادم.|The bill will be paid next week.
+r-5=الدورة تديرها المعلّمة.|The course is led by the teacher.
+t-b1=هنا تُعار الكتب.|Books are lent here.
+t-b2=الأمتعة تُفتَّش.|The luggage is being checked.
+t-b3=الغرفة تُنظَّف كل يوم.|The room is cleaned every day.
+t-b4=المريض تعالجه طبيبة.|The patient is treated by a doctor.
+t-b5=الفطور يُقدَّم الساعة السابعة.|Breakfast is served at seven o’clock.
+t-b6=الكتاب سيُعاد غداً.|The book will be returned tomorrow.
+t-a1=ضغط الدم يُقاس.|The blood pressure is being measured.
+t-a2=الأبواب تُفتَح الساعة التاسعة.|The doors are opened at nine o’clock.
+t-a3=الحقيبة تُوزَن.|The suitcase is being weighed.
+t-a4=غرفتك ما زالت تُنظَّف.|Your room is still being cleaned.
+t-t1=الساعة 22 تُطفَأ الموسيقى.|The music is switched off at 10 pm.
+t-t2=الرحلة ممتلئة. كل المقاعد محجوزة.|The flight is full. All the seats are taken.
+t-t3=الشارع يُغلَق يوم السبت.|The street is closed on Saturday.
+t-t4=المنصّة تُركَّب.|The stage is being set up.
+dg-form-1=الرسائل تُطبَع.|The letters are being printed.
+dg-form-2=هنا يُبنى جسر.|A bridge is being built here.
+dg-use-1=المكتبة تُغلَق الساعة 18.|The library is closed at 6 pm.
+dg-use-2=الطرد يُفتَح.|The parcel is being opened.|late`;
+for(const l of MEAN.trim().split('\n')){const i=l.indexOf('='),[ar,en,late]=l.slice(i+1).split('|'),a=activities.find(x=>x.activity_id===l.slice(0,i));Object.assign(a,{tr:{ar,en}},late?{late:true}:{})}
+
 /* ---------- finds passive sentences in a free text; says only what it can see ----------
    counted: a present form of werden with a participle in the same clause. Futur, würde, wurde and ist + participle are not errors,
    they are only not what was asked for (notes). The number is judged only for nouns the task knows */
@@ -242,7 +342,7 @@ const detect={passiv:(text,a)=>{
   return{hits,notes}}};
 
 LANG.GRAM.add({skills,cards,errors,error_sets,activities,detect,
- lessons:[{lesson_id:'passiv-praesens-1',grammar_id:'passiv-praesens',version:1,focus:'function',minutes:35,
+ lessons:[{lesson_id:'passiv-praesens-1',grammar_id:'passiv-praesens',version:2,focus:'function',minutes:35,
    title:T('المبني للمجهول في الحاضر','Passiv im Präsens'),
    skills:[Uz,F,W,Z,S,O,V,C],
    need:'c-need',context:'c-context',noticing:['n-focus'],discovery:['d-agree'],

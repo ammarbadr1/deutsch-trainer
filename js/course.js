@@ -103,6 +103,7 @@ function courseView(area,L,{level,title='',onDone,back}={}){
       h('ul',{class:'rules'},(g.rules_ar||[]).map(t=>h('li',{text:t}))),
       (g.examples||[]).length?h('div',{class:'examples'},g.examples.map(x=>h('div',{class:'exm'},h('div',{},deM('div',x.de),latin&&latin(x.de),h('div',{class:'why',style:'margin:0',text:x.ar})),sayP(unmark(x.de))))):null)),
     gle?null:sec('exercises','تمارين',D.exercisesBlock(clone(L.exercises),()=>cardDone(area,'exercises'),{level,shipped:true,rule:(g.rules_ar||[])[0]||'',set:L.id+'.exercises'})),
+    L.list?sec('list',L.list.title_ar,h('div',{},L.list.hint_ar?h('p',{class:'hint',text:L.list.hint_ar}):null,L.list.groups.map(x=>h('div',{class:'formlist'},h('h4',{text:x.title_ar}),D.grammarBox({head:L.list.head,rows:x.rows}))))):null,
     L.write?sec('write','اكتبي',h('div',{},h('p',{text:L.write.situation_ar}),de('p',L.write.situation_de,'why'),h('ul',{},(L.write.points_de||[]).map(p=>de('li',p))),
       D.writeBlock({...L.write,kind:'lesson'},level))):h('span'),
     L.talk?sec('talk','تحدّثي',h('div',{},h('p',{text:L.talk.task_ar}),D.talkBox({id:key,labels:{chat:'محادثة مكتوبة',live:'مكالمة صوتية'},topic:()=>[('درس: '+L.title_ar).slice(0,60),LANG.P.courseTalk({L})]}))):h('span'),

@@ -49,7 +49,7 @@ for(const f of files){
   const S0=((win.DT.COURSE_START||{})[level])||[];
   /* lessons between units (D.COURSE_EXTRA.<LEVEL>): `after` names the unit before it, the grammar comes from that unit or an earlier one */
   const X0=((win.DT.COURSE_EXTRA||{})[level])||[];
-  for(const L of X0){const w=`${level} extra ${L.id||'?'}`,gi=G.findIndex(g=>g[0]===L.grammar);if(!(L.after>=1&&L.after<G.length))err(w,'after must be the number of a unit that has a next one');if(gi<0||gi>=L.after)err(w,'grammar must be the grammar of a unit up to `after`');if(!/^[a-c][12]-x\d+$/.test(L.id||''))err(w,'id must be <level>-x<n>');if(!L.topic)err(w,'missing topic (a TOPICS id)');if(!L.listen||!L.write)err(w,'it is a unit: needs listen and write')}
+  for(const L of X0){const w=`${level} extra ${L.id||'?'}`,gi=G.findIndex(g=>g[0]===L.grammar);if(!(L.after>=1&&L.after<G.length))err(w,'after must be the number of a unit that has a next one');if(L.own?gi>=0:gi<0||gi>=L.after)err(w,L.own?'own:true is for a rule that no other unit teaches':'grammar must be the grammar of a unit up to `after`');if(!/^[a-c][12]-x\d+$/.test(L.id||''))err(w,'id must be <level>-x<n>');if(!L.topic)err(w,'missing topic (a TOPICS id)');if(!L.listen||!L.write)err(w,'it is a unit: needs listen and write')}
   [...S0.map((L,i)=>[L,i,true]),...X0.map((L,i)=>[L,i,true]),...C.map((L,i)=>[L,i,false])].forEach(([L,i,start])=>{
     const w=X0.includes(L)?`${level} extra ${L.id||'?'}`:start?`${level} start ${i+1} (${L.id||'?'})`:`${level} unit ${i+1} (${L.id||'?'})`;
     if(ids.has(L.id))err(w,'duplicate id');ids.add(L.id);
