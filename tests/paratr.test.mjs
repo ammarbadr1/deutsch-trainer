@@ -17,9 +17,16 @@ const LINES=['Ich gehe heute in die Stadt.','Dort treffe ich meine Freundin Anna
 const AR={[LINES[0]]:'أذهب اليوم إلى المدينة.',[LINES[1]]:'هناك ألتقي بصديقتي آنا، ونشرب معاً فنجان قهوة في مقهانا المفضّل.',[LINES[2]]:'بعد ذلك نشتري هدية لأخيها.',[LINES[3]]:'عيد ميلاده غداً وسيبلغ الثلاثين.',[LINES[4]]:'في المساء نكون متعبتين، لكن سعيدتين.'};
 AR[LINES[0]+' '+LINES[1]]=AR[LINES[0]]+' '+AR[LINES[1]];AR[LINES[2]+' '+LINES[3]]=AR[LINES[2]]+' '+AR[LINES[3]];
 const S=Array.from({length:60},(_,i)=>({t:i*4,de:i<5?LINES[i]:`Satz Nummer ${i} steht hier.`}));
+/* the community library, played: DB lives as long as the test, so two pages are two learners */
+let DB={};
 async function page({key='AIza'+'B'.repeat(35),lang='ar',vp={width:390,height:844}}={}){
   const c=await br.newContext({viewport:vp,locale:lang,serviceWorkers:'block',bypassCSP:true});
   await c.route(u=>new URL(u).hostname!=='127.0.0.1',r=>r.request().url().includes('lrclib.net')?r.fulfill({json:{id:7,trackName:'Lied',artistName:'Band',duration:60,syncedLyrics:LINES.map((l,i)=>`[00:${10+i*4}.00] ${l}`).join('\n')},headers:{'access-control-allow-origin':'*'}}):r.abort());
+  await c.route(/googleapis\.com/,async r=>{const q=r.request(),u=q.url(),cors={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+    if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+    if(/signUp/.test(u))return r.fulfill({json:{idToken:'t',refreshToken:'r',localId:'u',expiresIn:'3600'},headers:cors});
+    if(/:commit/.test(u)){const w=q.postDataJSON().writes[0].update;DB[w.name.split('/').pop()]=w;return r.fulfill({json:{},headers:cors})}
+    const id=u.split('?')[0].split('/').pop();return DB[id]?r.fulfill({json:DB[id],headers:cors}):r.fulfill({status:404,json:{},headers:cors})});
   await c.addInitScript(([k,lang])=>{
     if(localStorage.getItem('dt_lang_chosen'))return;
     localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_tours_v1',JSON.stringify({today:1,path:1,learn:1,learnhub:1,'#dictpop':1}));localStorage.setItem('dt_prefs_v1',JSON.stringify({lang}));
@@ -37,28 +44,29 @@ const video=async p=>{await p.evaluate(S=>DT.ytOpen('abcdefghijk',{title:'Ein Ta
 const TEXT=LINES.slice(0,2).join(' ')+'\n\n'+LINES.slice(2,4).join(' ')+'\n\n'+LINES[4];
 const read=async p=>{await p.evaluate(t=>{DT.show('learn');document.querySelector('#ln-area textarea').value=t},TEXT);await p.locator('#ln-area .btn.ghost',{hasText:/اقرأه كما هو|Read it as it is|اقرئ/}).first().click();await p.waitForSelector('.reader .par')};
 
+const trans=()=>Object.entries(DB).filter(([k])=>k.startsWith('trans_')).map(x=>x[1].fields);
 test('video: the button at the end of a sentence translates only this one',async()=>{
-  const p=await page();await video(p);await shot(p,'v0');
+  DB={};const p=await page();await video(p);await shot(p,'v0');
   const b=p.locator('.yts').nth(1).locator('.ptb');await b.click();await p.waitForSelector('.yts .ptr[data-tr=ok]');await shot(p,'v1');
-  assert.deepEqual(await p.evaluate(()=>asked),[[LINES[1]]]);assert.equal(await p.locator('.ptr').count(),1);
+  assert.equal(await p.evaluate(()=>asked.length),1);assert.equal(await p.locator('.ptr').count(),1);
   const r=p.locator('.ptr');assert.equal(await r.textContent(),AR[LINES[1]]);assert.equal(await r.evaluate(e=>getComputedStyle(e).textAlign+getComputedStyle(e).direction),'rightrtl');
   await b.click();assert.equal(await p.locator('.ptr').count(),0);await b.click();assert.equal(await p.locator('.ptr').count(),1);
-  assert.equal(await p.evaluate(()=>asked.length),1,'asked once');
+  await p.evaluate(()=>document.querySelectorAll('.yts')[3].querySelector('.ptb').click());await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===2);assert.equal(await p.evaluate(()=>asked.length),1,'its neighbours came with the same request');
   assert.equal(await p.locator('#dictpop:not([hidden])').count(),0,'no dictionary');assert.equal(await p.evaluate(()=>window.T||0),0,'the video did not move');
   assert.deepEqual(p.errors,[]);
 });
 test('video: «all» translates near her place, goes on with the video and is kept for the next visit',async()=>{
-  const p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.yts:first-child .ptr[data-tr=ok]');await p.waitForTimeout(500);await shot(p,'v2');
-  assert.equal(await p.evaluate(()=>asked.length),1);assert.equal(await p.evaluate(()=>asked[0].length),30);
+  DB={};const p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.yts:first-child .ptr[data-tr=ok]');await p.waitForTimeout(500);await shot(p,'v2');
+  assert.equal(await p.evaluate(()=>asked.length),1);assert.equal(await p.evaluate(()=>asked[0].length),20);
   assert.equal(await p.locator('.ptb:not([hidden])').count(),0);
-  await p.evaluate(()=>{window.T=100});await p.waitForFunction(()=>asked.length===2);await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60);
+  await p.evaluate(()=>{window.T=100});await p.waitForFunction(()=>asked.length===2);await p.evaluate(()=>{window.T=200});await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60);
   assert.equal(await p.evaluate(()=>new Set(asked.flat()).size===asked.flat().length),true,'no line twice');
   assert.match(await p.locator('.yts').nth(10).locator('.ptr').textContent(),/تريدين/,'the translation is not changed to the learner’s gender');
   await p.waitForTimeout(200);await boot(p);await video(p);await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr[data-tr=ok]').count(),60);assert.equal(await p.evaluate(()=>asked.length),0);
   await p.click('.ptall');assert.equal(await p.locator('.ptr').count(),0);assert.deepEqual(p.errors,[]);
 });
 test('a word tapped in a translated sentence: the dictionary gets the sentence without the translation; a tap on the translation does nothing',async()=>{
-  const p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(600);
+  DB={};const p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(600);
   await p.locator('.yts').nth(0).locator('.ptr').click();await p.waitForTimeout(300);assert.equal(await p.locator('#dictpop:not([hidden])').count(),0);
   await p.evaluate(()=>{const o=DT.dictOpen;window.ctx=null;const tw=document.querySelector('.yts');window.plain=DT.plainText(tw)});assert.equal(await p.evaluate(()=>plain),LINES[0]);
   await p.locator('.yts').nth(0).locator('.ytt').click({position:{x:40,y:12}});await p.waitForSelector('#dictpop:not([hidden])');assert.deepEqual(p.errors,[]);
@@ -69,21 +77,34 @@ test('pictures: the drum with the translation, upright and held sideways',{skip:
 });
 const store=p=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open(DT.SK('dt'));q.onsuccess=()=>{const o=q.result.transaction('sources').objectStore('sources'),k=o.getAllKeys(),v=o.getAll();v.onsuccess=()=>r(k.result.map((x,i)=>[x,v.result[i]]))}}));
 test('song: the translation is kept for the next visit, the words are not',async()=>{
-  const p=await page(),song=async()=>{await p.evaluate(()=>DT.ytOpen('songsongson',{title:'Lied',tx:{S:[],lrc:{id:7,shift:0,track:'Lied',artist:'Band'}}}));await p.waitForSelector('.yts')};
+  DB={};const p=await page(),song=async()=>{await p.evaluate(()=>DT.ytOpen('songsongson',{title:'Lied',tx:{S:[],lrc:{id:7,shift:0,track:'Lied',artist:'Band'}}}));await p.waitForSelector('.yts')};
   await song();await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await shot(p,'s1');await p.waitForTimeout(300);
   const all=JSON.stringify(await store(p));assert.ok(all.includes(AR[LINES[0]]),'translation kept');for(const l of LINES)assert.ok(!all.includes(l),'words not kept: '+l);
   await boot(p);await song();await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===5);
-  assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.deepEqual(p.errors,[]);
+  assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(trans().length,0,'not in the library');assert.deepEqual(p.errors,[]);
+});
+test('nobody pays twice: another learner, even without a key, gets the translation of the same video from the library',async()=>{
+  DB={};let p=await page();await video(p);await p.locator('.yts').nth(1).locator('.ptb').click();await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(500);
+  assert.equal(trans().length,1);assert.ok(!JSON.stringify(trans()).includes(LINES[1]),'only the translation, not the text');
+  p=await page({key:''});await video(p);await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===20);
+  assert.equal(await p.locator('.ptr').nth(1).textContent(),AR[LINES[1]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(await p.locator('.needkey').count(),0);assert.deepEqual(p.errors,[]);
+});
+test('a private text stays private until its lesson is shared',async()=>{
+  DB={};const p=await page();await read(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(400);assert.equal(trans().length,0,'pasted text');
+  await p.evaluate(t=>{const l={id:'x2',type:'pdf',title:'Test',level:'B1',done:{},excerpt:t+' Privat.',partCount:1,part:0,lesson:{title_ar:'يوم',title_de:'Ein Tag',adapted_text_de:t,vocab:[],questions:[],exercises:[]}};localStorage.setItem(DT.SK('dt_lessons_v1'),JSON.stringify([l]));DT.learnOpen('x2')},TEXT);
+  await p.click('.ptall');await p.waitForSelector('.lsec .ptr[data-tr=ok]');await p.waitForTimeout(400);assert.equal(trans().length,0,'lesson from a file');
+  await p.locator('.sharebox .btn').click();await p.locator('.sharewarn .btn').first().click();await p.waitForFunction(()=>/✓/.test(document.querySelector('.sharebox').textContent));await p.waitForTimeout(400);
+  assert.equal(trans().length,1,'shared with its lesson');assert.deepEqual(p.errors,[]);
 });
 test('«all» belongs to one text: another text starts without it, and it is still on in the first',async()=>{
-  const p=await page();await read(p);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');
+  DB={};const p=await page();await read(p);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');
   await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);const n=await p.evaluate(()=>asked.length);
   await video(p);await p.waitForTimeout(500);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');assert.equal(await p.locator('.ptr').count(),0);assert.equal(await p.evaluate(()=>asked.length),n);
   await boot(p);const id=await p.evaluate(()=>DT.store.get('dt_reads_v1').find(r=>!r.yt).id);await p.evaluate(id=>DT.readerOpen(id),id);
   await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'true');assert.deepEqual(p.errors,[]);
 });
 test('reader: under each paragraph; reading aloud leaves the translation out',async()=>{
-  const p=await page();await read(p);await shot(p,'r0');await p.locator('.par').nth(1).locator('.ptb').click();await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr').count(),1);await shot(p,'r1');
+  DB={};const p=await page();await read(p);await shot(p,'r0');await p.locator('.par').nth(1).locator('.ptb').click();await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr').count(),1);await shot(p,'r1');
   await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);await shot(p,'r2');
   await p.evaluate(()=>{window.said=[];DT.speak=async t=>{said.push(t)}});await p.click('.readbar .rb-main');await p.waitForFunction(()=>said.length===5);assert.deepEqual(await p.evaluate(()=>said),LINES);
   assert.equal(await p.evaluate(()=>DT.plainText(document.querySelector('.reader .text'))),TEXT);
@@ -91,21 +112,21 @@ test('reader: under each paragraph; reading aloud leaves the translation out',as
   const n=await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open(DT.SK('dt'));q.onsuccess=()=>{const g=q.result.transaction('sources').objectStore('sources').getAllKeys();g.onsuccess=()=>r(g.result.length)}}));assert.equal(n,0,'deleted with the text');assert.deepEqual(p.errors,[]);
 });
 test('lesson from her own file',async()=>{
-  const p=await page();await p.evaluate(t=>{const l={id:'x1',type:'pdf',title:'Test',level:'B1',done:{},excerpt:t,partCount:1,part:0,lesson:{title_ar:'يوم في المدينة',title_de:'Ein Tag',summary_ar:'ملخّص',adapted_text_de:t.replace(/\n\n/g,'\n'),vocab:[],questions:[],exercises:[]}};localStorage.setItem(DT.SK('dt_lessons_v1'),JSON.stringify([l]));DT.learnOpen('x1')},TEXT);
+  DB={};const p=await page();await p.evaluate(t=>{const l={id:'x1',type:'pdf',title:'Test',level:'B1',done:{},excerpt:t,partCount:1,part:0,lesson:{title_ar:'يوم في المدينة',title_de:'Ein Tag',summary_ar:'ملخّص',adapted_text_de:t.replace(/\n\n/g,'\n'),vocab:[],questions:[],exercises:[]}};localStorage.setItem(DT.SK('dt_lessons_v1'),JSON.stringify([l]));DT.learnOpen('x1')},TEXT);
   await p.waitForSelector('.lsec .par');await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.lsec .ptr[data-tr=ok]').length>=3);await p.locator('.ptall').scrollIntoViewIfNeeded();await shot(p,'l1');assert.deepEqual(p.errors,[]);
 });
 test('a failure: said under the paragraph, tried again only by her',async()=>{
-  const p=await page();await read(p);await p.evaluate(()=>{fail={code:'rate_limited'}});await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=bad]');await p.waitForTimeout(800);assert.equal(await p.evaluate(()=>asked.length),1);assert.match(await p.locator('.ptr').first().textContent(),/أعد المحاولة/);await shot(p,'e1');
+  DB={};const p=await page();await read(p);await p.evaluate(()=>{fail={code:'rate_limited'}});await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=bad]');await p.waitForTimeout(800);assert.equal(await p.evaluate(()=>asked.length),1);assert.match(await p.locator('.ptr').first().textContent(),/أعد المحاولة/);await shot(p,'e1');
   await p.evaluate(()=>{fail=null});await p.locator('.ptr .mini').first().click();await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);assert.deepEqual(p.errors,[]);
 });
 test('no key: the card for it, and nothing is asked',async()=>{
-  const p=await page({key:''});await read(p);await p.click('.ptall');await p.waitForSelector('.needkey');assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');assert.equal(await p.evaluate(()=>asked.length),0);assert.deepEqual(p.errors,[]);
+  DB={};const p=await page({key:''});await read(p);await p.click('.ptall');await p.waitForSelector('.needkey');assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');assert.equal(await p.evaluate(()=>asked.length),0);assert.deepEqual(p.errors,[]);
 });
 test('interface languages: left-aligned in English, no button when the interface is in the taught language',async()=>{
-  let p=await page({lang:'en'});await read(p);await p.waitForFunction(()=>/Translate all/.test(document.querySelector('.ptall').textContent));await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr').first().getAttribute('dir'),'ltr');await shot(p,'en');
+  DB={};let p=await page({lang:'en'});await read(p);await p.waitForFunction(()=>/Translate all/.test(document.querySelector('.ptall').textContent));await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr').first().getAttribute('dir'),'ltr');await shot(p,'en');
   p=await page({lang:'de'});await video(p);assert.equal(await p.locator('.ptall,.ptb').count(),0);assert.deepEqual(p.errors,[]);
 });
 test('the paragraphs keep the text whole',async()=>{
-  const p=await page();const r=await p.evaluate(()=>{const long='Das ist ein ziemlich langer Satz über das Leben in der Stadt. '.repeat(20),T=['a\n\nb\n','\nEin Satz\nder weitergeht.\nNeu.',long+'\n\nEnde.',''];return T.map(t=>[DT.paraTr.split(t).map(x=>x[0]+x[1]).join('')===t,DT.paraTr.split(t).length])});
+  DB={};const p=await page();const r=await p.evaluate(()=>{const long='Das ist ein ziemlich langer Satz über das Leben in der Stadt. '.repeat(20),T=['a\n\nb\n','\nEin Satz\nder weitergeht.\nNeu.',long+'\n\nEnde.',''];return T.map(t=>[DT.paraTr.split(t).map(x=>x[0]+x[1]).join('')===t,DT.paraTr.split(t).length])});
   assert.ok(r.every(x=>x[0]),JSON.stringify(r));assert.ok(r[2][1]>3);assert.deepEqual(r[1][1],3);
 });

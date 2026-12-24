@@ -64,6 +64,9 @@ test('the community library and the reports work as before',async()=>{
   const X=anon('x'),l={kind:'read',key:'k',level:'A1',title:'t',data:'{}',uid:'x',v:1,created:now()};
   for(const c of['lessons','en_lessons','ar_lessons']){await yes(setDoc(doc(X,c,'1'),l));await yes(getDoc(doc(out(),c,'1')));await no(updateDoc(doc(X,c,'1'),{title:'z'}));await no(deleteDoc(doc(X,c,'1')));await no(setDoc(doc(X,c,'2'),{...l,uid:'y'}))}
   const{key,...link}=l;await yes(setDoc(doc(X,'links/1'),link));await yes(getDoc(doc(out(),'links/1')));await no(getDocs(collection(out(),'links')));
+  /* a translation (js/paratr.js): added once, never changed; no other kinds */
+  for(const c of['','en_','ar_','he_']){await yes(setDoc(doc(X,c+'lessons/trans_1'),{...l,kind:'trans',level:'-'}));await no(setDoc(doc(X,c+'lessons/trans_1'),{...l,kind:'trans',level:'-',data:'{"t":[]}'}))}
+  await no(setDoc(doc(X,'lessons/other_1'),{...l,kind:'other'}));
   await yes(setDoc(doc(X,'feedback/1'),{uid:'x',kind:'bug',text:'t',created:now()}));await no(getDoc(doc(X,'feedback/1')));await yes(getDoc(doc(as('H32BYwESd8X2Ta3M1IPYVmGpfWA3'),'feedback/1')));
   await yes(setDoc(doc(X,'reports/1'),{lesson:'1',uid:'x',reason:'r',created:now()}));await no(getDoc(doc(X,'reports/1')));await no(setDoc(doc(X,'anything/1'),{a:1}));
 });

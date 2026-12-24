@@ -242,7 +242,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     endSync();raw={untimed,S:list,lrc};txt.classList.toggle('lyr',!!lrc);S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));
-    tr=D.paraTr.avail()?D.paraTr.attach(txt,S.map((x,i)=>({t:x.de,el:txt.children[i],btn:txt.children[i].querySelector('.ptb')})),{key:'read_'+meta.id,byHash:!!lrc,moved:()=>{if(view>=0)spin(view,false)}}):null;
+    tr=D.paraTr.avail()?D.paraTr.attach(txt,S.map((x,i)=>({t:x.de,el:txt.children[i],btn:txt.children[i].querySelector('.ptb')})),{key:'read_'+meta.id,byHash:!!lrc,pub:song||lrc?null:()=>({src:url}),moved:()=>{if(view>=0)spin(view,false)}}):null;
     requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib()||(song&&!lrc);libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
     if(lrc)lyrStatus();
