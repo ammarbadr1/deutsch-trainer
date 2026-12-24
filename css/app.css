@@ -1422,7 +1422,7 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .arfix{display:inline-grid;place-items:center;min-width:36px;min-height:36px;margin-inline-start:6px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font-size:15px;vertical-align:middle}
 .arfix:hover,.arfix:focus-visible{color:var(--ink)}
 .arfx-ed{display:grid;gap:6px;margin:4px 0}
-.arfx-ed input{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px}
+.arfx-ed input{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px}
 .qnav{display:flex;gap:8px;margin:0 0 8px}
 .qnav .qprev{min-height:40px}
 .qnav{align-items:center}.qnav .qpeek{color:var(--mut);font-size:14px}
