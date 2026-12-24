@@ -131,7 +131,7 @@ function analyzeView(){up=null;
     status.textContent='أحلّل نطقكِ…';
     const x16=resample(data,rate,16000);const an=analyze(x16);
     if(!an){status.textContent='لم أسمع صوتاً واضحاً. اقتربي من الميكروفون وحاولي مرة أخرى.';return}
-    let g;try{g=await geminiAnalyze(target,b64(wav16(x16,16000)),an,D.skillLevel('speak'))}catch(e){status.textContent=D.failMsg(e);return}
+    let g;try{g=await geminiAnalyze(target,b64(wav16(x16,16000)),an,D.P().level||'A2')}catch(e){status.textContent=D.failMsg(e);return}
     last={text:target,data,rate,an,g};status.textContent='النتيجة جاهزة';
     render(res,last);
   }

@@ -80,8 +80,8 @@ function chunk(text,words=1100){const paras=text.split(/\n\s*\n/);const parts=[]
   return parts.flatMap(p=>{const ws=p.split(/\s+/);if(ws.length<=words*1.6)return[p];const out=[];for(let i=0;i<ws.length;i+=words)out.push(ws.slice(i,i+words).join(' '));return out})}
 
 /* ---------------- lesson generation ---------------- */
-/* the exercise level of the skill the content trains (a video: listening; text, page, file: reading) */
-const lvFor=t=>D.skillLevel(t==='youtube'||t==='yt'||t==='song'?'listen':'read');
+/* lessons from her own content start at the level of her path (Ammar, 2026-12-24); she can choose another */
+const lvFor=()=>D.P().level||'A2';
 async function makeLesson(src,shared=false){
   const lvl=lvFor(src.type);const gram=(D.GRAMMAR_ALL||[]).filter(g=>D.GRAMMAR_ALL.indexOf(g)<D.GRAMMAR_ALL.length).map(g=>g[0]).slice(0,48).join(' | ');
   const r=await D.ask(LANG.P.contentLesson({D,shared,lvl,src,gram}),{temp:.4,neutral:shared,deep:true});
