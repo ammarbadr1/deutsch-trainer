@@ -8030,5 +8030,17 @@
  "السابق": [
   "Previous",
   "Zurück"
+ ],
+ "ترجمة الكل": [
+  "Translate all",
+  "Alles übersetzen"
+ ],
+ "ترجمة هذه الفقرة": [
+  "Translate this paragraph",
+  "Diesen Absatz übersetzen"
+ ],
+ "تعذّرت الترجمة.": [
+  "The translation did not work.",
+  "Die Übersetzung hat nicht geklappt."
  ]
 }

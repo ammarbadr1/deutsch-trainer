@@ -1050,6 +1050,19 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 #sharesheet .sh-prev{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 8px}
 #sharesheet .sh-prev[hidden]{display:none}
 #sharesheet .sh-opt{display:flex;align-items:center;gap:8px;min-height:44px}
+/* the translation under a paragraph (js/paratr.js): in the direction of the app's language, inside a text of the taught one */
+.ptr{display:block;font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;font-size:.9em;font-weight:400;line-height:1.7;color:var(--mut);unicode-bidi:isolate;white-space:normal;margin-top:4px}
+.ptr[dir=rtl]{direction:rtl;text-align:right}
+.ptr[dir=ltr]{direction:ltr;text-align:left}
+.ptb{display:inline-grid;place-items:center;width:44px;height:44px;margin:-10px 0 -10px 4px;padding:0;border:0;background:none;color:var(--mut);vertical-align:middle;cursor:pointer}
+.ptb svg{padding:5px;box-sizing:content-box;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.ptb[aria-pressed=true] svg{color:var(--gink);background:var(--gold);border-color:var(--gold)}
+.ptb[hidden],.ptall[hidden]{display:none}
+.ptall{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px}
+.pars .par{display:block}
+.pars .par+.par,.pars .par+[hidden]+.par{margin-top:12px}
+.ytb-text .ptr{padding-inline:4px}
+.ytb-text .yts.cur .ptr{color:var(--ink)}
 /* «كتاب يوتيوب» with the phone held sideways (report mxxeum19): the video on one side, the turning text beside it,
    and the header, tabs, tab bar and «ارجع» pill out of the way until the phone is upright again */
 @media (orientation:landscape) and (max-height:500px){

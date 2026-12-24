@@ -798,7 +798,7 @@ function wordAt(e){tapAt=null;
   let box=node.parentElement&&node.parentElement.closest('.de');
   if(box)for(let x=node.parentElement;x!==box;x=x.parentElement)if(!/^(inline|contents|ruby)/.test(getComputedStyle(x).display)){box=x;break}
   let t=node.textContent;
-  if(box){const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=box.textContent;off+=pre}}
+  if(box){const tw=D.textWalk(box);let n,pre=0;while((n=tw.nextNode())){if(n===node)break;pre+=n.nodeValue.length}if(n===node){t=D.plainText(box);off+=pre}}
   const re=new RegExp('['+D.TL+'\\-]');let a=off,b=off;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;
   while(t[a]==='-')a++;
   tapAt={text:t,pos:a,el:box||node.parentElement};
@@ -976,9 +976,9 @@ D.wordSource=word=>{
   const sec=$('#v-'+v);
   if(!box&&sec)box=sec.querySelector('.stext,.lsec[data-k=text] .text,.text.de,#log')||sec;
   if(!box)return null;
-  const lines=box.matches('.ytb-text')?(box.classList.contains('lyr')?[tapAt&&tapAt.el&&box.contains(tapAt.el)?tapAt.text:'']:[...box.children].map(x=>x.textContent)):null; // a video's text line by line; of a song only the tapped line is kept
+  const lines=box.matches('.ytb-text')?(box.classList.contains('lyr')?[tapAt&&tapAt.el&&box.contains(tapAt.el)?tapAt.text:'']:[...box.children].map(x=>D.plainText(x))):null; // a video's text line by line; of a song only the tapped line is kept
   const des=[...box.querySelectorAll('.de')].filter(e=>!e.closest('button,select,.sheet')&&!e.querySelector('.de'));const parts=[];const seen=new Set();
-  for(const e of(box.matches('.de')?[box]:des)){const t=(e.textContent||'').replace(/\s+/g,' ').trim();if(t.length>1&&!seen.has(t)){seen.add(t);parts.push(t)}}
+  for(const e of(box.matches('.de')?[box]:des)){const t=D.plainText(e).replace(/\s+/g,' ').trim();if(t.length>1&&!seen.has(t)){seen.add(t);parts.push(t)}}
   let text=(lines||parts).join('\n').trim().slice(0,4000);if(text.split(/\s+/).length<3)return null;
   const ref=D.srcRef[v]?D.srcRef[v]():null;const title=(ref&&ref.title)||D.activityLabel(v)||viewName(v);
   const hsh='s'+D.hid(text);const all=store.get(SRCK,{});if(!all[hsh]){all[hsh]={title,text,t:Date.now(),view:v,ref:ref&&ref.ref||null};
@@ -1002,7 +1002,7 @@ D.openSource=word=>{
   setTimeout(()=>{const m=[...body.querySelectorAll('mark.kw')].filter(x=>x.dataset.wid===w.id);m.forEach(x=>x.classList.add('focus'));if(m[0])m[0].scrollIntoView({block:'center'})},120);
 };
 document.addEventListener('click',async e=>{
-  const el=e.target.closest('.de');if(!el||el.closest('button,input,textarea,select,.sheet,a'))return;
+  const el=e.target.closest('.de');if(!el||el.closest('button,input,textarea,select,.sheet,a')||e.target.closest('.ptr'))return;
   lastTap={el,t:Date.now(),view:curView};
   if(window.getSelection&&String(window.getSelection()).length>1)return;
   const w=wordAt(e);if(!w||w.length<2)return;

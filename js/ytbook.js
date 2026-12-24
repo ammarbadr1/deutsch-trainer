@@ -136,7 +136,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   /* the drum (Ammar, 2026-12-21): the whole text is loaded, but only the sentence being said sits in the middle,
      what was said curves away above it and what comes next below; swipe or scroll it to look back, tap to jump */
   const drum=h('div',{class:'ytb-drum'},txt);
-  let view=-1,browseT=0,lit=new Set();
+  let view=-1,browseT=0,lit=new Set(),tr=null; // tr: the translations under the sentences (paratr.js)
   /* p: a sentence index, fractional while the video plays (3.4 = 40% of the way from sentence 3 to 4), so the drum
      turns continuously with the video; anim: glide there (a jump, a tap, a swipe) instead of following frame by frame */
   function spin(p,anim=true){
@@ -148,6 +148,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     for(const j of lit)if(!now.has(j)){const el=txt.children[j];if(el){el.style.cssText='';el.classList.remove('mid')}}lit=now;
     const c=j=>{const e=txt.children[j];return e.offsetTop+e.offsetHeight/2};
     const y=c(i)+(f&&i+1<S.length?(c(i+1)-c(i))*f:0);
+    if(tr)tr.want(Math.round(p));
     txt.style.transform=`translateY(${Math.round(drum.clientHeight/2-y)}px)`;
   }
   /* browsing (report mxxm5cka): the text follows the finger, a quick swipe carries on over several sentences, and it stays
@@ -226,12 +227,12 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   /* its own back button only where the app's bar is hidden: the phone held sideways */
   const bk=back?h('button',{class:'ytb-back',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>D.back()},document.querySelector('#backbtn svg').cloneNode(true)):null;
   area.replaceChildren(
-    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},bk,title,more),
+    h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},bk,title,D.paraTr.allBtn(),more),
       libBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,h('div',{class:'ytb-dwrap'},drum,nowBtn),status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
   /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
-  const row=(x,i)=>h('div',{class:'yts','data-i':String(i)},h('button',{class:'ytb-dot',type:'button','aria-label':'اذهبي إلى هذه الجملة'}),h('span',{class:'ytt',text:x.de}));
+  const row=(x,i)=>h('div',{class:'yts','data-i':String(i)},h('button',{class:'ytb-dot',type:'button','aria-label':'اذهبي إلى هذه الجملة'}),h('span',{class:'ytt',text:x.de}),D.paraTr.rowBtn());
   function show(list,{untimed=false,lrc=null}={}){
     /* also cleans texts saved before the filter existed */
     list=list.map(x=>{const de=unnoise(x.de),y={...x,de};if(y.w&&!(Array.isArray(y.w)&&y.w.length===nw(de)))delete y.w;return y}).filter(x=>x.de);
@@ -240,7 +241,9 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     browseT=0;nowBtn.hidden=true;
     endSync();raw={untimed,S:list,lrc};txt.classList.toggle('lyr',!!lrc);S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
-    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib()||(song&&!lrc);libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
+    view=-1;lit=new Set();txt.replaceChildren(...S.map(row));
+    tr=D.paraTr.avail()?D.paraTr.attach(txt,S.map((x,i)=>({t:x.de,el:txt.children[i],btn:txt.children[i].querySelector('.ptb')})),{key:lrc?'lrc_'+lrc.id:'read_'+meta.id,keep:!lrc,moved:()=>{if(view>=0)spin(view,false)}}):null;
+    requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib()||(song&&!lrc);libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
     if(lrc)lyrStatus();
     if(player&&player.clock)clockUI();
@@ -279,7 +282,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
      and they go neither into the library, nor into a shared link, nor into a lesson ---------- */
   const retime=()=>raw.S.forEach((x,i)=>{const d=raw.lrc.shift||0;S[i].t=Math.max(0,x.t+d);if(x.e!=null)S[i].e=x.e+d});
   /* ---------- times from the video's subtitles (CC) ---------- */
-  const dropText=()=>{S=[];raw=null;curI=-1;lit=new Set();txt.replaceChildren();status.textContent='';lessonBtn&&(lessonBtn.hidden=false);change.hidden=true};
+  const dropText=()=>{S=[];tr=null;raw=null;curI=-1;lit=new Set();txt.replaceChildren();status.textContent='';lessonBtn&&(lessonBtn.hidden=false);change.hidden=true};
   /* which subtitles the video has, as the player tells it (free): true/false for the taught language, null = unknown */
   async function hasCC(){
     if(!player||player.clock||!player.loadModule||!player.getOption)return null;

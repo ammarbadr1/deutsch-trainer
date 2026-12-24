@@ -267,11 +267,11 @@ async function ask(prompt,o={}){
   askLive.n++;const video=!!(o.parts&&o.parts.some(p=>p&&p.fileData));askStage('send',{attempt:0,video,since:Date.now()});
   try{const r=await askRun(prompt,o);window.DT.trk('ai_ok');return r}finally{askLive.n=Math.max(0,askLive.n-1);if(!askLive.n)askStage('')}
 }
-async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,deep=false}={}){
+async function askRun(prompt,{json=true,temp=.7,parts:extra=null,tools=null,model:mOverride=null,neutral=false,plain=false,deep=false}={}){ // plain: the prompt says itself which language to write in
   if(!S.key)throw{code:'no_key'};
   if(!neutral&&learnerGender()!=='f')prompt=learnerGender()==='m'?LANG.P.maleLearner(prompt):LANG.P.anyLearner(prompt);
   const UL=window.DT&&window.DT.lang?window.DT.lang():'ar';
-  if(UL==='en')prompt+=LANG.P.uiEnglish;
+  if(plain);else if(UL==='en')prompt+=LANG.P.uiEnglish;
   else if(UL==='de')prompt+=LANG.P.uiTarget({S});
   const model0=mOverride||S.model||'gemini-flash-lite-latest';
   /* transient failures (server busy 5xx, empty or cut-off answer, invalid JSON): retry with a pause,
@@ -378,15 +378,18 @@ const nz=raw=>{let s='',m=[],sp=true;for(let i=0;i<raw.length;i++){const c=raw[i
 const NO_HL='button,label,select,textarea,input,.opt,.gopt,[role=radio],[role=option],[contenteditable]';
 function findSpoken(text){
   const t=nz(text).s;if(!t||!HL)return null;
-  const ok=el=>el.isConnected&&el.getClientRects().length&&!el.closest(NO_HL)&&nz(el.textContent).s.includes(t);
+  const ok=el=>el.isConnected&&el.getClientRects().length&&!el.closest(NO_HL)&&nz(plainText(el)).s.includes(t);
   const pick=root=>{let best=null;for(const el of root.querySelectorAll('.de,[lang=de],[data-tl]'))if((!best||el.textContent.length<best.textContent.length)&&ok(el))best=el;return best};
   const a=document.activeElement;
   for(let n=a&&a!==document.body?a.parentElement:null;n&&n!==document.body;n=n.parentElement){const b=pick(n);if(b)return b}
   return pick(document.body);
 }
+/* the text of an element without the translations shown inside it (js/paratr.js) */
+const textWalk=el=>document.createTreeWalker(el,NodeFilter.SHOW_TEXT,n=>n.parentElement&&n.parentElement.closest('.ptr')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);
+const plainText=el=>{const tw=textWalk(el);let n,s='';while((n=tw.nextNode()))s+=n.nodeValue;return s};
 /* maps the spoken text onto the element's text nodes; returns paint(c,len) for a word, or the whole text when c is null */
 function spokenMap(el,text){
-  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];let raw='',n;
+  const tw=textWalk(el),nodes=[];let raw='',n;
   while((n=tw.nextNode())){nodes.push([n,raw.length]);raw+=n.nodeValue}
   const E=nz(raw),T=nz(text),k=E.s.indexOf(T.s);if(k<0)return null;
   const at=i=>{for(let j=nodes.length-1;j>=0;j--)if(nodes[j][1]<=i)return[nodes[j][0],i-nodes[j][1]]};
@@ -558,6 +561,6 @@ function importAll(obj){
 window.DT={fixed:!!LANG.SHIPPED,aiMark,SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,textWalk,plainText,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

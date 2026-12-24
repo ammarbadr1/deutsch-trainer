@@ -65,6 +65,10 @@ Ammar, 2026-12-23: Gemini must have no way to interfere with the course of the a
 
 A new feature must follow them; `tests/shipped.test.mjs` checks them with a played Gemini. A pack without the switch behaves as before.
 
+## Translation under a paragraph
+
+`js/paratr.js` (Ammar, 2026-12-24): in texts of the learner's own content (YouTube book, songs, reader, lessons from content) the button at the end of a paragraph translates that one, «ترجمة الكل» (pref `paraTr`, one switch for all of them) every paragraph. Gemini translates, with her key, only near the place she is at and each paragraph once; kept in IndexedDB as `tr_<language>_<text>` and deleted with the text. Of a song nothing is kept. The translation stands inside the text's element: read such an element with `D.plainText(el)` and `D.textWalk(el)`, never `textContent`. No button when the interface is in the taught language. Test: `tests/paratr.test.mjs`.
+
 ## Comprehension questions written by Gemini
 
 Every request that writes a text with questions passes them through `D.checkQuestions(text, questions, {level, neutral})` (`js/exercheck.js`) before they are shown or shared. The reviewer sees the text and the options but not the key and names every option that fits; a question with none, two or another right option is replaced or dropped, then the options are mixed. Without an answer from the reviewer the exercise is still shown, but it stays on the device. The pack supplies `LANG.P.reviewQuestions` (optional: without it nothing is reviewed) and the rule for writing options (`QUESTION_RULE` in the German pack).

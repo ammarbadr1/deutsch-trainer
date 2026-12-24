@@ -16,7 +16,7 @@ function sentences(text){
   return out;
 }
 function rangeOf(el,a,b){
-  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,pos=0,set=false;const r=document.createRange();
+  const tw=D.textWalk(el);let n,pos=0,set=false;const r=document.createRange();
   while((n=tw.nextNode())){const len=n.nodeValue.length;if(!set&&a<pos+len){r.setStart(n,a-pos);set=true}if(set&&b<=pos+len){r.setEnd(n,b-pos);return r}pos+=len}
   return null;
 }
@@ -49,7 +49,7 @@ D.readAloud=(el,{key=''}={})=>{
   const ui=()=>{const k=state==='playing'?'pause':'play',t=state==='playing'?'إيقاف مؤقت':state==='paused'||idx>0?'تابعي القراءة':'استمعي للنص';
     play.replaceChildren(icon(k));play.setAttribute('aria-label',t);play.title=t;stop.disabled=again.disabled=state==='idle'&&idx===0;dock()};
   async function loop(){
-    const my=++run,text=el.textContent,ss=sentences(text);
+    const my=++run,text=D.plainText(el),ss=sentences(text);
     while(state==='playing'&&my===run&&idx<ss.length){
       if(!el.isConnected){halt();return}
       const s=ss[idx];paint(el,s);
@@ -60,15 +60,15 @@ D.readAloud=(el,{key=''}={})=>{
     if(my===run&&state==='playing'){state='idle';idx=0;save();paint(el,null);ui();if(active===ctl)active=null}
   }
   function start(from){if(active&&active!==ctl)active.halt();active=ctl;if(from!=null)idx=from;state='playing';ui();loop()}
-  function pause(){state='paused';run++;D.stopSpeak();save();const s=sentences(el.textContent)[idx];paint(el,s);ui()}
+  function pause(){state='paused';run++;D.stopSpeak();save();const s=sentences(D.plainText(el))[idx];paint(el,s);ui()}
   function halt(){state='idle';run++;D.stopSpeak();idx=0;save();paint(el,null);ui();if(active===ctl)active=null}
   play.onclick=()=>state==='playing'?pause():start();
   stop.onclick=halt;
   again.onclick=()=>{run++;D.stopSpeak();start(0)};
   sp.onchange=()=>{speed=+sp.value;D.savePrefs&&D.savePrefs({[RK]:speed});if(state==='playing'){run++;D.stopSpeak();loop()}}; // the new speed applies from the current sentence
-  const ctl={el,playing:()=>state==='playing',start,pause,halt,startAt:off=>{const ss=sentences(el.textContent);const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
+  const ctl={el,playing:()=>state==='playing',start,pause,halt,startAt:off=>{const ss=sentences(D.plainText(el));const i=ss.findIndex(s=>off<s[1]);start(i<0?0:i)}};
   players.set(el,ctl);ui();
-  if(idx>0)requestAnimationFrame(()=>{if(el.isConnected&&state==='idle'){const s=sentences(el.textContent)[idx];if(s)paint(el,s)}}); // show where she stopped
+  if(idx>0)requestAnimationFrame(()=>{if(el.isConnected&&state==='idle'){const s=sentences(D.plainText(el))[idx];if(s)paint(el,s)}}); // show where she stopped
   return slot;
 };
 
@@ -79,11 +79,11 @@ window.addEventListener('dt:quiet',()=>{if(active&&active.playing())active.pause
 let selT=0;
 document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{
   const sel=getSelection();let chip=document.getElementById('readchip');const node=sel&&sel.anchorNode;
-  const host=node&&(node.nodeType===1?node:node.parentElement);let el=host,ctl=null;
+  const host=node&&(node.nodeType===1?node:node.parentElement);let el=host&&host.closest('.ptr')?null:host,ctl=null;
   while(el&&!(ctl=players.get(el)))el=el.parentElement;
   if(!ctl||!String(sel).trim()){if(chip)chip.hidden=true;return}
   if(!chip){chip=h('button',{id:'readchip',type:'button',text:'اقرئي من هنا'});document.body.append(chip)}
-  chip.onclick=()=>{chip.hidden=true;const tw=document.createTreeWalker(ctl.el,NodeFilter.SHOW_TEXT);let n,pos=0;
+  chip.onclick=()=>{chip.hidden=true;const tw=D.textWalk(ctl.el);let n,pos=0;
     while((n=tw.nextNode())){if(n===sel.anchorNode)break;pos+=n.nodeValue.length}
     const off=pos+(sel.anchorNode&&sel.anchorNode.nodeType===3?sel.anchorOffset:0);try{sel.removeAllRanges()}catch{}ctl.startAt(off)};
   chip.hidden=false;

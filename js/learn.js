@@ -11,7 +11,8 @@ const lessons=()=>store.get(LKEY,[]);
 const saveLessons=a=>{store.set(LKEY,a.slice(-60));D.emit()};
 const idb=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open(D.SK('dt'),1);r.onupgradeneeded=()=>r.result.createObjectStore('sources');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('sources',mode);const st=t.objectStore('sources');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
-  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),del:k=>{if(/^read_/.test(k))D.paraTr.drop(k);return tx('readwrite',s=>s.delete(k)).catch(()=>{})}}})();
+D.srcDb=idb; // js/paratr.js keeps the translations beside the texts
 
 /* ---------------- lazy libraries ---------------- */
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.append(s)});
@@ -152,7 +153,7 @@ function libraryList(){
     h('div',{class:'bar',style:'height:8px'},h('i',{style:`width:${Math.round(done/tot*100)}%`})),
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'افتحي',onclick:()=>{cur=l;renderLesson(l)}}),
       l.partCount>1&&l.part+1<l.partCount?h('button',{class:'btn ghost',type:'button',text:'الجزء التالي',onclick:()=>nextPart(l)}):null,
-      h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveLessons(lessons().filter(x=>x.id!==l.id));idb.del(l.srcKey);home()}})))}))
+      h('button',{class:'mini',type:'button',text:'حذف',onclick:()=>{saveLessons(lessons().filter(x=>x.id!==l.id));idb.del(l.srcKey);D.paraTr.drop('lesson_'+l.id);home()}})))}))
 }
 function busy(t){view='busy';area().replaceChildren(h('div',{class:'typing',text:t}));area().scrollIntoView({block:'start'})}
 function fail(e){if(left())return;if(e&&e.code==='no_key'){home();D.needKey();return}area().replaceChildren(h('div',{class:'empty',text:D.failMsg(e)+(e&&e.message&&!/ \(/.test(D.failMsg(e))?' ('+e.message+')':'')}),h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'رجوع',onclick:home})))}
@@ -242,7 +243,8 @@ function readerBlocked(url){
 /* fromHome: where «back» leads — true: «كتاب يوتيوب», 'song': «تعلّمي مع أغنية», false: «من محتواكِ» */
 async function ytStart(vid,title='',fromHome=false,tx=null){
   const old=reads().find(x=>x.yt===vid);if(old){if(tx){const o=await idb.get('read_'+old.id);if(!(o&&o.yt&&(o.yt.lrc||o.yt.S&&o.yt.S.length)))await idb.put('read_'+old.id,{text:'',yt:tx})}old.ytHome=fromHome;renderReader(old,'');return}
-  const id='r'+Date.now().toString(36);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words:0,created:Date.now()};
+  const id='r'+Date.now().toString(36);/* a shared video brings its text: without the count, home() took it for one that was never read and deleted it */
+  const words=(tx&&tx.S||[]).reduce((n,x)=>n+x.de.split(/\s+/).length,0);const meta={id,title:title||'YouTube',url:'https://www.youtube.com/watch?v='+vid,yt:vid,words,created:Date.now()};
   await idb.put('read_'+id,tx?{text:'',yt:tx}:{text:''});const all=reads();for(const x of all.slice(0,Math.max(0,all.length+1-30)))idb.del('read_'+x.id);
   saveReads([...all,meta]);D.act('read');meta.ytHome=fromHome;renderReader(meta,'');
 }
@@ -324,11 +326,11 @@ function renderReader(meta,text){
       saveTx:(tx,list=tx.S)=>{idb.put('read_'+meta.id,{text:'',yt:tx});if(list)saveReads(reads().map(r=>r.id===meta.id?{...r,song:!!tx.lrc,words:list.reduce((a,x)=>a+x.de.split(/\s+/).length,0)}:r))},setTitle:t=>saveReads(reads().map(r=>r.id===meta.id?{...r,title:t}:r)),
       toLesson:tx=>{if(!S.key){D.needKey();return}fromText({type:'youtube',title:meta.title,text:tx,url:meta.url})}});
     D.activityStart&&D.activityStart('learn','فيديو: '+meta.title,()=>{if(view!=='reader'||curRead!==meta)renderReader(meta,'')});a.scrollIntoView({block:'start'});return}
-  view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');
+  view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');D.paraTr.text(tEl,{key:'read_'+meta.id});
   a.replaceChildren(h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
       meta.url?h('a',{href:meta.url,target:'_blank',rel:'noopener',class:'why',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null,
       h('div',{class:'acts'},(lr=>lr?h('button',{class:'btn ghost',type:'button',text:'افتحي درسه',onclick:()=>{cur=lr;renderLesson(lr)}})
-        :h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){D.needKey();return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url,readId:meta.id})}}))(lessonOfRead(meta))),
+        :h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){D.needKey();return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url,readId:meta.id})}}))(lessonOfRead(meta)),D.paraTr.allBtn()),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'}),
       D.readAloud?D.readAloud(tEl,{key:'read_'+meta.id}):null,tEl,
       meta.more?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'الجزء التالي',onclick:()=>readerMore(meta,text)})):null));
@@ -434,15 +436,16 @@ function renderLesson(l,keep){
   D.rest.at({k:'content:'+l.id,kind:'content',title:L.title_ar||l.title,d:{id:l.id}});
   let secN=0;const num=n=>(D.lang&&D.lang()!=='ar'?String(n):String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]))+'. ';
   const sec=(k,title,body)=>h('details',{class:'lsec','data-k':k,open:keep?(opened.has(k)?'':null):(k==='text'?'':null)},h('summary',{},h('span',{},h('span',{text:num(++secN)}),h('span',{text:title})),l.done[k]!=null?h('span',{class:'badge m',text:typeof l.done[k]==='number'?l.done[k]+'%':'✓'}):null),body);
-  const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar),exprs=(L.expressions||[]).filter(x=>x&&x.de);const lTxt=h('div',{class:'text de'},L.adapted_text_de||'');
+  const words=(L.vocab||[]).filter(v=>v&&v.de&&v.ar),exprs=(L.expressions||[]).filter(x=>x&&x.de);const lTxt=h('div',{class:'text de'},L.adapted_text_de||'');D.paraTr.text(lTxt,{key:'lesson_'+l.id});
+  const lSrc=l.excerpt?h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':'')):null;if(lSrc)D.paraTr.text(lSrc,{key:'lesson_'+l.id});
   a.append(h('button',{class:'mini',type:'button',text:'← من محتواك',onclick:home}),l.shared&&D.sharedBadgeId?D.sharedBadgeId(l.shared):null,
     h('div',{class:'lvlhero'},h('div',{style:'flex:1;min-width:200px'},(L.title_ar?arFix(l,L,'title_ar','p',{style:'font-weight:700;font-size:20px'}):h('p',{style:'font-weight:700;font-size:20px',text:l.title})),de('p',L.title_de||'',''),(L.summary_ar?arFix(l,L,'summary_ar','p',{style:'opacity:.85;margin-top:6px'}):null)),
       h('div',{},h('span',{class:'badge',text:TYPE_AR[l.type]}),' ',h('span',{class:'badge',text:'درسكِ: '+l.level}),L.source_level?h('p',{style:'margin-top:6px;font-size:13px;opacity:.8',text:'مستوى المصدر الأصلي: '+L.source_level}):null,l.url?h('a',{href:l.url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null)),
     D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind:'learn',level:l.level,title:L.title_ar||l.title,sharedId:l.shared||l.sharedOwn||null,data:{type:l.type,title:l.title,url:l.url||'',seg:l.seg||'',part:l.part||0,partCount:l.partCount||1,lang:l.lang,lesson:l.lesson,fp:l.fp||(l.url?'':'lk'+l.id)}}))):null,
     shareBox(l),
-    sec('text','النص بمستواكِ',h('div',{},D.readAloud?D.readAloud(lTxt,{key:'lesson_'+l.id}):null,lTxt,h('div',{class:'acts'},l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button','data-read':'1',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
+    sec('text','النص بمستواكِ',h('div',{},D.readAloud?D.readAloud(lTxt,{key:'lesson_'+l.id}):null,h('div',{class:'acts'},D.paraTr.allBtn()),lTxt,h('div',{class:'acts'},l.done.text!=null?h('span',{class:'badge m',text:'قرأتِه وتحقّقتِ من فهمه ✓'}):h('button',{class:'mini',type:'button','data-read':'1',text:'قرأتُه: تحقّقي من فهمي',onclick:()=>{if(!(L.questions||[]).length){mark(l,'text');D.act('read');renderLesson(l,true);return}const q=area().querySelector('details.lsec[data-k=questions]');q.open=true;q.scrollIntoView({block:'start',behavior:'smooth'});toast('أجيبي عن أسئلة الفهم ليُحسب النص مقروءاً')}})),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها في معجمكِ.'}),
-      l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),h('div',{class:'text de',style:'font-size:16px'},l.excerpt.slice(0,3000)+(l.excerpt.length>3000?' …':''))):null)),
+      l.excerpt?h('details',{},h('summary',{text:'النص الأصلي (مقتطف)'}),lSrc):null)),
     sec('vocab','المفردات',h('div',{},h('div',{class:'examples'},words.map(v=>h('div',{class:'exm'},h('div',{},de('b',v.de),arFix(l,v,'ar','span',{},' — '),v.example_de?de('div',v.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(v.de),addOne(v),h('button',{class:'mini',type:'button',text:'خريطة',onclick:()=>D.graphOpen&&D.graphOpen(v.de)}))))),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'أضيفي كل المفردات إلى ذاكرتي',onclick:e=>{let n=0;for(const v of words)if(D.addWord(v))n++;e.currentTarget.disabled=true;e.currentTarget.textContent=`أُضيفت ${n} ✓`;mark(l,'vocab')}})))),
     exprs.length?sec('expr','التعابير',h('div',{},h('div',{class:'examples'},exprs.map(x=>h('div',{class:'exm'},h('div',{},de('b',x.de),x.ar?arFix(l,x,'ar','div',{class:'why',style:'margin:0'}):null,x.example_de?de('div',x.example_de,'why'):null),h('div',{class:'acts',style:'margin:0'},D.sayBtn(x.de),addOne(x,'p'))))),
