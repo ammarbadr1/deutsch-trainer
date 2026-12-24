@@ -6425,5 +6425,99 @@
   },
   "seconds": 59.9,
   "made": "2026-12-24T13:12:51.420Z"
+ },
+ "a1-x3-t1": {
+  "file": "audio/a1/a1-x3-t1.mp3",
+  "text": "31c0ab6f",
+  "key": "2cd7c3c68510df5931a37a7aef54d2fd55e796e9",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 29.6,
+  "made": "2026-12-24T13:27:18.383Z"
+ },
+ "c1-x1-t1": {
+  "file": "audio/c1/c1-x1-t1.mp3",
+  "text": "d8d9b88c",
+  "key": "4077474c193a1ef60ee3920337c69f4ffea262a5",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Samira": "Leda"
+  },
+  "seconds": 56.2,
+  "made": "2026-12-24T13:28:01.791Z"
+ },
+ "c2-x1-t2": {
+  "file": "audio/c2/c2-x1-t2.mp3",
+  "text": "fb2c88a",
+  "key": "65ed69d01f4f021f3c152316d8045ce43859f89a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Frau Becker": "Aoede"
+  },
+  "seconds": 19.9,
+  "made": "2026-12-24T13:28:35.126Z"
+ },
+ "c2-x1-t3": {
+  "file": "audio/c2/c2-x1-t3.mp3",
+  "text": "ff2637ba",
+  "key": "9805ccab987f8945799635d6511b121ede6c4912",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Samira": "Leda",
+   "Lina": "Kore"
+  },
+  "seconds": 16.7,
+  "made": "2026-12-24T13:29:04.676Z"
+ },
+ "sb-c2-l15": {
+  "file": "audio/c2/sb-c2-l15-listen.mp3",
+  "text": "35d54f7f",
+  "key": "af3344528ea31b12b605ab4c55e0e195e2eb7b66",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Reporterin": "Gacrux"
+  },
+  "seconds": 71.6,
+  "made": "2026-12-24T13:35:30.074Z"
+ },
+ "sb-c2-l18": {
+  "file": "audio/c2/sb-c2-l18-listen.mp3",
+  "text": "fd6ab082",
+  "key": "7975044d225c9e0c6d9bac2f203169ccb63ab125",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Richterin": "Autonoe"
+  },
+  "seconds": 69.4,
+  "made": "2026-12-24T13:35:35.589Z"
+ },
+ "sb-c2-l19": {
+  "file": "audio/c2/sb-c2-l19-listen.mp3",
+  "text": "824d4494",
+  "key": "907b39092fb079164bcf10bff0923e85fc22e1c2",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Frau Professor Reimann": "Pulcherrima",
+   "Herr Okoye": "Orus"
+  },
+  "seconds": 55.6,
+  "made": "2026-12-24T13:30:51.903Z"
+ },
+ "sb-c2-l20": {
+  "file": "audio/c2/sb-c2-l20-listen.mp3",
+  "text": "77feb27a",
+  "key": "452ee486c5401f623a093a98d8c4017a3740645e",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Matthias": "Orus",
+   "Judith": "Pulcherrima"
+  },
+  "seconds": 50.1,
+  "made": "2026-12-24T13:30:58.722Z"
  }
 }
