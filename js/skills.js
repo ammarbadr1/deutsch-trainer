@@ -9,9 +9,13 @@ const KINDS={
 };
 let cur='listen',busy=false,ex=null,job=0;
 /* back.js: from an exercise (or the wait for one) to the choice of exercises */
-D.inner.skills=()=>{const a=$('#s-area');return a.firstChild&&!a.querySelector(':scope > .sk-intro')?{fn:()=>{job++;if(ex)ex.stop=true;busy=false;redoPrev='';$('#s-go').disabled=false;ex=null;D.activityDone&&D.activityDone('skills');stat();intro()}}:null};
+D.inner.skills=()=>{const a=$('#s-area');return a.firstChild&&!a.querySelector(':scope > .sk-intro')?{fn:()=>{D.skillsStop();D.activityDone&&D.activityDone('skills')}}:null};
+/* ends the open exercise and shows the choice again; also when a step of the path gives the place back (js/over.js) */
+D.skillsStop=()=>{job++;if(ex)ex.stop=true;busy=false;redoPrev='';$('#s-go').disabled=false;ex=null;stat();intro()};
+const inStep=()=>!!D.stepView&&D.stepView()==='skills';
 
-function fill(){D.fillLevel($('#s-level'),cur);D.fillTopics($('#s-topic'));const k=$('#s-kind');k.replaceChildren(...KINDS[cur].map(([v,t])=>h('option',{value:v,text:t})));const last=S.prefs['skind_'+cur];if(last&&KINDS[cur].some(x=>x[0]===last))k.value=last}
+/* the level is the one of her path at first (Ammar, 2026-12-24); the line above the menu says when her results fit another (ux.js) */
+function fill(){D.fillLevel($('#s-level'));D.fillTopics($('#s-topic'));const k=$('#s-kind');k.replaceChildren(...KINDS[cur].map(([v,t])=>h('option',{value:v,text:t})));const last=S.prefs['skind_'+cur];if(last&&KINDS[cur].some(x=>x[0]===last))k.value=last}
 function stat(){
   const xs=S.scores.filter(s=>s.skill===cur);const avg=D.skillAvg(cur);const best=xs.length?Math.max(...xs.map(s=>s.score)):null;const t=xs.filter(s=>s.date===D.today()).length;
   $('#s-stat').replaceChildren(h('span',{},'تمارين: ',h('b',{text:xs.length})),h('span',{},'متوسط آخر 5: ',h('b',{text:avg==null?'—':avg+'%'})),h('span',{},'أفضل نتيجة: ',h('b',{text:best==null?'—':best+'%'})),h('span',{},'اليوم: ',h('b',{text:t})));
@@ -112,7 +116,7 @@ const badge=r=>D.sharedBadge&&r&&r._shared?D.sharedBadge(r):null;
 /* «شاركي»: a link to this exercise, e.g. on WhatsApp (js/share.js) */
 const shareEx=(kind,lvl,r,title)=>D.shareBtn?h('div',{class:'acts share-row'},D.shareBtn(()=>({kind,level:lvl,title,data:r}))):null;
 /* open an exercise from «مكتبة المجتمع» */
-D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;D.show('skills');D.skillsShow(sk);busy=true;spin('يجهّز تمريناً جديداً…');
+D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=null;if(!inStep())D.show('skills');D.skillsShow(sk,{level:x.level});busy=true;spin('يجهّز تمريناً جديداً…');
   const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false};
 /* «تماريني السابقة»: every exercise she did, to repeat without a request */
 async function history(a){
@@ -175,12 +179,12 @@ function questions(qs,onDone,opts={}){
 }
 /* opened as a step of the path: going on later still counts for the unit */
 const stepOf=k=>D.CTX&&D.CTX.step===k&&D.CTX.unit?{unit:D.CTX.unit,step:k}:{};
-D.rest.kind('skill',d=>{const c=d.unit;if(c&&D.CTX){D.CTX.unit=c;D.CTX.step=d.step}D.skillsOpenShared(d)});
+D.rest.kind('skill',d=>{if(d.unit)D.stepResume(d.unit,d.step);D.skillsOpenShared(d)});
 D.questionsBlock=(qs,onDone,opts)=>questions(qs,onDone,opts);
 function result(score,label,extra,again=true){
   const fun=score>=100?'علامة كاملة! 🌟':score>=80?'ممتاز!':score>=60?'جيد، استمرّي!':'لا بأس، التمرين يصنع الفرق.';
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
-    again&&h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تمرين جديد',onclick:gen})));
+    again&&h('div',{class:'acts'},h('button',{class:inStep()?'btn ghost':'btn',type:'button',text:inStep()?'تمرين إضافي في هذه المهارة':'تمرين جديد',onclick:gen})));
 }
 function finish(skill,score,meta){if(!meta.inside&&D.activityDone)D.activityDone('skills');D.addScore(skill,score,{lvl:$('#s-level').value,...meta});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
 function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
@@ -306,5 +310,5 @@ function renderWrite(r,lvl,inside,onDone){
   }});
   const brk=D.rest.btn({where,n:0,of:0});a.append(h('div',{class:'acts'},btn,brk));
 }
-D.rest.kind('write',d=>{if(d.unit){D.CTX.unit=d.unit;D.CTX.step=d.step}D.show('skills');D.skillsShow('write',{task:d.r,level:d.lvl})});
+D.rest.kind('write',d=>{if(!(d.unit&&D.stepResume(d.unit,d.step)))D.show('skills');D.skillsShow('write',{task:d.r,level:d.lvl})});
 })();

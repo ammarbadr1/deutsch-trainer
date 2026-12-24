@@ -1330,6 +1330,10 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .gn-offer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 
 /* the chat or the call inside a lesson (js/talk.js): its topic and level are the lesson's */
+/* a step of a path unit with the parts of another screen (js/over.js) */
+.stepin>.setup{padding:0;border:0;background:none;display:block}
+.stepin>.setup>:not(.row),.stepin #gn-tabs,.stepin .gn-head,.stepin #gn-utitle{display:none}
+.stepin .composer{bottom:0}
 .talkin{margin-top:12px}
 .talkin .setup{padding:0;border:0;background:none;display:block}
 .talkin .setup>:not(.row),.talkin .setup:not(:has(.row)){display:none}

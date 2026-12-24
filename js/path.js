@@ -81,7 +81,7 @@ D.startOpen=(area,back)=>{const L=startL();if(!L)return;
     if(sc<60){toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس');return}
     const s=store.get(KS,{}),first=!s[L.id];s[L.id]=Math.max(s[L.id]||0,sc);store.set(KS,s);
     if(first){D.chime('done');D.act&&D.act('path');toast('✓ أكملتِ «البداية: الضمائر»')}D.emit&&D.emit()}})};
-D.startListen=()=>{const L=startL();if(L&&L.listen&&D.skillsOpenShared)D.skillsOpenShared({kind:'listen',level:'A1',key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})};
+D.startListen=()=>{const L=startL();if(!(L&&L.listen&&D.skillsOpenShared))return;CTX.unit=null;CTX.step=null;CTX.grammar='';D.stepIn('skills',{kicker:'البداية: الضمائر',title:STEP_AR.listen});D.skillsOpenShared({kind:'listen',level:'A1',key:(L.listen.kind||'dialog')+'|course',data:{...L.listen,_id:L.id}})};
 const openStart=()=>D.startOpen($('#p-area'),{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}});
 D.pathStarted=()=>!!loadPath();
 D.pathNext=()=>{
@@ -113,9 +113,10 @@ D.completeStep=completeStep;D.loadPath=loadPath;
 D.pathBegin=()=>{if(!S.profile){D.show('path');return}buildPath(false);const n=D.pathNext();if(n)n.go();else D.show('path')};
 
 /* =================== path view =================== */
-D.inner.path=()=>$('#p-area').firstChild?{fn:()=>{const a=$('#p-area');delete a.dataset.busy;a.replaceChildren();D.activityDone&&D.activityDone('path');pathShow()}}:null;
+D.inner.path=()=>$('#p-area').firstChild?{fn:()=>{const a=$('#p-area');D.stepHome&&D.stepHome();delete a.dataset.busy;a.replaceChildren();D.activityDone&&D.activityDone('path');pathShow()}}:null;
 function pathShow(){
   const head=$('#p-head'),list=$('#p-units'),area=$('#p-area');
+  if(!area.dataset.keep&&D.stepView&&D.stepView()){D.stepHome();delete area.dataset.busy}
   if(!S.profile){head.replaceChildren(h('div',{class:'empty'},'أكملي التعريف بنفسكِ أولاً.',h('div',{class:'acts',style:'justify-content:center'},h('button',{class:'btn',type:'button',text:'ابدئي',onclick:()=>D.openOnboarding()}))));list.replaceChildren();return}
   const curP=buildPath(false),curLv=curP.level,ci=LV.indexOf(curLv);
   if(viewLv&&LV.indexOf(viewLv)>=ci)viewLv=null;
@@ -163,6 +164,13 @@ function renderUnitsOnly(){const a=$('#p-area');a.dataset.keep='1';pathShow();de
 /* without a Gemini key only the steps with shipped content can start (the same rule as in launch) */
 function canRun(p,u,step){if(S.key)return true;const C=lessonOf(u,p);if(!C)return false;
   return step==='lesson'||step==='test'||(step==='listen'&&!!C.listen&&!!D.skillsOpenShared)||(step==='write'&&!!C.write)||(step==='read'&&!!(D.skillsOpenShared&&readOf(u,p)))}
+/* a step of a unit that uses the exercises, the chat or the gender cards of another screen: they come to the path, she stays (js/over.js) */
+function enter(u,p,step,view){
+  const k=p.order.indexOf(step);
+  D.stepIn(view,{kicker:`الوحدة ${u.no}`+(k<0?'':` · الخطوة ${k+1} من ${p.order.length}`),title:k<0?'جنس أهم كلمات الوحدة':STEP_AR[step]})}
+/* a paused exercise of a step goes on inside its unit */
+D.stepResume=(unitId,step)=>{const p=getPath(levelOf(unitId)),u=p.units.find(x=>x.id===unitId);if(!u)return false;
+  CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.flow=u.id;D.show('path');enter(u,p,step,'skills');return true};
 function launch(unitId,step){
   const p=getPath(levelOf(unitId));const u=p.units.find(x=>x.id===unitId);if(!u)return;
   const C=lessonOf(u,p),course=step==='lesson'&&C,cl=step==='listen'&&C&&C.listen&&D.skillsOpenShared?C:null;
@@ -171,14 +179,16 @@ function launch(unitId,step){
   if(!course&&!cl&&!ur&&!(step==='test'&&C)&&!(cw&&D.fixed)&&!S.key){D.needKey();return}
   D.trk('step_start',{unit:u.id,step});
   CTX.unit=u.id;CTX.step=step;CTX.grammar=u.grammar[0];CTX.count=0;CTX.good=0;CTX.flow=u.id;D.flowBarClose&&D.flowBarClose();
-  if(ur){D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
-  if(cw){D.show('skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
-  if(cl){D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
+  if(document.body.dataset.view!=='path')D.show('path');
+  D.stepHome();
+  if(ur){enter(u,p,step,'skills');D.skillsOpenShared({kind:'read',level:p.level,key:(ur.kind||'info')+'|unit',data:D.bankPrep?D.bankPrep(ur):ur});return}
+  if(cw){enter(u,p,step,'skills');D.skillsShow('write',{task:{...cw,kind:'unit'},level:p.level});return}
+  if(cl){enter(u,p,step,'skills');D.skillsOpenShared({kind:'listen',level:p.level,key:(cl.listen.kind||'dialog')+'|course',data:{...cl.listen,_id:cl.id}});return}
   if(course){D.courseView($('#p-area'),course,{level:p.level,title:`الوحدة ${u.no} — الدرس`,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}},onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='lesson'){lessonView($('#p-area'),{grammar:u.grammar[0],level:p.level,topic:D.topicText(u.topic),title:`الوحدة ${u.no} — الدرس`,onDone:sc=>{if(sc>=60)completeStep(u.id,'lesson',sc);else toast('حاولي مرة أخرى: تحتاجين 60% لإكمال الدرس')}});return}
   if(step==='test'){unitTest(u,p);return}
-  if(step==='chat'){D.show('chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
-  D.show('skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
+  if(step==='chat'){enter(u,p,step,'chat');const t=$('#topic');if(t.querySelector(`option[value="${u.topic}"]`))t.value=u.topic;if($('#level').querySelector(`option[value="${p.level}"]`))$('#level').value=p.level;D.toast('محادثة الوحدة: 8 جمل تستخدمين فيها قواعد الدرس');D.startChat();return}
+  enter(u,p,step,'skills');D.skillsShow(step,{topic:u.topic,go:true,level:p.level});
 }
 D.onScore((skill,score,extra)=>{
   if(!['listen','read','write'].includes(skill))return;
@@ -406,7 +416,8 @@ function extraPractice(p){
    for the unit; its best score is kept in scores.genus */
 function genusOf(u,p){const C=D.genusUnit&&lessonOf(u,p);const n=C&&C.id&&D.genusUnitWords(C.id).length;return n?C.id:null}
 function genusGo(u,p){const id=genusOf(u,p);if(!id)return;D.trk('unit_genus',{unit:u.id,done:false});
-  D.genusUnit(id,u.no,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)})}
+  if(document.body.dataset.view!=='path')D.show('path');
+  enter(u,p,'genus','genus');D.genusUnit(id,u.no,sc=>{D.trk('unit_genus',{unit:u.id,done:true,score:sc});const pp=getPath(p.level),uu=pp.units.find(x=>x.id===u.id);if(!uu)return;uu.scores.genus=Math.max(uu.scores.genus||0,sc);putPath(pp)},true)}
 /* its exercise again, by the course id (js/genus.js, a paused round) */
 D.genusUnitGo=cid=>{const x=extraL(cid),has=o=>Object.keys(o||{}).find(l=>o[l].some(L=>L.id===cid)),lv=has(x?D.COURSE_EXTRA:D.COURSE);if(!lv)return false;const p=getPath(lv),i=x?-1:D.COURSE[lv].findIndex(L=>L.id===cid),u=p&&p.units&&p.units.find(U=>x?U.x===cid:U.i===i);if(!u||genusOf(u,p)!==cid)return false;genusGo(u,p);return true};
 async function unitTest(u,p){
@@ -721,7 +732,7 @@ function levelsCard(){
     h('p',{class:'why',style:'margin:0 0 8px',text:'يتغيّر فقط باختبار الانتقال أو اختبار تحديد المستوى أو عندما تختارين ذلك بنفسكِ، لا من تمرين واحد.'}),
     h('table',{class:'lv-tab'},h('thead',{},h('tr',{},h('th',{text:'المهارة'}),h('th',{text:'الكفاءة'}),h('th',{text:'التمارين'}))),
       h('tbody',{},Object.entries(SKILLS).map(([k,t])=>{const e=D.skillLevel(k);return h('tr',{},h('th',{text:t}),h('td',{class:'de',text:comp(k)}),h('td',{class:'de'+(e!==pl?' diff':''),text:e}))}))),
-    h('p',{class:'why',style:'margin:8px 0 0',text:'الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو صعوبة ما يُعرض عليكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.'}));
+    h('p',{class:'why',style:'margin:8px 0 0',text:'الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو الصعوبة التي تناسب نتائجكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%. تمارين «مهارات» تبدأ دائماً بمستوى مساركِ.'}));
 }
 function compView(){
   const a=$('#g-area'),comp=h('div',{id:'g-comp'});

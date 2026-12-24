@@ -26,7 +26,7 @@ D.talkBack=()=>{if(!shown())return false;const b=cur.host.parentElement;home();b
 async function open(o,mode,host,paint){
   if(cur&&cur.host===host&&cur.mode===mode)return;
   if(!S.key){D.needKey(host.parentElement);return}
-  home();
+  home();if(D.stepView&&D.stepView()===mode)D.stepHome(); // a step of the path was using it
   const sel=$(mode==='chat'?'#topic':'#l-topic');
   const again=mode==='chat'&&last&&last.id===o.id&&sel.value===o.id&&D.chatOn();
   if(!again){

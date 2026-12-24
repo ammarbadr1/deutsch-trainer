@@ -140,6 +140,8 @@ function levelLine(sel){
     h('span',{text:'مستوى التمرين:'}),val,hint,
     h('button',{type:'button',class:'linkbtn',text:'غيّري',onclick:()=>{lab.hidden=false;line.hidden=true;sel.focus()}}));
   const sync=()=>{const o=sel.selectedOptions&&sel.selectedOptions[0];val.textContent=o?o.textContent:'';const pl=D.S.profile&&D.P().level;
+    if(sel.id==='s-level'){const b=document.querySelector('[data-s][aria-pressed=true]'),r=b&&D.skillLevel(b.dataset.s);
+      hint.textContent=pl&&sel.value===pl?(r&&r!==pl?`مستوى مساركِ. نتائجكِ في هذه المهارة تناسب ${r}`:'مستوى مساركِ'):pl?`مستوى مساركِ ${pl}`:'';return}
     hint.textContent=pl&&sel.value&&sel.value!==pl?`مساركِ ${pl}: صعوبة التمارين تتبع نتائجكِ في كل مهارة`:'يتكيّف تلقائياً مع أدائكِ'};
   lab.before(line);lab.hidden=true;
   sel.addEventListener('change',()=>{sync();lab.hidden=true;line.hidden=false;const b=line.querySelector('.linkbtn');if(b)b.focus()});
@@ -156,6 +158,7 @@ D.levelLinesSync=()=>{for(const f of lvLines)f()};
    «السابقة / التالية» at the bottom, a swipe, or a tap on the bar; the card she stopped at opens next time. */
 const CPOS='dt_cardpos_v1';
 D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
+  if(area._focusOff)area._focusOff(); // what was open here ends now, not after the new header stands
   const old=area.querySelector(':scope > .focus-head');if(old)old.remove();
   const oldNav=area.querySelector(':scope > .fc-nav');if(oldNav)oldNav.remove();
   const secs=()=>[...area.querySelectorAll('details.lsec')];
@@ -200,14 +203,14 @@ D.focusOn=(area,{kicker='',title='',close=null,cards=null,share=null}={})=>{
       bar.replaceChildren(...s.map((d,i)=>{const sm=d.querySelector(':scope > summary');return h('button',{type:'button',class:i===cur?'cur':d.dataset.seen?'on':'','aria-label':(i+1)+'. '+(sm?sm.textContent.replace(/^\S+\s*/,''):''),'aria-current':i===cur?'step':null,onclick:()=>go(i)})}));
       return}
     let c=-1;s.forEach((d,i)=>{if(d.open){d.dataset.seen='1';c=i}});
-    const seenN=s.filter(d=>d.dataset.seen).length;cnt.textContent=seenN+' / '+s.length;
+    const seenN=s.filter(d=>d.dataset.seen).length;cnt.textContent=s.length?seenN+' / '+s.length:'';bar.hidden=!s.length;
     bar.setAttribute('aria-hidden','true');bar.replaceChildren(...s.map((d,i)=>h('i',{class:i===c?'cur':d.dataset.seen?'on':''})))};
   if(!cards)area.addEventListener('toggle',upd,true);upd();
   const set=()=>{if(head.isConnected&&!head.closest('[hidden]'))document.body.dataset.focus='lesson';else delete document.body.dataset.focus};
   const mo=new MutationObserver(()=>{if(!head.isConnected)off()});mo.observe(area,{childList:true});
   const mv=new MutationObserver(()=>requestAnimationFrame(set));mv.observe(document.body,{attributes:true,attributeFilter:['data-view']});
-  function off(){trkOff();delete document.body.dataset.focus;area.classList.remove('cards');mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
-  set();D.applyGender&&D.applyGender();
+  function off(){if(area._focusOff!==off)return;area._focusOff=null;trkOff();delete document.body.dataset.focus;area.classList.remove('cards');mo.disconnect();mv.disconnect();area.removeEventListener('toggle',upd,true)}
+  area._focusOff=off;set();D.applyGender&&D.applyGender();
   requestAnimationFrame(()=>{window.scrollTo({top:0});t.focus({preventScroll:true})});
 };
 

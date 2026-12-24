@@ -8,8 +8,10 @@ const VIEWS=['today','learnhub','path','grammar','learn','chat','live','skills',
 /* ---- return to an interrupted activity (e.g. a lesson → another section → the same lesson); the way back is in back.js ---- */
 const ACT={};let curView='';
 const viewName=v=>{const b=document.querySelector(`.tabs [data-v="${v}"]`);return b?b.firstChild.textContent.trim():({settings:'الإعدادات',live:'مكالمة صوتية'}[v]||v)};
-D.activityStart=(view,label,resume)=>{ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
-D.activityDone=view=>{delete ACT[view];pill()};
+/* a step of the path that uses this screen's parts (js/over.js) is an activity of the path */
+const actOf=v=>D.stepView&&D.stepView()===v?'path':v;
+D.activityStart=(view,label,resume)=>{view=actOf(view);ACT[view]={...(ACT[view]||{}),label,t:Date.now(),resume};pill()};
+D.activityDone=view=>{delete ACT[actOf(view)];pill()};
 D.activityLabel=view=>ACT[view]&&ACT[view].label;
 /* «أكملي: …» sits in the page under the navigation, not over the content (re-audit 2026-12-22): on the first screen
    she opens after leaving the activity, and on «اليوم»; × forgets it */
@@ -47,6 +49,7 @@ function show(v,sub,opt={}){
   if(curView&&(curView!==v||!keep))D.quiet();
   if((v==='chat'||v==='live')&&D.talkHome)D.talkHome({end:false}); // a lesson was using it (js/talk.js)
   D.overHome&&D.overHome(); // or a sheet over it (js/over.js)
+  if(D.stepView&&D.stepView()===v)D.stepHome(); // or a step of the path
   D.navEnter(v,opt);
   curView=v;document.body.dataset.view=v;D.viewSeq=(D.viewSeq||0)+1;
   D.track?.screen(v,sub,opt.user?'tab':opt.nav||opt.restore?'back':'link');
@@ -346,7 +349,8 @@ $('#onb-next').addEventListener('click',async()=>{
   if(onb.mode==='plan'){D.saveProfile({...S.profile,goals:x.goals,other:x.other,prof:x.prof,needs:x.needs||[],goalMin:+x.goalMin||10,planSet:true});$('#onb').hidden=true;applyProfile();renderToday();toast('حُفظت خطتكِ ✓');return}
   const place=!!x.place;delete x.place;
   if(!x.name)x.name=x.nameLat; // no Arabic name: the Latin one everywhere
-  D.saveProfile({...x,skillLv:x.skillLv&&!place?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
+  /* a level she chose herself holds for every skill */
+  D.saveProfile({...x,skillLv:x.skillLv&&!place&&x.level===(S.profile||{}).level?x.skillLv:{},created:x.created||Date.now()});if(!place&&D.buildPath)D.buildPath(true);
   $('#onb').hidden=true;D.genderPreview=null;D.applyGender&&D.applyGender();
   applyProfile();renderToday();
   if(place&&(S.key||D.PLACEMENT)&&D.startPlacement){show('path');D.startPlacement()}
@@ -402,7 +406,9 @@ async function startChat(){
   catch(e){t.remove();C.active=false;note('لم تبدأ المحادثة',D.failMsg(e))}
   setBusy(false);if(C.active)$('#input').focus();
 }
-$('#start').addEventListener('click',()=>{D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';if(D.memTargets)D.memTargets(3,true);startChat()});
+$('#start').addEventListener('click',()=>{
+  if(D.stepView&&D.stepView()==='chat'){D.CTX.count=0;D.CTX.good=0;startChat();return} // again, still the unit's conversation
+  D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';if(D.memTargets)D.memTargets(3,true);startChat()});
 D.startChat=startChat;
 /* for js/talk.js: is a chat going on, and end it (with its summary) before another begins */
 D.chatOn=()=>C.active&&!C.exam;

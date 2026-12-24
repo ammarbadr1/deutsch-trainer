@@ -163,7 +163,7 @@ function addScore(skill,score,extra={}){
   S.scores.push({skill,score,date:today(),t:Date.now(),lvl:extra.lvl||skillLevel(skill),...extra});if(S.scores.length>800)S.scores=S.scores.slice(-800);store.set('dt_scores_v1',S.scores);
   gainXP(3+Math.round(score/10));
   const a=skill in SKILLS?adapt(skill):null;
-  if(a)setTimeout(()=>toast(a.up?`أحسنتِ! رفعنا صعوبة ${SKILLS[skill]} إلى ${a.to}`:`خفّفنا صعوبة ${SKILLS[skill]} إلى ${a.to} حتى تتقدّمي بثقة`),400);
+  if(a)setTimeout(()=>toast(a.up?`أحسنتِ! نتائجكِ في ${SKILLS[skill]} تناسب الآن ${a.to}`:`يناسبكِ الآن ${a.to} في ${SKILLS[skill]} حتى تتقدّمي بثقة`),400);
   for(const f of scoreHooks)try{f(skill,score,extra)}catch(e){console.error(e)}
   emit();return a;
 }
@@ -174,7 +174,7 @@ function reviseScore(skill,prev,score){
     if(s.skill!==skill||s.score!==prev||Date.now()-(s.t||0)>12*3600e3)continue;
     s.score=score;s.revised=true;store.set('dt_scores_v1',S.scores);gainXP(Math.round(score/10)-Math.round(prev/10));
     const a=skill in SKILLS?adapt(skill):null;
-    if(a)setTimeout(()=>toast(a.up?`أحسنتِ! رفعنا صعوبة ${SKILLS[skill]} إلى ${a.to}`:`خفّفنا صعوبة ${SKILLS[skill]} إلى ${a.to} حتى تتقدّمي بثقة`),400);
+    if(a)setTimeout(()=>toast(a.up?`أحسنتِ! نتائجكِ في ${SKILLS[skill]} تناسب الآن ${a.to}`:`يناسبكِ الآن ${a.to} في ${SKILLS[skill]} حتى تتقدّمي بثقة`),400);
     const {skill:_s,score:_sc,...ex}=s;for(const f of scoreHooks)try{f(skill,score,{...ex,revised:true})}catch(e){console.error(e)}
     emit();return true}
   return false;

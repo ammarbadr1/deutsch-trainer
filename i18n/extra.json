@@ -8138,5 +8138,37 @@
  "وصل ردّ فارغ من ClearCaption.": [
   "ClearCaption sent an empty answer.",
   "ClearCaption hat eine leere Antwort geschickt."
+ ],
+ "تمرين إضافي في هذه المهارة": [
+  "Another exercise for this skill",
+  "Noch eine Übung zu dieser Fertigkeit"
+ ],
+ "جنس أهم كلمات الوحدة": [
+  "Gender of the unit’s key words",
+  "Genus der wichtigsten Wörter der Einheit"
+ ],
+ "مستوى مساركِ": [
+  "the level of your path",
+  "das Niveau deines Lernpfads"
+ ],
+ "مستوى مساركِ {0}": [
+  "your path is at {0}",
+  "dein Lernpfad ist auf {0}"
+ ],
+ "مستوى مساركِ. نتائجكِ في هذه المهارة تناسب {0}": [
+  "the level of your path. Your results in this skill fit {0}",
+  "das Niveau deines Lernpfads. Deine Ergebnisse in dieser Fertigkeit passen zu {0}"
+ ],
+ "أحسنتِ! نتائجكِ في {0} تناسب الآن {1}": [
+  "Well done! Your {0} results now fit {1}",
+  "Gut gemacht! Deine Ergebnisse passen jetzt zu {1} ({0})"
+ ],
+ "يناسبكِ الآن {0} في {1} حتى تتقدّمي بثقة": [
+  "For {1}, {0} suits you better now, so you can move on with confidence",
+  "{1}: {0} passt jetzt besser zu dir, damit du sicher weiterkommst"
+ ],
+ "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو الصعوبة التي تناسب نتائجكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%. تمارين «مهارات» تبدأ دائماً بمستوى مساركِ.": [
+  "“Ability” estimates what you can do in each skill, from tests and exercises. The exercise level is the difficulty that fits your results: in listening and reading it rises after 3 results above 85% and falls after 3 results below 45%. The exercises in “Skills” always start at the level of your path.",
+  "„Können“ schätzt aus Tests und Übungen, was du in jeder Fertigkeit kannst. Das Übungsniveau ist die Schwierigkeit, die zu deinen Ergebnissen passt: Beim Hören und Lesen steigt es nach 3 Ergebnissen über 85 % und sinkt nach 3 Ergebnissen unter 45 %. Die Übungen unter „Fertigkeiten“ beginnen immer auf dem Niveau deines Lernpfads."
  ]
 }

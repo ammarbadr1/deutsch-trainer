@@ -63,7 +63,7 @@ function wrongList(){
   const d=h('details',{},h('summary',{},h('span',{text:'كلمات أخطأتِ في جنسها'}),h('span',{class:'badge',text:String(xs.length)})),
     h('p',{class:'why',text:xs.length?'تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.':'لا أخطاء الآن. كل كلمة تخطئين في جنسها تظهر هنا.'}),
     xs.length?h('div',{class:'gn-list'},xs.slice(0,shown).map(row)):null,
-    xs.length?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تدرّبي على هذه الكلمات',onclick:()=>{run++;round(shuffle(mistakes().slice(0,ROUND)));$('#v-genus').scrollIntoView({block:'start'})}}),
+    xs.length?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'تدرّبي على هذه الكلمات',onclick:()=>{run++;round(shuffle(mistakes().slice(0,ROUND)));$('#gn-area').scrollIntoView({block:'start'})}}),
       xs.length>shown?h('button',{class:'btn ghost',type:'button',text:'أظهري الكل',onclick:()=>{shown=Infinity;wrongList()}}):null):null);
   d.open=open;box.replaceChildren(d);
 }
@@ -86,7 +86,8 @@ const uCache=new Map(),unitWords=id=>uCache.get(id)||uCache.set(id,unitW(id)).ge
   let r=null;try{r=G.of((G.cats.find(c=>c.g===g)||{}).de+' '+w)}catch(e){}return[w,g,m,r&&r[1]===g?r[2]:'']});
 D.genusUnitWords=unitWords;
 /* opens the exercise on the unit's words: id is the course unit (a1-3), n its number, done(score) is told the result */
-D.genusUnit=(id,n,done)=>{const list=unitWords(id);if(!list.length)return false;nextUnit={id,list,n,done,title:`كلمات الوحدة ${n}: ما جنسها؟`};
+D.genusUnit=(id,n,done,inside)=>{const list=unitWords(id);if(!list.length)return false;nextUnit={id,list,n,done,title:`كلمات الوحدة ${n}: ما جنسها؟`};
+  if(inside){D.genusTab&&D.genusTab('play');D.genusShow();return true}
   if(D.genusOpen)D.genusOpen('play');else D.show('genus');return true};
 async function go(){const my=++run,wait=prepare();if(wait){$('#gn-area').replaceChildren(h('div',{class:'typing',text:'لحظة من فضلكِ…'}));await wait}if(my===run)round(pick(lvl))}
 function round(list,kept){
@@ -138,6 +139,8 @@ D.rest.kind('genus',d=>{const L=d.list,at=xs=>xs.map(i=>L[i]).filter(Boolean),ke
 const sel=$('#gn-level');
 sel.replaceChildren(...LV.map(l=>h('option',{value:l,text:l})));
 sel.addEventListener('change',()=>{lvl=sel.value;D.savePrefs({genusLvl:lvl});go()});
+/* a step of the path gives the exercise back (js/over.js) */
+D.genusStop=()=>{run++;unit=null;$('#gn-area').replaceChildren()};
 D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;
   unit=nextUnit;nextUnit=null;$('#v-genus').classList.toggle('gn-unit',!!unit);
   if(unit){$('#gn-utitle').textContent=unit.title;rules();wrongList();run++;round(shuffle(unit.list));return}

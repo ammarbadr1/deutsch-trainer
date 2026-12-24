@@ -29,6 +29,10 @@ Rule (Ammar, 2026-12-23): every exercise shows how many questions there are and 
 
 Rule (Ammar, 2026-12-23): nothing in a lesson moves her to another section. Never call `D.show()` from a lesson or from anything it opens. An activity of the lesson runs in its card (`D.talkBox`, `D.writeBlock`); a side trip (word map, pronunciation, another grammar lesson) opens over it with `D.over(view, title)` or `D.overLesson(opts)` (`js/over.js`), and closes to the same place. What makes no sense there (her review cards, the source of a word) is left out when `D.inLesson()`. `tests/stay.test.mjs` checks it.
 
+## The steps of a unit stay on «مساري»
+
+Rule (Ammar, 2026-12-24): every step of a path unit opens on the path, under the header of a lesson, not on «مهارات», «تكلّم» or «جنس الكلمة». Those screens hold the only place for exercises, the only chat and the only gender cards; `D.stepIn(view,{kicker,title})` (`js/over.js`) moves their parts into `#p-area`, `D.stepHome()` puts them back when the path is drawn again or their own screen opens. So look the parts up by id, never by `#v-skills …`. A new kind of step gets an entry in `STEP` with a function that stops it. An activity started there belongs to `path` (`D.activityStart` sees to that). «مهارات» itself starts at the level of the path, not at `D.skillLevel`. Test: `tests/path-inside.test.mjs`.
+
 ## Chat and call inside a lesson
 
 A lesson never sends her to «تكلّم»: `D.talkBox({id, topic, labels, prep})` (`js/talk.js`) gives the two buttons, and the chat or the call opens below them. There is one chat and one call in the app; their elements are moved into the lesson and back, so look them up by id and never by `#v-chat …` or `#v-live …`. «رجوع» closes the talk first, then the lesson. Another card of the lesson ends a call; a written chat waits.
