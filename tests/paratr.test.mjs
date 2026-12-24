@@ -67,10 +67,20 @@ test('pictures: the drum with the translation, upright and held sideways',{skip:
   for(const[n,vp]of[['d1',{width:390,height:844}],['d2',{width:844,height:390}],['d3',{width:1280,height:800}]]){const p=await page({vp});await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.evaluate(()=>{window.T=9;document.querySelector('.ytb-dwrap').scrollIntoView({block:'end'});scrollBy(0,90)});await shot(p,n);
     if(n==='d1'){await p.click('.ptall');await shot(p,'d0')}}
 });
-test('song: translated, but neither words nor translation are kept',async()=>{
-  const p=await page();await p.evaluate(()=>DT.ytOpen('songsongson',{title:'Lied',tx:{S:[],lrc:{id:7,shift:0,track:'Lied',artist:'Band'}}}));await p.waitForSelector('.yts');await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await shot(p,'s1');
-  await p.waitForTimeout(200);const keys=await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open(DT.SK('dt'));q.onsuccess=()=>{const g=q.result.transaction('sources').objectStore('sources').getAllKeys();g.onsuccess=()=>r(g.result)}}));
-  assert.equal(keys.filter(k=>/^tr_/.test(k)).length,0,String(keys));assert.deepEqual(p.errors,[]);
+const store=p=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open(DT.SK('dt'));q.onsuccess=()=>{const o=q.result.transaction('sources').objectStore('sources'),k=o.getAllKeys(),v=o.getAll();v.onsuccess=()=>r(k.result.map((x,i)=>[x,v.result[i]]))}}));
+test('song: the translation is kept for the next visit, the words are not',async()=>{
+  const p=await page(),song=async()=>{await p.evaluate(()=>DT.ytOpen('songsongson',{title:'Lied',tx:{S:[],lrc:{id:7,shift:0,track:'Lied',artist:'Band'}}}));await p.waitForSelector('.yts')};
+  await song();await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await shot(p,'s1');await p.waitForTimeout(300);
+  const all=JSON.stringify(await store(p));assert.ok(all.includes(AR[LINES[0]]),'translation kept');for(const l of LINES)assert.ok(!all.includes(l),'words not kept: '+l);
+  await boot(p);await song();await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===5);
+  assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.deepEqual(p.errors,[]);
+});
+test('«all» belongs to one text: another text starts without it, and it is still on in the first',async()=>{
+  const p=await page();await read(p);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');
+  await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);const n=await p.evaluate(()=>asked.length);
+  await video(p);await p.waitForTimeout(500);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');assert.equal(await p.locator('.ptr').count(),0);assert.equal(await p.evaluate(()=>asked.length),n);
+  await boot(p);const id=await p.evaluate(()=>DT.store.get('dt_reads_v1').find(r=>!r.yt).id);await p.evaluate(id=>DT.readerOpen(id),id);
+  await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===3);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'true');assert.deepEqual(p.errors,[]);
 });
 test('reader: under each paragraph; reading aloud leaves the translation out',async()=>{
   const p=await page();await read(p);await shot(p,'r0');await p.locator('.par').nth(1).locator('.ptb').click();await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr').count(),1);await shot(p,'r1');

@@ -67,7 +67,7 @@ A new feature must follow them; `tests/shipped.test.mjs` checks them with a play
 
 ## Translation under a paragraph
 
-`js/paratr.js` (Ammar, 2026-12-24): in texts of the learner's own content (YouTube book, songs, reader, lessons from content) the button at the end of a paragraph translates that one, «ترجمة الكل» (pref `paraTr`, one switch for all of them) every paragraph. Gemini translates, with her key, only near the place she is at and each paragraph once; kept in IndexedDB as `tr_<language>_<text>` and deleted with the text. Of a song nothing is kept. The translation stands inside the text's element: read such an element with `D.plainText(el)` and `D.textWalk(el)`, never `textContent`. No button when the interface is in the taught language. Test: `tests/paratr.test.mjs`.
+`js/paratr.js` (Ammar, 2026-12-24): in texts of the learner's own content (YouTube book, songs, reader, lessons from content) the button at the end of a paragraph translates that one, «ترجمة الكل» every paragraph of this text (off by default, kept per text as `tron_<text>`). Gemini translates, with her key, only near the place she is at and each paragraph once; kept in IndexedDB as `tr_<language>_<text>` and deleted with the text. Of a song the translation is kept under a hash of each line, never the words. The translation stands inside the text's element: read such an element with `D.plainText(el)` and `D.textWalk(el)`, never `textContent`. No button when the interface is in the taught language. Test: `tests/paratr.test.mjs`.
 
 ## Comprehension questions written by Gemini
 
