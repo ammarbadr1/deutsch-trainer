@@ -32,7 +32,7 @@ const wordLen=(t,i)=>{const m=t.slice(i).match(/^[\p{L}\p{N}'’-]+/u);return m?
 const ICO={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>',stop:'<path d="M6 6h12v12H6z" fill="currentColor"/>',again:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5.5H9z" fill="currentColor"/>'};
 const icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${ICO[k]}</svg>`;return t.content.firstChild};
 const SPEEDS=[.5,.75,1,1.25],RK='readSpeed';
-D.readAloud=(el,{key=''}={})=>{
+D.readAloud=(el,{key='',clip=null}={})=>{
   let idx=key?(store.get(PK,{})[key]||0):0,state='idle',run=0;
   let speed=SPEEDS.includes(+S.prefs[RK])?+S.prefs[RK]:1;
   /* YouTube-style player (Ammar, 2026-12-21): icon buttons and a speed menu; while reading it floats above the tab bar
@@ -48,7 +48,13 @@ D.readAloud=(el,{key=''}={})=>{
   const save=()=>{if(!key)return;const p=store.get(PK,{});if(idx>0)p[key]=idx;else delete p[key];store.set(PK,p)};
   const ui=()=>{const k=state==='playing'?'pause':'play',t=state==='playing'?'إيقاف مؤقت':state==='paused'||idx>0?'تابعي القراءة':'استمعي للنص';
     play.replaceChildren(icon(k));play.setAttribute('aria-label',t);play.title=t;stop.disabled=again.disabled=state==='idle'&&idx===0;dock()};
+  /* a shipped recording of this text, when there is one: the main button plays it instead of the device voice (no sentence marks:
+     a recording has no times); pause stops it, «من البداية» plays it again */
+  let clipUrl=null;if(clip&&D.courseAudio)D.courseAudio(clip.id,clip.lines).then(u=>{clipUrl=u||null}).catch(()=>{});
+  async function playRec(){const my=++run;paint(el,null);const ok=await D.playClip(clipUrl,{rate:speed});if(my!==run)return true;
+    if(state==='playing'){state='idle';idx=0;save();ui();if(active===ctl)active=null}return ok}
   async function loop(){
+    if(clipUrl&&idx===0){const ok=await playRec();if(ok)return;clipUrl=null}
     const my=++run,text=D.plainText(el),ss=sentences(text);
     while(state==='playing'&&my===run&&idx<ss.length){
       if(!el.isConnected){halt();return}

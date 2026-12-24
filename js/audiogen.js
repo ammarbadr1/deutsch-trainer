@@ -116,6 +116,14 @@ async function items(model,abcModel=model){
       it.file=`audio/${lv}/${it.id}-listen.mp3`;
       out.push(it);
     }}
+  /* «نصوص القراءة» (Ammar, 2026-12-25): the reading texts of the bank, a section of their own (r-a1 …). One narrator; the lines are
+     made by D.readClip, the same shape the reading exercise asks the manifest for */
+  for(const lv of LEVELS){const B=(D.BANK||{})[lv.toUpperCase()]||{},level=lv.toUpperCase();
+    for(const x of[...(B.read||[]),...(B.extraRead||[])]){const c=D.readClip&&D.readClip(x);if(!c||!c.lines.length)continue;
+      const voices=await castVoices(c.lines);
+      const it={id:x.id,lv:'r-'+lv,level,text:textKey(c.lines),kind:'text',title_ar:x.title_de||'',unit:'Lesetext',lines:c.lines,voices,style:style(level,{kind:'text',lines:c.lines}),model,file:`audio/${lv}/${x.id}-read.mp3`};
+      it.keyOf=m=>sha1(JSON.stringify([m,it.style,it.voices,it.lines]));it.key=await it.keyOf(model);
+      out.push(it)}}
   return out;
 }
 
@@ -446,7 +454,7 @@ async function open(){
   const pref=PREF_MODELS.find(m=>models.includes(m))||models[0];
   const abcPref=ABC_MODELS.find(m=>models.includes(m))||pref;let model=abcPref,abcModel=abcPref;
   const modelSel=h('select',{dir:'ltr'},models.map(m=>h('option',{value:m,text:m,selected:m===abcPref?'':null})));
-  const KINDS=[['','تمارين الاستماع'],['t-','نصوص الدروس'],['p-','تعابير الدروس']],SECTIONS=['start','abc',...KINDS.flatMap(([k])=>LEVELS.map(l=>k+l))];
+  const KINDS=[['','تمارين الاستماع'],['t-','نصوص الدروس'],['p-','تعابير الدروس'],['r-','نصوص القراءة']],SECTIONS=['start','abc',...KINDS.flatMap(([k])=>LEVELS.map(l=>k+l))];
   const lvSel=h('select',{},h('option',{value:'',text:'كل الأقسام'}),KINDS.map(([k,name])=>h('optgroup',{label:name},h('option',{value:'*'+k,text:`${name}: كل المستويات`}),LEVELS.map(l=>h('option',{value:k+l,text:`${name} ${l.toUpperCase()}`})))),h('option',{value:'abc',text:'الأبجدية'}),h('option',{value:'start',text:'درس الضمائر'}));
   const delay=h('input',{type:'number',min:'0',max:'120',value:'8',dir:'ltr',style:'width:5em'});
   const status=h('p',{class:'hint',role:'status'});const list=h('div',{class:'studio-list'});
@@ -535,7 +543,7 @@ async function open(){
     const cell=l=>{const xs=of(l),k=none(xs),t=`${xs.length-k}/${xs.length}`;return h('td',{},!xs.length?'':k?h('button',{class:'mini',type:'button',dir:'ltr',text:t,onclick:()=>go(l,'st:none')}):h('span',{dir:'ltr',text:t+' ✓'}),tally(xs))};
     const miss=none(all),rest=['abc','start'].filter(l=>of(l).length);
     const by={};for(const it of all){const m=modelOf(info[it.id]);if(m)by[m]=(by[m]||0)+1}
-    overview.replaceChildren(h('table',{},h('thead',{},h('tr',{},['المستوى','الاستماع','النصوص','التعابير'].map(t=>h('th',{scope:'col',text:t})))),h('tbody',{},LEVELS.map(l=>h('tr',{},h('th',{scope:'row',text:l.toUpperCase()}),KINDS.map(([k])=>cell(k+l)))),rest.map(l=>h('tr',{},h('th',{scope:'row',text:LV[l]}),cell(l),h('td'),h('td'))))),
+    overview.replaceChildren(h('table',{},h('thead',{},h('tr',{},['المستوى','الاستماع','النصوص','التعابير','القراءة'].map(t=>h('th',{scope:'col',text:t})))),h('tbody',{},LEVELS.map(l=>h('tr',{},h('th',{scope:'row',text:l.toUpperCase()}),KINDS.map(([k])=>cell(k+l)))),rest.map(l=>h('tr',{},h('th',{scope:'row',text:LV[l]}),cell(l),h('td'),h('td'),h('td'))))),
       h('p',{class:'hint',text:'مسجّل من الكل. اضغطي على رقم لتري ما لم يُولَّد أبداً في هذا القسم.'}),
       miss?h('div',{class:'acts studio-miss',style:'margin:0'},h('button',{class:'mini',type:'button',text:`لم يُولَّد أبداً في كل الأقسام: ${miss}`,onclick:()=>go('','st:none')})):null,
       h('p',{class:'hint',text:'عدد التسجيلات حسب النموذج الذي ولّدها:'}),

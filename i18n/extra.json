@@ -8362,5 +8362,21 @@
  "يناسب نتائجكِ": ["Fits your results", "Passt zu deinen Ergebnissen"],
  "{0}: نتائجكِ تناسب {1}": ["{0}: your results fit {1}", "{0}: Deine Ergebnisse passen zu {1}"],
   "إلى مساري ←": ["To my path ←", "Zu meinem Lernpfad ←"],
-  "ملخّصكِ: أين وصلتِ في مساركِ، وأيامكِ ودقائقكِ.": ["Your summary: where you are on your path, your days and minutes.", "Deine Übersicht: wo du auf deinem Lernpfad stehst, deine Tage und Minuten."]
+  "ملخّصكِ: أين وصلتِ في مساركِ، وأيامكِ ودقائقكِ.": ["Your summary: where you are on your path, your days and minutes.", "Deine Übersicht: wo du auf deinem Lernpfad stehst, deine Tage und Minuten."],
+ "نصوص القراءة": [
+  "Reading texts",
+  "Lesetexte"
+ ],
+ "نصوص القراءة {0}": [
+  "Reading texts {0}",
+  "Lesetexte {0}"
+ ],
+ "نصوص القراءة: كل المستويات": [
+  "Reading texts: all levels",
+  "Lesetexte: alle Niveaus"
+ ],
+ "القراءة": [
+  "Reading",
+  "Lesen"
+ ]
 }

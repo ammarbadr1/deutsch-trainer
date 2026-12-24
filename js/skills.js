@@ -85,6 +85,9 @@ const BANK_SEEN='dt_bank_seen_v1';
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* a copy with the options of every choice question in random order (the bank writes the right one first) */
 D.bankSeen=id=>store.set(BANK_SEEN,[...store.get(BANK_SEEN,[]).filter(x=>x!==id),id].slice(-600));
+/* the recording of a reading text of the bank (Ammar, 2026-12-25: «نصوص القراءة» in the audio studio, a section of its own):
+   one narrator, a line per paragraph; the same shape in the studio (js/audiogen.js) and here, so the manifest's text key matches */
+D.readClip=x=>x&&x.id&&x.text_de?{id:x.id,lines:String(x.text_de).split(/\n+/).map(t=>t.trim()).filter(Boolean).map(de=>({speaker:'Erzähler',gender:'f',de}))}:null;
 D.bankPrep=x=>{const r=JSON.parse(JSON.stringify(x));const key=['options_de','options_ar','options'];
   r.questions=(r.questions||[]).map(q=>{const k=key.find(k=>Array.isArray(q[k]));if(!k||q.type==='tf')return q;
     const o=shuf(q[k].map((t,i)=>[t,i===+q.answer]));return{...q,[k]:o.map(x=>x[0]),answer:o.findIndex(x=>x[1])}});
@@ -263,7 +266,7 @@ async function genRead(lvl,topic,kind,preset){const my=job;
   ex={skill:'read',r};D.activityStart&&D.activityStart('skills','تمرين قراءة');const a=$('#s-area');a.replaceChildren(...[otherNote(r),badge(r),shareEx('read',lvl,r,r.title_de||'')].filter(Boolean));
   const gl=h('div',{class:'gloss',hidden:true},(r.glossary||[]).map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`})));
   const rTxt=h('div',{class:'text de'},r.text_de||'');
-  a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt):null,rTxt,
+  a.append(de('h3',r.title_de||'',''),D.readAloud?D.readAloud(rTxt,{clip:D.readClip({...r,id:r._id})}):null,rTxt,
     h('div',{class:'acts'},h('button',{class:'mini',type:'button',text:'مساعدة الكلمات',onclick:()=>gl.hidden=!gl.hidden}),redoBtn(r.text_de||'')),gl,
     h('p',{class:'hint',text:'اضغطي على أي كلمة في النص لترين ترجمتها وتضيفيها إلى كلماتكِ.'}));
   let res=null;
