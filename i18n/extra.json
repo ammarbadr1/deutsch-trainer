@@ -7962,5 +7962,73 @@
  "افتحي درسه": [
   "Open its lesson",
   "Lektion öffnen"
+ ],
+ "أخطاؤكِ في الاختبار": [
+  "Your mistakes in the test",
+  "Deine Fehler im Test"
+ ],
+ "لا أخطاء في هذا الاختبار": [
+  "No mistakes in this test",
+  "Keine Fehler in diesem Test"
+ ],
+ "اعرفي الإجابة الصحيحة لكل سؤال ولماذا هي الصحيحة، ثم أجيبي عن هذه الأسئلة من جديد.": [
+  "See the right answer to each question and why it is right, then answer these questions again.",
+  "Sieh dir zu jeder Frage die richtige Antwort und den Grund an und löse die Fragen dann noch einmal."
+ ],
+ "أجبتِ عن كل الأسئلة إجابة صحيحة.": [
+  "You answered every question correctly.",
+  "Du hast alle Fragen richtig beantwortet."
+ ],
+ "راجعي أخطاءكِ ({0})": [
+  "Review your mistakes ({0})",
+  "Deine Fehler ansehen ({0})"
+ ],
+ "راجعي أخطاءكِ من جديد": [
+  "Review your mistakes again",
+  "Deine Fehler noch einmal ansehen"
+ ],
+ "أخطائي في اختبار المستوى": [
+  "My mistakes in the placement test",
+  "Meine Fehler im Einstufungstest"
+ ],
+ "أخطاؤكِ في اختبار المستوى": [
+  "Your mistakes in the placement test",
+  "Deine Fehler im Einstufungstest"
+ ],
+ "أخطاؤكِ في اختبار المستوى ({0})": [
+  "Your mistakes in the placement test ({0})",
+  "Deine Fehler im Einstufungstest ({0})"
+ ],
+ "الخطأ {0} من {1}": [
+  "Mistake {0} of {1}",
+  "Fehler {0} von {1}"
+ ],
+ "✓ الصحيحة": [
+  "✓ Correct",
+  "✓ Richtig"
+ ],
+ "✗ إجابتكِ": [
+  "✗ Your answer",
+  "✗ Deine Antwort"
+ ],
+ "اخترتِ «لا أعرف» أو انتهى الوقت.": [
+  "You chose “I don't know” or the time ran out.",
+  "Du hast „Weiß ich nicht“ gewählt oder die Zeit war um."
+ ],
+ "أجيبي عن هذه الأسئلة من جديد": [
+  "Answer these questions again",
+  "Diese Fragen noch einmal lösen"
+ ],
+ "أحسنتِ! صحّحتِ كل أخطائكِ في الاختبار.": [
+  "Well done! You corrected all your mistakes from the test.",
+  "Sehr gut! Du hast alle Fehler aus dem Test korrigiert."
+ ],
+ "{0} من {1}. تبقى أخطاؤكِ محفوظة في «مساري» لتراجعيها متى شئتِ.": [
+  "{0} of {1}. Your mistakes stay saved in “My path”, so you can review them whenever you like.",
+  "{0} von {1}. Deine Fehler bleiben unter „Mein Pfad“ gespeichert, du kannst sie jederzeit ansehen."
+ ],
+ "السابق": [
+  "Previous",
+  "Zurück"
  ]
 }

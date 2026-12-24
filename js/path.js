@@ -125,7 +125,7 @@ function pathShow(){
   head.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:review?`مراجعة المستوى ${lv}`:`مستواكِ الحالي: ${LEVELS[lv][0]}`}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''})))),
     review?null:started?null:h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
     tabs,
-    review?null:h('div',{class:'acts plinks',style:'margin-top:8px'},started?h('button',{class:'linkbtn',type:'button',text:'أعيدي اختبار المستوى',onclick:startPlacement}):null,h('button',{class:'linkbtn',type:'button',text:'فهرس القواعد ←',onclick:()=>D.show('grammar')})),
+    review?null:h('div',{class:'acts plinks',style:'margin-top:8px'},started?h('button',{class:'linkbtn',type:'button',text:'أعيدي اختبار المستوى',onclick:startPlacement}):null,placeMiss().length?h('button',{class:'linkbtn',type:'button',text:`أخطاؤكِ في اختبار المستوى (${placeMiss().length})`,onclick:()=>placeReview()}):null,h('button',{class:'linkbtn',type:'button',text:'فهرس القواعد ←',onclick:()=>D.show('grammar')})),
     review?h('p',{class:'why',style:'margin-top:10px',text:`مراجعة ${lv}: كل الوحدات مفتوحة، ويمكنكِ إعادة أي خطوة. التقدّم هنا لا يغيّر مستواكِ.`}):h('p',{class:'why',style:'margin-top:10px',text:`الوحدات المكتملة: ${doneN} من ${D.n(p.units.length,'wahda')}. كل وحدة: درس قواعد مبسّط، ثم تطبيقه في محادثة واستماع وقراءة وكتابة على موضوع من أهدافكِ، ثم اختبار قصير.`}));
   const cu=review?null:curUnit(p);list.replaceChildren();
   if(lv==='A1'&&D.alphabetOpen){const ok=D.abcDone();
@@ -470,7 +470,7 @@ async function startPlacement(kept){
   area.dataset.busy='1';
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار تحديد المستوى (A1–C2)'}),h('p',{text:'أسئلة قصيرة في القواعد والمفردات والقراءة. تصبح أصعب إذا أجبتِ جيداً وأسهل إذا واجهتِ صعوبة. أجيبي دون مساعدة لتكون النتيجة دقيقة. المدة: 5–10 دقائق.',style:'margin:0'})));
   area.scrollIntoView({block:'start'});
-  const box=h('div',{class:'s-area'});area.append(box);
+  const box=h('div',{class:'s-area'});area.append(box);D.rest.done('placefix');
   /* timed or not, for the whole test: with a timer, what is unanswered when time runs out counts as «لا أعرف» */
   let tEnd=0,tInt=0,tEl=null,grade=null;
   const stopTimer=()=>{clearInterval(tInt);tInt=0;if(tEl){tEl.remove();tEl=null}};
@@ -504,7 +504,7 @@ async function startPlacement(kept){
     grade=timeUp=>{
       if(timeUp)sel.forEach((x,i)=>{if(x==null)sel[i]=-1});
       else if(sel.some(x=>x==null)){toast('أجيبي عن كل الأسئلة أو اختاري «لا أعرف»');return}
-      grade=null;let ok=0;items.forEach((x,i)=>{const r=sel[i]===x.answer;if(r)ok++;const t=st.types[x.type]||(st.types[x.type]={ok:0,n:0});t.n++;if(r)t.ok++});
+      grade=null;let ok=0;items.forEach((x,i)=>{const r=sel[i]===x.answer;if(r)ok++;const t=st.types[x.type]||(st.types[x.type]={ok:0,n:0});t.n++;if(r)t.ok++;else(st.miss||(st.miss=[])).push({...x,L:st.L,sel:sel[i]??-1})});
       const i=LV.indexOf(st.L);
       if(timeUp){st.res[st.L]=ok>=3?'pass':'fail';return done()}
       if(ok>=4){st.res[st.L]='pass';if(i<5&&st.res[LV[i+1]]!=='fail'&&st.n<6){st.L=LV[i+1];return stage()}return done()}
@@ -521,16 +521,61 @@ async function startPlacement(kept){
     const passed=LV.filter(l=>st.res[l]==='pass');const lv=passed.length?passed[passed.length-1]:'A1';D.trk('placement_done',{level:lv,n:st.n});
     const prof=D.P();D.saveProfile({...prof,level:lv,place:false,skillLv:{speak:lv,listen:lv,read:lv,write:lv}});
     D.addScore('placement',LV.indexOf(lv)/5*100,{level:lv});if(D.compSeedFromPlacement)D.compSeedFromPlacement(lv);buildPath(true);if(D.applyProfile)D.applyProfile();
-    const tn={grammar:'القواعد',vocab:'المفردات',reading:'القراءة'};
+    const miss=st.miss||[],start=()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})};store.set('dt_place_last_v1',{t:Date.now(),level:lv,items:miss});
     box.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:'نتيجة اختبار المستوى'}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''}))))),
-      h('div',{class:'crit'},Object.entries(st.types).map(([k,v])=>h('div',{class:'crow'},h('b',{text:tn[k]||k}),h('div',{class:'bar'},h('i',{style:`width:${v.ok/v.n*100}%`})),h('span',{text:`${v.ok}/${v.n}`})))),
+      h('div',{class:'crit'},Object.entries(st.types).map(([k,v])=>h('div',{class:'crow'},h('b',{text:PTYPE[k]||k}),h('div',{class:'bar'},h('i',{style:`width:${v.ok/v.n*100}%`})),h('span',{text:`${v.ok}/${v.n}`})))),
+      h('div',{class:'task-card pl-fix'},h('h3',{text:miss.length?'أخطاؤكِ في الاختبار':'لا أخطاء في هذا الاختبار'}),
+        h('p',{style:'margin:0',text:miss.length?'اعرفي الإجابة الصحيحة لكل سؤال ولماذا هي الصحيحة، ثم أجيبي عن هذه الأسئلة من جديد.':'أجبتِ عن كل الأسئلة إجابة صحيحة.'}),
+        miss.length?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:`راجعي أخطاءكِ (${miss.length})`,onclick:()=>placeReview()})):null),
       h('p',{class:'why',text:'هذا تقدير تقريبي من أسئلة مكتوبة، وسيتكيّف التطبيق مع تقدّمكِ تلقائياً. إن أردتِ تقدير التحدّث أيضاً فأجري حواراً قصيراً (اختياري، حوالي 4 دقائق، ولا يغيّر مستوى مساركِ).'}),
-      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي مساري',onclick:()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})}}),
+      h('div',{class:'acts'},h('button',{class:miss.length?'btn ghost':'btn',type:'button',text:'ابدئي مساري',onclick:start}),
         h('button',{class:'btn ghost',type:'button',text:'قيّمي محادثتكِ بحوار قصير',onclick:()=>{if(!S.key){D.needKey();return}D.startExam('place')}})));
     delete area.dataset.busy;D.emit();
   }
 }
 D.startPlacement=startPlacement;
+/* «راجعي أخطاءكِ» after the placement test (Ammar, 2026-12-24): each wrong answer with the right one, the reason (explain_ar of the
+   bank) and the rule of its course unit; then the same questions again. The mistakes of the last test stay in dt_place_last_v1
+   (items as shown, sel -1 = «لا أعرف»), so the path offers them until she has answered them all correctly.
+   kept: a paused review {i} or {go: the questions being answered again} (js/rest.js) */
+const PTYPE={grammar:'القواعد',vocab:'المفردات',reading:'القراءة'};
+const placeMiss=()=>(store.get('dt_place_last_v1',null)||{}).items||[];
+function placeReview(kept={}){
+  const items=placeMiss(),area=$('#p-area');D.show('path');if(!items.length){area.replaceChildren();pathShow();return}
+  const at=d=>D.rest.at({k:'placefix',kind:'placefix',title:'أخطائي في اختبار المستوى',d});
+  const toPath=()=>{area.replaceChildren();pathShow();window.scrollTo({top:0})};
+  const box=h('div',{class:'s-area pl-rev'});area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'أخطاؤكِ في اختبار المستوى'})),box);
+  let i=Math.min(kept.i||0,items.length-1);
+  const card=()=>{
+    const x=items[i],[L,k]=String(x.unit||'').split('.'),C=x.unit&&D.COURSE&&(D.COURSE[L]||[])[+k],full=x.q.includes('___')&&x.type!=='reading'?x.q.replace('___',x.options[x.answer]):'';
+    const opt=(o,j)=>{const ok=j===x.answer,mine=j===x.sel;return h('div',{class:'opt'+(ok?' right':mine?' wrong':'')},de('span',o),ok||mine?h('small',{text:ok?'✓ الصحيحة':'✗ إجابتكِ'}):null)};
+    box.replaceChildren(D.rest.row({where:D.rest.here(),pos:h('p',{class:'why qpos','aria-live':'polite',text:`الخطأ ${i+1} من ${items.length}`}),n:i+1,of:items.length,save:()=>({i})}),
+      h('div',{class:'q'},h('p',{class:'why'},h('span',{text:PTYPE[x.type]||''}),' · ',de('span',x.L||'')),x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'),
+        x.sel<0?h('p',{class:'why',text:'اخترتِ «لا أعرف» أو انتهى الوقت.'}):null,h('div',{class:'opts2'},x.options.map(opt)),
+        x.explain_ar?h('div',{class:'pl-why'},h('b',{text:'لماذا؟'}),h('p',{dir:'auto',text:x.explain_ar})):null,
+        full?h('div',{class:'exm'},de('div',full),D.sayBtn(full)):null,
+        C&&C.grammar_box?h('details',{class:'pl-rule'},h('summary',{},h('span',{text:'القاعدة:'}),' ',h('bdi',{text:C.grammar})),D.grammarBox(C.grammar_box)):null),
+      h('div',{class:'acts'},i?h('button',{class:'btn ghost',type:'button',text:'السابق',onclick:()=>go(i-1)}):null,
+        h('button',{class:'btn',type:'button',text:i<items.length-1?'التالي':'أجيبي عن هذه الأسئلة من جديد',onclick:()=>i<items.length-1?go(i+1):again()})));
+    D.applyGender&&D.applyGender();
+  };
+  const go=n=>{D.quiet&&D.quiet();i=n;card();area.scrollIntoView({block:'start'})};
+  const again=set=>{
+    const ex=set||items.map(x=>{const sh=D.shuffle(x.options.map((o,j)=>({o,ok:j===x.answer})));return{type:'mc',q_ar:x.q_ar||'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:sh.map(y=>y.o),answer:sh.findIndex(y=>y.ok),explain_ar:x.explain_ar||''}});
+    D.quiet&&D.quiet();at({go:ex.map(({type,q_ar,prompt_de,options,answer,explain_ar})=>({type,q_ar,prompt_de,options,answer,explain_ar}))});let out=null;
+    box.replaceChildren(exercisesBlock(ex,(sc,ok,n,rev)=>{
+      if(out)out.remove();if(!rev)D.gainXP(sc>=100?3:1);
+      if(sc>=100)store.set('dt_place_last_v1',{...store.get('dt_place_last_v1',{}),items:[]});
+      box.append(out=h('div',{class:'result'},h('p',{text:sc>=100?'أحسنتِ! صحّحتِ كل أخطائكِ في الاختبار.':`${ok} من ${n}. تبقى أخطاؤكِ محفوظة في «مساري» لتراجعيها متى شئتِ.`}),
+        h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'ابدئي مساري',onclick:toPath}),sc>=100?null:h('button',{class:'btn ghost',type:'button',text:'راجعي أخطاءكِ من جديد',onclick:()=>placeReview()}))));
+      D.applyGender&&D.applyGender();
+    },{level:D.P().level,shipped:items.every(x=>x.id),hints:false,set:'placefix'}));
+    area.scrollIntoView({block:'start'});
+  };
+  if(kept.go)again(kept.go);else{at({});card();area.scrollIntoView({block:'start'})}
+}
+D.placeReview=placeReview;
+D.rest.kind('placefix',d=>placeReview(d));
 /* what «خذي استراحة» can open again (js/rest.js) */
 D.rest.kind('step',d=>{D.show('path');launch(d.unit,d.step)});
 D.rest.kind('abc',d=>{D.show('path');openAbc();pressEx(d.n)});
@@ -547,7 +592,7 @@ async function levelUpTest(kept){
   const p=loadPath();const next=LV[LV.indexOf(p.level)+1];const area=$('#p-area');area.dataset.busy='1';
   area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الانتقال…'}));area.scrollIntoView({block:'start'});
   let items;try{items=kept&&kept.items||await stageItems(next)}catch(e){area.replaceChildren(h('div',{class:'empty',text:D.failMsg(e)}));delete area.dataset.busy;return}
-  const ex=items.map(x=>({type:'mc',q_ar:x.q_ar||'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer}));let out=null,leveled=false;
+  const ex=items.map(x=>({type:'mc',q_ar:x.q_ar||'',prompt_de:(x.text_de?x.text_de+'\n':'')+x.q,options:x.options,answer:x.answer,explain_ar:x.explain_ar||''}));let out=null,leveled=false;
   D.rest.at({k:'levelup:'+next,kind:'levelup',title:'اختبار الانتقال إلى '+next,d:{items}});
   area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:'اختبار الانتقال إلى '+next}),h('p',{class:'why',text:'تحتاجين 4 من 5 للانتقال.',style:'margin:0'})),exercisesBlock(ex,(sc,ok,n)=>{
     if(leveled)return;
