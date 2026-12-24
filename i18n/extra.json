@@ -8378,5 +8378,31 @@
  "القراءة": [
   "Reading",
   "Lesen"
- ]
+ ],
+  "تدرّبي": ["Practise", "Üben"],
+  "اعرفي": ["Know", "Wissen"],
+  "محادثة · مكالمة · النطق": ["Chat · Call · Pronunciation", "Chat · Anruf · Aussprache"],
+  "مهارات": ["Skills", "Fertigkeiten"],
+  "استماع · قراءة · كتابة": ["Listening · Reading · Writing", "Hören · Lesen · Schreiben"],
+  "أجزاء الامتحان الشفهي": ["Parts of the oral exam", "Teile der mündlichen Prüfung"],
+  "الشاذة والمنفصلة": ["Irregular and separable", "Unregelmäßig und trennbar"],
+  "القواعد": ["Grammar", "Grammatik"],
+  "فهرس A1–C2": ["Index A1–C2", "Index A1–C2"],
+  "ما لا يُترجم حرفياً": ["What doesn't translate word for word", "Was man nicht wörtlich übersetzt"],
+  "القصص": ["Stories", "Geschichten"],
+  "قصة تسير حسب قراراتكِ": ["A story that follows your choices", "Eine Geschichte nach deinen Entscheidungen"],
+  "رحلاتي": ["My journeys", "Meine Wege"],
+  "الوحدة {0} من {1}": ["Unit {0} of {1}", "Einheit {0} von {1}"],
+  "ابدئي مساركِ": ["Start your path", "Starte deinen Lernpfad"],
+  "منهج منظّم من A1 إلى C2": ["A structured course from A1 to C2", "Ein strukturierter Kurs von A1 bis C2"],
+  "أين وصلتِ ←": ["Where you are ←", "Wo du stehst ←"],
+  "تعلّمي مما تختارينه": ["Learn from what you choose", "Lerne mit dem, was du wählst"],
+  "فيديو، أغنية، نص أو رابط": ["Video, song, text or link", "Video, Lied, Text oder Link"],
+  "افتحي ←": ["Open ←", "Öffnen ←"],
+  "مقترح لكِ:": ["Suggested for you:", "Vorschlag für dich:"],
+  "{0}، لأن هدفكِ: {1}": ["{0}, because your goal is: {1}", "{0}, weil dein Ziel ist: {1}"],
+  "رحلتاكِ: مساركِ المنظّم من A1 إلى C2، والتعلّم من فيديو أو نص تختارينه.": ["Your two journeys: your structured path from A1 to C2, and learning from a video or text you choose.", "Deine zwei Wege: dein strukturierter Lernpfad von A1 bis C2 und Lernen mit einem Video oder Text deiner Wahl."],
+  "تدرّبي: محادثة ومكالمة ونطق، ومهارات، وامتحان DTZ، والأفعال، وجنس الكلمة.": ["Practise: chat, call and pronunciation, skills, the DTZ exam, verbs and noun gender.", "Üben: Chat, Anruf und Aussprache, Fertigkeiten, die DTZ-Prüfung, Verben und Genus."],
+  "اعرفي: فهرس القواعد من A1 إلى C2، والتعابير، والقصص.": ["Know: the grammar index from A1 to C2, expressions and stories.", "Wissen: der Grammatikindex von A1 bis C2, Ausdrücke und Geschichten."],
+  "جنس الأسماء": ["Noun gender", "Genus der Nomen"]
 }

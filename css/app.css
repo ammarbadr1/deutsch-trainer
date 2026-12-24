@@ -1504,3 +1504,19 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .sm-lvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 6px}.sm-lvb{display:grid;justify-items:center;gap:4px;min-height:84px;align-content:center;border:2px solid var(--line);border-radius:16px;background:var(--bg)}.sm-lvb .sm-de{font-size:28px;line-height:1}.sm-lvb small{color:var(--mut);font-size:13px}.sm-lvb[aria-pressed=true]{background:var(--gold);color:#151515;border-color:#151515}.sm-lvb[aria-pressed=true] small{color:#151515}
 @media(max-width:560px){.sm-town{margin-inline:-16px;border-radius:0}.sm-head{margin-inline:-16px;padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){.sm-halo,.sm-bub,.sm-shake{animation:none}}
+/* «أتعلّم» as one page (app.js learnHub): two equal journeys, then tiles */
+.lh-j{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lh-j>button{display:grid;gap:6px;align-content:start;text-align:start;min-height:150px;padding:16px;border-radius:18px;border:0;font:inherit;cursor:pointer}
+.lh-j .lh-path{background:var(--ink);color:var(--bg)}
+.lh-j .lh-own{background:var(--gold);color:var(--gink)}
+.lh-j small{opacity:.8;font-size:13px}.lh-j b{font-size:19px;line-height:1.3}.lh-j span{font-size:14px;opacity:.9;line-height:1.4}
+.lh-j em{font-style:normal;font-weight:700;margin-top:auto;font-size:15px}
+.lh-j>button:hover{outline:2px solid var(--gold);outline-offset:2px}
+.lh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lh-tile{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.lh-tile:hover{outline:2px solid var(--gold)}
+.lh-tile>i{font-style:normal;font-size:22px;flex:none}
+.lh-tile b{display:block;font-size:15px}.lh-tile small{display:block;font-size:12px;color:var(--mut);line-height:1.35}
+.lh-tile .lh-pathtag,.lh-tile .lh-key{display:inline-block;white-space:nowrap;margin-top:3px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:0 6px;background:var(--bg)}
+.lh-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;min-height:48px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.lh-sugg .lh-go-s{margin-inline-start:auto}

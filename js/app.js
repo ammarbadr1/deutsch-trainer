@@ -93,28 +93,36 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!
 /* =================== «أتعلّم»: overview =================== */
 /* grouped by what she wants to do (UX audit 2026-12-20): continue · speak · practise a skill · read and explore.
    «القواعد» is the index of all lessons, reached from the path and from the link at the end. */
-const LH=[
-  ['تكلّمي',[['chat','تكلّمي مع المدرّب','محادثة مكتوبة، مكالمة صوتية، امتحان DTZ، أو تحليل نطقكِ',1]]],
-  /* skills and «جنس الكلمة» are extra practice inside «مساري»; YouTube and songs are inside «من محتواكِ»; pronunciation is in «تكلّم» (Ammar, 2026-12-23) */
-  ['اقرئي واستكشفي',[['learn','من محتواكِ','فيديو يوتيوب، أغنية، نص أو رابط من اختياركِ'],['stories','قصص','قصة تفاعلية تسير حسب قراراتكِ',1],['bridge','تعابير لا تُترجم حرفياً','كيف يقول الألمان ما تقولينه بالعربية']]]];
 /* «مقترح لكِ»: two shortcuts that follow her goals */
 const SUGG={dtz:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],citizen:['exam','امتحان DTZ','تدرّبي على أجزاء الامتحان الشفهي',1],cert:['skills-read','قراءة بمستوى الشهادة','نصوص وأسئلة مثل الامتحان'],
   work:['chat','مقابلة عمل','حوار مع المدرّب عن العمل',1],prof:['chat','لغة مهنتكِ','حوار مع المدرّب عن تخصّصكِ',1],study:['skills-write','كتابة','رسائل ونصوص قصيرة'],
   kids:['skills-read','رسائل المدرسة','اقرئي رسالة أو إعلاناً من الحياة اليومية'],office:['skills-read','رسائل رسمية','اقرئي رسالة من دائرة رسمية'],health:['chat','عند الطبيب','حوار عن المواعيد والأعراض',1],
   daily:['skills-listen','استماع يومي','حوار قصير من الحياة اليومية'],social:['live','مكالمة صوتية','تكلّمي بلا خوف مع المدرّب',1],speak:['pron','النطق','الأصوات الصعبة وتحليل نطقكِ']};
 const lhGo=v=>{if(v==='yt'&&D.ytHome)return D.ytHome();if(v==='song'&&D.songHome)return D.songHome();if(v==='learn'&&D.learnTop)D.learnTop();const[a,b]=v.split('-');show(a,b)};
+/* «أتعلّم» is one page (Ammar, 2026-12-24, UX roadmap 0.4): the two journeys side by side and the same size, then the tools to
+   practise, one suggestion with its reason, and the knowledge to read. Every screen keeps its own place; none is gone. */
+const LP=[
+  ['تدرّبي',1,[['chat','تكلّمي','محادثة · مكالمة · النطق','💬',1],['skills','مهارات','استماع · قراءة · كتابة','🎧'],['exam','DTZ','أجزاء الامتحان الشفهي','📝',1],
+    ['verbs','الأفعال','الشاذة والمنفصلة','🔁'],['genus','جنس الكلمة',(LANG.GENUS&&LANG.GENUS.cats||[]).map(c=>c.de).join(' · ')||'جنس الأسماء','🎨']]],
+  ['اعرفي',2,[['grammar','القواعد','فهرس A1–C2','📘'],['bridge','التعابير','ما لا يُترجم حرفياً','💡'],['stories','القصص','قصة تسير حسب قراراتكِ','📖',1]]]];
 function learnHub(){
-  const n=D.pathNext&&D.pathNext();
+  const n=D.pathNext&&D.pathNext(),p=D.loadPath&&D.loadPath(),u=p&&p.units.find(x=>!x.complete),lv=(p&&p.level)||D.P().level||'A2';
   const kindOf=v=>({'skills-listen':'listen','skills-read':'read','skills-write':'write',chat:'chat'})[v];
-  const card=(v,t,d,k)=>{const o=kindOf(v)&&D.pathOpenFor&&D.pathOpenFor(kindOf(v));
-    return h('button',{type:'button',class:'lh-card','data-lh':v,onclick:()=>lhGo(v)},h('b',{text:t}),d?h('span',{text:d}):null,o?h('span',{class:'lh-pathtag',text:'يُحسب للوحدة '+o.no}):null,k&&!S.key?h('span',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null)};
-  const seen=new Set(),sg=[];for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&hasView(x[0])&&!seen.has(x[0])){seen.add(x[0]);sg.push(x)}if(sg.length===2)break}
+  const tile=(v,t,d,ic,k)=>{const o=kindOf(v)&&D.pathOpenFor&&D.pathOpenFor(kindOf(v));
+    return h('button',{type:'button',class:'lh-tile','data-lh':v,onclick:()=>lhGo(v)},h('i',{'aria-hidden':'true',text:ic}),
+      h('span',{},h('b',{text:t}),h('small',{text:d}),o?h('small',{class:'lh-pathtag',text:'يُحسب للوحدة '+o.no}):null,k&&!S.key?h('small',{class:'lh-key',text:'يحتاج مفتاح Gemini'}):null))};
+  /* one suggestion from her first goal that has one, with the goal as its reason */
+  let sg=null;for(const id of D.P().goals||[]){const x=SUGG[id];if(x&&hasView(x[0].split('-')[0])){const g=(D.GOALS||[]).find(y=>y.id===id);sg={x,why:g?g.t:''};break}}
+  const vis=([v])=>hasView(v);
   $('#lh-body').replaceChildren(
-    h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>n?n.go():show('path')},h('small',{text:'مساري'}),h('b',{text:n?n.label:'افتحي مساركِ'}),h('span',{class:'lh-go',text:n?'تابعي ←':'←'})),
-    sg.length?h('div',{class:'lh-grp lh-sugg'},h('h3',{text:'مقترح لكِ'}),h('div',{class:'lh-grid'},sg.map(x=>card(...x)))):null,
-    ...LH.map(([g,ys],i)=>[g,ys.filter(x=>hasView(x[0])),i]).map(([g,xs,i])=>h('div',{class:'lh-grp','data-g':i},h('h3',{text:g}),h('div',{class:'lh-grid'+(i===1?' lh-four':'')},xs.map(x=>card(...x))))),
-    h('p',{class:'lh-more'},h('button',{type:'button',class:'linkbtn','data-lh':'grammar',text:'فهرس القواعد A1–C2 ←',onclick:()=>show('grammar')})));
-  D.applyGender&&D.applyGender();
+    h('div',{class:'lh-grp','data-g':'0'},h('h3',{text:'رحلاتي'}),h('div',{class:'lh-j'},
+      h('button',{type:'button',class:'lh-path','data-lh':'path',onclick:()=>show('path')},h('small',{text:'مساري · '+lv}),
+        h('b',{text:u?`الوحدة ${u.no||u.i+1} من ${p.units.length}`:p?`أكملتِ وحدات ${lv}`:'ابدئي مساركِ'}),h('span',{text:'منهج منظّم من A1 إلى C2'}),h('em',{text:'أين وصلتِ ←'})),
+      h('button',{type:'button',class:'lh-own','data-lh':'learn',onclick:()=>lhGo('learn')},h('small',{text:'من محتواكِ'}),
+        h('b',{text:'تعلّمي مما تختارينه'}),h('span',{text:'فيديو، أغنية، نص أو رابط'}),h('em',{text:'افتحي ←'})))),
+    ...LP.map(([g,i,xs])=>h('div',{class:'lh-grp','data-g':String(i)},h('h3',{text:g}),h('div',{class:'lh-tiles'},xs.filter(vis).map(x=>tile(...x))),
+      i===1&&sg?h('button',{type:'button',class:'lh-sugg','data-lh':sg.x[0],onclick:()=>lhGo(sg.x[0])},h('b',{text:'مقترح لكِ: '}),h('span',{text:sg.x[1]+(sg.why?'، لأن هدفكِ: '+sg.why:'')}),h('span',{class:'lh-go-s','aria-hidden':'true',text:'←'})):null)));
+  void n;D.applyGender&&D.applyGender();
 }
 
 /* =================== today =================== */
