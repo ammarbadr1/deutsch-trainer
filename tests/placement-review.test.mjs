@@ -26,6 +26,8 @@ const shot=async(p,n)=>{if(SHOTS){await p.waitForTimeout(400);await p.screenshot
 
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* leaving a screen steps back in the history (js/back.js); a reload in the same moment is aborted by the browser */
+const reload=async p=>{await wait(500);await p.reload()};
 /* the whole test: wrong(k) says whether question k is answered wrongly ('skip' = «لا أعرف») */
 async function takeTest(p,wrong){
   await p.evaluate(()=>{DT.startPlacement()});await p.locator('#p-area .acts .btn').nth(1).click();
@@ -52,9 +54,9 @@ test('the mistakes come back with the reason, then again as questions; all right
   await p.locator('.pl-rev .result .btn').first().click();assert.equal(await p.locator('.plinks',{hasText:'أخطاؤك في اختبار'}).count(),0);await end(p)});
 test('left without looking: the path still offers them; a break goes on at the same mistake',async()=>{
   const p=await learner({level:'B1',key:false}),bad=await takeTest(p,k=>k%3===0);await p.locator('#p-area>.s-area>.acts .btn').first().click();
-  await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.drill);await p.evaluate(()=>DT.show('path'));await shot(p,'5-path');await p.getByRole('button',{name:/أخطاؤك في اختبار المستوى/}).click();
+  await reload(p);await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.drill);await p.evaluate(()=>DT.show('path'));await shot(p,'5-path');await p.getByRole('button',{name:/أخطاؤك في اختبار المستوى/}).click();
   await p.locator('.pl-rev>.acts .btn').last().click();assert.equal(await p.locator('#p-area .qt').textContent(),bad[1]);
-  await p.locator('.restbtn:visible').click();await p.locator('.restsheet').getByRole('button',{name:'إلى «اليوم»'}).click();await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.drill);await p.evaluate(()=>DT.show('today'));await p.locator('.t-rest .rs').click();
+  await p.locator('.restbtn:visible').click();await p.locator('.restsheet').getByRole('button',{name:'إلى «اليوم»'}).click();await reload(p);await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.drill);await p.evaluate(()=>DT.show('today'));await p.locator('.t-rest .rs').click();
   assert.equal(await p.locator('#p-area .qt').textContent(),bad[1]);
   /* a break inside the second round */
   for(let i=1;i<bad.length;i++)await p.locator('.pl-rev>.acts .btn').last().click();await p.waitForSelector('.pl-rev .ex-row');const q=await p.locator('.pl-rev .ex-row:visible .gap').textContent();
@@ -70,6 +72,6 @@ test('a kept mistake shows the reason the bank has now, not the one saved with i
 
 test('English interface: the Arabic reasons are not translated word by word',async()=>{
   const p=await learner();await p.evaluate(()=>{localStorage.setItem('dt_prefs_v1',JSON.stringify({lang:'en'}));localStorage.setItem('dt_place_last_v1',JSON.stringify({t:Date.now(),level:'A1',items:Object.values(DT.PLACEMENT).flat().map(x=>({...x,L:'A1',sel:(x.answer+1)%4}))}))});
-  await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.placeReview);
+  await reload(p);await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.placeReview);
   const bad=await p.evaluate(async()=>{const bad=[],all=Object.values(DT.PLACEMENT).flat();DT.placeReview();for(let i=0;i<all.length;i++){await new Promise(r=>setTimeout(r,20));const t=document.querySelector('.pl-why p').textContent.replace(/[\u2066-\u2069]/g,'');if(t.replace(/ *[،,]/g,',')!==all[i].explain_ar.replace(/ *[،,]/g,','))bad.push(all[i].id);if(i<all.length-1)[...document.querySelectorAll('.pl-rev .acts .btn')].at(-1).click()}return bad});
   assert.deepEqual(bad,[]);await end(p)});
