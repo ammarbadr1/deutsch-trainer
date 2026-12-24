@@ -21,7 +21,9 @@ function pill(){
   if(!pillAt||!ACT[pillAt.split('|')[0]]||pillAt.split('|')[0]!==target)pillAt=target+'|'+curView;
   const here=curView==='today'||pillAt.split('|')[1]===curView;
   if(!el){el=h('div',{id:'backpill',class:'wrap',role:'region','aria-label':'نشاط لم يكتمل'});const nr=$('.navrow');if(nr)nr.after(el);else document.body.append(el)}
-  if(!here){el.hidden=true;return}
+  /* «خذي استراحة» already offers it on «اليوم» (js/rest.js): not twice */
+  const paused=curView==='today'&&D.rest&&D.rest.list().some(x=>x.t>=ACT[target].t);
+  if(!here||paused){el.hidden=true;return}
   el.replaceChildren(h('button',{class:'bp-go',type:'button',onclick:()=>resume(target)},h('span',{'aria-hidden':'true',text:'↩'}),h('span',{text:'أكملي: '+ACT[target].label})),
     h('button',{class:'bp-x',type:'button','aria-label':'إخفاء',text:'×',onclick:()=>{delete ACT[target];pill()}}));
   el.hidden=false;

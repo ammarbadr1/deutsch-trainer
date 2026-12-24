@@ -25,9 +25,9 @@ const shot=async(p,n)=>{if(SHOTS){await p.waitForTimeout(400);await p.screenshot
 
 const units=p=>p.evaluate(()=>DT.loadPath().units.map(u=>u.x||u.i+1));
 test('the units on a new subject stand between the units whose subject returns, and look like them',async()=>{
-  for(const[level,want]of[['A1',[1,2,3,'a1-x1',4,'a1-x2',5,6,'a1-x3',7,8]],['A2',[1,'a2-x1',2,3,'a2-x2',4,5,6,'a2-x3',7,8]],
+  for(const[level,want]of[['A1',[1,2,3,'a1-x1',4,'a1-x2',5,6,'a1-x3',7,8]],['A2',[1,'a2-x1',2,'a2-x4',3,'a2-x2',4,5,6,'a2-x3',7,8]],
     ['C1',[1,2,'c1-x1',3,4,5,6,'c1-x2',7,'c1-x3',8]],['C2',[1,'c2-x1',2,3,4,'c2-x2',5,6,7,'c2-x3',8]],['B1',[1,2,3,'b1-x1',4,5,'b1-x2',6,7,'b1-x3',8]],['B2',[1,'b2-x1',2,'b2-x2',3,4,5,'b2-x3',6,7,8]]]){
-    const p=await learner({level,done:10});assert.deepEqual(await units(p),want);
+    const p=await learner({level,done:want.length-1});assert.deepEqual(await units(p),want);
     const cards=await p.evaluate(()=>[...document.querySelectorAll('#p-units .unit:not(.pextra)')].filter(e=>/^الوحدة/.test(e.querySelector('h3').textContent)).map(e=>[+e.querySelector('h3').textContent.match(/\d+/)[0],e.querySelectorAll('.step:not(.opt)').length,e.querySelectorAll('.step.opt').length]));
     assert.deepEqual(cards,want.map((_,k)=>[k+1,6,1]));await shot(p,'path-'+level);assert.deepEqual(p.errors,[]);await p.context().close()}
 });

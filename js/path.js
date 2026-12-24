@@ -411,8 +411,10 @@ async function unitTest(u,p){
   const area=$('#p-area');let out=null;area.dataset.busy='1';area.replaceChildren(h('div',{class:'typing',text:'يجهّز اختبار الوحدة…'}));area.scrollIntoView({block:'start'});
   try{
     const C=lessonOf(u,p);
-    D.rest.at({k:`unit:${u.id}:test`,kind:'step',title:`اختبار الوحدة ${u.no}`,d:{unit:u.id,step:'test'}});
-    const r=C?{exercises:courseTest(C)}:D.fixed?{exercises:(D.drill({grammar:u.grammar[0],level:p.level})||{}).items}:await D.ask(LANG.P.unitTest({p,u,D}));if(!area.dataset.busy)return;
+    /* a paused test goes on with the same questions (they are drawn at random) */
+    const rk=`unit:${u.id}:test`,kept=D.rest.kept(rk).items;
+    const r=kept?{exercises:kept}:C?{exercises:courseTest(C)}:D.fixed?{exercises:(D.drill({grammar:u.grammar[0],level:p.level})||{}).items}:await D.ask(LANG.P.unitTest({p,u,D}));if(!area.dataset.busy)return;
+    D.rest.at({k:rk,kind:'step',title:`اختبار الوحدة ${u.no}`,d:{unit:u.id,step:'test',items:JSON.parse(JSON.stringify(r.exercises||[]))}});
     area.replaceChildren(h('div',{class:'task-card'},h('h3',{text:`اختبار الوحدة ${u.no}: ${u.grammar[1]}`}),h('p',{class:'why',text:'تحتاجين 70% لإكمال الوحدة.',style:'margin:0'})),
       exercisesBlock(r.exercises||[],(sc,ok,n,rev)=>{
         if(rev)D.reviseScore('grammar',rev.prev.sc,sc);else D.addScore('grammar',sc,{unit:u.id});
@@ -528,7 +530,7 @@ async function startPlacement(kept){
 }
 D.startPlacement=startPlacement;
 /* what «خذي استراحة» can open again (js/rest.js) */
-D.rest.kind('step',d=>launch(d.unit,d.step));
+D.rest.kind('step',d=>{D.show('path');launch(d.unit,d.step)});
 D.rest.kind('abc',d=>{D.show('path');openAbc();pressEx(d.n)});
 D.rest.kind('forms',d=>{D.show('path');openForms();pressEx(d.n)});
 const pressEx=n=>setTimeout(()=>{const b=$(`#p-area [data-ex="${n}"]`);if(b){b.click();b.scrollIntoView({block:'start'})}},0);
@@ -537,7 +539,7 @@ D.rest.kind('placement',d=>startPlacement(d));
 D.rest.kind('lesson',d=>{D.show('path');lessonView($('#p-area'),{...d,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}}})});
 D.rest.kind('mistake',d=>{const m=S.mistakes.get(d.id);if(m)D.explainMistake(m,d.kept)});
 /* a course lesson: as the unit's step when it was opened as one, so that finishing it counts */
-D.rest.kind('course',d=>{if(d.unit){launch(d.unit,'lesson');return}const L=startL();if(L&&L.id===d.id){D.show('path');openStart();return}
+D.rest.kind('course',d=>{if(d.unit){D.show('path');launch(d.unit,'lesson');return}const L=startL();if(L&&L.id===d.id){D.show('path');openStart();return}
   for(const C of[D.COURSE||{},D.COURSE_EXTRA||{}])for(const lv in C){const x=C[lv].find(y=>y.id===d.id);if(x){D.show('path');D.courseView($('#p-area'),x,{level:lv,title:'القواعد · '+lv,back:{text:'رجوع إلى المسار',fn:()=>{pathShow();window.scrollTo({top:0})}}});return}}});
 async function levelUpTest(kept){
   const p=loadPath();const next=LV[LV.indexOf(p.level)+1];const area=$('#p-area');area.dataset.busy='1';

@@ -19,7 +19,7 @@ async function open({state=null,lang='ar',unit=3,level='B1',gender='m',view='pat
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));p.on('console',m=>/unknown (event|field)/.test(m.text())&&p.errors.push(m.text()));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.acctUI);
   await p.evaluate(()=>{window.asked=0;DT.ask=async()=>{asked++;throw Error('no Gemini here')};window.ev=[];const t=DT.trk;DT.trk=(n,x)=>{ev.push([n,x]);t(n,x)}});
   p.unit=unit;p.level=level;if(view==='path')await lesson(p);return p}
-const lesson=p=>p.evaluate(([lv,i])=>{DT.show('path');window.score=null;DT.courseView(document.querySelector('#p-area'),DT.COURSE[lv][i],{level:lv,title:'الدرس',back:{text:'رجوع',fn:()=>DT.pathShow()},onDone:s=>window.score=s})},[p.level,p.unit]);
+const lesson=p=>p.evaluate(([lv,i])=>{DT.show('path');window.score=null;DT.courseView(document.querySelector('#p-area'),typeof i==='string'?DT.COURSE_EXTRA[lv].find(L=>L.id===i):DT.COURSE[lv][i],{level:lv,title:'الدرس',back:{text:'رجوع',fn:()=>DT.pathShow()},onDone:s=>window.score=s})},[p.level,p.unit]);
 const cardTo=async(p,k)=>{await p.evaluate(k=>{const n=[...document.querySelectorAll('#p-area details.lsec')].findIndex(d=>d.dataset.k===k);document.querySelectorAll('.fh-bar button')[n].click()},k);await p.waitForSelector(`#p-area [data-k=${k}]:not([hidden]) .gle`)};
 const now=(p,name='b1-4.lesson')=>p.evaluate(n=>{const r=(JSON.parse(localStorage.getItem(DT.SK('dt_gramrun_v1')))||{})[n];if(!r)return null;const x=r.q[r.i];return x&&{...x,i:r.i,of:r.q.length,a:x.t==='act'?DT.gle.E.activity(x.id):null}},name);
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem(DT.SK('dt_gram_v1'))));
@@ -27,7 +27,7 @@ const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem(DT.SK('dt_gram_v1'
 async function answer(p,a,right=true,box=BOX){
   const g=p.locator(box).last();
   if(a.options){const w=right?a.correct_answer:(a.correct_answer+1)%a.options.length,t=await p.evaluate(x=>DT.gle.text(x).replace(/\[\[|\]\]/g,''),a.options[w]);const i=await g.locator('.opt').evaluateAll((os,t)=>{const m=s=>DT.masc?DT.masc(s):s;return os.findIndex(o=>o.textContent===t||o.textContent===m(t))},t);assert.ok(i>=0,'option not found: '+t);await g.locator('.opt').nth(i).click()}
-  else if(a.activity_type==='sentence_ordering'){const ws=right?a.correct_answer.replace(/[.?!]/g,'').split(' '):a.tokens;for(const w of ws)await g.locator('.gle-words .gle-w').evaluateAll((bs,w)=>bs.find(b=>b.textContent===w).click(),w);await g.locator('.btn').last().click()}
+  else if(a.activity_type==='sentence_ordering'){const ws=right?a.correct_answer.replace(/[.,?!]/g,'').split(' '):a.tokens;for(const w of ws)await g.locator('.gle-words .gle-w').evaluateAll((bs,w)=>bs.find(b=>b.textContent===w).click(),w);await g.locator('.btn').last().click()}
   else if(a.pairs){for(let i=0;i<a.pairs.length;i++)await g.locator('select').nth(i).selectOption(String(right?i:(i+1)%a.pairs.length));await g.locator('.btn').last().click()}
   else{await g.locator('textarea,input').first().fill(right?(a.correct_answer||a.model):right===null?'Ich mag Fahrräder.':a.activity_type==='free_production'?'Die Fahrräder wird repariert.':a.source&&a.activity_type==='error_correction'?a.source:'xx');await g.locator('form .btn').first().click()}
 }
@@ -82,10 +82,20 @@ test('«أراجع»: due skills have a card, the review ends there; the index s
   for(let n=0;n<8;n++){const x=await now(p,'review');if(!x||x.t==='report')break;await answer(p,x.a,true,'.gle');await on(p,x,'review')}
   assert.match(await p.locator('.gle').innerText(),/3 من 3/);await p.locator('.gle-go').click();await p.waitForFunction(()=>!document.querySelector('.gle-due')&&!document.querySelector('.gle'));
   const q=await open({state:week(),view:''});await q.evaluate(()=>DT.show('grammar'));assert.equal(await q.locator('.gt-row',{hasText:'Passiv im Präsens'}).locator('.gt-st').textContent(),'تحتاج مراجعة');assert.equal(await q.locator('.gt-st',{hasText:'تحتاج مراجعة'}).count(),1);assert.deepEqual([...p.errors,...q.errors],[])});
-test('other lessons are as before',async()=>{
-  const p=await open({unit:4});assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#p-area details.lsec')].map(d=>d.dataset.k)),['goals','text','questions','chunks','grammar','exercises','write','talk','test']);assert.equal(await p.locator('.gle,.gle-box').count(),0);assert.deepEqual(p.errors,[])});
+test('lessons the engine does not teach (C1, C2) are as before',async()=>{
+  const p=await open({level:'C1',unit:4});assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#p-area details.lsec')].map(d=>d.dataset.k)),['goals','text','questions','chunks','grammar','exercises','write','talk','test']);assert.equal(await p.locator('.gle,.gle-box').count(),0);assert.deepEqual(p.errors,[])});
 test('a state of a newer app is not overwritten',async()=>{const p=await open({state:{v:9,skills:{},future:[1]}});await cardTo(p,'grammar');await p.locator(BOX).locator('.linkbtn').click();await p.locator('.gle-go').click();assert.deepEqual(await saved(p),{v:9,skills:{},future:[1]});assert.deepEqual(p.errors,[])});
 test('interface in German and English: no Arabic is left',async()=>{for(const lang of['de','en']){
   const p=await open({lang});await cardTo(p,'grammar');const left=new Set();const look=async()=>{for(const t of(await p.locator('#p-area .gle').innerText()).split('\n'))if(/[\u0600-\u06FF]/.test(t))left.add(t)};
   const seen=await run(p,a=>!/^(p-wer-1|dg-werden|p-ord-1|w-1)/.test(a.activity_id),{offer:/Nein|No/,each:look});await look();assert.ok(!seen.some(x=>x.comp==='arabic_bridge'));await shot(p,lang+'-report');
   const s=await p.evaluate(()=>[...document.querySelectorAll('.gle-report')].length);assert.equal(s,1);assert.deepEqual([...left],[],lang);assert.deepEqual(p.errors,[])}});
+
+/* every other lesson of the engine from the first question to the report, and its test; part of the answers are wrong. ONLY=a2-1,b2-3 for some */
+const UNITS=[...['A1','A2','B1','B2'].flatMap(l=>[0,1,2,3,4,5,6,7].map(i=>[l,i,`${l.toLowerCase()}-${i+1}`])),['A2','a2-x4','a2-x4']].filter(u=>u[2]!=='b1-4'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(u[2])));
+for(const[level,unit,id]of UNITS)test(`${id}: the whole lesson and its test`,async()=>{
+  const p=await open({level,unit});await cardTo(p,'grammar');let n=0;const bad=[];
+  const each=async x=>{const g=await p.locator(BOX).innerText();if(/undefined|\[\[|NaN|\bnull\b/.test(g))bad.push(x.id+': '+g.slice(0,200));if(x.t==='act'){assert.ok(await p.locator(BOX).locator('.restbtn').count(),x.id+': no break button');assert.match(g,/\d+ من \d+/,x.id+': no count')}};
+  const know=a=>a.activity_type==='free_production'||++n%4!==0;
+  const seen=await run(p,know,{name:id+'.lesson',each});assert.ok(seen.length>=12,'too short: '+seen.length);await cardTo(p,'test');
+  const t=await run(p,know,{name:id+'.assess',each});assert.ok(t.filter(x=>x.t==='act').length>=8,'test too short');assert.equal(typeof await p.evaluate(()=>score),'number');
+  assert.deepEqual(bad,[]);assert.deepEqual(p.errors,[]);await p.context().close()});

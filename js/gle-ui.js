@@ -28,7 +28,7 @@ const BLOCK={
   p:b=>tx('p',b.p),
   ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?D.sayBtn(plain(x.de)):null))),
   pair:b=>h('div',{class:'gle-pair'},b.pair.map(x=>h('div',{class:'gle-side'},x.icon?h('span',{class:'gle-ic','aria-hidden':'true',text:x.icon}):null,typeof x.title==='string'?tl('small',x.title):tx('small',x.title),tl('b',x.de),trans(x.tr),x.note?tx('small',x.note,'why'):null))),
-  table:b=>h('div',{class:'gtable-wrap'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
+  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
 };
 const plain=s=>String(s||'').replace(/\[\[|\]\]/g,'');
 /* the meaning of a German sentence in the language of the interface: {ar,en}, or a plain string, which is Arabic. None in the German one */

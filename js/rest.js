@@ -17,6 +17,8 @@ let now=null;
 const R=D.rest={
   at:w=>{now=w},here:()=>now,
   kind(name,fn){kinds[name]=fn},
+  /* what a paused exercise kept, however she comes back to it */
+  kept:k=>(paused()[k]||{}).d||{},
   done(k){const m=paused();if(k&&m[k]){delete m[k];store.set(PAUSE,m)}},
   /* the answers of one set of questions: get() → saved state or null */
   place(texts){const k=D.hid(texts.join('|'));return{
