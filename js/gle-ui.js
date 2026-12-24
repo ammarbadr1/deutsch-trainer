@@ -9,7 +9,7 @@ const{h,de,norm}=D,{E,G}=D.gle,T=D.gle.text;
 
 /* an arrow between two German words in an Arabic sentence keeps the direction of the sentence */
 const rtlArrow=s=>/[\u0600-\u06FF]|←/.test(s)?s.replace(/←/g,'\u200F←\u200F'):s;
-const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):D.RTL&&!/(^| )de( |$)/.test(el.className)?h('span',{text:p}):p)});return el};
+const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):D.RTL&&!/(^| )de( |$)/.test(el.className)?h('span',{'data-noi18n':'',text:p}):p)});return el};
 const tl=(tag,s,cls='')=>marked(h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'}),s);
 /* explanations are {ar,de,…}; a plain string is a sentence of the language taught */
 const tx=(tag,x,cls='')=>x&&typeof x==='object'?marked(h(tag,{class:cls,'data-noi18n':''}),['p','h3'].includes(tag)?termed(T(x)):T(x)):tl(tag,x,cls);
