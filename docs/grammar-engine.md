@@ -6,7 +6,7 @@ Teaches a grammar rule as a set of small skills: finds out what is missing befor
 | Layer | Files | Must not |
 |---|---|---|
 | Content | `pack/grammar-map.js` (all rules and how they depend on each other), `pack/grammar-<rule>.js` (one rule) | decide anything |
-| Engine | `js/gle-graph.js`, `gle-learner.js`, `gle-activity.js`, `gle-engine.js` | touch the page, storage or a language |
+| Engine | `js/gle-kit.js`, `gle-graph.js`, `gle-learner.js`, `gle-activity.js`, `gle-engine.js` | touch the page, storage or a language |
 | App | `js/gle-app.js` (saving, events, which unit), `js/gle-ui.js` (screens) | decide what comes next |
 
 A pack without `LANG.GRAM` has no `D.gle`; nothing changes for it. A unit without an entry in `LANG.GRAM.course` keeps its old cards.
@@ -21,7 +21,7 @@ A pack without `LANG.GRAM` has no `D.gle`; nothing changes for it. A unit withou
 - **Review**: 1, 3, 7, 16, 35, 90 days. Only a review that was due moves up. An error goes two steps back.
 
 ## Add a rule
-The quick way is the short notation of `pack/grammar-kit.js` (explained at its top): one `U('A2',3,{focus,about,skills,cards,errors,q})` in `pack/grammar-<level>.js`. A unit on a new subject is named by its string: `U('A2','x4',…)` → course unit `a2-x4`; its concept in the map has `units:[['A2','x4']]`. `core` names the skills a later rule asks for when it has this one as prerequisite. Look at `a2-x4` for a small complete lesson.
+The quick way is the short notation (explained at the top of `js/gle-kit.js`): one `U('A2',3,{focus,about,skills,cards,errors,q})` in `pack/grammar-<level>.js`. A unit on a new subject is named by its string: `U('A2','x4',…)` → course unit `a2-x4`; its concept in the map has `units:[['A2','x4']]`. `core` names the skills a later rule asks for when it has this one as prerequisite. Look at `a2-x4` for a small complete lesson.
 
 Rules from the learners' reports (2026-12-23):
 - Every German sentence of a question has its meaning (`'Arabic|English'`). It shows under the sentence at once; with `late` or in a question about the meaning only after the answer, in a test after it too.
@@ -39,6 +39,9 @@ By hand, without the short notation:
 6. `node tools/check-grammar.mjs` finds missing relations, circles, questions without a right answer, test questions that repeat a situation, prerequisites without questions. Then the tests below.
 
 Texts are `{ar,de}` (add `en` when there is one; English falls back to German). A card with `langs:['ar']` is only for that language. Never rename a `skill_id`: put `aliases:{old:'new'}` so that saved progress follows. Raise `version` of a lesson when its content changes: unfinished sittings of the old one are dropped, answers stay.
+
+## Another language
+The notation `js/gle-kit.js` belongs to the engine; it holds no language. A pack that teaches another language brings `pack/grammar-map.js` (concepts for all units, shared skills with their cards), `pack/grammar-kit.js` (`GLE.kit(LANG.GRAM,{langs,Q,own,cause,variants})`) and `pack/grammar-<level>.js`. `langs` is the order of the languages in a text (English app: `['ar','en']`). `variants(answer,question)` adds other spellings of a right answer, e.g. contractions. Units without a lesson keep their old cards, so lessons can come one by one. `spec.lends` lets a lesson hold the questions for skills of a rule that has no lesson yet. Not done yet: a taught language written from right to left (`js/gle-ui.js` sets `dir:'ltr'`). First pack: english-trainer, unit b1-1. Check: `node tools/check-grammar.mjs <pack repo>`.
 
 ## Add a kind of activity
 `GLE.activity('name',{proves:['con'],check:a=>[errors],judge:(a,answer,env)=>({ok,given})})` and a view `D.gle.views.name=(a,send)=>({el,fix})`. `proves` limits what it can show about a skill.

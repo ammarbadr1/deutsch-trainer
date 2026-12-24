@@ -13,9 +13,9 @@ const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>
 const tl=(tag,s,cls='')=>marked(h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'}),s);
 /* explanations are {ar,de,…}; a plain string is a sentence of the language taught */
 const tx=(tag,x,cls='')=>x&&typeof x==='object'?marked(h(tag,{class:cls,'data-noi18n':''}),['p','h3'].includes(tag)?termed(T(x)):T(x)):tl(tag,x,cls);
-/* a German grammar term gets its name in her language beside it, once in a text: «Passiv (المبني للمجهول)» (report my0pnra3) */
+/* a grammar term of the taught language gets its name in her language beside it, once in a text: «Passiv (المبني للمجهول)» (report my0pnra3) */
 const TERMS=Object.entries(LANG.GRAM.terms||{}).sort((a,b)=>b[0].length-a[0].length).map(([de,x])=>[de,x,new RegExp('(?<![\\p{L}\\p{N}])'+de+'(?![\\p{L}\\p{N}])(?!\\s*[(=])','u')]);
-function termed(s){const l=D.lang?D.lang():'ar',held=[];if(l==='de')return s;let k=0;
+function termed(s){const l=D.lang?D.lang():'ar',held=[];if(l===LANG.code)return s;let k=0;
   for(const[de,x,re]of TERMS){const t=x[l]||x.ar;if(k>1||s.includes(t))continue;const m=re.exec(s);if(m){k++;s=s.slice(0,m.index)+`\u0001${held.length}\u0001`+s.slice(m.index+m[0].length);held.push(`${de} (${t})`)}}
   return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>held[i])}
 
@@ -33,7 +33,7 @@ const BLOCK={
 /* a sentence or word with a studio recording in the course is played from there, everything else by the device voice */
 const sayOf=t=>D.sayBtn(t,undefined,D.startPhrase&&D.startPhrase(t));
 const plain=s=>String(s||'').replace(/\[\[|\]\]/g,'');
-/* the meaning of a German sentence in the language of the interface: {ar,en}, or a plain string, which is Arabic. None in the German one */
+/* the meaning of a sentence in the language of the interface: {ar,en}, or a plain string, which is Arabic. None in the interface of the taught language */
 const trans=(t,cls='')=>{const l=D.lang?D.lang():'ar',s=!t?'':typeof t==='string'?(l==='ar'?t:''):t[l]||'';return s?h('div',{class:('why gle-tr '+cls).trim(),dir:'auto','data-nog':'','data-noi18n':'',text:s}):null};
 /* under the sentence of a question at once, unless the meaning would give the answer away (questions about the meaning, `late`, a test) */
 const trEarly=(a,test)=>!test&&!a.late&&a.dim!=='com';
