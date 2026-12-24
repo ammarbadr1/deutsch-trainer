@@ -6519,5 +6519,63 @@
   },
   "seconds": 50.1,
   "made": "2026-12-24T13:30:58.722Z"
+ },
+ "sb-c1-l13": {
+  "file": "audio/c1/sb-c1-l13-listen.mp3",
+  "text": "e090c032",
+  "key": "5e78b7fe04318663a5d769f774b3732f2ed7d1ba",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Kollege": "Schedar",
+   "Hausärztin": "Zephyr"
+  },
+  "seconds": 55.3,
+  "made": "2026-12-24T13:39:38.927Z"
+ },
+ "sb-c1-l15": {
+  "file": "audio/c1/sb-c1-l15-listen.mp3",
+  "text": "c6e3deac",
+  "key": "4bd03f23b17fbe5ab0a45bd67781c6806c48ca4c",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Wahlamtsleiter": "Schedar",
+   "Frau Moussa": "Zephyr"
+  },
+  "seconds": 52.5,
+  "made": "2026-12-24T13:39:43.665Z"
+ },
+ "sb-c2-l10": {
+  "file": "audio/c2/sb-c2-l10-listen.mp3",
+  "text": "8e70270e",
+  "key": "178a9aba0c0c0d6053b567a24e55677b20ea10e7",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Autor": "Schedar"
+  },
+  "seconds": 72.5,
+  "made": "2026-12-24T13:44:19.728Z"
+ },
+ "sb-c2-l13": {
+  "file": "audio/c2/sb-c2-l13-listen.mp3",
+  "text": "2ff12043",
+  "key": "a4f39036371fa2d52653f002e586639847429272",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Kabarettist": "Alnilam"
+  },
+  "seconds": 67.8,
+  "made": "2026-12-24T13:44:25.676Z"
+ },
+ "sb-c2-l16": {
+  "file": "audio/c2/sb-c2-l16-listen.mp3",
+  "text": "58fa53d4",
+  "key": "3df3aab458de3625fee9cc9ae46a8d9fe2dec2ac",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Kitaleiterin": "Zephyr",
+   "Vater": "Algieba"
+  },
+  "seconds": 54.1,
+  "made": "2026-12-24T13:45:28.812Z"
  }
 }
