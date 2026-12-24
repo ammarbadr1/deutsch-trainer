@@ -1,7 +1,7 @@
 /* paratr.js — the translation of a text, paragraph by paragraph, in the language of the app (Ammar, 2026-12-24).
    Two ways: the small button at the end of a paragraph (away from the dot that moves the video) translates only that one; «ترجمة الكل» shows it under every
    paragraph. It is off until she turns it on in a text, and then on in that text only (Ammar, 2026-12-24). Used by «كتاب يوتيوب», songs, the reader and the lessons from her own content.
-   Gemini translates with her key, only what is near the place she is at, and nothing twice (Ammar, 2026-12-24): the result is
+   Gemini translates with her key, «ترجمة الكل» the whole text at one go, and nothing twice (Ammar, 2026-12-24): the result is
    kept on the device (IndexedDB) until the text is deleted, and once a whole text is translated she is asked whether
    to share the translation: in «مكتبة المجتمع» the next learner finds it before Gemini is asked. A song's words are never kept (lyrics.js): its translation is, line by line,
    under a number made from the line (byHash), so that nothing in the store shows the words.
@@ -47,7 +47,7 @@ Answer ONLY with JSON, exactly one entry per line, i = the number of the line: {
    rows: [{t: the text, el: where the translation is added, btn: its button}]; root: tells when the text has left the screen;
    moved(): heights have changed. want(i): she is at row i now. */
 function attach(root,rows,{key,byHash=false,share=null,moved}={}){
-  const b=box(key),all=()=>avail()&&b.on,id=t=>byHash?'#'+D.hid(t):t,bad=new Set();let at=-1,timer=0,busy=false;
+  const b=box(key),all=()=>avail()&&b.on,id=t=>byHash?'#'+D.hid(t):t,bad=new Set();let at=-1,timer=0,busy=false,stop=false;
   rows=rows.map(r=>({...r,open:false,p:null,has:HAS.test(r.t)}));
   const shown=r=>r.has&&(r.open||all())&&(!!S.key||b.m.has(id(r.t))||r.b.fly); // without a key: what is already there
   const paint=r=>{
@@ -56,14 +56,17 @@ function attach(root,rows,{key,byHash=false,share=null,moved}={}){
     if(!r.p){r.p=h('span',{class:'ptr nohl',dir:lang()==='ar'?'rtl':'ltr','data-tr':''});r.p.lang=lang();r.el.append(r.p)}
     const tr=b.m.get(id(r.t)),st=tr!=null?'ok':bad.has(r.t)?'bad':'wait';
     if(r.p.dataset.tr===st)return;r.p.dataset.tr=st;
-    if(st==='bad')r.p.replaceChildren(ui('تعذّرت الترجمة.'),' ',h('button',{class:'mini',type:'button',text:ui('أعيدي المحاولة'),onclick:()=>{bad.clear();load(r.b).then(()=>near())}}));
+    if(st==='bad')r.p.replaceChildren(ui('تعذّرت الترجمة.'),' ',h('button',{class:'mini',type:'button',text:ui('أعيدي المحاولة'),onclick:()=>{bad.clear();stop=false;load(r.b).then(()=>near())}}));
     else r.p.textContent=st==='ok'?tr:'…';
   };
-  const paintAll=()=>{rows.forEach(paint);moved&&moved();ask()};
+  const paintAll=()=>{rows.forEach(paint);moved&&moved();tell();ask()};
   /* fixed blocks of rows, always cut the same way from the start: one request fills a whole block, also when she wants only one
      of its paragraphs, and another learner with the same text looks for exactly the same block */
   const blocks=[];{let c=null,n=0;for(const r of rows){if(!r.has)continue;if(!c||c.ts.length>=20||n+r.t.length>2000){c={ts:[],i:rows.indexOf(r)};n=0;blocks.push(c)}c.ts.push(r.t);n+=r.t.length;r.b=c}}
   const missing=c=>[...new Set(c.ts)].filter(t=>!b.m.has(id(t)));
+  /* how far «ترجمة الكل» is, shown on its button while it works */
+  const tell=()=>{const l=rows.filter(r=>r.has),n=l.filter(r=>b.m.has(id(r.t))).length;b.pct=all()&&busy&&n<l.length?Math.floor(n/l.length*100):null;
+    window.dispatchEvent(new CustomEvent('dt:parapct',{detail:key}))};
   const save=()=>D.srcDb&&mem.get(key)===b?D.srcDb.put(dbKey(key),Object.fromEntries(b.m)):null;
   /* «مكتبة المجتمع»: found by a fingerprint of the text; the document holds the translations only. A song is never looked up or put there */
   const lib=()=>!byHash&&D.shared&&D.shared.enabled(),libKey=async c=>'tr|'+lang()+'|'+await sha(JSON.stringify(c.ts));
@@ -98,29 +101,43 @@ function attach(root,rows,{key,byHash=false,share=null,moved}={}){
       h('div',{class:'acts'},yes,h('button',{class:'btn ghost',type:'button',text:'لا، تبقى عندي',onclick:()=>{D.srcDb.put(k,'no');card.remove()}})));
     share.at().after(card);D.applyGender&&D.applyGender();
   }
-  async function load(c){ // → 'key' when only a key is missing
-    await b.ready;if(c.fly||!missing(c).length)return;c.fly=true;paintAll();
+  /* one request for blocks that follow one another. → 'key' when only a key is missing */
+  async function load(...cs){
+    await b.ready;cs=cs.filter(c=>!c.fly&&missing(c).length);if(!cs.length)return;cs.forEach(c=>{c.fly=true});paintAll();
     try{
-      if(await found(c)){await save();return}
-      if(!S.key)return'key';
-      const ts=missing(c),got=await translate(ts,rows.slice(Math.max(0,c.i-2),c.i).map(r=>r.t).join(' ').slice(-400));
-      for(const[t,v]of got)b.m.set(id(t),v);for(const t of ts)if(!got.has(t))bad.add(t);
-      if(got.size)await save()}
-    catch(e){for(const t of missing(c))bad.add(t);if(root.isConnected&&(!e||e.code!=='cancelled'))D.toast(D.failMsg(e))}
-    finally{c.fly=false;if(root.isConnected)paintAll()}
+      const f=await Promise.all(cs.map(found));if(f.includes(true))await save();
+      const i=f.indexOf(false);if(i<0)return;
+      if(!S.key)return i?undefined:'key';
+      const n=f.indexOf(true,i),run=cs.slice(i,n<0?undefined:n); // what the library had in between is left out: near() comes back for the rest
+      cs.filter(c=>!run.includes(c)).forEach(c=>{c.fly=false});
+      try{
+        const ts=[...new Set(run.flatMap(missing))],got=await translate(ts,rows.slice(Math.max(0,run[0].i-2),run[0].i).map(r=>r.t).join(' ').slice(-400));
+        for(const[t,v]of got)b.m.set(id(t),v);for(const t of ts)if(!got.has(t))bad.add(t);
+        stop=!got.size;if(got.size)await save()}
+      catch(e){stop=true;for(const t of run.flatMap(missing))bad.add(t);if(root.isConnected&&(!e||e.code!=='cancelled'))D.toast(D.failMsg(e))}}
+    finally{cs.forEach(c=>{c.fly=false});if(root.isConnected)paintAll()}
   }
-  /* «ترجمة الكل»: the blocks from a little before her place to a little after it */
-  async function near(tapped){
-    if(busy||at<0||!all()||!root.isConnected)return;await b.ready;if(busy||!all())return;
+  /* «ترجمة الكل»: first the block at her place, so that she sees it soon, then the whole text (Ammar, 2026-12-24): from there
+     to the end, then what comes before, several blocks in one request. After a failure only a new place or «again» asks again */
+  const todo=c=>missing(c).some(t=>!bad.has(t));
+  function next(){
     const rs=rows.slice(Math.max(0,at-3),at+10).filter(r=>r.has&&!b.m.has(id(r.t)));
-    if(!rs.length||rs.some(r=>bad.has(r.t)))return; // it failed here: she decides when to try again
-    if(!S.key&&rs[0].b.asked&&!tapped)return;
-    let r;busy=true;try{r=await load(rs[0].b)}finally{busy=false}
-    if(r!=='key')near();else if(tapped){if(!b.m.size)setOn(key,false);D.needKey()}
+    if(rs.length&&!rs.some(r=>bad.has(r.t)))return[rs[0].b];
+    if(stop)return[];
+    const k=Math.max(0,blocks.findLastIndex(c=>c.i<=at)),i=[...blocks.keys()].map(i=>(i+k)%blocks.length).find(i=>todo(blocks[i]));
+    if(i==null)return[];
+    const out=[];let n=0;for(const c of blocks.slice(i)){const l=c.ts.join('').length;if(!todo(c)||out.length&&n+l>4500)break;out.push(c);n+=l}
+    return out;
+  }
+  async function near(tapped){
+    if(busy||at<0||!all()||!root.isConnected)return;await b.ready;if(busy)return;if(!all())return tell();
+    const cs=next();if(!cs.length||!S.key&&cs[0].asked&&!tapped)return tell();
+    let r;busy=true;try{r=await load(...cs)}finally{busy=false}
+    if(r!=='key')return near();tell();if(tapped){if(!b.m.size)setOn(key,false);D.needKey()}
   }
   const want=i=>{if(i===at)return;at=i;clearTimeout(timer);if(all())timer=setTimeout(near,300)};
   rows.forEach(r=>{if(r.btn)r.btn.addEventListener('click',async()=>{r.open=!r.open;bad.delete(r.t);paintAll();if(r.open&&await load(r.b)==='key'){r.open=false;paintAll();D.needKey()}})});
-  const sync=e=>{if(!root.isConnected){window.removeEventListener('dt:paratr',sync);return}if(e.detail!==key)return;bad.clear();if(!all()){rows.forEach(r=>{r.open=false});if(card&&card.isConnected)card.remove();card=null}paintAll();near(all())};
+  const sync=e=>{if(!root.isConnected){window.removeEventListener('dt:paratr',sync);return}if(e.detail!==key)return;bad.clear();stop=false;if(!all()){rows.forEach(r=>{r.open=false});if(card&&card.isConnected)card.remove();card=null}paintAll();near(all())};
   window.addEventListener('dt:paratr',sync);
   /* its lesson was shared just now */
   const out=e=>{if(!root.isConnected)window.removeEventListener('dt:parapub',out);else if(e.detail===key&&share&&share.ok&&share.ok()){if(card)card.remove();publish().then(()=>D.srcDb.put('trsh_'+(share.id||key),'yes')).catch(e=>console.warn('share translation',e))}};
@@ -132,11 +149,12 @@ const rowBtn=()=>avail()?h('button',{class:'ptb',type:'button','aria-pressed':'f
 
 /* «ترجمة الكل»: the switch of one text; key: the same as the text's */
 function allBtn(key){
-  if(!avail())return null;const x=box(key);
+  if(!avail())return null;const x=box(key),pct=h('span',{class:'ptpct',dir:'ltr',hidden:true});
   const b=h('button',{class:'mini ptall',type:'button','aria-pressed':String(x.on),onclick:()=>{
-    setOn(key,!x.on)}},icon(),h('span',{text:'ترجمة الكل'}));
+    setOn(key,!x.on)}},icon(),h('span',{text:'ترجمة الكل'}),pct);
   const sync=()=>{if(!b.isConnected){window.removeEventListener('dt:paratr',sync);return}b.setAttribute('aria-pressed',String(x.on))};
-  window.addEventListener('dt:paratr',sync);x.ready.then(()=>b.setAttribute('aria-pressed',String(x.on)));return b;
+  const show=e=>{if(!b.isConnected){window.removeEventListener('dt:parapct',show);return}if(e.detail===key){pct.hidden=x.pct==null;pct.textContent=x.pct==null?'':x.pct+'%'}};
+  window.addEventListener('dt:paratr',sync);window.addEventListener('dt:parapct',show);x.ready.then(()=>b.setAttribute('aria-pressed',String(x.on)));return b;
 }
 
 /* ---------- a running text → paragraphs [text, the line breaks after it] ---------- */

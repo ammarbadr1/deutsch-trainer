@@ -1059,6 +1059,7 @@ body.fb-picking,body.fb-picking *{cursor:crosshair!important}
 .ptb[aria-pressed=true] svg{color:var(--gink);background:var(--gold);border-color:var(--gold)}
 .ptb[hidden],.ptall[hidden]{display:none}
 .ptall{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px}
+.ptall .ptpct{font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}
 .pars .par{display:block}
 .pars .par+.par,.pars .par+[hidden]+.par{margin-top:12px}
 .ytb-text .ptr{padding-inline:4px}

@@ -55,11 +55,12 @@ test('video: the button at the end of a sentence translates only this one',async
   assert.equal(await p.locator('#dictpop:not([hidden])').count(),0,'no dictionary');assert.equal(await p.evaluate(()=>window.T||0),0,'the video did not move');
   assert.deepEqual(p.errors,[]);
 });
-test('video: «all» translates near her place, goes on with the video and is kept for the next visit',async()=>{
-  DB={};const p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.yts:first-child .ptr[data-tr=ok]');await p.waitForTimeout(500);await shot(p,'v2');
-  assert.equal(await p.evaluate(()=>asked.length),1);assert.equal(await p.evaluate(()=>asked[0].length),20);
+test('video: «all» translates the whole text at one go, first the place she is at, and is kept for the next visit',async()=>{
+  DB={};const p=await page();await video(p);await p.evaluate(()=>{window.T=100;window.pcts=new Set();new MutationObserver(()=>pcts.add(document.querySelector('.ptpct').textContent)).observe(document.querySelector('.ptpct'),{childList:true})});await p.waitForTimeout(500);await p.click('.ptall');
+  await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60);await shot(p,'v2');
+  assert.deepEqual(await p.evaluate(()=>asked.map(a=>a.length)),[20,20,20]);assert.equal(await p.evaluate(()=>asked[0].includes('Satz Nummer 25 steht hier.')),true);assert.equal(await p.evaluate(()=>window.T),100,'the video did not move');
+  assert.deepEqual(await p.evaluate(()=>[...pcts]),['0%','33%','66%','']);assert.equal(await p.locator('.ptpct:not([hidden])').count(),0);
   assert.equal(await p.locator('.ptb:not([hidden])').count(),0);
-  await p.evaluate(()=>{window.T=100});await p.waitForFunction(()=>asked.length===2);await p.evaluate(()=>{window.T=200});await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60);
   assert.equal(await p.evaluate(()=>new Set(asked.flat()).size===asked.flat().length),true,'no line twice');
   assert.match(await p.locator('.yts').nth(10).locator('.ptr').textContent(),/تريدين/,'the translation is not changed to the learner’s gender');
   await p.waitForTimeout(200);await boot(p);await video(p);await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptr[data-tr=ok]').count(),60);assert.equal(await p.evaluate(()=>asked.length),0);
@@ -83,14 +84,23 @@ test('song: the translation is kept for the next visit, the words are not',async
   await boot(p);await song();await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===5);
   assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(trans().length,0,'not in the library');assert.equal(await p.locator('.ptask').count(),0,'not asked');assert.deepEqual(p.errors,[]);
 });
-const whole=async p=>{await p.click('.ptall');for(const t of[0,100,200]){await p.evaluate(t=>{window.T=t},t);await p.waitForTimeout(700)}await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60)};
+const whole=async p=>{await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60)};
 test('a whole video translated: she is asked, and only after «yes» the next learner has it, even without a key',async()=>{
-  DB={};let p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(500);assert.equal(await p.locator('.ptask').count(),0,'not in the middle');
-  await p.click('.ptall');await whole(p);await p.waitForSelector('.ptask');await p.locator('.ptask').scrollIntoViewIfNeeded();await shot(p,'q1');assert.match(await p.locator('.ptask').textContent(),/هل تشاركها/);assert.match(await p.locator('.ptask').textContent(),/يظهر النص مترجماً لكل من يفتحه/);assert.equal(trans().length,0,'nothing before her answer');
+  DB={};let p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');assert.equal(await p.locator('.ptask').count(),0,'not in the middle');await p.click('.ptall');await whole(p);await p.waitForSelector('.ptask');await p.locator('.ptask').scrollIntoViewIfNeeded();await shot(p,'q1');assert.match(await p.locator('.ptask').textContent(),/هل تشاركها/);assert.match(await p.locator('.ptask').textContent(),/يظهر النص مترجماً لكل من يفتحه/);assert.equal(trans().length,0,'nothing before her answer');
   await p.locator('.ptask .btn').first().click();await p.waitForFunction(()=>/✓/.test(document.querySelector('.ptask').textContent));assert.equal(trans().length,3);assert.ok(!JSON.stringify(trans()).includes(LINES[1]),'only the translation, not the text');
   await p.waitForTimeout(200);await boot(p);await video(p);await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(300);assert.equal(await p.locator('.ptask').count(),0,'asked once');assert.deepEqual(p.errors,[]);
   p=await page({key:''});await video(p);await whole(p);await p.waitForTimeout(300);
   assert.equal(await p.locator('.ptr').nth(1).textContent(),AR[LINES[1]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(await p.locator('.needkey,.ptask').count(),0);assert.deepEqual(p.errors,[]);
+});
+test('a long video: few requests; switched off it stops; after a failure it stops, «again» goes on',async()=>{
+  DB={};const p=await page();const L=Array.from({length:500},(_,i)=>({t:i*8,de:`Satz Nummer ${i} steht hier und ist so lang wie ein ganz gewöhnlicher Satz in einem Film.`}));
+  await p.evaluate(S=>DT.ytOpen('abcdefghijl',{title:'Lang',tx:{S}}),L);await p.waitForSelector('.ytb-text .yts');await p.waitForTimeout(500);
+  await p.evaluate(()=>{const o=DT.ask;window.n=-9;window.hold=1500;DT.ask=async q=>{if(++n===3)window.fail=new Error('x');const a=await o(q);if(n===-7)await new Promise(r=>setTimeout(r,hold));return a}});await p.click('.ptall');await p.waitForFunction(()=>asked.length===2);if(SHOTS)await p.screenshot({path:SHOTS+'/pct.png'});await p.click('.ptall');await p.waitForTimeout(700);const off=await p.evaluate(()=>asked.length);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>asked.length),off,'switched off: it stops');await p.evaluate(()=>{hold=0;asked.length=0;n=0});await p.click('.ptall');
+  await p.waitForSelector('.ptr[data-tr=bad]',{state:'attached'});await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>asked.length),3,'it stops');assert.equal(await p.locator('.ptpct:not([hidden])').count(),0);
+  await p.evaluate(()=>{fail=null;document.querySelector('.ptr[data-tr=bad] button').click()});
+  await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===500);
+  const a=await p.evaluate(()=>asked.map(x=>x.join('').length));console.log('requests',a.length,a.join(' '));
+  assert.ok(a.length<=15,String(a.length));assert.ok(Math.max(...a)<=4500);assert.deepEqual(p.errors,[]);
 });
 test('«no»: it stays with her and she is not asked again',async()=>{
   DB={};const p=await page();await read(p);await p.click('.ptall');await p.waitForSelector('.ptask');await p.locator('.ptask').scrollIntoViewIfNeeded();await shot(p,'q2');await p.locator('.ptask .ghost').click();assert.equal(await p.locator('.ptask').count(),0);
