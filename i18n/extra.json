@@ -8043,6 +8043,102 @@
   "The translation did not work.",
   "Die Übersetzung hat nicht geklappt."
  ],
+ "مشاركة الترجمة": [
+  "Share the translation",
+  "Übersetzung teilen"
+ ],
+ "نعم، شاركيها": [
+  "Yes, share it",
+  "Ja, teilen"
+ ],
+ "✓ شاركتِ الترجمة. شكراً!": [
+  "✓ You shared the translation. Thank you!",
+  "✓ Du hast die Übersetzung geteilt. Danke!"
+ ],
+ "تعذّرت المشاركة. حاولي مرة أخرى.": [
+  "Sharing did not work. Try again.",
+  "Das Teilen hat nicht geklappt. Versuche es noch einmal."
+ ],
+ "اكتملت الترجمة. هل تشاركينها؟": [
+  "The translation is complete. Will you share it?",
+  "Die Übersetzung ist fertig. Möchtest du sie teilen?"
+ ],
+ "بعدها يظهر النص مترجماً لكل من يفتحه، دون استهلاك رصيد Gemini.": [
+  "Anyone who opens the same text finds your translation ready and uses no Gemini quota.",
+  "Wer denselben Text öffnet, findet deine Übersetzung fertig vor und verbraucht kein Gemini-Kontingent."
+ ],
+ "ما يُنشر يراه الجميع ولا يمكن حذفه من التطبيق. لا تشاركي ترجمة نص فيه معلومات شخصية.": [
+  "What is published can be seen by everyone and cannot be deleted in the app. Do not share the translation of a text with personal details.",
+  "Was veröffentlicht wird, sehen alle, und es lässt sich in der App nicht löschen. Teile keine Übersetzung eines Textes mit persönlichen Angaben."
+ ],
+ "لا، تبقى عندي": [
+  "No, it stays with me",
+  "Nein, sie bleibt bei mir"
+ ],
+ "ترجمة كاملة بـClearCaption": [
+  "Full translation with ClearCaption",
+  "Ganze Übersetzung mit ClearCaption"
+ ],
+ "تترجم ClearCaption الفيديو كاملاً. قد يستغرق ذلك بضع دقائق…": [
+  "ClearCaption is translating the whole video. This can take a few minutes…",
+  "ClearCaption übersetzt das ganze Video. Das kann einige Minuten dauern …"
+ ],
+ "هذا الفيديو بلا ترجمة (CC).": [
+  "This video has no subtitles (CC).",
+  "Dieses Video hat keine Untertitel (CC)."
+ ],
+ "لم ترسل ClearCaption ترجمة لهذا الفيديو.": [
+  "ClearCaption sent no translation for this video.",
+  "ClearCaption hat für dieses Video keine Übersetzung geschickt."
+ ],
+ "ترجمة ClearCaption لا تطابق نص هذا الفيديو.": [
+  "ClearCaption’s translation does not match this video’s text.",
+  "Die Übersetzung von ClearCaption passt nicht zum Text dieses Videos."
+ ],
+ "✓ الترجمة من يوتيوب نفسه": [
+  "✓ Translation from YouTube itself",
+  "✓ Übersetzung von YouTube selbst"
+ ],
+ "✓ ترجمة آلية من ClearCaption": [
+  "✓ Machine translation from ClearCaption",
+  "✓ Maschinelle Übersetzung von ClearCaption"
+ ],
+ "احفظي وترجمي": [
+  "Save and translate",
+  "Speichern und übersetzen"
+ ],
+ "رمز Apify": [
+  "Apify token",
+  "Apify-Token"
+ ],
+ "تترجم الفيديو كله بطلب واحد دون رصيد Gemini، وتأخذ مكان الترجمة الموجودة.": [
+  "Translates the whole video in one request without Gemini, and replaces the existing translation.",
+  "Übersetzt das ganze Video in einer Anfrage ohne Gemini und ersetzt die vorhandene Übersetzung."
+ ],
+ "انسخي الرمز (API token) من حسابكِ المجاني في Apify والصقيه هنا. يبقى على هذا الجهاز فقط:": [
+  "Copy the API token from your free Apify account and paste it here. It stays on this device only:",
+  "Kopiere den API-Token aus deinem kostenlosen Apify-Konto und füge ihn hier ein. Er bleibt nur auf diesem Gerät:"
+ ],
+ "احذفي الرمز": [
+  "Delete the token",
+  "Token löschen"
+ ],
+ "حُذف الرمز من هذا الجهاز ✓": [
+  "Token deleted from this device ✓",
+  "Token von diesem Gerät gelöscht ✓"
+ ],
+ "تعذّر الاتصال بخدمة ClearCaption.": [
+  "Could not reach ClearCaption.",
+  "ClearCaption ist nicht erreichbar."
+ ],
+ "استغرقت ClearCaption أكثر من 5 دقائق دون رد.": [
+  "ClearCaption took more than 5 minutes without answering.",
+  "ClearCaption hat länger als 5 Minuten nicht geantwortet."
+ ],
+ "وصل ردّ فارغ من ClearCaption.": [
+  "ClearCaption sent an empty answer.",
+  "ClearCaption hat eine leere Antwort geschickt."
+ ],
  "تمرين إضافي في هذه المهارة": [
   "Another exercise for this skill",
   "Noch eine Übung zu dieser Fertigkeit"
@@ -8075,202 +8171,190 @@
   "“Ability” estimates what you can do in each skill, from tests and exercises. The exercise level is the difficulty that fits your results: in listening and reading it rises after 3 results above 85% and falls after 3 results below 45%. The exercises in “Skills” always start at the level of your path.",
   "„Können“ schätzt aus Tests und Übungen, was du in jeder Fertigkeit kannst. Das Übungsniveau ist die Schwierigkeit, die zu deinen Ergebnissen passt: Beim Hören und Lesen steigt es nach 3 Ergebnissen über 85 % und sinkt nach 3 Ergebnissen unter 45 %. Die Übungen unter „Fertigkeiten“ beginnen immer auf dem Niveau deines Lernpfads."
  ],
-  "تعابير": ["Expressions", "Ausdrücke"],
-  "قواعد": ["Grammar", "Grammatik"],
-  "نوع المراجعة": ["Review type", "Art der Wiederholung"],
-  "خطأ جديد، لم تتدرّبي على تصحيحه بعد": ["New mistake, not practised yet", "Neuer Fehler, noch nicht geübt"],
-  "جديدة، لم تراجعيها بعد": ["New, not reviewed yet", "Neu, noch nicht wiederholt"],
-  "احتمال أن تتذكّريها الآن {0}%": ["Chance you remember it now: {0}%", "Wahrscheinlichkeit, dass du es jetzt weißt: {0} %"],
-  "آخر مراجعة {0}": ["Last review {0}", "Zuletzt wiederholt {0}"],
-  "نسيتِها {0}": ["Forgotten {0}", "{0} vergessen"],
-  "تكرّر {0}": ["Repeated {0}", "{0} wiederholt"],
-  "من: {0}": ["From: {0}", "Aus: {0}"],
-  "للمراجعة الآن": ["due now", "jetzt fällig"],
-  "لا شيء مستحق الآن": ["nothing due now", "jetzt nichts fällig"],
-  "يحسب التطبيق لكل مادة احتمال أن تتذكّريها، ويطلب مراجعتها قبل أن ينخفض تحت 90%.": ["For every item the app estimates how likely you are to remember it, and asks for a review before that drops below 90%.", "Für jedes Element schätzt die App, wie wahrscheinlich du es noch weißt, und fragt es ab, bevor das unter 90 % fällt."],
-  "ابدئي بالكلمات والأخطاء ({0})": ["Start with words and mistakes ({0})", "Mit Wörtern und Fehlern beginnen ({0})"],
-  "ابدئي المراجعة ({0})": ["Start the review ({0})", "Wiederholung starten ({0})"],
-  "و{0} غيرها.": ["and {0} more.", "und {0} weitere."],
-  "و{0} غيرها في الكلمات والتعابير والأخطاء.": ["and {0} more among words, expressions and mistakes.", "und {0} weitere bei Wörtern, Ausdrücken und Fehlern."],
-  "لا كلمات أخطأتِ في جنسها الآن.": ["No words with a wrong gender now.", "Gerade keine Wörter mit falschem Genus."],
-  "كلمات أخطأتِ في جنسها. تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.": ["Words whose gender you got wrong. A word leaves the list after two right answers in a row.", "Wörter, deren Genus du falsch hattest. Ein Wort verlässt die Liste nach zwei richtigen Antworten hintereinander."],
-  "تدرّبي على جنسها ({0})": ["Practise their gender ({0})", "Genus üben ({0})"],
-  "لا كلمات مستحقة الآن.": ["No words due now.", "Gerade keine Wörter fällig."],
-  "راجعي الكلمات ({0})": ["Review the words ({0})", "Wörter wiederholen ({0})"],
-  "لا تعابير مستحقة الآن. التعابير التي تحفظينها من صفحة «تعابير» والدروس تظهر هنا.": ["No expressions due now. Expressions you save from «Expressions» and lessons appear here.", "Gerade keine Ausdrücke fällig. Ausdrücke, die du aus «Ausdrücke» und Lektionen speicherst, erscheinen hier."],
-  "راجعي التعابير ({0})": ["Review the expressions ({0})", "Ausdrücke wiederholen ({0})"],
-  "لا أخطاء مستحقة الآن.": ["No mistakes due now.", "Gerade keine Fehler fällig."],
-  "راجعي الأخطاء ({0})": ["Review the mistakes ({0})", "Fehler wiederholen ({0})"],
-  "لا قواعد مستحقة الآن. القواعد التي تتعلّمينها في الدروس تعود هنا في وقتها.": ["No grammar due now. Grammar from your lessons comes back here when it is time.", "Gerade keine Grammatik fällig. Grammatik aus deinen Lektionen kommt hier rechtzeitig wieder."],
-  "جنس الكلمة: كلمات أخطأتِ في جنسها": ["Noun gender: words you got wrong", "Genus: Wörter mit falschem Genus"],
-  "لا شيء مستحق الآن، لكن بعض المواد ضعيفة ويمكنكِ التدرّب عليها.": ["Nothing is due now, but some items are weak and you can practise them.", "Jetzt ist nichts fällig, aber einige Elemente sind schwach und du kannst sie üben."],
-  "لا شيء مستحق الآن. أحسنتِ!": ["Nothing due now. Well done!", "Jetzt nichts fällig. Gut gemacht!"],
-  "ما أتقنتِه": ["What you have mastered", "Was du beherrschst"],
-  "كلمة تُعدّ متقنة حين يبتعد موعد مراجعتها ثلاثة أسابيع أو أكثر، وخطأ حين صحّحتِه مرات متباعدة. لا يُعدّ فتح الدرس إتقاناً.": ["A word counts as mastered when its next review is three weeks or more away; a mistake, when you corrected it several times spaced apart. Opening a lesson never counts as mastery.", "Ein Wort gilt als beherrscht, wenn die nächste Wiederholung drei Wochen oder mehr entfernt ist; ein Fehler, wenn du ihn mehrmals mit Abstand korrigiert hast. Eine Lektion zu öffnen zählt nie als Beherrschung."],
-  "كلمات وتعابير:": ["Words and expressions:", "Wörter und Ausdrücke:"],
-  "أخطاء صحّحتِها:": ["Mistakes you corrected:", "Korrigierte Fehler:"],
-  "أخطائي ←": ["My mistakes ←", "Meine Fehler ←"],
-  "تفاصيل ذاكرتي": ["My memory in detail", "Mein Gedächtnis im Detail"],
- "خريطة المهارات": [
-  "Skills map",
-  "Karte der Fertigkeiten"
+ "تعابير": [
+  "Expressions",
+  "Ausdrücke"
  ],
- "إلى محطتي": [
-  "To my stop",
-  "Zu meiner Station"
+ "قواعد": [
+  "Grammar",
+  "Grammatik"
  ],
- "غيّري المستوى": [
-  "Change level",
-  "Niveau ändern"
+ "نوع المراجعة": [
+  "Review type",
+  "Art der Wiederholung"
  ],
- "تُفتح بعد المحطات التي قبلها": [
-  "Opens after the stops before it",
-  "Öffnet sich nach den Stationen davor"
+ "خطأ جديد، لم تتدرّبي على تصحيحه بعد": [
+  "New mistake, not practised yet",
+  "Neuer Fehler, noch nicht geübt"
  ],
- "{0} جمل تسمعينها وتكتبينها.": [
-  "{0} sentences to hear and write down.",
-  "{0} Sätze zum Hören und Aufschreiben."
+ "جديدة، لم تراجعيها بعد": [
+  "New, not reviewed yet",
+  "Neu, noch nicht wiederholt"
  ],
- "{0} أسئلة. تحتاجين {1}% لتنتقل الحافلة.": [
-  "{0} questions. You need {1}% for the bus to drive on.",
-  "{0} Fragen. Du brauchst {1} %, damit der Bus weiterfährt."
+ "احتمال أن تتذكّريها الآن {0}%": [
+  "Chance you remember it now: {0}%",
+  "Wahrscheinlichkeit, dass du es jetzt weißt: {0} %"
  ],
- "أفضل نتيجة: {0}%": [
-  "Best result: {0}%",
-  "Bestes Ergebnis: {0} %"
+ "آخر مراجعة {0}": [
+  "Last review {0}",
+  "Zuletzt wiederholt {0}"
  ],
- "يُحسب لمساركِ: {0}.": [
-  "Counts for your path: {0}.",
-  "Zählt für deinen Lernpfad: {0}."
+ "نسيتِها {0}": [
+  "Forgotten {0}",
+  "{0} vergessen"
  ],
- "إلى الخريطة": [
-  "To the map",
-  "Zur Karte"
+ "تكرّر {0}": [
+  "Repeated {0}",
+  "{0} wiederholt"
  ],
- "إلى خريطة {0}": [
-  "To the {0} map",
-  "Zur Karte {0}"
+ "من: {0}": [
+  "From: {0}",
+  "Aus: {0}"
  ],
- "إلى المرحلة التالية": [
-  "To the next stage",
-  "Zur nächsten Etappe"
+ "للمراجعة الآن": [
+  "due now",
+  "jetzt fällig"
  ],
- "أنهيتِ هذه المرحلة 🎉": [
-  "You finished this stage 🎉",
-  "Du hast diese Etappe geschafft 🎉"
+ "لا شيء مستحق الآن": [
+  "nothing due now",
+  "jetzt nichts fällig"
  ],
- "أضأتِ كل بيوت الحي. +20 نقطة": [
-  "You lit up every house here. +20 points",
-  "Alle Häuser im Viertel leuchten. +20 Punkte"
+ "يحسب التطبيق لكل مادة احتمال أن تتذكّريها، ويطلب مراجعتها قبل أن ينخفض تحت 90%.": [
+  "For every item the app estimates how likely you are to remember it, and asks for a review before that drops below 90%.",
+  "Für jedes Element schätzt die App, wie wahrscheinlich du es noch weißt, und fragt es ab, bevor das unter 90 % fällt."
  ],
- "كل بيوت هذا الحي مضاءة.": [
-  "Every house here is lit.",
-  "Alle Häuser im Viertel leuchten."
+ "ابدئي بالكلمات والأخطاء ({0})": [
+  "Start with words and mistakes ({0})",
+  "Mit Wörtern und Fehlern beginnen ({0})"
  ],
- "الصحة والمواعيد": [
-  "Health",
-  "Gesundheit"
+ "ابدئي المراجعة ({0})": [
+  "Start the review ({0})",
+  "Wiederholung starten ({0})"
  ],
- "في المدينة": [
-  "In town",
-  "In der Stadt"
+ "و{0} غيرها.": [
+  "and {0} more.",
+  "und {0} weitere."
  ],
- "البيت والجيران": [
-  "Home",
-  "Zuhause"
+ "و{0} غيرها في الكلمات والتعابير والأخطاء.": [
+  "and {0} more among words, expressions and mistakes.",
+  "und {0} weitere bei Wörtern, Ausdrücken und Fehlern."
  ],
- "الدوائر والرسائل": [
-  "Offices and letters",
-  "Ämter und Briefe"
+ "لا كلمات أخطأتِ في جنسها الآن.": [
+  "No words with a wrong gender now.",
+  "Gerade keine Wörter mit falschem Genus."
  ],
- "الروضة والمدرسة والجامعة": [
-  "School and university",
-  "Schule und Uni"
+ "كلمات أخطأتِ في جنسها. تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.": [
+  "Words whose gender you got wrong. A word leaves the list after two right answers in a row.",
+  "Wörter, deren Genus du falsch hattest. Ein Wort verlässt die Liste nach zwei richtigen Antworten hintereinander."
  ],
- "العمل والمهنة": [
-  "Work",
-  "Beruf"
+ "تدرّبي على جنسها ({0})": [
+  "Practise their gender ({0})",
+  "Genus üben ({0})"
  ],
- "الرأي والنقاش": [
-  "Opinions",
-  "Meinungen"
+ "لا كلمات مستحقة الآن.": [
+  "No words due now.",
+  "Gerade keine Wörter fällig."
  ],
- "استماع": [
-  "Listening",
-  "Hören"
+ "راجعي الكلمات ({0})": [
+  "Review the words ({0})",
+  "Wörter wiederholen ({0})"
  ],
- "استماع، مكتمل": [
-  "Listening, done",
-  "Hören, erledigt"
+ "لا تعابير مستحقة الآن. التعابير التي تحفظينها من صفحة «تعابير» والدروس تظهر هنا.": [
+  "No expressions due now. Expressions you save from «Expressions» and lessons appear here.",
+  "Gerade keine Ausdrücke fällig. Ausdrücke, die du aus «Ausdrücke» und Lektionen speicherst, erscheinen hier."
  ],
- "استماع، مفتوح": [
-  "Listening, open",
-  "Hören, offen"
+ "راجعي التعابير ({0})": [
+  "Review the expressions ({0})",
+  "Ausdrücke wiederholen ({0})"
  ],
- "استماع، مغلق": [
-  "Listening, locked",
-  "Hören, noch zu"
+ "لا أخطاء مستحقة الآن.": [
+  "No mistakes due now.",
+  "Gerade keine Fehler fällig."
  ],
- "قراءة": [
-  "Reading",
-  "Lesen"
+ "راجعي الأخطاء ({0})": [
+  "Review the mistakes ({0})",
+  "Fehler wiederholen ({0})"
  ],
- "قراءة، مكتمل": [
-  "Reading, done",
-  "Lesen, erledigt"
+ "لا قواعد مستحقة الآن. القواعد التي تتعلّمينها في الدروس تعود هنا في وقتها.": [
+  "No grammar due now. Grammar from your lessons comes back here when it is time.",
+  "Gerade keine Grammatik fällig. Grammatik aus deinen Lektionen kommt hier rechtzeitig wieder."
  ],
- "قراءة، مفتوح": [
-  "Reading, open",
-  "Lesen, offen"
+ "جنس الكلمة: كلمات أخطأتِ في جنسها": [
+  "Noun gender: words you got wrong",
+  "Genus: Wörter mit falschem Genus"
  ],
- "قراءة، مغلق": [
-  "Reading, locked",
-  "Lesen, noch zu"
+ "لا شيء مستحق الآن، لكن بعض المواد ضعيفة ويمكنكِ التدرّب عليها.": [
+  "Nothing is due now, but some items are weak and you can practise them.",
+  "Jetzt ist nichts fällig, aber einige Elemente sind schwach und du kannst sie üben."
  ],
- "كتابة": [
-  "Writing",
-  "Schreiben"
+ "لا شيء مستحق الآن. أحسنتِ!": [
+  "Nothing due now. Well done!",
+  "Jetzt nichts fällig. Gut gemacht!"
  ],
- "كتابة، مكتمل": [
-  "Writing, done",
-  "Schreiben, erledigt"
+ "ما أتقنتِه": [
+  "What you have mastered",
+  "Was du beherrschst"
  ],
- "كتابة، مفتوح": [
-  "Writing, open",
-  "Schreiben, offen"
+ "كلمة تُعدّ متقنة حين يبتعد موعد مراجعتها ثلاثة أسابيع أو أكثر، وخطأ حين صحّحتِه مرات متباعدة. لا يُعدّ فتح الدرس إتقاناً.": [
+  "A word counts as mastered when its next review is three weeks or more away; a mistake, when you corrected it several times spaced apart. Opening a lesson never counts as mastery.",
+  "Ein Wort gilt als beherrscht, wenn die nächste Wiederholung drei Wochen oder mehr entfernt ist; ein Fehler, wenn du ihn mehrmals mit Abstand korrigiert hast. Eine Lektion zu öffnen zählt nie als Beherrschung."
  ],
- "كتابة، مغلق": [
-  "Writing, locked",
-  "Schreiben, noch zu"
+ "كلمات وتعابير:": [
+  "Words and expressions:",
+  "Wörter und Ausdrücke:"
  ],
- "إملاء، مكتمل": [
-  "Dictation, done",
-  "Diktat, erledigt"
+ "أخطاء صحّحتِها:": [
+  "Mistakes you corrected:",
+  "Korrigierte Fehler:"
  ],
- "إملاء، مفتوح": [
-  "Dictation, open",
-  "Diktat, offen"
+ "أخطائي ←": [
+  "My mistakes ←",
+  "Meine Fehler ←"
  ],
- "إملاء، مغلق": [
-  "Dictation, locked",
-  "Diktat, noch zu"
+ "تفاصيل ذاكرتي": [
+  "My memory in detail",
+  "Mein Gedächtnis im Detail"
  ],
- "ختام المرحلة": [
-  "End of the stage",
-  "Ende der Etappe"
- ],
- "ختام المرحلة، مكتمل": [
-  "End of the stage, done",
-  "Ende der Etappe, erledigt"
- ],
- "ختام المرحلة، مفتوح": [
-  "End of the stage, open",
-  "Ende der Etappe, offen"
- ],
- "ختام المرحلة، مغلق": [
-  "End of the stage, locked",
-  "Ende der Etappe, noch zu"
- ],
+ "خريطة المهارات": ["Skills map", "Karte der Fertigkeiten"],
+ "إلى محطتي": ["To my stop", "Zu meiner Station"],
+ "غيّري المستوى": ["Change level", "Niveau ändern"],
+ "تُفتح بعد المحطات التي قبلها": ["Opens after the stops before it", "Öffnet sich nach den Stationen davor"],
+ "{0} جمل تسمعينها وتكتبينها.": ["{0} sentences to hear and write down.", "{0} Sätze zum Hören und Aufschreiben."],
+ "{0} أسئلة. تحتاجين {1}% لتنتقل الحافلة.": ["{0} questions. You need {1}% for the bus to drive on.", "{0} Fragen. Du brauchst {1} %, damit der Bus weiterfährt."],
+ "أفضل نتيجة: {0}%": ["Best result: {0}%", "Bestes Ergebnis: {0} %"],
+ "يُحسب لمساركِ: {0}.": ["Counts for your path: {0}.", "Zählt für deinen Lernpfad: {0}."],
+ "إلى الخريطة": ["To the map", "Zur Karte"],
+ "إلى خريطة {0}": ["To the {0} map", "Zur Karte {0}"],
+ "إلى المرحلة التالية": ["To the next stage", "Zur nächsten Etappe"],
+ "أنهيتِ هذه المرحلة 🎉": ["You finished this stage 🎉", "Du hast diese Etappe geschafft 🎉"],
+ "أضأتِ كل بيوت الحي. +20 نقطة": ["You lit up every house here. +20 points", "Alle Häuser im Viertel leuchten. +20 Punkte"],
+ "كل بيوت هذا الحي مضاءة.": ["Every house here is lit.", "Alle Häuser im Viertel leuchten."],
+ "الصحة والمواعيد": ["Health", "Gesundheit"],
+ "في المدينة": ["In town", "In der Stadt"],
+ "البيت والجيران": ["Home", "Zuhause"],
+ "الدوائر والرسائل": ["Offices and letters", "Ämter und Briefe"],
+ "الروضة والمدرسة والجامعة": ["School and university", "Schule und Uni"],
+ "العمل والمهنة": ["Work", "Beruf"],
+ "الرأي والنقاش": ["Opinions", "Meinungen"],
+ "استماع": ["Listening", "Hören"],
+ "استماع، مكتمل": ["Listening, done", "Hören, erledigt"],
+ "استماع، مفتوح": ["Listening, open", "Hören, offen"],
+ "استماع، مغلق": ["Listening, locked", "Hören, noch zu"],
+ "قراءة": ["Reading", "Lesen"],
+ "قراءة، مكتمل": ["Reading, done", "Lesen, erledigt"],
+ "قراءة، مفتوح": ["Reading, open", "Lesen, offen"],
+ "قراءة، مغلق": ["Reading, locked", "Lesen, noch zu"],
+ "كتابة": ["Writing", "Schreiben"],
+ "كتابة، مكتمل": ["Writing, done", "Schreiben, erledigt"],
+ "كتابة، مفتوح": ["Writing, open", "Schreiben, offen"],
+ "كتابة، مغلق": ["Writing, locked", "Schreiben, noch zu"],
+ "إملاء، مكتمل": ["Dictation, done", "Diktat, erledigt"],
+ "إملاء، مفتوح": ["Dictation, open", "Diktat, offen"],
+ "إملاء، مغلق": ["Dictation, locked", "Diktat, noch zu"],
+ "ختام المرحلة": ["End of the stage", "Ende der Etappe"],
+ "ختام المرحلة، مكتمل": ["End of the stage, done", "Ende der Etappe, erledigt"],
+ "ختام المرحلة، مفتوح": ["End of the stage, open", "Ende der Etappe, offen"],
+ "ختام المرحلة، مغلق": ["End of the stage, locked", "Ende der Etappe, noch zu"],
  "هنا تقف حافلتكِ. اضغطي المحطة لتبدئي تمرينها.": ["Your bus is here. Tap the stop to start its exercise.", "Hier steht dein Bus. Tippe auf die Station, um die Übung zu starten."],
  "هذا مستوى مساركِ. اضغطي اللافتة لتزوري مستوى آخر.": ["This is the level of your path. Tap the sign to visit another level.", "Das ist das Niveau deines Lernpfads. Tippe auf das Schild, um ein anderes zu besuchen."],
  "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. «مهارات» تبدأ دائماً بمستوى مساركِ. العمود الأخير اقتراح فقط: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.": ["Ability is an estimate for each skill from tests and exercises. “Skills” always starts at the level of your path. The last column is only a suggestion: in listening and reading it rises after 3 results above 85% and falls after 3 below 45%.", "Die Kompetenz ist eine Schätzung je Fertigkeit aus Tests und Übungen. „Fertigkeiten“ beginnt immer auf dem Niveau deines Lernpfads. Die letzte Spalte ist nur ein Vorschlag: Beim Hören und Lesen steigt sie nach 3 Ergebnissen über 85 % und fällt nach 3 unter 45 %."],

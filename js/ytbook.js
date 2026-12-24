@@ -105,6 +105,13 @@ async function viaService(vid){
   return S.length>1?{S,cues,title:''}:null;
 }
 
+/* the same from ClearCaption (clearcap.js), when that is the token she has */
+async function viaClear(vid){
+  const r=await D.clearCap.get(vid,null);if(!r||r.none)return r;if(r.lang&&!isL(r.lang))return{none:true};
+  const cues=r.segs.map(c=>({t:c.t,de:unnoise(unent(c.x))})).filter(c=>c.de&&!NOISE.test(c.de)),S=group(cues.map(c=>({...c})));
+  return S.length>1?{S,cues,title:r.title,auto:r.auto}:null;
+}
+
 /* the app's ready videos (made once, shipped) and transcripts made earlier (kept in the cache) */
 const ready=vid=>fetch('yt/'+vid+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 async function older(vid){
@@ -212,12 +219,39 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     libBox.hidden=false;libBox.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   const lessonBtn=toLesson?h('button',{type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.length){toast('أضيفي النص أولاً');return}toLesson(S.map(x=>x.de).join(' '))}}):null;
+  /* ClearCaption, a trial (Ammar, 2026-12-24): ?dev only */
+  const ccapBtn=!song&&store.get('dt_dev_v1',0)&&D.paraTr.avail()?h('button',{type:'button',text:'ترجمة كاملة بـClearCaption',onclick:()=>{if(!S.length||raw&&raw.lrc){toast('أضيفي النص أولاً');return}showClear()}}):null;
+  const ccapSt=h('p',{class:'hint',role:'status',style:'margin:6px 0 0'});
+  async function clearTr(){
+    const lines=S.map(x=>x.de);ccapSt.textContent='تترجم ClearCaption الفيديو كاملاً. قد يستغرق ذلك بضع دقائق…';
+    try{
+      const r=await D.clearCap.get(vid,D.paraTr.lang());
+      const cost=r&&r.cost?' · '+r.cost.toFixed(3)+' $':'';
+      if(!r||r.none||!r.tr)throw Object.assign(new Error(r&&r.none?'هذا الفيديو بلا ترجمة (CC).':'لم ترسل ClearCaption ترجمة لهذا الفيديو.'),{shown:true});
+      const a=D.clearCap.align(lines,r);if(a.hit<.6)throw Object.assign(new Error('ترجمة ClearCaption لا تطابق نص هذا الفيديو.'),{shown:true});
+      ccapSt.replaceChildren(h('span',{text:r.source==='youtube'?'✓ الترجمة من يوتيوب نفسه':'✓ ترجمة آلية من ClearCaption'}),h('br'),h('bdi',{dir:'ltr',text:`${a.m.size}/${new Set(lines).size} · ${r.secs} s${cost}`}));
+      return{m:a.m};
+    }catch(e){ccapSt.textContent=e.shown?e.message:'تعذّرت الترجمة.';if(ccapBox.hidden)toast(ccapSt.textContent);throw e}
+  }
+  const ccapBox=h('div',{class:'task-card ytb-add',hidden:true});
+  function showClear(){
+    const k=h('input',{type:'password',dir:'ltr',autocomplete:'off',placeholder:'apify_api_…','aria-label':'رمز Apify',value:D.clearCap.key()});
+    const go=h('button',{class:'btn',type:'button',text:'احفظي وترجمي',onclick:async()=>{
+      const v=k.value.trim();if(!v){k.focus();return}D.clearCap.setKey(v);go.disabled=true;const at=tr;
+      try{const r=await clearTr();if(at&&at===tr){await at.fill(r.m);D.paraTr.on('read_'+meta.id)}}catch(e){console.warn('ClearCaption',e)}finally{go.disabled=false}}});
+    ccapBox.replaceChildren(h('h3',{text:'ترجمة كاملة بـClearCaption',style:'margin:0 0 4px'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'تترجم الفيديو كله بطلب واحد دون رصيد Gemini، وتأخذ مكان الترجمة الموجودة.'}),
+      h('p',{class:'why',style:'margin:0 0 6px'},h('span',{text:'انسخي الرمز (API token) من حسابكِ المجاني في Apify والصقيه هنا. يبقى على هذا الجهاز فقط:'}),' ',h('a',{href:'https://console.apify.com/settings/integrations',target:'_blank',rel:'noopener',text:'Apify'})),
+      k,h('div',{class:'acts'},go,D.clearCap.has()?h('button',{class:'btn ghost',type:'button',text:'احذفي الرمز',onclick:()=>{D.clearCap.setKey('');ccapBox.hidden=true;toast('حُذف الرمز من هذا الجهاز ✓')}}):null,
+        h('button',{class:'mini',type:'button',text:'إغلاق',onclick:()=>{ccapBox.hidden=true}})),ccapSt);
+    ccapBox.hidden=false;ccapBox.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
   /* the rarely needed actions wait behind «⋯» (Ammar, 2026-12-21) */
   const more=h('details',{class:'ytb-more'},h('summary',{'aria-label':'خيارات أخرى',title:'خيارات أخرى',text:'⋯'}),
     h('div',{class:'ytb-menu',onclick:e=>{if(e.target.closest('a,button'))e.currentTarget.parentNode.open=false}},
       h('a',{href:url,target:'_blank',rel:'noopener',text:'افتحي في YouTube'}),
       D.shareBtn?D.shareBtn(()=>S.length?{title:meta.title,video:{vid,title:meta.title&&meta.title!=='YouTube'?meta.title:'',...(raw&&raw.lrc?{S:[],lrc:raw.lrc}:{S:raw?raw.S:S,untimed:!!(raw&&raw.untimed)}),inLib:isSong()?false:inLib()}}:(toast('أضيفي النص أولاً'),null),{cls:'ytb-share'}):null,
-      lessonBtn,lyrBtn,change,libBtn,drumSel()));
+      lessonBtn,lyrBtn,change,libBtn,ccapBtn,drumSel()));
   /* «كمية النص» here too (Ammar, 2026-12-21), the same setting as in Settings; the drum re-centres at once */
   function drumSel(){if(!D.drumSet)return null;const N=['أقل','عادية','أكثر','أكثر بكثير'];
     const sel=h('select',{onchange:()=>{D.drumSet(sel.value);requestAnimationFrame(()=>spin(view<0?0:view,false))}},D.DRK.map((k,i)=>h('option',{value:String(k),text:N[i]})));sel.value=String(D.drumK());
@@ -228,7 +262,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   const bk=back?h('button',{class:'ytb-back',type:'button','aria-label':'رجوع',title:'رجوع',onclick:()=>D.back()},document.querySelector('#backbtn svg').cloneNode(true)):null;
   area.replaceChildren(
     h('div',{class:'reader ytbook'},h('div',{class:'ytb-head'},bk,title,D.paraTr.allBtn('read_'+meta.id),more),
-      libBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,h('div',{class:'ytb-dwrap'},drum,nowBtn),status));
+      libBox,ccapBox,h('div',{class:'ytb-top'},holder,ctl,syncBox),addBox,lyrBox,hint,h('div',{class:'ytb-dwrap'},drum,nowBtn),status));
   hint.textContent='اضغطي على أي كلمة لترين معناها، وعلى النقطة بجانب الجملة ليذهب الفيديو إليها.';
 
   /* each sentence: a dot on the vertical rail (tap → the video goes there) and its text (tap a word → the dictionary) */
@@ -242,7 +276,7 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
     endSync();raw={untimed,S:list,lrc};txt.classList.toggle('lyr',!!lrc);S=untimed?(dur?spread(list,dur):list.map(x=>({...x,t:null}))):list.map(x=>({...x}));curI=-1;
     if(lrc&&!untimed)retime();
     view=-1;lit=new Set();txt.replaceChildren(...S.map(row));
-    tr=D.paraTr.avail()?D.paraTr.attach(txt,S.map((x,i)=>({t:x.de,el:txt.children[i],btn:txt.children[i].querySelector('.ptb')})),{key:'read_'+meta.id,byHash:!!lrc,pub:song||lrc?null:()=>({src:url}),moved:()=>{if(view>=0)spin(view,false)}}):null;
+    tr=D.paraTr.avail()?D.paraTr.attach(txt,S.map((x,i)=>({t:x.de,el:txt.children[i],btn:txt.children[i].querySelector('.ptb')})),{key:'read_'+meta.id,byHash:!!lrc,share:song||lrc?null:{src:url,at:()=>drum.parentNode},moved:()=>{if(view>=0)spin(view,false)},whole:!song&&!lrc&&D.clearCap.has()?()=>clearTr().then(r=>r.m):null}):null;
     requestAnimationFrame(()=>spin(0,false));addBox.hidden=lyrBox.hidden=true;change.hidden=false;libBtn.hidden=!canLib()||(song&&!lrc);libBox.hidden=true;if(lessonBtn)lessonBtn.hidden=!!lrc;if(!libBtn.hidden)inLib().then(y=>{libBtn.textContent=y?'حدّثي نسخة المكتبة ✓':'أضيفي إلى المكتبة'});hint.hidden=false;
     status.textContent=untimed?'النص بلا توقيت: وزّعتُه على طول الفيديو، فقد يسبق التمييز الكلام أو يتأخر عنه قليلاً.':'';if(untimed&&!lrc)status.append(' ',syncBtn());
     if(lrc)lyrStatus();
@@ -398,9 +432,9 @@ D.ytBook=(area,meta,{back,setTitle,toLesson,loadTx,saveTx,song,songName,other}={
   }
   /* the video's own German subtitles: from the phone (app) or the transcript service (website, with her key) */
   async function auto(){
-    if(!nativeHttp()&&!store.get(SVC_KEY,''))return false;
+    const own=nativeHttp()||store.get(SVC_KEY,'');if(!own&&!D.clearCap.has())return false;
     status.replaceChildren(h('div',{class:'typing',text:'أجلب ترجمة الفيديو الألمانية…'}));
-    let r=null;try{r=nativeHttp()?await viaPhone(vid):await viaService(vid)}catch(e){status.textContent=e.message||'';console.warn('auto transcript',e);return false}
+    let r=null;try{r=!own?await viaClear(vid):nativeHttp()?await viaPhone(vid):await viaService(vid)}catch(e){status.textContent=e.message||'';console.warn('auto transcript',e);return false}
     if(!r||r.none||!r.S){status.textContent=r&&r.none?'هذا الفيديو بلا ترجمة ألمانية. أضيفي النص بنفسكِ أو جرّبي فيديو آخر.':'تعذّر جلب الترجمة تلقائياً. أضيفيها بنفسكِ:';return false}
     useTitle(r.title);
     show(r.S);saveTx&&saveTx({S:r.S});if(r.auto)status.textContent='هذه ترجمة يوتيوب الآلية: قد تخلو من علامات الترقيم وفيها أخطاء أحياناً.';return true;

@@ -72,7 +72,7 @@ async function get(kind,key,level){
 /* What comes from the learner's own words or links is published only after she said yes (pref shareMine; privacy page, section 7):
    a phrase, a word, a gap sentence for a saved word, a lesson from a web address, a lesson topic with her profession in it.
    Not asked for here: a pasted text or file, which is shared by a button with its own warning. */
-const fromHer=(kind,key,src)=>['bridge','graph','cloze'].includes(kind)||(['learn','trans'].includes(kind)&&!!src&&!/^https:\/\/www\.youtube\.com\//.test(src))
+const fromHer=(kind,key,src)=>['bridge','graph','cloze'].includes(kind)||(kind==='learn'&&!!src&&!/^https:\/\/www\.youtube\.com\//.test(src))
   ||(kind==='lesson'&&!!(D.P().prof||'').trim()&&String(key).includes(D.P().prof.trim()));
 const mineBox=()=>$('#shareMine');
 const setMine=v=>{D.savePrefs({shareMine:v});if(mineBox())mineBox().checked=v};
