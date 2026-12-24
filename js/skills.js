@@ -144,13 +144,15 @@ function questions(qs,onDone,opts={}){
     else{q._st='void';q._box.classList.add('void')}
     if(wrap.dataset.done){res=tally();onDone(res.sc,res.ok,{n:res.n,prev})}
   },{sharedId:opts.sharedId,shipped:opts.shipped});
-  const showQ=()=>{trk?.shown();qs.forEach((q,k)=>q._box.hidden=k!==cur);pos.textContent=`السؤال ${cur+1} من ${qs.length}`};
+  const nav=D.prevNav({boxes:()=>qs.map(q=>q._box),cur:()=>cur,done:k=>!!qs[k]._st,ended:()=>!!wrap.dataset.done,
+    setPos:(k,pk)=>{pos.textContent=`السؤال ${k+1} من ${qs.length}`}});
+  const showQ=()=>{trk?.shown();nav.render()};
   const end=()=>{if(wrap.dataset.done)return;wrap.dataset.done='1';rest.remove();place.drop();where&&D.rest.done(where.k);
     qs.forEach((q,i)=>{q._box.hidden=false;if(q._st)return;q._st='wrong';const ans=ansOf(q);[...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right')});
       if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});
-    res=tally();trk?.done(res.sc);onDone(res.sc,res.ok,{n:res.n})};
+    nav.render();res=tally();trk?.done(res.sc);onDone(res.sc,res.ok,{n:res.n})};
   const next=()=>{if(wrap.dataset.done)return;const nx=qs.findIndex((q,k)=>k>cur&&!q._st);if(nx>0){cur=nx;showQ();const f=qs[cur]._ob.querySelector('.opt');f&&f.focus({preventScroll:true})}else end()};
-  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';trk?.answer(i,q.type==='tf'?'tf':'mc',right);keepPlace();
+  const answer=(q,i,j)=>{if(wrap.dataset.done||q._st)return;sel[i]=j;const ans=ansOf(q),right=j===ans;q._st=right?'right':'wrong';trk?.answer(i,q.type==='tf'?'tf':'mc',right);keepPlace();nav.render();
     const kids=[...q._ob.children];kids.forEach((c,k)=>{c.classList.toggle('sel',k===j);if(k===j)c.classList.add(right?'right':'wrong')});
     const ex=q.explain_ar?h('p',{class:'ex',text:q.explain_ar}):null;
     if(right){kids.forEach(c=>c.disabled=true);if(ex)q._box.append(ex);D.autoNext(q._box,next,{delay:ex?2200:900,label:i+1<qs.length?'التالي':'النتيجة'});return}
@@ -167,7 +169,7 @@ function questions(qs,onDone,opts={}){
   });
   {const s=place.get();if(s&&Array.isArray(s.a)&&s.a.length===qs.length&&!s.a.every(Boolean)){qs.forEach((q,i)=>{const a=s.a[i];if(!a)return;q._st=a.s;sel[i]=a.v;const ans=ansOf(q);
       [...q._ob.children].forEach((c,k)=>{c.disabled=true;if(k===ans)c.classList.add('right');else if(k===a.v)c.classList.add('wrong')});if(q.explain_ar)q._box.append(h('p',{class:'ex',text:q.explain_ar}))});cur=qs.findIndex(q=>!q._st)}}
-  wrap.prepend(rest);if(qs.length)showQ();else wrap.dataset.done='1';
+  wrap.prepend(rest,nav.el);if(qs.length)showQ();else wrap.dataset.done='1';
   wrap.finish=()=>end();wrap.unanswered=()=>qs.filter(q=>!q._st).length;
   return wrap;
 }

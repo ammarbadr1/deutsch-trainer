@@ -23,6 +23,26 @@ D.autoNext=(box,go,{delay=900,label='التالي'}={})=>{
   return fire;
 };
 
+/* «السابق» in a one-at-a-time set (report my0s8z84): after the auto-advance she can look back at the items already answered,
+   read-only (her answer, the right one, the explanation), and «عودي إلى الحالي» brings her back. The score does not change.
+   boxes(): the item elements; cur(): the open item; done(k): item k is answered; ended(): the set shows all items again;
+   setPos(k,peeking): the position line. render() replaces the caller's own «show only the open item». */
+D.prevNav=({boxes,cur,done,ended,setPos})=>{
+  let peek=null;
+  const before=v=>{for(let k=v-1;k>=0;k--)if(done(k))return k;return-1};
+  const prev=h('button',{class:'mini qprev',type:'button',text:'→ السابق',onclick:()=>{const k=before(peek??cur());if(k>=0){peek=k;render()}}});
+  const back=h('button',{class:'mini qprev',type:'button',hidden:true,text:'عودي إلى الحالي',onclick:()=>{peek=null;render()}});
+  const tag=h('span',{class:'qpeek',hidden:true,text:'للمراجعة فقط'});
+  const el=h('div',{class:'qnav'},prev,back,tag);
+  function render(){
+    if(ended()){peek=null;el.hidden=true;return}
+    const c=cur();if(peek!=null&&peek>=c)peek=null;const v=peek??c;
+    boxes().forEach((b,k)=>b.hidden=k!==v);
+    prev.hidden=before(v)<0;back.hidden=tag.hidden=peek==null;el.hidden=prev.hidden&&back.hidden;setPos(v,peek!=null);
+  }
+  return{el,render};
+};
+
 /* wrong choice: only the right option stays open; tapping it goes on */
 D.fixChoice=(holder,right,then,{prompt='اضغطي على الإجابة الصحيحة للمتابعة'}={})=>{
   const opts=[...holder.querySelectorAll('.opt')];
