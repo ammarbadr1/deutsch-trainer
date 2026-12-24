@@ -6030,5 +6030,95 @@
   },
   "seconds": 59.6,
   "made": "2026-12-24T12:16:35.769Z"
+ },
+ "c2-6": {
+  "file": "audio/c2/c2-6-listen.mp3",
+  "text": "cde81b83",
+  "key": "e490d2807562de16bdc6ab925124b055ac744c02",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Ben Hartmann": "Umbriel"
+  },
+  "seconds": 51.1,
+  "made": "2026-12-24T12:28:52.212Z"
+ },
+ "c2-8": {
+  "file": "audio/c2/c2-8-listen.mp3",
+  "text": "6e4960ca",
+  "key": "c7bff48d4e26561adeebce952df7c2fe795800a5",
+  "model": "gemini-3.8-flash-lite-tts",
+  "voices": {
+   "Sprecherin": "Sulafat"
+  },
+  "seconds": 43.8,
+  "made": "2026-12-24T12:28:56.338Z"
+ },
+ "sb-b2-l19": {
+  "file": "audio/b2/sb-b2-l19-listen.mp3",
+  "text": "395c2876",
+  "key": "16a4b99ad9cd72768930f428688f07482a5cf5bc",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Referentin": "Gacrux"
+  },
+  "seconds": 68.5,
+  "made": "2026-12-24T12:21:11.785Z"
+ },
+ "sb-b2-l20": {
+  "file": "audio/b2/sb-b2-l20-listen.mp3",
+  "text": "367c273",
+  "key": "4d2689a849b9f77b867f5a6be90adb3b8352fa72",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Studienberaterin": "Autonoe"
+  },
+  "seconds": 58.9,
+  "made": "2026-12-24T12:21:17.353Z"
+ },
+ "sb-c1-l11": {
+  "file": "audio/c1/sb-c1-l11-listen.mp3",
+  "text": "10e4b12c",
+  "key": "169997b2472c9e7d17bdbd71a21c9103b10769b5",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Reporterin": "Gacrux"
+  },
+  "seconds": 68.6,
+  "made": "2026-12-24T12:23:40.987Z"
+ },
+ "sb-c1-l12": {
+  "file": "audio/c1/sb-c1-l12-listen.mp3",
+  "text": "90a7bdee",
+  "key": "c5f219139a8d32af4fb55e59795e86165860afd4",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Tochter": "Callirrhoe",
+   "Vater": "Schedar"
+  },
+  "seconds": 55.4,
+  "made": "2026-12-24T12:22:30.222Z"
+ },
+ "sb-c1-l14": {
+  "file": "audio/c1/sb-c1-l14-listen.mp3",
+  "text": "817e9f81",
+  "key": "89747bc228b3fccd802a7a7b8a4d69fe437e3c77",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Notariatsangestellte": "Vindemiatrix"
+  },
+  "seconds": 61.5,
+  "made": "2026-12-24T12:23:45.653Z"
+ },
+ "sb-c1-l9": {
+  "file": "audio/c1/sb-c1-l9-listen.mp3",
+  "text": "f03929f4",
+  "key": "d5b221e11f529a09a3ba689cb6ed09ce52aea744",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Annette": "Callirrhoe",
+   "Markus": "Schedar"
+  },
+  "seconds": 61.8,
+  "made": "2026-12-24T12:22:25.711Z"
  }
 }
