@@ -8417,5 +8417,13 @@
   "دقائق قليلة تثبّت ما تعلّمتِه.": ["A few minutes lock in what you learned.", "Ein paar Minuten festigen, was du gelernt hast."],
   "تحديات اليوم: {0} من {1}": ["Today's challenges: {0} of {1}", "Heutige Challenges: {0} von {1}"],
   "المزيد لليوم": ["More for today", "Mehr für heute"],
-  "تحديات اليوم": ["Today's challenges", "Heutige Challenges"]
+  "تحديات اليوم": ["Today's challenges", "Heutige Challenges"],
+ "ابقي هنا": [
+  "Stay here",
+  "Hier bleiben"
+ ],
+ "العودة إلى الخريطة خلال {0}…": [
+  "Back to the map in {0}…",
+  "Zurück zur Karte in {0} …"
+ ]
 }

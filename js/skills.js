@@ -194,9 +194,16 @@ function result(score,label,extra,again=true){
   const id=ex&&ex.r&&(ex.r._id||ex.r.id);
   return h('div',{class:'result'},h('div',{class:'big de',text:score+'%'}),h('p',{style:'font-weight:700;margin:4px 0',text:fun}),label?h('p',{class:'why',text:label}):null,extra||null,
     again&&onMap()?h('div',{class:'acts'},score<60&&ex.skill!=='write'&&D.mapHas(id)?h('button',{class:'btn',type:'button',text:'أعيدي التمرين',onclick:()=>D.mapRetry(id)}):null,
-      h('button',{class:score<60&&ex.skill!=='write'?'btn ghost':'btn',type:'button',text:'إلى الخريطة',onclick:()=>{if(!D.back())intro()}})):
+      h('button',{class:score<60&&ex.skill!=='write'?'btn ghost':'btn',type:'button',text:'إلى الخريطة',onclick:()=>{if(!D.back())intro()}}),
+      score>=100?autoBack():null):
     again&&h('div',{class:'acts'},h('button',{class:inStep()?'btn ghost':'btn',type:'button',text:inStep()?'تمرين إضافي في هذه المهارة':'تمرين جديد',onclick:gen})));
 }
+/* a full score on the map: back to the map by itself after a countdown of 3 s, unless she taps «ابقي هنا» (Ammar, 2026-12-25) */
+function autoBack(){let n=3,t=0;const txt=h('span',{}),stay=h('button',{class:'mini',type:'button',text:'ابقي هنا',onclick:()=>{clearInterval(t);box.remove()}});
+  const box=h('div',{class:'why autoback',role:'status'},txt,' ',stay),say=()=>{txt.textContent=`العودة إلى الخريطة خلال ${n}…`};say();
+  const here=D.stillHere?D.stillHere():()=>true;
+  t=setInterval(()=>{if(!box.isConnected||!here()){clearInterval(t);return}if(--n>0){say();return}clearInterval(t);box.remove();if(!D.back())intro()},1000);
+  return box}
 function finish(skill,score,meta){if(!meta.inside&&D.activityDone)D.activityDone('skills');if(skill!=='write'&&ex&&own(ex.r)&&D.mapDone)D.mapDone(ex.r._id,score);D.addScore(skill,score,{lvl:$('#s-level').value,...meta});D.act(skill);toast(`+${5+Math.round(score/10)} نقطة`)}
 function wordsChips(ws){const ok=(ws||[]).filter(w=>w&&w.de&&w.ar);if(!ok.length)return null;for(const w of ok)D.addWord(w);
   return h('div',{},h('p',{class:'why',text:'كلمات جديدة أُضيفت إلى بطاقاتكِ:',style:'margin:8px 0 4px'}),h('div',{class:'words'},ok.map(w=>h('span',{class:'chip',text:`${w.de} — ${w.ar}`}))))}
