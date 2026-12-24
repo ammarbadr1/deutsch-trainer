@@ -11,7 +11,7 @@ service cloud.firestore {
       return request.auth != null
         && request.resource.data.keys().hasOnly(['kind','key','level','title','data','uid','v','src','created'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.kind in ['lesson','learn','bridge','graph','read','listen','diktat','video','cloze']
+        && request.resource.data.kind in ['lesson','learn','bridge','graph','read','listen','diktat','video','cloze','trans']
         && request.resource.data.level in ['A1','A2','B1','B2','C1','C2','-']
         && request.resource.data.key is string && request.resource.data.key.size() <= 400
         && request.resource.data.title is string && request.resource.data.title.size() <= 200
