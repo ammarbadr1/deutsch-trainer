@@ -144,13 +144,15 @@ function sheet(label,...kids){
   const el=h('div',{class:'sheet mapsheet',role:'dialog','aria-modal':'true','aria-label':label,onclick:e=>{if(e.target===el)close()}},h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('span',{class:'sm-k',text:label}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),...kids.flat()));
   document.body.append(el);D.applyGender&&D.applyGender();const b=el.querySelector('.sm-go');if(b)b.focus({preventScroll:true});return{el,close}}
 const kindAr=p=>((D.skillKinds()[p.k]||[]).find(k=>k[0]===p.x.kind)||[])[1]||'';
-const nameOf=p=>p.k==='write'?(D.TOPICS[p.topic]||[''])[0]:p.x.title_ar||p.x.title_de||'';
+/* titles and situations of the bank are Arabic or in the language learned: with another interface the topic names the stop */
+const arUi=()=>!D.lang||D.lang()==='ar';
+const nameOf=p=>(p.k!=='write'&&((arUi()&&p.x.title_ar)||p.x.title_de))||(D.TOPICS[p.topic]||[''])[0]||NAME[p.k];
 function tap(g){
   const f=find(g.dataset.id);if(!f)return;const{p,lv}=f,m=load();
   if(!opened(p,lv,m)){g.classList.remove('sm-shake');void g.getBoundingClientRect();g.classList.add('sm-shake');toast('تُفتح بعد المحطات التي قبلها');return}
   if(p.k==='star')return finale(p,lv,m);
   const o=p.k!=='diktat'&&D.pathOpenFor&&D.pathOpenFor(p.k),best=m[p.id];
-  const what=p.k==='write'?p.x.situation_ar:p.k==='diktat'?`${(p.x.sentences||[]).length} جمل تسمعينها وتكتبينها.`:`${(p.x.questions||[]).length} أسئلة. تحتاجين ${PASS}% لتنتقل الحافلة.`;
+  const what=p.k==='write'?(arUi()&&p.x.situation_ar)||p.x.situation_de:p.k==='diktat'?`${(p.x.sentences||[]).length} جمل تسمعينها وتكتبينها.`:`${(p.x.questions||[]).length} أسئلة. تحتاجين ${PASS}% لتنتقل الحافلة.`;
   const s=sheet(NAME[p.k],h('h3',{class:'sm-t',dir:'auto',text:nameOf(p)}),kindAr(p)?h('p',{class:'why',text:kindAr(p)}):null,h('p',{text:what}),best?h('p',{class:'why',text:`أفضل نتيجة: ${best}%`}):null,
     o&&o.level===lv&&best==null?h('p',{class:'sm-credit',text:`يُحسب لمساركِ: ${o.label}.`}):null,
     h('button',{class:'btn sm-go',type:'button',text:best==null?'ابدئي':'أعيدي التمرين',onclick:()=>{s.close();start(p,lv)}}));

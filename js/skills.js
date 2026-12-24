@@ -125,8 +125,8 @@ D.skillsOpenShared=async x=>{const sk=x.kind==='read'?'read':'listen';cur=sk;ex=
   const sub=String(x.key||x.src||'').split('|')[0];try{if(sk==='read')await genRead(x.level,'',sub,x.data);else await genListen(x.level,'',x.kind==='diktat'?'diktat':sub,x.data)}catch(e){toast(D.failMsg(e))}busy=false;if(!inStep()&&x.data&&mapOn())D.mapHead(x.data._id)};
 /* «تماريني السابقة»: every exercise she did, to repeat without a request */
 async function history(a){
-  if(!D.shared||!D.shared.history||!['read','listen'].includes(cur))return;
-  const xs=(await D.shared.history(cur==='read'?['read']:['listen','diktat'])).slice(0,20);if(!xs.length||busy||ex)return;for(const e of a.querySelectorAll('.hist'))e.remove();
+  if(!D.shared||!D.shared.history||!onMap()&&!['read','listen'].includes(cur))return;
+  const xs=(await D.shared.history(onMap()?['read','listen','diktat']:cur==='read'?['read']:['listen','diktat'])).slice(0,20);if(!xs.length||busy||ex)return;for(const e of a.querySelectorAll('.hist'))e.remove();
   a.append(h('div',{class:'hist task-card'},h('h3',{text:'تماريني السابقة'}),...xs.map(d=>h('div',{class:'hist-item'},
     h('span',{},h('b',{text:d.title||'—'}),h('span',{class:'why',text:` · ${d.level} · ${new Date(d.t).toLocaleDateString(D.locale?D.locale():'ar')}`})),
     h('button',{class:'mini',type:'button',text:'افتحي',onclick:async()=>{if(busy)return;busy=true;const sub=String(d.key||'').split('|')[0];

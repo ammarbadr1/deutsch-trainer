@@ -61,7 +61,7 @@ test('a pause: the exercise goes on inside its unit',async()=>{
 test('she looks at another screen and comes back to the open step; the screen that owns the parts gets them',async()=>{
   const p=await open();await step(p,'كتابة');await inside(p,'textarea');await p.fill('.stepin textarea','Hallo');
   await p.evaluate(()=>DT.show('today'));await p.locator('#backpill .bp-go').click();await inside(p,'textarea');assert.equal(await p.inputValue('.stepin textarea'),'Hallo');
-  await p.evaluate(()=>DT.show('skills'));await home(p);assert.ok(await p.locator('#v-skills #s-area').isVisible());
+  await p.evaluate(()=>DT.show('skills'));await home(p);assert.ok(await p.locator('#s-map .sm-town').isVisible());
   await p.evaluate(()=>DT.show('path'));assert.ok(await p.locator('#p-units .unit.cur').isVisible());assert.deepEqual(p.errors,[]);
 });
 test('the unit’s conversation: a new start is still the unit’s, 8 sentences complete the step; the chat lesson can take the chat',async()=>{

@@ -30,7 +30,7 @@ const tap=(p,id)=>p.evaluate(id=>document.querySelector(`.sm-stop[data-id="${id}
 const shot=async(p,n)=>{if(SHOTS){await p.waitForTimeout(500);await p.screenshot({path:`${SHOTS}/${n}.png`})}};
 const target=p=>p.evaluate(()=>document.querySelector('.sm-halo').parentNode.dataset.id);
 const map=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('dt_map_v1')));
-const right=async p=>{for(let i=0;i<40;i++){if(await p.locator('#s-area .result').count())return;
+const right=async p=>{for(let i=0;i<150;i++){if(await p.locator('#s-area .result').count())return;
   await p.evaluate(()=>{const id=window.ID,B=DT.BANK.B1,x=[...B.read,...B.listen].find(x=>x.id===id),q=[...document.querySelectorAll('#s-area .q')].find(q=>q.offsetParent&&q.querySelector('.opt:not([disabled])'));if(!q)return;
     const o=[...q.querySelectorAll('.opt')],k=x.questions.find(k=>q.querySelector('.qt').textContent.includes(k.q_de)),want=k.options_de?k.options_de[k.answer]:k.answer?'richtig':'falsch';(o.find(e=>e.textContent.trim()===want)||o[0]).click()});await p.waitForTimeout(150);
   await p.evaluate(()=>{const n=[...document.querySelectorAll('#s-area button')].find(b=>b.offsetParent&&/^(التالي|النتيجة)/.test(b.textContent));n&&n.click()})}};
@@ -47,7 +47,7 @@ test('starts at the level of the path without any menu; a locked stop does not o
 test('a passed text drives the bus on, counts for the path and leads back to the map',async()=>{
   const p=await open();await show(p,'read');const id=await target(p);assert.match(id,/-r/);await tap(p,id);assert.match(await p.locator('.sm-credit').textContent(),/الوحدة/);await p.click('.sm-go');
   await p.waitForSelector('#s-area .opt');assert.equal(await p.locator('#s-map').isVisible(),false);assert.equal(await p.locator('#v-skills .focus-head').count(),1);
-  await p.evaluate(id=>window.ID=id,id);await right(p);await p.waitForSelector('#s-area .result');const m=await map(p);assert.ok(m[id]>=60,JSON.stringify(m));
+  await p.evaluate(id=>window.ID=id,id);await right(p);await p.waitForSelector("#s-area .result");const m=await map(p);assert.ok(m[id]>=60,JSON.stringify(m));
   assert.ok(await p.evaluate(()=>!!DT.loadPath().units[0].done.read));
   await p.locator('#s-area .result button',{hasText:'إلى الخريطة'}).click();await p.waitForSelector('#s-map .sm-town',{state:'visible'});assert.notEqual(await target(p),id);
   assert.equal(await p.locator('#v-skills .focus-head').count(),0);assert.deepEqual(p.errors,[]);
@@ -93,7 +93,7 @@ test('the same exercise inside a unit draws no map there',async()=>{
 for(const lang of['en','de'])test(`no Arabic is left on the map in ${lang}`,async()=>{
   const p=await open({ls:{dt_prefs_v1:{lang}}});assert.equal(await p.evaluate(()=>DT.lang()),lang);await show(p);await p.waitForTimeout(400);const ar=()=>p.evaluate(()=>[...document.querySelectorAll('#s-map text,#s-map span,#s-map b,#s-map small,.mapsheet *')].filter(e=>!e.children.length&&/[\u0600-\u06ff]/.test(e.textContent)).map(e=>e.textContent));
   assert.deepEqual(await ar(),[]);await tap(p,await target(p));await p.waitForTimeout(300);await shot(p,'map-'+lang);
-  assert.deepEqual(await ar(),await p.evaluate(()=>[...document.querySelectorAll('.sm-t')].map(e=>e.textContent).filter(t=>/[\u0600-\u06ff]/.test(t))));
+  assert.deepEqual(await ar(),[]);
 });
 test('fits a narrow phone; keyboard works',async()=>{
   const p=await open({width:320});await show(p);assert.ok(await p.evaluate(()=>document.querySelector('#s-map').scrollWidth<=innerWidth&&document.querySelector('.sm-head').getBoundingClientRect().right<=innerWidth));
