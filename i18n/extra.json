@@ -8170,5 +8170,149 @@
  "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. مستوى التمارين هو الصعوبة التي تناسب نتائجكِ: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%. تمارين «مهارات» تبدأ دائماً بمستوى مساركِ.": [
   "“Ability” estimates what you can do in each skill, from tests and exercises. The exercise level is the difficulty that fits your results: in listening and reading it rises after 3 results above 85% and falls after 3 results below 45%. The exercises in “Skills” always start at the level of your path.",
   "„Können“ schätzt aus Tests und Übungen, was du in jeder Fertigkeit kannst. Das Übungsniveau ist die Schwierigkeit, die zu deinen Ergebnissen passt: Beim Hören und Lesen steigt es nach 3 Ergebnissen über 85 % und sinkt nach 3 Ergebnissen unter 45 %. Die Übungen unter „Fertigkeiten“ beginnen immer auf dem Niveau deines Lernpfads."
+ ],
+ "تعابير": [
+  "Expressions",
+  "Ausdrücke"
+ ],
+ "قواعد": [
+  "Grammar",
+  "Grammatik"
+ ],
+ "نوع المراجعة": [
+  "Review type",
+  "Art der Wiederholung"
+ ],
+ "خطأ جديد، لم تتدرّبي على تصحيحه بعد": [
+  "New mistake, not practised yet",
+  "Neuer Fehler, noch nicht geübt"
+ ],
+ "جديدة، لم تراجعيها بعد": [
+  "New, not reviewed yet",
+  "Neu, noch nicht wiederholt"
+ ],
+ "احتمال أن تتذكّريها الآن {0}%": [
+  "Chance you remember it now: {0}%",
+  "Wahrscheinlichkeit, dass du es jetzt weißt: {0} %"
+ ],
+ "آخر مراجعة {0}": [
+  "Last review {0}",
+  "Zuletzt wiederholt {0}"
+ ],
+ "نسيتِها {0}": [
+  "Forgotten {0}",
+  "{0} vergessen"
+ ],
+ "تكرّر {0}": [
+  "Repeated {0}",
+  "{0} wiederholt"
+ ],
+ "من: {0}": [
+  "From: {0}",
+  "Aus: {0}"
+ ],
+ "للمراجعة الآن": [
+  "due now",
+  "jetzt fällig"
+ ],
+ "لا شيء مستحق الآن": [
+  "nothing due now",
+  "jetzt nichts fällig"
+ ],
+ "يحسب التطبيق لكل مادة احتمال أن تتذكّريها، ويطلب مراجعتها قبل أن ينخفض تحت 90%.": [
+  "For every item the app estimates how likely you are to remember it, and asks for a review before that drops below 90%.",
+  "Für jedes Element schätzt die App, wie wahrscheinlich du es noch weißt, und fragt es ab, bevor das unter 90 % fällt."
+ ],
+ "ابدئي بالكلمات والأخطاء ({0})": [
+  "Start with words and mistakes ({0})",
+  "Mit Wörtern und Fehlern beginnen ({0})"
+ ],
+ "ابدئي المراجعة ({0})": [
+  "Start the review ({0})",
+  "Wiederholung starten ({0})"
+ ],
+ "و{0} غيرها.": [
+  "and {0} more.",
+  "und {0} weitere."
+ ],
+ "و{0} غيرها في الكلمات والتعابير والأخطاء.": [
+  "and {0} more among words, expressions and mistakes.",
+  "und {0} weitere bei Wörtern, Ausdrücken und Fehlern."
+ ],
+ "لا كلمات أخطأتِ في جنسها الآن.": [
+  "No words with a wrong gender now.",
+  "Gerade keine Wörter mit falschem Genus."
+ ],
+ "كلمات أخطأتِ في جنسها. تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.": [
+  "Words whose gender you got wrong. A word leaves the list after two right answers in a row.",
+  "Wörter, deren Genus du falsch hattest. Ein Wort verlässt die Liste nach zwei richtigen Antworten hintereinander."
+ ],
+ "تدرّبي على جنسها ({0})": [
+  "Practise their gender ({0})",
+  "Genus üben ({0})"
+ ],
+ "لا كلمات مستحقة الآن.": [
+  "No words due now.",
+  "Gerade keine Wörter fällig."
+ ],
+ "راجعي الكلمات ({0})": [
+  "Review the words ({0})",
+  "Wörter wiederholen ({0})"
+ ],
+ "لا تعابير مستحقة الآن. التعابير التي تحفظينها من صفحة «تعابير» والدروس تظهر هنا.": [
+  "No expressions due now. Expressions you save from «Expressions» and lessons appear here.",
+  "Gerade keine Ausdrücke fällig. Ausdrücke, die du aus «Ausdrücke» und Lektionen speicherst, erscheinen hier."
+ ],
+ "راجعي التعابير ({0})": [
+  "Review the expressions ({0})",
+  "Ausdrücke wiederholen ({0})"
+ ],
+ "لا أخطاء مستحقة الآن.": [
+  "No mistakes due now.",
+  "Gerade keine Fehler fällig."
+ ],
+ "راجعي الأخطاء ({0})": [
+  "Review the mistakes ({0})",
+  "Fehler wiederholen ({0})"
+ ],
+ "لا قواعد مستحقة الآن. القواعد التي تتعلّمينها في الدروس تعود هنا في وقتها.": [
+  "No grammar due now. Grammar from your lessons comes back here when it is time.",
+  "Gerade keine Grammatik fällig. Grammatik aus deinen Lektionen kommt hier rechtzeitig wieder."
+ ],
+ "جنس الكلمة: كلمات أخطأتِ في جنسها": [
+  "Noun gender: words you got wrong",
+  "Genus: Wörter mit falschem Genus"
+ ],
+ "لا شيء مستحق الآن، لكن بعض المواد ضعيفة ويمكنكِ التدرّب عليها.": [
+  "Nothing is due now, but some items are weak and you can practise them.",
+  "Jetzt ist nichts fällig, aber einige Elemente sind schwach und du kannst sie üben."
+ ],
+ "لا شيء مستحق الآن. أحسنتِ!": [
+  "Nothing due now. Well done!",
+  "Jetzt nichts fällig. Gut gemacht!"
+ ],
+ "ما أتقنتِه": [
+  "What you have mastered",
+  "Was du beherrschst"
+ ],
+ "كلمة تُعدّ متقنة حين يبتعد موعد مراجعتها ثلاثة أسابيع أو أكثر، وخطأ حين صحّحتِه مرات متباعدة. لا يُعدّ فتح الدرس إتقاناً.": [
+  "A word counts as mastered when its next review is three weeks or more away; a mistake, when you corrected it several times spaced apart. Opening a lesson never counts as mastery.",
+  "Ein Wort gilt als beherrscht, wenn die nächste Wiederholung drei Wochen oder mehr entfernt ist; ein Fehler, wenn du ihn mehrmals mit Abstand korrigiert hast. Eine Lektion zu öffnen zählt nie als Beherrschung."
+ ],
+ "كلمات وتعابير:": [
+  "Words and expressions:",
+  "Wörter und Ausdrücke:"
+ ],
+ "أخطاء صحّحتِها:": [
+  "Mistakes you corrected:",
+  "Korrigierte Fehler:"
+ ],
+ "أخطائي ←": [
+  "My mistakes ←",
+  "Meine Fehler ←"
+ ],
+ "تفاصيل ذاكرتي": [
+  "My memory in detail",
+  "Mein Gedächtnis im Detail"
  ]
 }

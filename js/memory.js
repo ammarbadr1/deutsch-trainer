@@ -62,21 +62,82 @@ D.memMark=(de0,ok)=>{const it=items().find(i=>i.k==='w'&&norm(i.x.de)===norm(de0
 let box=null;
 D.memShow=el=>{box=el||box;if(!box)return;if(D.dictCards)D.dictCards.promote();if(sess)return renderQ();overview()};
 D.inner.review=()=>sess||box&&box.querySelector('.score,.gle')?{fn:()=>{sess=null;overview()}}:null;
+/* ---------- «أراجع»: one review centre. Every kind keeps its own data and engine (words and mistakes here, the gender of nouns in
+   genus.js, grammar in gle-ui.js); this screen only shows what is due in each, why, where it came from, and what is mastered. ---------- */
+let kind='all';
+const KINDS=[['all','الكل'],['w','كلمات'],['p','تعابير'],['m','أخطاء'],['g','جنس الكلمة'],['r','قواعد']];
+const kindOf=it=>it.k==='m'?'m':it.x.kind==='p'?'p':'w';
+const agoTxt=t=>{const d=Math.round((Date.now()-t)/DAY);return d<1?'اليوم':d===1?'أمس':'قبل '+D.n(d,'yawm')};
+function whyOf(it){const m=M(it.x);
+  if(!m.reps)return it.k==='m'?'خطأ جديد، لم تتدرّبي على تصحيحه بعد':'جديدة، لم تراجعيها بعد';
+  const r=Math.round(R(m)*100),parts=[`احتمال أن تتذكّريها الآن ${r}%`,'آخر مراجعة '+agoTxt(m.last)];
+  if((m.lapses||0)>=2)parts.push(`نسيتِها ${D.n(m.lapses,'marra')}`);return parts.join(' · ')}
+function srcOf(it){
+  if(it.k==='m')return[CATS[it.x.cat]||'',(it.x.count||1)>1?`تكرّر ${D.n(it.x.count,'marra')}`:''].filter(Boolean).join(' · ');
+  const s=it.x.src;if(!s||!s.h)return'';const t=(store.get('dt_srctexts_v1',{})[s.h]||{}).title;return t?'من: '+t:''}
+const gram=()=>D.gle&&D.gle.due?D.gle.due():[];
+const gwrong=()=>D.genusWrong?D.genusWrong():[];
 function overview(){
-  const all=items();box.replaceChildren();const gram=D.gle&&D.gle.reviewCard(box,overview);if(gram)box.append(gram);
-  if(!all.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'review'));return}
-  const due=D.memDue(),weak=D.memWeak();const strength=Math.round(all.reduce((a,it)=>a+(M(it.x).reps?R(M(it.x)):0),0)/Math.max(1,all.filter(it=>M(it.x).reps).length)*100);
+  const all=items();box.replaceChildren();
+  const due=D.memDue(),weak=D.memWeak(),g=gwrong(),r=gram();
+  const dueK=k=>due.filter(it=>kindOf(it)===k);
+  const n={all:due.length+g.length+r.length,w:dueK('w').length,p:dueK('p').length,m:dueK('m').length,g:g.length,r:r.length};
+  if(!all.length&&!g.length&&!r.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'review'));return}
+  if(!KINDS.some(([k])=>k===kind))kind='all';
+  /* the one main action: everything due in the memory (words, expressions, mistakes), the weakest first */
+  const head=h('div',{class:'card rv-head'},
+    h('p',{class:'rv-n'},h('b',{text:String(n.all)}),h('span',{text:n.all?' للمراجعة الآن':' لا شيء مستحق الآن'})),
+    h('p',{class:'why',style:'margin:0 0 8px',text:'يحسب التطبيق لكل مادة احتمال أن تتذكّريها، ويطلب مراجعتها قبل أن ينخفض تحت 90%.'}),
+    h('div',{class:'acts'},due.length?h('button',{class:'btn',type:'button',text:(g.length||r.length?'ابدئي بالكلمات والأخطاء':'ابدئي المراجعة')+` (${Math.min(15,due.length)})`,onclick:()=>start(due)})
+      :weak.length?h('button',{class:'btn ghost',type:'button',text:`تدرّبي على الضعيفة (${weak.length})`,onclick:()=>start(weak)}):null));
+  const chips=h('div',{class:'filters rv-kinds',role:'group','aria-label':'نوع المراجعة'},KINDS.map(([k,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(kind===k),
+    onclick:()=>{kind=k;overview()}},h('span',{text:t}),n[k]?h('span',{class:'badge',text:String(n[k])}):null)));
+  box.append(head,chips,panel(kind,{due,weak,g,r,n}),mastered(all),details(all,due,weak));
+}
+function rowOf(it){return h('div',{class:'rv-row'},h('div',{class:'rv-main'},de('b',label(it)),h('span',{class:'rv-ar',text:it.k==='m'?it.x.explain||'':it.x.ar||''})),
+  h('p',{class:'rv-why',text:whyOf(it)}),srcOf(it)?h('p',{class:'rv-src',text:srcOf(it)}):null)}
+function listPanel(list,empty,startT){
+  if(!list.length)return h('p',{class:'why rv-empty',text:empty});
+  return h('div',{class:'rv-list'},h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:`${startT} (${Math.min(15,list.length)})`,onclick:()=>start(list)})),
+    ...list.slice(0,20).map(rowOf),list.length>20?h('p',{class:'hint',text:`و${list.length-20} غيرها.`}):null)}
+function genderPanel(g){
+  if(!g.length)return h('p',{class:'why rv-empty',text:'لا كلمات أخطأتِ في جنسها الآن.'});
+  return h('div',{class:'rv-list'},h('p',{class:'why',style:'margin:0 0 6px',text:'كلمات أخطأتِ في جنسها. تخرج الكلمة من القائمة بعد إجابتين صحيحتين متتاليتين.'}),
+    h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:`تدرّبي على جنسها (${Math.min(12,g.length)})`,onclick:()=>D.genusWrongGo()})),
+    h('div',{class:'rv-gn'},g.slice(0,12).map(([w,gg,m])=>h('span',{class:'rv-g gn-'+gg},de('b',w),h('small',{text:m})))));
+}
+function panel(k,{due,weak,g,r,n}){
+  const dueK=kk=>due.filter(it=>kindOf(it)===kk);
+  if(k==='w')return listPanel(dueK('w'),'لا كلمات مستحقة الآن.','راجعي الكلمات');
+  if(k==='p')return listPanel(dueK('p'),'لا تعابير مستحقة الآن. التعابير التي تحفظينها من صفحة «تعابير» والدروس تظهر هنا.','راجعي التعابير');
+  if(k==='m')return listPanel(dueK('m'),'لا أخطاء مستحقة الآن.','راجعي الأخطاء');
+  if(k==='g')return genderPanel(g);
+  if(k==='r'){const c=D.gle&&D.gle.reviewCard(box,overview);return c||h('p',{class:'why rv-empty',text:'لا قواعد مستحقة الآن. القواعد التي تتعلّمينها في الدروس تعود هنا في وقتها.'})}
+  /* all: the most urgent memory items with why and where from, then the gender of nouns and grammar, which have their own exercise */
+  const go=(kk,t)=>h('button',{class:'rv-line',type:'button',onclick:()=>{kind=kk;overview()}},h('b',{text:t}),h('span',{class:'badge',text:String(n[kk])}),h('span',{class:'rv-go','aria-hidden':'true',text:'←'}));
+  const parts=[...due.slice(0,6).map(rowOf),due.length>6?h('p',{class:'hint',text:`و${due.length-6} غيرها في الكلمات والتعابير والأخطاء.`}):null,
+    g.length?go('g','جنس الكلمة: كلمات أخطأتِ في جنسها'):null,r.length?go('r','قواعد حان وقت مراجعتها'):null].filter(Boolean);
+  return parts.length?h('div',{class:'rv-list'},parts):h('p',{class:'why rv-empty',text:weak.length?'لا شيء مستحق الآن، لكن بعض المواد ضعيفة ويمكنكِ التدرّب عليها.':'لا شيء مستحق الآن. أحسنتِ!'});
+}
+function mastered(all){
+  const ws=all.filter(it=>it.k==='w'&&M(it.x).s>=21),ms=[...S.mistakes.values()].filter(x=>x.mastered);
+  if(!ws.length&&!ms.length)return null;
+  return h('details',{class:'rv-more'},h('summary',{},h('b',{text:'ما أتقنتِه'}),h('span',{class:'badge',text:String(ws.length+ms.length)})),
+    h('p',{class:'why',text:'كلمة تُعدّ متقنة حين يبتعد موعد مراجعتها ثلاثة أسابيع أو أكثر، وخطأ حين صحّحتِه مرات متباعدة. لا يُعدّ فتح الدرس إتقاناً.'}),
+    ws.length?h('p',{},h('b',{text:'كلمات وتعابير: '}),...ws.slice(0,30).flatMap((it,i)=>[i?h('span',{text:' · '}):null,de('span',it.x.de)]).filter(Boolean)):null,
+    ms.length?h('p',{},h('b',{text:'أخطاء صحّحتِها: '}),h('span',{text:String(ms.length)}),' ',h('button',{class:'linkbtn',type:'button',text:'أخطائي ←',onclick:()=>D.show('book','mistakes')})):null);
+}
+function details(all,due,weak){
+  const strength=Math.round(all.reduce((a,it)=>a+(M(it.x).reps?R(M(it.x)):0),0)/Math.max(1,all.filter(it=>M(it.x).reps).length)*100);
   const fc=[...Array(7)].map((_,i)=>{const start=new Date();start.setHours(0,0,0,0);const a=start.getTime()+i*DAY,b=a+DAY;return all.filter(it=>{const t=dueAt(M(it.x));return i===0?t<b:t>=a&&t<b}).length});
   const mx=Math.max(1,...fc);const DN=['اليوم','غداً'];
   const risky=all.filter(it=>M(it.x).reps).sort((a,b)=>risk(a)-risk(b)).slice(0,6);
-  box.append(
+  return h('details',{class:'rv-more'},h('summary',{},h('b',{text:'تفاصيل ذاكرتي'})),
     h('div',{class:'stats'},h('div',{class:'stat hot'},h('b',{text:due.length}),h('span',{text:'للمراجعة الآن'})),h('div',{class:'stat'},h('b',{text:weak.length}),h('span',{text:'ضعيفة'})),h('div',{class:'stat'},h('b',{text:isNaN(strength)?'—':strength+'%'}),h('span',{text:'قوة الذاكرة الآن'}))),
-    h('p',{class:'why',text:'التطبيق يحسب لكل كلمة وخطأ احتمال أن تتذكّريه الآن، ويطلب المراجعة قبل أن ينخفض الاحتمال تحت 90%. ما تتقنينه يبتعد موعده، وما تنسينه يعود سريعاً.'}),
     h('h3',{text:'توقّع المراجعات (7 أيام)',style:'margin:12px 0 6px'}),
     h('div',{class:'week',style:'height:110px'},fc.map((v,i)=>{const dt=new Date(Date.now()+i*DAY);return h('div',{class:'day'},h('small',{text:v||''}),h('i',{class:i===0&&v?'on':'',style:`height:${Math.max(3,v/mx*100)}%`}),h('span',{text:DN[i]||dt.toLocaleDateString(D.locale?D.locale():'ar',{weekday:'short'})}))})),
     risky.length?h('div',{},h('h3',{text:'قد تنسينها قريباً',style:'margin:14px 0 6px'}),h('div',{class:'crit'},risky.map(it=>{const m=M(it.x),r=Math.round(R(m)*100);return h('div',{class:'crow'},de('b',label(it)),h('div',{class:'bar'},h('i',{style:`width:${r}%;background:${r<80?'var(--red)':r<90?'#e0a800':'var(--ok)'}`})),h('span',{text:r+'%'}))}))):null,
     h('div',{class:'acts'},
-      h('button',{class:'btn',type:'button',disabled:!due.length&&!weak.length,text:due.length?`ابدئي المراجعة (${due.length})`:'لا شيء مستحق الآن',onclick:()=>start(due.length?due:weak)}),
       weak.length?h('button',{class:'btn ghost',type:'button',text:`تدرّبي على الضعيفة (${weak.length})`,onclick:()=>start(weak)}):null,
       h('button',{class:'btn ghost',type:'button',text:'استخدميها في محادثة',onclick:()=>{const t=[...weak,...due].filter(it=>it.k==='w').slice(0,4).map(it=>it.x.de);if(!t.length){toast('لا كلمات تحتاج تدريباً الآن');return}D.memSetTargets(t);D.show('chat');toast('المدرّب سيطرح أسئلة تحتاجين فيها: '+t.join('، '));D.startChat&&D.startChat()}})),
     h('p',{class:'hint',text:'تتدرّج الأسئلة مع قوة الذاكرة: تعرّف ← تذكّر ← إكمال جملة ← استخدام الكلمة في جملة من تأليفكِ. واستخدامكِ الصحيح للكلمة في المحادثة أو الكتابة يُحسب مراجعة ناجحة.'}));

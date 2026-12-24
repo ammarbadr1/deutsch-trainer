@@ -1454,3 +1454,23 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .addone{min-width:40px;min-height:40px;font-size:18px;font-weight:700}
 .pl-fix{margin:12px 0}.pl-rev .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;direction:ltr}.pl-rev .opt small{flex:none;font-weight:700}.pl-rev .opt.right small{color:var(--ok)}.pl-rev .opt.wrong small{color:var(--red)}.tl-rtl .pl-rev .opt{direction:rtl}
 .pl-why{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.pl-why p{margin:4px 0 0;line-height:1.8}.pl-rev .exm{margin-top:10px}.pl-rule{margin-top:10px}.pl-rule summary{padding:10px 0;cursor:pointer;font-weight:700}
+/* «أراجع»: one review centre (memory.js overview) */
+.rv-head .rv-n{margin:0;font-size:18px}
+.rv-head .rv-n b{font-size:32px;margin-inline-end:4px}
+.rv-kinds{margin:12px 0}
+.rv-kinds .mini{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.rv-lines{display:grid;gap:8px}
+.rv-line{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.rv-line b{flex:1}
+.rv-list{display:grid;gap:8px}
+.rv-row{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.rv-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rv-main .rv-ar{opacity:.85}
+.rv-why,.rv-src{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.rv-empty{margin:8px 0}
+.rv-gn{display:flex;flex-wrap:wrap;gap:8px}
+.rv-g{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:12px;border:2px solid var(--gc,var(--line));background:var(--gt,transparent)}
+.rv-g small{font-size:13px;opacity:.85}
+.rv-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.rv-more>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.rv-kinds .mini[aria-pressed=true] .badge{background:var(--bg);color:var(--ink)}
