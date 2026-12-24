@@ -79,7 +79,7 @@ function rules(){
       g?h('p',{class:'gn-rh'},de('b',cat(g).de),h('span',{text:cat(g).ar})):null,
       h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),examples(ex)))))));
 }
-let lvl='',run=0,unit=null,nextUnit=null;
+let lvl='',run=0,unit=null,nextUnit=null,nextWrong=false;
 /* a unit of the learning path: its 20 most important nouns (pack/course-genus.js, 'gender:Word=meaning;…'), an optional exercise at the
    end of the unit (Ammar, 2026-12-23). The rule that explains a word is the one the pack gives for it (G.of with its article). */
 const uCache=new Map(),unitWords=id=>uCache.get(id)||uCache.set(id,unitW(id)).get(id),unitW=id=>((G.units||{})[id]||'').split(';').map(x=>x.match(/^([mfn]):([^=]+)=(.+)$/)).filter(Boolean).map(([,g,w,m])=>{
@@ -144,5 +144,9 @@ D.genusStop=()=>{run++;unit=null;$('#gn-area').replaceChildren()};
 D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;
   unit=nextUnit;nextUnit=null;$('#v-genus').classList.toggle('gn-unit',!!unit);
   if(unit){$('#gn-utitle').textContent=unit.title;rules();wrongList();run++;round(shuffle(unit.list));return}
-  const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();go()};
+  const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();
+  if(nextWrong){nextWrong=false;const xs=mistakes();if(xs.length){run++;round(shuffle(xs.slice(0,ROUND)));return}}go()};
+/* «أراجع» (memory.js): the words whose gender she got wrong, and a round of only those */
+D.genusWrong=()=>mistakes();
+D.genusWrongGo=()=>{if(!mistakes().length)return false;nextWrong=true;if(D.genusOpen)D.genusOpen('play');else D.show('genus');return true};
 })();
