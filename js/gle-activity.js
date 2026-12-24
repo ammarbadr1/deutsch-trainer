@@ -31,7 +31,7 @@ GLE.activity('matching',{proves:['rec','com'],check:a=>(a.pairs||[]).length>=2?[
 GLE.activity('free_production',{proves:['spo'],check:a=>a.require&&a.require.feature&&a.require.min>0?[]:['require needs a feature and a min'],
   judge:(a,v,env)=>{const t=String(v||'').trim(),f=env.detect&&env.detect[a.require.feature],r=f?f(t,a):{hits:[],notes:[]},good=r.hits.filter(x=>x.ok).length;
     return{ok:good>=a.require.min,given:t,hits:r.hits,notes:r.notes||[],good,need:a.require.min}}});
-function sorted(s){return s.toLowerCase().replace(/[.,!?]/g,'').split(/\s+/).filter(Boolean).sort().join(' ')}
+function sorted(s){return s.toLowerCase().replace(/[.,!?؟،]/g,'').split(/\s+/).filter(Boolean).sort().join(' ')}
 
 const USES=['diagnose','bridge','notice','discover','practice','independent','produce','probe','assess','review'];
 GLE.checkActivity=(a,pack)=>{
