@@ -283,7 +283,7 @@ function exercisesBlock(items,onScore,opts={}){
     x._st=right?'right':'wrong';trk?.answer(i,x._ob?'mc':'gap',right,!!x._hint);queueMicrotask(()=>nav.render());D.gle&&D.gle.fromExercise(x,right,!!x._hint);x._row.querySelector('.hintbtn')?.remove();x._row.classList.add(x._st);
     keepPlace();
     if(right&&x._hint)x._row.append(h('p',{class:'withhint',text:'صحيح بتلميح'}));
-    const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',text:x.explain_ar}):null;
+    const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',...bankWhy(x.explain_ar),text:x.explain_ar}):null;
     if(right){if(x._ob)[...x._ob.children].forEach(c=>c.disabled=true);if(ex)x._row.append(ex);D.autoNext(x._row,next,{delay:ex?2200:900,label:lbl});return}
     if(!x._ob)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]));
     if(ex)x._row.append(ex);x._row.append(dispute(x));
@@ -538,6 +538,9 @@ D.startPlacement=startPlacement;
    bank) and the rule of its course unit; then the same questions again. The mistakes of the last test stay in dt_place_last_v1
    (items as shown, sel -1 = «لا أعرف»), so the path offers them until she has answered them all correctly.
    kept: a paused review {i} or {go: the questions being answered again} (js/rest.js) */
+/* a reason written only in Arabic stays whole in the English and German interface: i18n.js would translate single words of it */
+let whys=null;
+const bankWhy=t=>{if(LANG.two||D.lang()==='ar')return{};whys=whys||new Set(Object.values(D.PLACEMENT||{}).flat().map(x=>x.explain_ar));return whys.has(t)?{dir:'auto','data-noi18n':''}:{}};
 const PTYPE={grammar:'القواعد',vocab:'المفردات',reading:'القراءة'};
 /* the reason and the prompt come from the bank as it is now: a test taken before the bank had them, or in another interface language */
 const placeMiss=()=>{const bank=new Map(Object.values(D.PLACEMENT||{}).flat().map(x=>[x.id,x]));
@@ -554,7 +557,7 @@ function placeReview(kept={}){
     box.replaceChildren(D.rest.row({where:D.rest.here(),pos:h('p',{class:'why qpos','aria-live':'polite',text:`الخطأ ${i+1} من ${items.length}`}),n:i+1,of:items.length,save:()=>({i})}),
       h('div',{class:'q'},h('p',{class:'why'},h('span',{text:PTYPE[x.type]||''}),' · ',de('span',x.L||'')),x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'),
         x.sel<0?h('p',{class:'why',text:'اخترتِ «لا أعرف» أو انتهى الوقت.'}):null,h('div',{class:'opts2'},x.options.map(opt)),
-        x.explain_ar?h('div',{class:'pl-why'},h('b',{text:'لماذا؟'}),h('p',{dir:LANG.two?null:'auto',text:x.explain_ar})):null,
+        x.explain_ar?h('div',{class:'pl-why'},h('b',{text:'لماذا؟'}),h('p',{...bankWhy(x.explain_ar),text:x.explain_ar})):null,
         full?h('div',{class:'exm'},de('div',full),D.sayBtn(full)):null,
         C&&C.grammar_box?h('details',{class:'pl-rule'},h('summary',{},h('span',{text:'القاعدة:'}),' ',h('bdi',{text:C.grammar})),D.grammarBox(C.grammar_box)):null),
       h('div',{class:'acts'},i?h('button',{class:'btn ghost',type:'button',text:'السابق',onclick:()=>go(i-1)}):null,

@@ -67,3 +67,9 @@ test('a kept mistake shows the reason the bank has now, not the one saved with i
   const want=await p.evaluate(()=>{const x=DT.PLACEMENT.A1[0];localStorage.setItem('dt_place_last_v1',JSON.stringify({t:Date.now(),level:'A1',items:[{...x,L:'A1',sel:(x.answer+1)%4,explain_ar:undefined,unit:undefined}]}));DT.placeReview();return x.explain_ar});
   assert.equal((await p.locator('.pl-why p').textContent()).replace(/[\u2066-\u2069]/g,''),want);assert.equal(await p.locator('.pl-rule').count(),1);
   await end(p)});
+
+test('English interface: the Arabic reasons are not translated word by word',async()=>{
+  const p=await learner();await p.evaluate(()=>{localStorage.setItem('dt_prefs_v1',JSON.stringify({lang:'en'}));localStorage.setItem('dt_place_last_v1',JSON.stringify({t:Date.now(),level:'A1',items:Object.values(DT.PLACEMENT).flat().map(x=>({...x,L:'A1',sel:(x.answer+1)%4}))}))});
+  await p.reload();await p.waitForFunction(()=>window.DT&&DT.acctUI&&DT.placeReview);
+  const bad=await p.evaluate(async()=>{const bad=[],all=Object.values(DT.PLACEMENT).flat();DT.placeReview();for(let i=0;i<all.length;i++){await new Promise(r=>setTimeout(r,20));const t=document.querySelector('.pl-why p').textContent.replace(/[\u2066-\u2069]/g,'');if(t.replace(/ *[،,]/g,',')!==all[i].explain_ar.replace(/ *[،,]/g,','))bad.push(all[i].id);if(i<all.length-1)[...document.querySelectorAll('.pl-rev .acts .btn')].at(-1).click()}return bad});
+  assert.deepEqual(bad,[]);await end(p)});
