@@ -1,6 +1,6 @@
 # Grammar Learning Engine
 
-Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Used by all grammar units of A1–B2 and by the unit a2-x4; C1 and C2 keep their old cards until Ammar asks for them (2026-12-24). The pilot, Passiv im Präsens (b1-4), is written out in full in `pack/grammar-passiv.js`; all others use the short notation. Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
+Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Used by all grammar units of A1–C2 and by the unit a2-x4 (C1 and C2 since 2026-12-24, dt-v201). The pilot, Passiv im Präsens (b1-4), is written out in full in `pack/grammar-passiv.js`; all others use the short notation. Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
 
 ## Three layers
 | Layer | Files | Must not |
@@ -15,7 +15,7 @@ A pack without `LANG.GRAM` has no `D.gle`; nothing changes for it. A unit withou
 - **Skill state** (`dt_gram_v1`, merged in `js/merge.js`): for each skill four kinds of knowledge, `rec` recognises, `com` understands, `con` forms, `spo` uses freely. Each holds evidence for and against; older answers fade. No entry means *unknown*, never weak. All numbers are in `GLE.RULES`; they are sensible starting values, not measured ones.
 - **Mastered** needs every kind the skill has (`dims`), success on 2 days and in 2 situations. Chosen answers alone never reach it.
 - **Before a lesson**: hard prerequisites without data get one question, a second one after a mistake. Two misses = weak → an offer to review, which can be refused. The refusal is stored in `skips`, and `GLE.skipEffect` shows later errors in those skills.
-- **Order of a lesson**: `GLE.TEMPLATES[focus]` (`function`, `form`, `contrast`, `style`), minus parts without content or need. `segments` are small pieces: a card, then its practice. How many questions: `DOSE` by state; two right in a row end the piece.
+- **Order of a lesson**: `GLE.TEMPLATES[focus]` (`function`, `form`, `contrast`, `style`), minus parts without content or need. A lesson with a part its focus has no place for is an error in `check-grammar`. `segments` are small pieces: a card, then its practice. How many questions: `DOSE` by state; two right in a row end the piece.
 - **Errors**: `common_errors` name a known error → what is seen, what was right, rule, why, example. Causes are only *suspected*; each may have a `probe` question. Wrong probe = *confirmed*, all right = a slip. No known error = the general explanation, no guess.
 - **Test**: only questions with `use:'assess'`, unseen first, from situations no lesson question uses. Lesson finished, test score, mastery and retention are reported apart.
 - **Review**: 1, 3, 7, 16, 35, 90 days. Only a review that was due moves up. An error goes two steps back.

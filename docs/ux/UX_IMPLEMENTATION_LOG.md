@@ -96,3 +96,6 @@ Answers to the 8 questions of `UX_GOVERNANCE.md`:
 6. Mental load: one small button beside the number; the sheet has two choices, go on or to «اليوم».
 7. New destination: none.
 8. Measured by: `lesson_start` against `lesson_done` for A1–B2 and `assessment_done.score`. Look again after 4 weeks.
+
+## Grammar engine for C1 and C2 (dt-v201)
+The same journey as A1–B2 (answers above), asked for by Ammar on 2026-12-24. Nothing new in the navigation. The order `style` now teaches and practises each skill, and the order `form` shows the discovery question its lessons already had. The other three apps have no grammar pack and do not change.

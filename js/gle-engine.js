@@ -11,9 +11,9 @@ const GLE=root.GLE=root.GLE||{};
    «build» stands for the segments: one small piece of the rule, its practice, then the next piece */
 const TEMPLATES=GLE.TEMPLATES={
   function:['warm_up','learning_need','context_introduction','noticing','guided_discovery','explicit_explanation','arabic_bridge','build','grammar_contrast','independent_practice','communicative_production','retrieval_practice','reflection'],
-  form:['warm_up','learning_need','explicit_explanation','arabic_bridge','build','context_introduction','noticing','independent_practice','retrieval_practice','communicative_production','reflection'],
+  form:['warm_up','learning_need','guided_discovery','explicit_explanation','arabic_bridge','build','context_introduction','noticing','independent_practice','retrieval_practice','communicative_production','reflection'],
   contrast:['warm_up','learning_need','context_introduction','guided_discovery','grammar_contrast','explicit_explanation','arabic_bridge','build','independent_practice','communicative_production','retrieval_practice','reflection'],
-  style:['warm_up','context_introduction','noticing','guided_discovery','communicative_production','reflection']
+  style:['warm_up','learning_need','context_introduction','noticing','guided_discovery','explicit_explanation','build','grammar_contrast','independent_practice','arabic_bridge','communicative_production','retrieval_practice','reflection']
 };
 const LIMIT=GLE.LIMIT={checks:5,checksPerSkill:2,bridgeItems:2,probes:2,inserted:6,review:6,warm:1};
 /* how many questions a small piece of the rule gets, by what is known about its skill */
@@ -246,6 +246,8 @@ GLE.engine=(pack,env={})=>{
     for(const s of G.skills.values())if(s.card&&!cards[s.card])E.push(`skill ${s.skill_id}: unknown card ${s.card}`);
     for(const L of pack.lessons||[]){const w=`lesson ${L.lesson_id}`,own=(pack.activities||[]).filter(a=>(a.use||[]).includes('assess')&&a.target_skills.some(s=>L.skills.includes(s)));
       if(!G.concept(L.grammar_id))E.push(`${w}: unknown grammar_id ${L.grammar_id}`);if(!TEMPLATES[L.focus])E.push(`${w}: unknown focus ${L.focus}`);
+      /* a part the order of this focus has no place for would be left out without a word */
+      else for(const[part,has]of[['build',(L.segments||[]).length],['learning_need',L.need],['context_introduction',L.context],['explicit_explanation',L.explain],['arabic_bridge',L.bridge],['guided_discovery',(L.discovery||[]).length],['grammar_contrast',L.contrast],['communicative_production',(L.production||[]).length]])if(has&&!(L.components||TEMPLATES[L.focus]).includes(part))E.push(`${w}: the order «${L.focus}» has no place for ${part}`);
       for(const s of L.skills||[])if(!G.skill(s))E.push(`${w}: unknown skill ${s}`);
       for(const c of[L.need,L.context,L.explain,L.bridge,(L.contrast||{}).card,...(L.segments||[]).flatMap(g=>[g.card,g.bridge])])if(c&&!cards[c])E.push(`${w}: unknown card ${c}`);
       for(const a of[...(L.noticing||[]),...(L.discovery||[]),...(L.production||[])])if(!A.has(a))E.push(`${w}: unknown activity ${a}`);

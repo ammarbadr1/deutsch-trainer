@@ -22,6 +22,8 @@ const gaps=(ids,now=T0-DAY)=>{const s=solid(now);for(const id of ids){delete s.s
 
 /* ---------- graph ---------- */
 test('the grammar map and the pilot lesson have no errors',()=>assert.deepEqual(plain(check(G)),[]));
+test('every order of a lesson has a place for all its parts',()=>{for(const l of pack.lessons)assert.ok(plain(GLE.TEMPLATES[l.focus]).includes('build'),l.lesson_id);
+  const l=pack.lessons.find(x=>x.bridge);assert.match(GLE.engine({...pack,lessons:[{...l,components:['build','reflection']}]},env).validate().join('\n'),/has no place for arabic_bridge/)});
 test('missing relations, unknown skills and circles are found',()=>{
   const c=(id,x={})=>({grammar_id:id,name:{de:id},level:'A1',units:[],...x}),bad=(concepts,relations,skills=[])=>GLE.graph({concepts,relations,skills}).validate().join('\n');
   assert.match(bad([c('a')],[{from:'a',to:'b',type:'hard_prerequisite'}]),/unknown concept b/);
