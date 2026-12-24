@@ -2,7 +2,12 @@
    «إغلاق», «رجوع» or the phone's back button lead to the same place in the lesson.
      D.inLesson()            a lesson, story or exercise is open on the screen
      D.over(view, title)     inside a lesson: that screen's parts in a sheet, true. Elsewhere: D.show(view), false
-     D.overLesson(opts)      a grammar lesson (path.js lessonView) in a sheet */
+     D.overLesson(opts)      a grammar lesson (path.js lessonView) in a sheet
+   The steps of a path unit stay on «مساري» too (Ammar, 2026-12-24): there is one place for listening, reading and writing, one
+   chat and one gender exercise in the app; while a step uses one of them, its parts stand in #p-area.
+     D.stepIn(view, {kicker, title})   moves them there, under the header of a lesson; false when that is not possible
+     D.stepView()                      the view whose parts are there now, or undefined
+     D.stepHome()                      puts them back (path.js pathShow, show() of that view) */
 (()=>{
 'use strict';
 const D=window.DT,{$,h}=D;
@@ -30,6 +35,30 @@ D.overLesson=o=>{
   const area=h('div',{class:'s-area'}),s=sheet('درس',area,()=>{D.quiet();delete area.dataset.busy;s.gone()});
   D.lessonView(area,{...o,back:{text:'رجوع إلى الدرس',fn:()=>D.closeSheet(s)}});
 };
+/* what moves (null: everything but the switch between screens and the card for the key) and how its module stops the open exercise */
+const STEP={skills:{parts:()=>[$('#s-area')],stop:()=>D.skillsStop()},chat:{parts:null,stop:null},genus:{parts:null,stop:()=>D.genusStop()}};
+let st=null; // {view, host, parts, old, gone}
+D.stepView=()=>st?st.view:undefined;
+D.stepHome=()=>{
+  if(!st)return;const c=st;st=null;c.gone.disconnect();
+  const sec=$('#v-'+c.view);
+  if(c.view==='skills')sec.querySelector('.setup').after(...c.parts);else sec.append(...c.parts);
+  if(c.old)$('#log').prepend(...c.old);
+  if(STEP[c.view].stop)STEP[c.view].stop();
+  c.host.remove()};
+D.stepIn=(view,{kicker='',title=''}={})=>{
+  const o=STEP[view],area=$('#p-area');if(!o)return false;
+  if(document.body.dataset.view!=='path')D.show('path');
+  D.stepHome();D.overHome();D.quiet();if(D.talkHome)D.talkHome();
+  /* earlier chats wait outside and return with the log; one still going on stays for its summary */
+  const old=view==='chat'&&!D.chatOn()?[...$('#log').children]:null;if(old)for(const e of old)e.remove();
+  const parts=o.parts?o.parts():[...$('#v-'+view).children].filter(e=>!e.matches('.chatmode,.needkey'));
+  const host=h('div',{class:'stepin','data-step':view},parts);
+  area.dataset.busy='1';area.replaceChildren(host);
+  const gone=new MutationObserver(()=>{if(st&&!st.host.isConnected)D.stepHome()});gone.observe(area,{childList:true});
+  st={view,host,parts,old,gone};
+  D.focusOn(area,{kicker,title,close:()=>D.pathShow()});
+  return true};
 /* where a card about the missing key belongs: the sheet on top, if there is one */
 D.overTop=()=>[...document.querySelectorAll('.sheet.over')].pop()?.querySelector('.sheet-in>:last-child')||null;
 })();

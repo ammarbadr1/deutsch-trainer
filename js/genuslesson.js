@@ -23,7 +23,8 @@ tabs.hidden=false;
 const paintTabs=()=>{tabs.hidden=!!open;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.gn===tab));play.hidden=tab!=='play';box.hidden=tab!=='course'};
 tabs.addEventListener('click',e=>{const b=e.target.closest('[data-gn]');if(!b||b.dataset.gn===tab)return;D.quiet();tab=b.dataset.gn;D.genusShow()});
 // Opens the section on one of its tabs: 'play' or 'course'.
-D.genusOpen=t=>{D.quiet();if(t!=='course'&&open){run++;open=null}tab=t;D.show('genus')};
+D.genusTab=t=>{D.quiet();if(t!=='course'&&open){run++;open=null}tab=t};
+D.genusOpen=t=>{D.genusTab(t);D.show('genus')};
 /* true: the lessons are on the screen and genus.js has nothing to do */
 D.genusCourse=()=>{paintTabs();if(tab!=='course')return false;if(!open)home();return true};
 D.inner.genus=()=>open?{fn:()=>{run++;open=null;D.activityDone&&D.activityDone('genus');paintTabs();home()}}:null;
