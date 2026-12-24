@@ -1431,3 +1431,4 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .mdl-i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);color:var(--mut);font-size:22px;line-height:1}
 .mdl.on{border-color:var(--gold)}.mdl.on .mdl-i,.mdl-won .mdl-i{background:#ffcc00;border-color:#e0b000;color:#1d1d1f}
 .mdl-won{display:grid;gap:8px;margin:12px 0}.mdl-won p{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:12px;border:2px solid var(--gold);border-radius:16px;background:var(--card);text-align:start}.mdl-won span>small{display:block;color:var(--mut)}
+.addone{min-width:40px;min-height:40px;font-size:18px;font-weight:700}

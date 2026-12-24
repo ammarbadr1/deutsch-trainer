@@ -399,7 +399,14 @@ function spokenMap(el,text){
     const w=range(a,e);CSS.highlights.set('dt-word',new Highlight(w));keepInView(w)}catch{}};
 }
 /* scrolls (the page, or the chat/sheet box holding the text) so the part being read stays in sight, above the tab bar */
-const keepInView=r=>{try{const q=r.getBoundingClientRect();if(!q.height)return;
+/* the page follows the text being read (report my1au491): not when Settings say so (pref follow), and not once she moves the
+   page herself while it is read: then it stays where she put it until she presses a listen or read button again */
+let followHeld=false,followT=0;
+const heldByHand=()=>{if(performance.now()-followT<1500)followHeld=true};
+for(const t of['wheel','touchmove'])addEventListener(t,heldByHand,{passive:true,capture:true});
+addEventListener('keydown',e=>{if(/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End| )$/.test(e.key)&&!e.target.closest('input,textarea,select'))heldByHand()},true);
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sayico,.spk,.readbar,.rb,[data-say],.sayBtn'))followHeld=false},true);
+const keepInView=r=>{followT=performance.now();if(followHeld||S.prefs.follow===false)return;try{const q=r.getBoundingClientRect();if(!q.height)return;
   for(let n=r.startContainer.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){
     if(!/(auto|scroll)/.test(getComputedStyle(n).overflowY)||n.scrollHeight<=n.clientHeight+2)continue;
     const b=n.getBoundingClientRect();if(q.top<b.top+8||q.bottom>b.bottom-8){n.scrollBy({top:q.top-b.top-b.height/3,behavior:'smooth'});return}break}

@@ -1203,7 +1203,7 @@ $('#voice').addEventListener('change',()=>D.savePrefs({voice:$('#voice').value})
 D.syncRate=()=>{const r=String(D.speakRate()),s=$('#rate');if(s)s.value=[...s.options].some(o=>o.value===r)?r:'1'};D.syncRate();
 $('#rate').addEventListener('change',()=>D.savePrefs({rate:+$('#rate').value}));
 /* «الانتقال التلقائي» (js/flow.js): on unless she turned it off */
-$('#sounds').checked=S.prefs.sounds!==false;$('#sounds').addEventListener('change',e=>{D.savePrefs({sounds:e.target.checked});if(e.target.checked&&D.chime)D.chime(true,{force:true})});
+{const f=$('#follow');if(f){f.checked=S.prefs.follow!==false;f.addEventListener('change',e=>D.savePrefs({follow:e.target.checked}))}}$('#sounds').checked=S.prefs.sounds!==false;$('#sounds').addEventListener('change',e=>{D.savePrefs({sounds:e.target.checked});if(e.target.checked&&D.chime)D.chime(true,{force:true})});
 $('#autoNext').checked=S.prefs.autoNext!==false;$('#autoNext').addEventListener('change',e=>{D.savePrefs({autoNext:e.target.checked});if(!e.target.checked&&D.flowBarClose)D.flowBarClose()});
 /* «كمية النص على الأسطوانة» (كتاب يوتيوب): scales the drum's height and how many sentences it shows; 1.2 = default */
 const DRK=[1,1.2,1.45,1.75];D.drumK=()=>DRK.includes(+S.prefs.drumSize)?+S.prefs.drumSize:1.2;
