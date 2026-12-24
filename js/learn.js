@@ -203,7 +203,7 @@ async function fromText(src){
   busy(parts.length>1?`المحتوى طويل، قسّمته إلى ${parts.length} أجزاء. أجهّز درس الجزء الأول…`:'أجهّز الدرس بمستواكِ…');
   const pub=isPublic(src);
   try{const lesson=await makeLesson({...src,text:parts[0]},pub);
-    const l={id,srcKey,type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:lvFor(src.type),part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
+    const l={id,srcKey,...(src.readId?{fromRead:src.readId}:{}),type:src.type,title:src.title,url:src.url||'',seg:src.seg||'',level:lvFor(src.type),part:0,partCount:parts.length,excerpt:parts[0].slice(0,6000),lang:src.lang||'de',lesson,done:{},created:Date.now()};
     if(pub)shareLesson(l);
     saveLessons([...lessons(),l]);if(left()){ready();return}cur=l;D.act('read');D.gainXP(5);renderLesson(l);
   }catch(e){fail(e)}
@@ -309,8 +309,12 @@ async function readerMore(meta,text){
 /* «اليوم ← تابِعي»: the last video she watched and the last text she read (Ammar, 2026-12-21) */
 const RESUME='dt_resume_v1';
 const markResume=meta=>{const r=store.get(RESUME,{});r[meta.yt?'video':'read']={id:meta.id,t:Date.now()};store.set(RESUME,r)};
+/* the lesson made from a text she was reading (Ammar 2026-12-24: after «حوّليه إلى درس» the app kept offering the reader and
+   «حوّليه إلى درس» again). Older lessons carry no fromRead: then the same title and source tell */
+const lessonOfRead=m=>lessons().slice().reverse().find(l=>l.fromRead===m.id||!l.fromRead&&l.title&&l.title===m.title&&(m.url?l.url===m.url:!l.url&&l.type==='text'))||null;
 D.resumeItems=()=>{const r=store.get(RESUME,{}),all=reads(),pos=store.get('dt_ytpos_v1',{}),out={};
-  for(const k of['video','read']){const m=r[k]&&all.find(x=>x.id===r[k].id);if(m)out[k]={title:m.title||'',t:r[k].t,at:k==='video'?+(pos[m.yt]||0):0,go:()=>D.readerOpen(m.id)}}
+  for(const k of['video','read']){const m=r[k]&&all.find(x=>x.id===r[k].id);if(m&&k==='read'&&lessonOfRead(m))continue; // its lesson goes on instead
+    if(m)out[k]={title:m.title||'',t:r[k].t,at:k==='video'?+(pos[m.yt]||0):0,go:()=>D.readerOpen(m.id)}}
   return out};
 function renderReader(meta,text){
   markResume(meta);
@@ -323,7 +327,8 @@ function renderReader(meta,text){
   view='reader';curRead=meta;curText=text;const a=area();const tEl=de('div',text,'text');
   a.replaceChildren(h('div',{class:'reader'},h('h3',{class:'de',lang:'de',dir:'auto',style:'margin:10px 0 2px',text:meta.title}),
       meta.url?h('a',{href:meta.url,target:'_blank',rel:'noopener',class:'why',style:'color:inherit;font-size:13px',text:'المصدر ↗'}):null,
-      h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){D.needKey();return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url})}})),
+      h('div',{class:'acts'},(lr=>lr?h('button',{class:'btn ghost',type:'button',text:'افتحي درسه',onclick:()=>{cur=lr;renderLesson(lr)}})
+        :h('button',{class:'btn ghost',type:'button',text:'حوّليه إلى درس',onclick:()=>{if(!S.key){D.needKey();return}fromText({type:meta.url?'web':'text',title:meta.title,text,url:meta.url,readId:meta.id})}}))(lessonOfRead(meta))),
       h('p',{class:'hint',text:'اضغطي على أي كلمة لترين معناها، وتُحفظ جملتها لبطاقاتكِ.'}),
       D.readAloud?D.readAloud(tEl,{key:'read_'+meta.id}):null,tEl,
       meta.more?h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'الجزء التالي',onclick:()=>readerMore(meta,text)})):null));
