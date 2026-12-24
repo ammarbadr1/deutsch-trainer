@@ -106,6 +106,8 @@ if(!only&&fs.existsSync(bankFile)){
   if(!sw.includes(`pack/${f}`))err(f,'missing from the SHELL list in sw.js');
   const win={DT:{}};vm.runInNewContext(fs.readFileSync(bankFile,'utf8'),{window:win});
   const B=win.DT.PLACEMENT||{},ids=new Set();
+  /* explanations: once one question has one, all need one, in every language the pack explains in */
+  const all=Object.values(B).flat(),why=all.some(x=>x.explain_ar),parts=((all.find(x=>/‖/.test(x.q_ar||''))||{}).q_ar||'').split('‖').length*(all.some(x=>/‖/.test(x.q_ar||''))?1:0);
   for(const lv of Object.keys(GRAMMAR)){
     if(!own&&!B[lv])continue; // a new language may start with some levels; Gemini writes the others' questions
     const xs=B[lv]||[];const n=t=>xs.filter(x=>x.type===t).length;
@@ -120,6 +122,11 @@ if(!only&&fs.existsSync(bankFile)){
       if((String(x.q).match(/___/g)||[]).length>1)err(w,'question may contain ___ at most once');
       if(x.type==='reading'&&!x.text_de)err(w,'reading item has no text_de');
       if(x.type!=='reading'&&x.text_de)warn(w,'text_de is only for reading items');
+      if(why){
+        if(!x.explain_ar)err(w,'no explanation (WHY table)');
+        else if(parts&&(x.explain_ar.split('‖').length!==parts||x.explain_ar.split('‖').some(t=>!t.trim())))err(w,`explanation needs ${parts} parts separated by ‖`);
+        if(x.unit){const[L,k]=x.unit.split('.');if(!(GRAMMAR[L]||[])[+k])err(w,`unit ${x.unit} does not exist`)}
+      }
       if(masc&&x.q_ar){const m=masc(x.q_ar);for(const wd of m.match(/[\u0600-\u06FF]+ين(?![\u0600-\u06FF])/g)||[])if(/^(ت|ي)\S+ين$/.test(wd))warn(w,`gender.js may leave «${wd}» feminine in: ${m}`)}
     }
   }

@@ -539,7 +539,9 @@ D.startPlacement=startPlacement;
    (items as shown, sel -1 = «لا أعرف»), so the path offers them until she has answered them all correctly.
    kept: a paused review {i} or {go: the questions being answered again} (js/rest.js) */
 const PTYPE={grammar:'القواعد',vocab:'المفردات',reading:'القراءة'};
-const placeMiss=()=>(store.get('dt_place_last_v1',null)||{}).items||[];
+/* the reason and the prompt come from the bank as it is now: a test taken before the bank had them, or in another interface language */
+const placeMiss=()=>{const bank=new Map(Object.values(D.PLACEMENT||{}).flat().map(x=>[x.id,x]));
+  return((store.get('dt_place_last_v1',null)||{}).items||[]).map(x=>{const b=x.id&&bank.get(x.id);return b&&b.q===x.q?{...x,q_ar:b.q_ar,explain_ar:b.explain_ar,unit:b.unit}:x})};
 function placeReview(kept={}){
   const items=placeMiss(),area=$('#p-area');D.show('path');if(!items.length){area.replaceChildren();pathShow();return}
   const at=d=>D.rest.at({k:'placefix',kind:'placefix',title:'أخطائي في اختبار المستوى',d});
@@ -552,7 +554,7 @@ function placeReview(kept={}){
     box.replaceChildren(D.rest.row({where:D.rest.here(),pos:h('p',{class:'why qpos','aria-live':'polite',text:`الخطأ ${i+1} من ${items.length}`}),n:i+1,of:items.length,save:()=>({i})}),
       h('div',{class:'q'},h('p',{class:'why'},h('span',{text:PTYPE[x.type]||''}),' · ',de('span',x.L||'')),x.text_de?de('div',x.text_de,'text'):null,de('p',x.q,'qt'),
         x.sel<0?h('p',{class:'why',text:'اخترتِ «لا أعرف» أو انتهى الوقت.'}):null,h('div',{class:'opts2'},x.options.map(opt)),
-        x.explain_ar?h('div',{class:'pl-why'},h('b',{text:'لماذا؟'}),h('p',{dir:'auto',text:x.explain_ar})):null,
+        x.explain_ar?h('div',{class:'pl-why'},h('b',{text:'لماذا؟'}),h('p',{dir:LANG.two?null:'auto',text:x.explain_ar})):null,
         full?h('div',{class:'exm'},de('div',full),D.sayBtn(full)):null,
         C&&C.grammar_box?h('details',{class:'pl-rule'},h('summary',{},h('span',{text:'القاعدة:'}),' ',h('bdi',{text:C.grammar})),D.grammarBox(C.grammar_box)):null),
       h('div',{class:'acts'},i?h('button',{class:'btn ghost',type:'button',text:'السابق',onclick:()=>go(i-1)}):null,

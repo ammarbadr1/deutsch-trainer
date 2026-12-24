@@ -57,7 +57,7 @@ function tcore(c,depth=0){
   cache.set(c,r);return r;
 }
 /* a pack in the learner's languages (LANG.two): its explanations quote the language taught and are finished texts, never interface strings to translate */
-const ownText=c=>{if(!LANG.two||!D.COURSE)return false;if(!own){own=new Set();const w=v=>{if(typeof v==='string'){if(AR.test(v)&&/[A-Za-z]/.test(v))own.add(v.trim().replace(/\s+/g,' '))}else if(v&&typeof v==='object')Object.values(v).forEach(w)};[D.COURSE,D.COURSE_START,D.BANK].forEach(w)}return own.has(c)};
+const ownText=c=>{if(!LANG.two||!D.COURSE)return false;if(!own){own=new Set();const w=v=>{if(typeof v==='string'){if(AR.test(v)&&/[A-Za-z]/.test(v))own.add(v.trim().replace(/\s+/g,' '))}else if(v&&typeof v==='object')Object.values(v).forEach(w)};[D.COURSE,D.COURSE_START,D.BANK,D.PLACEMENT].forEach(w)}return own.has(c)};
 function tr(s){if(!s||!AR.test(s))return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];const c=s.trim().replace(/\s+/g,' ');if(ownText(c))return s;const r=tcore(c);return r==null?s:lead+r+trail}
 D.t=LANG.uiText?s=>{const r=tr(s);return D.RTL&&r===s?s:LANG.uiText(r,lang)}:tr; // an explanation that quotes Arabic is not interface text
 

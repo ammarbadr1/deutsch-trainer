@@ -61,3 +61,9 @@ test('left without looking: the path still offers them; a break goes on at the s
   await p.locator('.restbtn:visible').click();await p.locator('.restsheet').getByRole('button',{name:'إلى «اليوم»'}).click();await p.locator('.t-rest .rs').click();assert.equal(await p.locator('.pl-rev .ex-row:visible .gap').textContent(),q);await end(p)});
 test('no mistakes: it says so, nothing to review',async()=>{
   const p=await learner({level:'C1',key:false});assert.deepEqual(await takeTest(p,()=>false),[]);assert.equal(await p.locator('.pl-fix').count(),1);assert.equal(await p.locator('.pl-fix .btn').count(),0);await shot(p,'6-none');await end(p)});
+
+test('a kept mistake shows the reason the bank has now, not the one saved with it',async()=>{
+  const p=await learner();
+  const want=await p.evaluate(()=>{const x=DT.PLACEMENT.A1[0];localStorage.setItem('dt_place_last_v1',JSON.stringify({t:Date.now(),level:'A1',items:[{...x,L:'A1',sel:(x.answer+1)%4,explain_ar:undefined,unit:undefined}]}));DT.placeReview();return x.explain_ar});
+  assert.equal((await p.locator('.pl-why p').textContent()).replace(/[\u2066-\u2069]/g,''),want);assert.equal(await p.locator('.pl-rule').count(),1);
+  await end(p)});
