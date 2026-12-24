@@ -56,6 +56,7 @@
   <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
   <button role="tab" data-v="pron" data-hub="learn" aria-selected="false">النطق</button>
   <button role="tab" data-v="genus" data-hub="learn" aria-selected="false">جنس الكلمة</button>
+  <button role="tab" data-v="verbs" data-hub="learn" aria-selected="false">الأفعال</button>
   <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
   <button role="tab" data-v="book" data-sub="words" data-also="graph" data-hub="review" aria-selected="false">كلماتي<span class="n" id="n-words">0</span></button>
   <button role="tab" data-v="book" data-sub="mistakes" data-hub="review" aria-selected="false">أخطائي<span class="n" id="n-book">0</span></button>
@@ -260,6 +261,15 @@
   <div id="gn-course" hidden></div>
 </section>
 
+<!-- ================= IRREGULAR AND SEPARABLE VERBS ================= -->
+<section id="v-verbs" hidden>
+  <div class="subtabs" id="vb-tabs" role="group" aria-label="الأفعال"></div>
+  <h2 class="h2" id="vb-title"></h2>
+  <div class="vb-head"><label class="f">المستوى<select id="vb-level"></select></label><label class="f">ماذا تتدرّبين عليه؟<select id="vb-mode"></select></label></div>
+  <div id="vb-area"></div>
+  <div id="vb-more"></div>
+</section>
+
 <!-- ================= KNOWLEDGE GRAPH ================= -->
 <section id="v-graph" hidden>
   <div class="subtabs chatmode" role="group" aria-label="كلماتي"><button class="mini" type="button" data-go="book-words" aria-pressed="false">القائمة</button><button class="mini" type="button" data-go="graph" aria-pressed="true">خريطة المعاني</button></div>
@@ -460,6 +470,7 @@
 <script src="pack/genus-bank.js"></script>
 <script src="pack/course-genus.js"></script>
 <script src="pack/genus-lesson.js"></script>
+<script src="pack/verbs.js"></script>
 <script src="pack/grammar-map.js"></script>
 <script src="pack/grammar-kit.js"></script>
 <script src="pack/grammar-passiv.js"></script>
@@ -511,8 +522,10 @@
 <script src="js/alphabet.js"></script>
 <script src="js/letterforms.js"></script>
 <script src="js/pronlab.js"></script>
+<script src="js/medals.js"></script>
 <script src="js/genus.js"></script>
 <script src="js/genuslesson.js"></script>
+<script src="js/verbs.js"></script>
 <script src="pack/pron-bank.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/gloss.js"></script>

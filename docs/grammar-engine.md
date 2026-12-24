@@ -1,6 +1,6 @@
 # Grammar Learning Engine
 
-Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Used by all grammar units of A1–C2 and by the unit a2-x4 (C1 and C2 since 2026-12-24, dt-v201). The pilot, Passiv im Präsens (b1-4), is written out in full in `pack/grammar-passiv.js`; all others use the short notation. Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
+Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Used by all grammar units of A1–C2 and by the unit a2-x4 (C1 and C2 since 2026-12-24, dt-v202). The pilot, Passiv im Präsens (b1-4), is written out in full in `pack/grammar-passiv.js`; all others use the short notation. Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
 
 ## Three layers
 | Layer | Files | Must not |

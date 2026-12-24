@@ -13,7 +13,7 @@ const S=(t,a={},...kids)=>{const e=document.createElementNS('http://www.w3.org/2
 
 /* ---------- names ---------- */
 const APPS={dt:'الألمانية',en:'الإنجليزية',ar:'العربية',he:'العبرية'};
-const VIEWS={today:'اليوم',learnhub:'أتعلّم',path:'مساري',grammar:'القواعد',learn:'من أي محتوى',stories:'القصص',chat:'محادثة مكتوبة',live:'مكالمة',exam:'الامتحان',pron:'النطق',genus:'جنس الكلمة',skills:'المهارات',bridge:'تعابير',review:'أراجع',book:'دفتري',graph:'خريطة الكلمات',progress:'تقدّمي',settings:'الإعدادات'};
+const VIEWS={today:'اليوم',learnhub:'أتعلّم',path:'مساري',grammar:'القواعد',learn:'من أي محتوى',stories:'القصص',chat:'محادثة مكتوبة',live:'مكالمة',exam:'الامتحان',pron:'النطق',genus:'جنس الكلمة',verbs:'الأفعال',skills:'المهارات',bridge:'تعابير',review:'أراجع',book:'دفتري',graph:'خريطة الكلمات',progress:'تقدّمي',settings:'الإعدادات'};
 const CARDS={goals:'الأهداف',text:'النص',questions:'أسئلة الفهم',chunks:'التعابير',grammar:'القواعد',exercises:'التمارين',write:'الكتابة',talk:'التحدّث',test:'الاختبار'};
 const JOURNEYS={
   start:{t:'البداية',p:'من يفتح التطبيق أول مرة. تُسجَّل لمن فتح رابط المختبِرين فقط، لأن غيره يُسأل عن الموافقة بعد أول درس.',s:['شاشة الاسم','شاشة المستوى','أنهى الإعداد','بدأ أول درس','أكمل الدرس']},

@@ -396,8 +396,8 @@ function courseTest(C){
 /* «تمارين إضافية»: the skills and «جنس الكلمة» moved here from the overview of «أتعلّم» (Ammar, 2026-12-23). Closed at first; a skill
    that fills the open step of the current unit says so (D.pathOpenFor) */
 function extraPractice(p){
-  const xs=[['skills-listen','استماع','listen'],['skills-read','قراءة','read'],['skills-write','كتابة','write'],['genus','جنس الكلمة: كلماتكِ المحفوظة','']].filter(([v])=>D.hasView(v.split('-')[0]));
-  const d=h('details',D.S.prefs.pathExtra?{class:'unit pextra',open:true}:{class:'unit pextra'},h('summary',{},h('b',{text:'تمارين إضافية بمستواكِ'}),h('small',{text:'استماع، قراءة، كتابة، جنس الكلمة'})),
+  const xs=[['skills-listen','استماع','listen'],['skills-read','قراءة','read'],['skills-write','كتابة','write'],['genus','جنس الكلمة: كلماتكِ المحفوظة',''],['verbs','الأفعال الشاذة والمنفصلة','']].filter(([v])=>D.hasView(v.split('-')[0]));
+  const d=h('details',D.S.prefs.pathExtra?{class:'unit pextra',open:true}:{class:'unit pextra'},h('summary',{},h('b',{text:'تمارين إضافية بمستواكِ'}),h('small',{text:LANG.VERBS?'استماع، قراءة، كتابة، جنس الكلمة، الأفعال':'استماع، قراءة، كتابة، جنس الكلمة'})),
     h('div',{class:'stepsrow'},xs.map(([v,t,k])=>{const o=k&&D.pathOpenFor&&D.pathOpenFor(k);
       return h('button',{type:'button',class:'step',onclick:()=>{const[a,b]=v.split('-');D.show(a,b)}},h('span',{class:'sl',text:t}),o?h('small',{text:`يُحسب للوحدة ${o.no}`}):null)})));
   d.addEventListener('toggle',()=>D.savePrefs({pathExtra:d.open}));

@@ -1406,3 +1406,28 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .qnav{display:flex;gap:8px;margin:0 0 8px}
 .qnav .qprev{min-height:40px}
 .qnav{align-items:center}.qnav .qpeek{color:var(--mut);font-size:14px}
+
+/* irregular and separable verbs (js/verbs.js) and the medals (js/medals.js); .gn-* are shared with «جنس الكلمة» */
+.vb-head{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.vb-head .f[hidden]{display:none}
+.vb-card{display:grid;gap:8px;padding:18px 16px;border:2px solid var(--line);border-radius:20px;background:var(--card)}
+.vb-card p{margin:0}.vb-verb{direction:ltr;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.vb-verb b{font-size:28px;line-height:1.4}.vb-verb span{color:var(--mut);font-size:18px}
+.vb-ask{margin:0;font-size:18px}
+.vb-sent,.vb-line{font-size:21px;line-height:1.8;text-align:left}.vb-ar{color:var(--mut);text-align:start}
+.vb-lines{display:grid;gap:4px;text-align:left}.vb-lines p{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:baseline;font-size:21px}.vb-lines small{color:var(--mut);font-size:15px}
+.vb-opts{display:grid;gap:10px;margin-top:14px;direction:ltr}.vb-opts .opt{min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:19px;text-align:left;cursor:pointer}
+.vb-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;direction:ltr}.vb-v{font-weight:700;border-bottom:3px solid var(--gold)}
+.opt.vb-slot{display:inline-grid;place-items:center;width:auto;min-width:32px;min-height:44px;margin:0;padding:0 6px;border:2px dashed var(--mut);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:19px;line-height:1.2;text-align:center}
+.opt.vb-slot.right{border-style:solid;border-color:var(--ok);background:var(--okbg)}.opt.vb-slot.off:not(.wrong){visibility:hidden;min-width:0;width:0;padding:0;border:0}
+.vb-form{margin-top:14px}
+.vb-extra{display:grid;gap:6px;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px}.vb-extra p{margin:0}
+.vb-right b{color:var(--ok);font-size:20px}.vb-forms{font-weight:700;font-size:18px;text-align:left}.vb-full{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr}.vb-full p{text-align:left}
+#vb-more{margin-top:28px}.vb-known{display:grid;gap:6px}.vb-known p{margin:0}.vb-known>p:first-child{font-weight:700}.vb-known .bar{height:8px}
+.vb-part{margin-top:10px}.vb-part summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}.vb-part summary::after{content:'▾';margin-inline-start:auto}.vb-part[open]>summary::after{content:'▴'}.vb-part summary::-webkit-details-marker{display:none}
+.vb-list{display:grid;gap:6px}.vb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:start}
+.vb-row>div{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:baseline;direction:ltr}.vb-row b{font-size:18px}.vb-row span{color:var(--mut);direction:rtl;text-align:right}.vb-row p{grid-column:1/-1;margin:0;font-size:16px;text-align:left;overflow-wrap:anywhere}
+.vb-group h4{margin:16px 0 6px}.vb-rl{margin:0;padding-inline-start:20px}.vb-rl li{margin:8px 0}.vb-rl p{margin:2px 0;font-weight:700;text-align:left}
+.mdls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mdl{display:grid;justify-items:center;align-content:start;gap:4px;padding:14px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center}.mdl small{color:var(--mut);font-size:14px}.mdl .bar{width:100%;height:6px}
+.mdl-i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);color:var(--mut);font-size:22px;line-height:1}
+.mdl.on{border-color:var(--gold)}.mdl.on .mdl-i,.mdl-won .mdl-i{background:#ffcc00;border-color:#e0b000;color:#1d1d1f}
+.mdl-won{display:grid;gap:8px;margin:12px 0}.mdl-won p{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:12px;border:2px solid var(--gold);border-radius:16px;background:var(--card);text-align:start}.mdl-won span>small{display:block;color:var(--mut)}
