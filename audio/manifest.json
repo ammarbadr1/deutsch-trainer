@@ -5522,5 +5522,17 @@
   },
   "seconds": 55.2,
   "made": "2026-12-24T10:37:02.017Z"
+ },
+ "a2-x2-t1": {
+  "file": "audio/a2/a2-x2-t1.mp3",
+  "text": "404b2a7b",
+  "key": "17131b2dc08e16153e1b062890024b35a1fe0d43",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+   "Lina": "Kore",
+   "Herr Scholz": "Orus"
+  },
+  "seconds": 42.8,
+  "made": "2026-12-24T11:26:26.140Z"
  }
 }
