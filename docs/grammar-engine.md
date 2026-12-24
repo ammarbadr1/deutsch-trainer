@@ -1,6 +1,6 @@
 # Grammar Learning Engine
 
-Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Pilot: Passiv im Präsens (unit b1-4). Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
+Teaches a grammar rule as a set of small skills: finds out what is missing before the rule, puts the lesson together, explains errors, tests in new situations and brings skills back. Used by all grammar units of A1–B2 and by the unit a2-x4; C1 and C2 keep their old cards until Ammar asks for them (2026-12-24). The pilot, Passiv im Präsens (b1-4), is written out in full in `pack/grammar-passiv.js`; all others use the short notation. Everything is decided by plain rules; no AI, no network. Design and reasons (Arabic): https://claude.ai/artifact/P7CKCXJq5y6GdGvLHBTWAk
 
 ## Three layers
 | Layer | Files | Must not |
@@ -21,6 +21,16 @@ A pack without `LANG.GRAM` has no `D.gle`; nothing changes for it. A unit withou
 - **Review**: 1, 3, 7, 16, 35, 90 days. Only a review that was due moves up. An error goes two steps back.
 
 ## Add a rule
+The quick way is the short notation of `pack/grammar-kit.js` (explained at its top): one `U('A2',3,{focus,about,skills,cards,errors,q})` in `pack/grammar-<level>.js`. A unit on a new subject is named by its string: `U('A2','x4',…)` → course unit `a2-x4`; its concept in the map has `units:[['A2','x4']]`. `core` names the skills a later rule asks for when it has this one as prerequisite. Look at `a2-x4` for a small complete lesson.
+
+Rules from the learners' reports (2026-12-23):
+- Every German sentence of a question has its meaning (`'Arabic|English'`). It shows under the sentence at once; with `late` or in a question about the meaning only after the answer, in a test after it too.
+- A German grammar term in an Arabic text gets its Arabic name beside it by itself (`terms` in `pack/grammar-map.js`). Add new terms there, not in the texts.
+- German lines run left to right with their own alignment, also inside an Arabic card. In a table cell with German letters write `→`, not `←`.
+- One right answer. Where the tense or mood is open, the cue says it: `cue:'kommen, Präteritum'`.
+- Every question shows its number and «خذي استراحة» (`js/rest.js`, docs/engine.md).
+
+By hand, without the short notation:
 1. In `pack/grammar-map.js` the unit already is a concept with relations. Add `ready:true, about, goals, skills`, and correct `needs` (`!` = hard, `concept:skill,skill` = only these skills).
 2. Copy the shape of `pack/grammar-passiv.js` to `pack/grammar-<rule>.js`. Reuse skills that exist (`werden.present.forms`, `partizip2.formation` …) before writing new ones; a skill belongs to no lesson.
 3. Choose `focus` by the rule: `form` for endings, `contrast` for weil/denn, `function` when the use is the difficulty, `style` for register. Leave out parts that do not help.

@@ -25,6 +25,8 @@ This repository is the German app **and** the home of the engine. Another langua
 
 ## The learner stays inside the lesson
 
+Rule (Ammar, 2026-12-23): every exercise shows how many questions there are and where she is, and has «خذي استراحة». Use `D.rest.row({n,of,where,save})` (`js/rest.js`, explained at its top) and register how it opens again with `D.rest.kind`. Questions that are drawn at random go into `d`, so that she finds the same ones; `D.rest.done(k)` when finished. Paused exercises stand on «اليوم» for 30 days, on this device only (`dt_pause_v1`, `dt_place_v1`). Test: `tests/rest.test.mjs`.
+
 Rule (Ammar, 2026-12-23): nothing in a lesson moves her to another section. Never call `D.show()` from a lesson or from anything it opens. An activity of the lesson runs in its card (`D.talkBox`, `D.writeBlock`); a side trip (word map, pronunciation, another grammar lesson) opens over it with `D.over(view, title)` or `D.overLesson(opts)` (`js/over.js`), and closes to the same place. What makes no sense there (her review cards, the source of a word) is left out when `D.inLesson()`. `tests/stay.test.mjs` checks it.
 
 ## Chat and call inside a lesson

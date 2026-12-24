@@ -6,7 +6,7 @@ PWA for Arabic speakers learning German. Plain JavaScript, no build step. Serve 
 
 - **UX governance**: before a new feature, screen, card, reminder or floating element, answer the questions in `UX_GOVERNANCE.md` and follow its rules (one non-essential element at a time, every «لاحقاً» kept, empty states with `D.emptyBox`, one automatic tour per visit). A new top-level destination needs Ammar's UX review first.
 - **Engine and language pack**: `js/` is an engine shared with apps for other languages; everything German lives in `pack/`. Read `docs/engine.md` before changing either, and run `node tools/check-engine.mjs . tools/mini-pack` before committing.
-- **Grammar engine** (`docs/grammar-engine.md`): lessons made of skills, pilot b1-4. Logic in `js/gle-*.js`, content in `pack/grammar-*.js`; run `node tools/check-grammar.mjs` and `node --test tests/grammar-engine.test.mjs` after a change.
+- **Grammar engine** (`docs/grammar-engine.md`): lessons made of skills, all units A1–B2 and `a2-x4` (C1/C2 not yet, only when Ammar asks). Logic in `js/gle-*.js`, content in `pack/grammar-*.js`; run `node tools/check-grammar.mjs` and `node --test tests/grammar-engine.test.mjs` after a change.
 - **Course units** (lessons and listening for the learning path): follow `docs/course-guide.md`, and run `node tools/check-course.mjs` before committing. The `course-unit` skill walks through it.
 - **Arabic UI text** is written in the feminine source form; `js/gender.js` converts it to masculine. Masculine is the default; feminine only when the user chose it. New feminine verbs may need an entry in `gender.js`.
 - **i18n**: Arabic strings are the keys. Add new UI strings to `i18n/extra.json` as `[English, German]`, then run `python3 tools/i18n-build.py`.

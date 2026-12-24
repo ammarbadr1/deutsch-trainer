@@ -85,3 +85,14 @@ Answers to the 8 questions of `UX_GOVERNANCE.md` for the new lesson card:
 6. Mental load: one step at a time, one button on. The only new choice is the offer to review first, with «لا، إلى الدرس».
 7. New destination: none.
 8. Measured by: `assessment_done.score`, `review_completed`, `prerequisite_skipped`. Look again after 4 weeks or 30 finished lessons.
+
+## Grammar engine for A1–B2, unit a2-x4, «خذ استراحة» (dt-v198)
+Answers to the 8 questions of `UX_GOVERNANCE.md`:
+1. Problem: four reports from the Passiv lesson (alignment, no meaning under sentences, German terms without Arabic), and Ammar's note that the number of exercises was unknown and there was no way to stop.
+2. Who: everyone; the lessons A1–B2, the break button at all levels.
+3. How often: every exercise. The card on «اليوم» only while something is paused.
+4. Where: inside the exercise, in the line with its number. Nothing new in the navigation.
+5. Merged: the new lessons replace «grammar», «exercises» and «test» of the units. While a paused exercise stands on «اليوم», the line «أكمل: …» for the same activity is hidden.
+6. Mental load: one small button beside the number; the sheet has two choices, go on or to «اليوم».
+7. New destination: none.
+8. Measured by: `lesson_start` against `lesson_done` for A1–B2 and `assessment_done.score`. Look again after 4 weeks.
