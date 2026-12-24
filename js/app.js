@@ -158,35 +158,30 @@ function nameFixCard(){
 /* the daily goal is in minutes of any activity (Ammar, 2026-12-21); the old goal counted chat sentences only */
 const goalMin=()=>+D.P().goalMin||10;D.goalMin=goalMin;
 /* context cards (backup, plan, name) go right after the next step and «تابِعي» */
-D.todaySlot=card=>{const a=$('#t-learn')||$('#t-next');a.insertAdjacentElement('afterend',card);return true};
+D.todaySlot=card=>{const a=$('#t-cont')||$('#t-next');a.insertAdjacentElement('afterend',card);return true};
 function renderToday(){
-  const d=S.days[today()]||{},goal=goalMin(),mins=d.mins||0;
-  /* greeting and streak: one small line, the first of the page (Ammar, 2026-12-21: first at the bottom, then «ارفعه إلى أول سطر») */
-  const st=D.streak();$('#t-hello').replaceChildren(h('span',{text:D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!'}),st?h('span',{class:'t-streak',text:st===1?'أول يوم تدريب':st===2?'يومان متتاليان':`${st} ${st<=10?'أيام متتالية':'يوماً متتالياً'}`}):null);
+  const d=S.days[today()]||{},goal=goalMin(),mins=Math.floor(d.mins||0);
+  /* «اليوم» (UX roadmap 1.1, Ammar 2026-12-25 «اختر A»): ONE suggestion, always the path step, with its reason;
+     own content and the review are two small lines under it; goal and streak are chips beside the greeting;
+     challenges, today's dictionary words and a returning mistake are folded. The counters live in «أراجع» and «تقدّمي». */
+  const st=D.streak(),chip=(c,ic,t)=>h('span',{class:'t-chip '+c},h('span',{'aria-hidden':'true',text:ic+' '}),h('span',{text:t}));
+  $('#t-hello').replaceChildren(h('span',{text:D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!'}),
+    chip('t-goal'+(mins>=goal?' ok':''),'🎯',mins>=goal?'حقّقتِ هدف اليوم':`${mins} من ${D.n(goal,'daqiqa')}`),
+    st?chip('t-streak','🔥',st===1?'أول يوم تدريب':st===2?'يومان متتاليان':`${st} ${st<=10?'أيام متتالية':'يوماً متتالياً'}`):null);
   renderNext();
   if(!(D.todayCard&&D.todayCard()))nameFixCard();
-  const due=D.reviewTotal?D.reviewTotal():dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;
-  /* only the counters that say something: a new learner sees no wall of zeros */
-  {const vals={'t-due':due,'t-open':D.openMistakes().length,'t-words':S.words.size};let any=0;for(const[id,v]of Object.entries(vals)){const t=$('#'+id).closest('.tile');t.hidden=!v;if(v)any++}$('#t-tiles').hidden=!any}
-  // tip
-  const tip=$('#t-tip');tip.replaceChildren();
   const tipBtn=(t,fn)=>h('button',{class:'mini',type:'button',text:t,onclick:fn,style:'margin-inline-start:8px'});
-  const inSess=!!$('#t-next .nx.sess'); // the session card already offers the review
-  if(due>0&&inSess){}
-  else if(due>0)tip.append(`لديكِ ${D.n(due,'bitaqa')} للمراجعة اليوم، وتأخذ دقائق قليلة.`,tipBtn('راجعي الآن',()=>show('review','cards')));
-  else if(mins<goal&&S.key){const tp=suggestTopic();tip.append(`اقتراح اليوم: محادثة عن «${TOPICS[tp][0]}».`,tipBtn('ابدئي',()=>{show('chat');$('#topic').value=tp;startChat()}))}
-  else if(mins>=goal){const sk=weakestSkill();tip.append(`حقّقتِ هدف اليوم! إن أردتِ المزيد: تمرين ${SKILLS[sk]}.`,tipBtn('هيّا',()=>{show('skills');D.skillsShow&&D.skillsShow(sk)}))}
-  tip.hidden=!tip.childNodes.length;
   // today's new dictionary words
-  let dl=$('#t-dict');if(!dl){dl=h('p',{id:'t-dict',class:'why'});tip.after(dl)}
-  const dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
+  const dl=$('#t-dict'),dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
   if(dt.intro)dl.append(`كلمات اليوم: ${dt.done} من ${dt.intro}`,dt.done<dt.intro?tipBtn('بطاقاتي',()=>{show('review','cards');D.memStartDict()}):null);
   // a mistake type that keeps coming back → its focused lesson in «القواعد»
-  let gl=$('#t-gram');if(!gl){gl=h('p',{id:'t-gram',class:'why'});dl.after(gl)}
-  const rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
+  const gl=$('#t-gram'),rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
   if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
-  // plan + challenges
-  renderPlan();if(D.renderChallenges)D.renderChallenges($('#t-chal'),'day');$('#t-chal-h').hidden=!$('#t-chal').childElementCount;
+  // plan + challenges (folded)
+  renderPlan();const ch=$('#t-chal');if(D.renderChallenges)D.renderChallenges(ch,'day');
+  const nch=ch.childElementCount,ndone=ch.querySelectorAll('.ch.done').length;
+  $('#t-more-s').textContent=nch?`تحديات اليوم: ${ndone} من ${nch}`:'المزيد لليوم';
+  $('#t-more').hidden=!nch&&dl.hidden&&gl.hidden;
 }
 /* points, rank, badges and the last 7 days: shown in «تقدّمي ← إنجازاتي» */
 function renderStats(box){
@@ -206,34 +201,30 @@ D.renderStats=renderStats;
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function renderNext(){
   const box=$('#t-next');if(!box)return;
-  const n=D.pathNext&&D.pathNext(),d=S.days[today()]||{},mins=Math.floor(d.mins||0),goal=goalMin();
-  const card=(small,title,sub,cta,fn,extra)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),h('span',{text:sub}),h('div',{class:'nx-go'},h('em',{text:cta}),extra||null));
-  const goalBar=()=>h('div',{class:'nx-goal'},h('small',{text:mins>=goal?`حقّقتِ هدف اليوم: ${D.n(mins,'daqiqa')}`:`هدف اليوم: ${mins} من ${D.n(goal,'daqiqa')}`}),h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,mins/goal*100)}%`})));
-  /* «جلسة اليوم» (Ammar, 2026-12-21): when cards are due and a path step waits, one button runs both, then a summary */
-  const sp=D.sessionPlan?D.sessionPlan():null;
-  if(sp&&!sp.finished&&sp.steps.length>1){
-    const list=h('ol',{class:'sess-steps'},sp.steps.map(x=>h('li',{class:x.done?'ok':''},h('i',{'aria-hidden':'true',text:x.done?'✓':''}),h('span',{text:x.t}))),h('li',{},h('i',{'aria-hidden':'true'}),h('span',{text:'ملخّص قصير'})));
-    const b=h('button',{type:'button',class:'nx sess',onclick:()=>D.sessionStart()},h('small',{text:`جلسة اليوم · نحو ${D.n(Math.max(1,sp.mins),'daqiqa')}`}),h('b',{text:sp.started?'تابعي جلسة اليوم':'ابدئي جلسة اليوم'}),list,h('div',{class:'nx-go'},h('em',{text:sp.started?'تابعي':'ابدئي'}),goalBar()));
-    box.replaceChildren(b,n?h('button',{type:'button',class:'linkbtn sess-alt',text:'أو ابدئي درس المسار وحده ←',onclick:n.go}):null);
-  }else box.replaceChildren(
+  const n=D.pathNext&&D.pathNext();
+  const card=(small,title,why,cta,fn)=>h('button',{type:'button',class:'nx',onclick:fn},h('small',{text:small}),h('b',{text:title}),
+    h('span',{class:'nx-why'},h('strong',{text:'لماذا الآن؟'}),' ',why),h('div',{class:'nx-go'},h('em',{text:cta})));
+  box.replaceChildren(
     D.sessionDoneCard&&D.sessionDoneCard(),
-    n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,n.prev?`أكملتِ قبلها: ${n.prev}.`:'درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go,goalBar())
-     :!(D.pathStarted&&D.pathStarted())?card('مساري · الوحدة 1','ابدئي مساركِ التعليمي','أول درس قصير الآن، ثم وحدات قصيرة لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي الدرس الأول',()=>D.goNextLesson(),goalBar())
-     :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path'),goalBar()));
-  let cont=$('#t-cont');if(!cont){cont=h('div',{id:'t-cont',class:'t-cont'});box.after(cont)}
-  const r=D.resumeItems?D.resumeItems():{};
-  const row=(ic,small,title,sub,fn)=>h('button',{type:'button',class:'rs',onclick:fn},h('span',{class:'rs-ic','aria-hidden':'true',text:ic}),
-    h('span',{class:'rs-tx'},h('small',{text:small}),h('b',{class:'de',lang:'de',text:title}),sub?h('span',{text:sub}):null),h('em',{text:'تابعي'}));
-  cont.replaceChildren(...[
-    r.video?row('▶','تابعي المشاهدة',r.video.title||'Video',r.video.at>15?`وصلتِ إلى ${mmss(r.video.at)}`:'',r.video.go):null,
-    r.read?row('¶','تابعي القراءة',r.read.title||'Text','',r.read.go):null].filter(Boolean));
-  cont.hidden=!cont.childElementCount;
-  {const rc=D.rest&&D.rest.card();if(rc){cont.prepend(rc);cont.hidden=false}}
-  let lb=$('#t-learn');if(!lb){lb=h('div',{id:'t-learn',class:'next2'});cont.after(lb)}
-  lb.replaceChildren(card('تعلّمي من أي محتوى','من فيديو أو مقالة أو نص','الصقي رابط YouTube أو مقالة أو نصاً، ويتحوّل إلى درس بمستواكِ.','الصقي رابطاً',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})}));
+    n?card(n.where?'مساري · '+n.where:'مساري · خطوتكِ التالية',(D.lang&&D.lang()==='ar'&&n.title)||n.label /* the translations know the long label */,
+        n.prev?`تأتي بعد «${n.prev}» في مساركِ، بمستواكِ.`:'هي خطوتكِ التالية في مساركِ: درس قصير ثم تمرين، بمستواكِ.','ابدئي',n.go)
+     :!(D.pathStarted&&D.pathStarted())?card('مساري · الوحدة 1','ابدئي مساركِ التعليمي','أول درس قصير يبدأ مساركِ، ثم وحدات قصيرة لكل مستوى: قواعد، محادثة، استماع، قراءة وكتابة.','ابدئي الدرس الأول',()=>D.goNextLesson())
+     :card('مساري','أنهيتِ وحدات هذا المستوى','اختبار الانتقال إلى المستوى التالي ينتظركِ.','افتحي مساري',()=>show('path')));
+  /* the two small lines: the last own content (or a way to start one), then the review */
+  const cont=$('#t-cont'),r=D.resumeItems?D.resumeItems():{};
+  const row=(ic,small,title,sub,cta,fn,de)=>h('button',{type:'button',class:'rs',onclick:fn},h('span',{class:'rs-ic','aria-hidden':'true',text:ic}),
+    h('span',{class:'rs-tx'},h('small',{text:small}),de?h('b',{class:'de',lang:'de',text:title}):h('b',{text:title}),sub?h('span',{text:sub}):null),h('em',{text:cta}));
+  const own=r.video&&r.read?((r.read.t||0)>(r.video.t||0)?'read':'video'):r.video?'video':r.read?'read':'';
+  const ownRow=own==='video'?row('▶','تابعي المشاهدة',r.video.title||'Video',r.video.at>15?`وصلتِ إلى ${mmss(r.video.at)}`:'','تابعي',r.video.go,1)
+    :own==='read'?row('¶','تابعي القراءة',r.read.title||'Text','','تابعي',r.read.go,1)
+    :row('＋','تعلّمي من محتواكِ','من فيديو أو مقالة أو نص','الصقي رابطاً، ويتحوّل إلى درس بمستواكِ.','ابدئي',()=>{show('learn');requestAnimationFrame(()=>{const i=$('#v-learn input[type=url]');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}})});
+  const due=D.reviewTotal?D.reviewTotal():dueCards().length;
+  /* «جلسة اليوم» (Ammar, 2026-12-21) stays: with a path step waiting, the review line runs both, then a summary */
+  const sp=D.sessionPlan?D.sessionPlan():null,sess=sp&&!sp.finished&&sp.steps.length>1;
+  const revRow=due?row('↻',sess?'جلسة اليوم: مراجعة ثم درس المسار':'المراجعة',`${due} للمراجعة الآن`,'دقائق قليلة تثبّت ما تعلّمتِه.',sp&&sp.started&&sess?'تابعي':'راجعي',()=>sess?D.sessionStart():show('review')):null;
+  cont.replaceChildren(...[ownRow,revRow].filter(Boolean));
+  {const rc=D.rest&&D.rest.card();if(rc)cont.prepend(rc)}
 }
-function suggestTopic(){const t=D.goalTopics();const pool=t.length?t:['alltag','einkaufen','arzt','freizeit'];return pool[(new Date().getDate())%pool.length]}
-function weakestSkill(){let best='listen',v=999;for(const k of['listen','read','write','speak']){const a=D.skillAvg(k);const x=a==null?-1:a;if(x<v){v=x;best=k}}return best==='speak'?'listen':best}
 function renderPlan(){
   const p=D.P(),box=$('#t-plan');const gs=D.profGoals();
   if(!gs.length){box.hidden=true;return}
