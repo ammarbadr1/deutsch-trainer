@@ -24,11 +24,13 @@ const STATE={unknown:'لم تُختبر بعد',uncertain:'نحتاج إلى إ�
 const DIM={rec:'التعرّف',com:'الفهم',con:'التكوين',spo:'الاستعمال الحرّ'};
 
 /* ---------- explanation cards ---------- */
+/* the first column stands where reading begins: on the right only when the taught language and the interface are both written from right to left */
+const tdir=()=>D.RTL&&D.lang()==='ar'?'rtl':'ltr';
 const BLOCK={
   p:b=>tx('p',b.p),
   ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?sayOf(plain(x.de)):null))),
   pair:b=>h('div',{class:'gle-pair'},b.pair.map(x=>h('div',{class:'gle-side'},x.icon?h('span',{class:'gle-ic','aria-hidden':'true',text:x.icon}):null,typeof x.title==='string'?tl('small',x.title):tx('small',x.title),tl('b',x.de),trans(x.tr),x.note?tx('small',x.note,'why'):null))),
-  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map((c,i)=>h('th',{'data-noi18n':'',...(D.RTL&&/[\u0590-\u06FF]/.test(JSON.stringify((b.table.rows[0]||[])[i]||''))?{style:'text-align:right'}:{}),text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.say?h('td',{},h('span',{class:'saycell'},tl('span',c.say),D.sayBtn?sayOf(plain(c.say)):null)):c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
+  table:b=>h('div',{class:'gtable-wrap',dir:tdir()},h('table',{class:'gtable',dir:tdir()},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map((c,i)=>h('th',{'data-noi18n':'',...(D.RTL&&/[\u0590-\u06FF]/.test(JSON.stringify((b.table.rows[0]||[])[i]||''))?{style:'text-align:right'}:{}),text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.say?h('td',{},h('span',{class:'saycell'},tl('span',c.say),D.sayBtn?sayOf(plain(c.say)):null)):c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
 };
 /* a sentence or word with a studio recording in the course is played from there, everything else by the device voice */
 const sayOf=t=>D.sayBtn(t,undefined,D.startPhrase&&D.startPhrase(t));
@@ -67,7 +69,7 @@ const views=D.gle.views={
   matching:(a,send)=>{const order=D.shuffle(a.pairs.map((_,i)=>i)),v=a.pairs.map(()=>-1),ok=h('button',{class:'btn',type:'button',text:'تحقّقي',disabled:true});
     const rows=a.pairs.map((p,i)=>{const s=h('select',{'aria-label':'اختاري المعنى',onchange:()=>{v[i]=+s.value;ok.disabled=v.includes(-1)}},h('option',{value:'-1',text:'اختاري…'}),order.map(j=>h('option',{value:String(j),'data-noi18n':'',text:T(a.pairs[j][1])})));return h('div',{class:'gle-match'},tx('b',a.pairs[i][0]),s)});
     ok.onclick=()=>send(v.slice(),(good,res)=>{ok.remove();rows.forEach((r,i)=>{r.querySelector('select').disabled=true;const bad=(res.wrong||[]).includes(i);r.classList.add(bad?'wrong':'right');if(bad)r.append(tx('small',a.pairs[i][1]))})});return{el:h('div',{},situation(a),rows,ok)}},
-  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'كلمات قد تفيدكِ: '}),tl('span',a.words.join(D.RTL?'، ':', '))):null,answerForm(i,send,'أرسلي'))}}
+  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'كلمات قد تفيدكِ: '}),tl('span',a.words.join(window.LANG.code==='ar'?'، ':', '))):null,answerForm(i,send,'أرسلي'))}}
 };
 
 /* ---------- feedback: what is seen, what was right, the rule, why, an example. A cause is offered as «perhaps», until a question confirms it ---------- */
