@@ -708,7 +708,8 @@ function summary(){
     h('div',{class:'bar ps-bar',role:'img','aria-label':`${doneU} من ${p.units.length} وحدات`},h('i',{style:`width:${Math.round(doneU/p.units.length*100)}%`})),
     u?h('ol',{class:'ps-steps'},p.order.map(st=>h('li',{class:u.done[st]?'ok':st===nextStep(u,p)?'cur':''},h('i',{'aria-hidden':'true',text:u.done[st]?'✓':''}),h('span',{text:STEP_AR[st]})))):null,
     h('p',{class:'hint',style:'margin:6px 0 0',text:'تمارين الاستماع والقراءة خارج المسار تُحسب لخطوة الوحدة المفتوحة إذا كانت بمستواكِ ونتيجتها 60% أو أكثر. وتُحسب الكتابة إذا بلغ النص الطول المطلوب، والمحادثة بعد 8 جمل.'})):null;
-  box.replaceChildren(path,h('div',{class:'ps-go'},h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})),
+  /* «تقدّمي» answers «how have I grown»: no second «next step» here, only the way to the path (UX roadmap 0.3) */
+  box.replaceChildren(path,p?h('p',{class:'ps-go'},h('button',{class:'linkbtn',type:'button',text:'إلى مساري ←',onclick:()=>D.show('path')})):h('div',{class:'ps-go'},h('button',{class:'btn',type:'button',text:s.t,onclick:s.go})),
     h('div',{class:'ps-row'},kpi(D.streak(),'أيام متتالية'),kpi(weekMins(),'دقيقة هذا الأسبوع'),kpi(doneU,'وحدات مكتملة')));
   D.applyGender&&D.applyGender();
 }

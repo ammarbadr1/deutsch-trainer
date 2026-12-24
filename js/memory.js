@@ -77,6 +77,8 @@ function srcOf(it){
   const s=it.x.src;if(!s||!s.h)return'';const t=(store.get('dt_srctexts_v1',{})[s.h]||{}).title;return t?'من: '+t:''}
 const gram=()=>D.gle&&D.gle.due?D.gle.due():[];
 const gwrong=()=>D.genusWrong?D.genusWrong():[];
+/* the one number for «أراجع»: its head, the tab, the badge of the bottom bar and the tile of «اليوم» */
+D.reviewTotal=()=>D.memDue().length+gwrong().length+gram().length;
 function overview(){
   const all=items();box.replaceChildren();
   const due=D.memDue(),weak=D.memWeak(),g=gwrong(),r=gram();

@@ -147,6 +147,6 @@ D.genusShow=()=>{if(D.genusCourse&&D.genusCourse())return;
   const p=D.S.prefs.genusLvl||D.P().level;lvl=LV.includes(p)?p:LV[0];sel.value=lvl;rules();wrongList();
   if(nextWrong){nextWrong=false;const xs=mistakes();if(xs.length){run++;round(shuffle(xs.slice(0,ROUND)));return}}go()};
 /* «أراجع» (memory.js): the words whose gender she got wrong, and a round of only those */
-D.genusWrong=()=>mistakes();
+let wc=null;D.genusWrong=()=>{const k=JSON.stringify(st())+'|'+D.S.words.size;if(!wc||wc.k!==k)wc={k,v:mistakes()};return wc.v};
 D.genusWrongGo=()=>{if(!mistakes().length)return false;nextWrong=true;if(D.genusOpen)D.genusOpen('play');else D.show('genus');return true};
 })();

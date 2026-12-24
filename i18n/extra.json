@@ -8360,5 +8360,7 @@
  "الكفاءة تقدير لقدرتكِ في كل مهارة من الاختبارات والتمارين. «مهارات» تبدأ دائماً بمستوى مساركِ. العمود الأخير اقتراح فقط: في الاستماع والقراءة يرتفع بعد 3 نتائج فوق 85% وينزل بعد 3 نتائج تحت 45%.": ["Ability is an estimate for each skill from tests and exercises. “Skills” always starts at the level of your path. The last column is only a suggestion: in listening and reading it rises after 3 results above 85% and falls after 3 below 45%.", "Die Kompetenz ist eine Schätzung je Fertigkeit aus Tests und Übungen. „Fertigkeiten“ beginnt immer auf dem Niveau deines Lernpfads. Die letzte Spalte ist nur ein Vorschlag: Beim Hören und Lesen steigt sie nach 3 Ergebnissen über 85 % und fällt nach 3 unter 45 %."],
  "مساركِ {0}: هنا تتبع الصعوبة نتائجكِ في هذه المهارة": ["Your path is {0}: here the difficulty follows your results in this skill", "Dein Lernpfad ist {0}: Hier richtet sich die Schwierigkeit nach deinen Ergebnissen"],
  "يناسب نتائجكِ": ["Fits your results", "Passt zu deinen Ergebnissen"],
- "{0}: نتائجكِ تناسب {1}": ["{0}: your results fit {1}", "{0}: Deine Ergebnisse passen zu {1}"]
+ "{0}: نتائجكِ تناسب {1}": ["{0}: your results fit {1}", "{0}: Deine Ergebnisse passen zu {1}"],
+  "إلى مساري ←": ["To my path ←", "Zu meinem Lernpfad ←"],
+  "ملخّصكِ: أين وصلتِ في مساركِ، وأيامكِ ودقائقكِ.": ["Your summary: where you are on your path, your days and minutes.", "Deine Übersicht: wo du auf deinem Lernpfad stehst, deine Tage und Minuten."]
 }

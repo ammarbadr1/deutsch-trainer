@@ -157,7 +157,7 @@ function renderToday(){
   const st=D.streak();$('#t-hello').replaceChildren(h('span',{text:D.nameUI()?`أهلاً ${D.nameUI()}!`:'أهلاً!'}),st?h('span',{class:'t-streak',text:st===1?'أول يوم تدريب':st===2?'يومان متتاليان':`${st} ${st<=10?'أيام متتالية':'يوماً متتالياً'}`}):null);
   renderNext();
   if(!(D.todayCard&&D.todayCard()))nameFixCard();
-  const due=dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;
+  const due=D.reviewTotal?D.reviewTotal():dueCards().length;$('#t-due').textContent=due;$('#t-open').textContent=D.openMistakes().length;$('#t-words').textContent=S.words.size;
   /* only the counters that say something: a new learner sees no wall of zeros */
   {const vals={'t-due':due,'t-open':D.openMistakes().length,'t-words':S.words.size};let any=0;for(const[id,v]of Object.entries(vals)){const t=$('#'+id).closest('.tile');t.hidden=!v;if(v)any++}$('#t-tiles').hidden=!any}
   // tip
@@ -702,7 +702,7 @@ for(const b of document.querySelectorAll('#filters button'))b.addEventListener('
 /* «أخطائي»: the most repeated kinds of mistakes first (was «نقاط ضعفي» in «تقدّمي») */
 function weakTop(){const box=$('#b-weak');if(!box)return;box.replaceChildren();if(!(D.weakCats&&D.weakView)||!D.weakCats().length)return;
   box.append(h('h2',{class:'h2',style:'margin-top:0',text:'الأكثر تكراراً'}));const a=h('div');box.append(a);D.weakView(a)}
-function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=open;{const w=$('#n-words');if(w)w.textContent=S.words.size}{const n=dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
+function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=open;{const w=$('#n-words');if(w)w.textContent=S.words.size}{const n=D.reviewTotal?D.reviewTotal():dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
   if(bfilter==='open')list=list.filter(m=>!m.mastered);if(bfilter==='done')list=list.filter(m=>m.mastered);
