@@ -19,9 +19,11 @@
 const GLE=root.GLE=root.GLE||{};
 /* G: the grammar of the pack (LANG.GRAM). K: what depends on the languages of the pack
    langs: the languages of a text, in the order they are written; Q: the usual questions; cause(skill): what may be behind an error;
+   tr: the languages of the meaning of a sentence (['ar','en']); bridge: the interface languages the card «bridge» is written for (['ar']);
+   plain(text): what the pattern of a text of her own is compared with, e.g. without vowel signs, optional;
    own: explanation of a text of her own; variants(answer, question): other ways to write the same answer (contractions), optional */
 GLE.kit=(G,K)=>{
-const Q=K.Q,T=s=>{if(s==null||typeof s!=='string')return s;const p=s.split('|');return Object.fromEntries(K.langs.slice(0,Math.max(2,p.length)).map((l,i)=>[l,p[i]??p[0]]).filter(([,x],i)=>i<2||x))},M=s=>{if(!s||typeof s!=='string')return s||undefined;const[ar,en]=s.split('|');return{ar,en:en||''}};
+const Q=K.Q,T=s=>{if(s==null||typeof s!=='string')return s;const p=s.split('|');return Object.fromEntries(K.langs.slice(0,Math.max(2,p.length)).map((l,i)=>[l,p[i]??p[0]]).filter(([,x],i)=>i<2||x))},M=s=>{if(!s||typeof s!=='string')return s||undefined;const p=s.split('|');return Object.fromEntries((K.tr||['ar','en']).map((l,i)=>[l,p[i]||'']))};
 const DIM={r:'rec',u:'com',c:'con',s:'spo'},USE={d:'diagnose',b:'bridge',c:'discover',p:'practice',i:'independent',r:'review',w:'produce',x:'probe'},KIND={b:'basic',a:'apply',t:'transfer',p:'production'};
 /* the same question keeps its id when others are added around it, so that saved progress stays right */
 const hash=s=>{let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x.toString(36)};
@@ -35,7 +37,7 @@ G.unit=(level,index,spec)=>{
   /* cards: key → [title, block …]; 'text', {ex:[[sentence, meaning]…]}, {pair:[[title, sentence, meaning, note]…]}, {table:[[head…],[row…]…]}; a cell {say:'[[ich]]'} gets a listen button */
   const cell=x=>Array.isArray(x)?{de:x[0],tr:M(x[1])}:/\|/.test(x)?T(x):x;
   const block=b=>typeof b==='string'?{p:T(b)}:b.ex?{ex:b.ex.map(([de,tr])=>({de,tr:M(tr)}))}:b.pair?{pair:b.pair.map(([t,de,tr,note])=>({title:T(t),de,tr:M(tr),...(note?{note:T(note)}:{})}))}:{table:{head:b.table[0].map(cell),rows:b.table.slice(1).map(r=>r.map(cell))}};
-  for(const[k,[title,...bs]]of Object.entries(spec.cards)){const ar=k==='bridge';cards[`${u}:${k}`]={title:T(title),...(ar?{langs:['ar']}:{}),blocks:bs.map(block)}}
+  for(const[k,[title,...bs]]of Object.entries(spec.cards)){const ar=k==='bridge';cards[`${u}:${k}`]={title:T(title),...(ar?{langs:K.bridge||['ar']}:{}),blocks:bs.map(block)}}
   const cd=k=>spec.cards[k]?`${u}:${k}`:undefined;
   /* errors: key → [skill, what is seen, why it is so, example, meaning, what was right] */
   for(const[k,[sk,seen,why,ex,tr,right]]of Object.entries(spec.errors||{})){const s=all.find(x=>x.skill_id===ref(sk));
@@ -48,7 +50,7 @@ G.unit=(level,index,spec)=>{
     const typed=(o,answer,expl,tr,y={})=>{x=y;ex=expl;Object.assign(a,o,{dim:'con',correct_answer:answer,tr:M(tr)})};
     if(kind==='g')typed({activity_type:'fill_blank',question:T(Q.g),prompt:r[0]},r[1],r[2],r[3],r[4]);
     else if(kind==='m'){const y=x=r[3]||{};ex=r[2];Object.assign(a,{activity_type:y.s?'context_selection':'multiple_choice',dim:y.dim?DIM[y.dim]:y.s?'com':'rec',question:T(r[0]||(y.s?Q.s:y.p&&/___/.test(y.p)?Q.g:Q.m)),options:r[1].map(o=>/\|/.test(o)?T(o):o),correct_answer:0,...(y.p?{prompt:y.p}:{}),...(y.s?{situation:T(y.s)}:{}),tr:M(y.tr)})}
-    else if(kind==='o'){const tk=r[0].replace(/[.?!]$/,'').replace(/,/g,'').split(' ');typed({activity_type:'sentence_ordering',question:T(Q.o),tokens:tk.slice().sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1)},r[0],r[1],r[2],r[3])}
+    else if(kind==='o'){const tk=r[0].replace(/[.?!؟]$/,'').replace(/[,،]/g,'').split(' ');typed({activity_type:'sentence_ordering',question:T(Q.o),tokens:tk.slice().sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1)},r[0],r[1],r[2],r[3])}
     else if(kind==='c')typed({activity_type:'sentence_transformation',question:T(r[0]),source:r[1]},r[2],r[3],r[4],r[5]);
     else if(kind==='f')typed({activity_type:'error_correction',question:T(Q.f),source:r[0]},r[1],r[2],r[3],r[4]);
     else if(kind==='k')typed({activity_type:'guided_production',question:T(r[0]||Q.k),prompt:r[1]},r[2],r[3],r[4],r[5]);
@@ -67,6 +69,6 @@ G.unit=(level,index,spec)=>{
   G.add({skills,cards,errors,activities,lessons:[lesson],course:{[u]:lesson.lesson_id}});
 };
 /* a text of her own: which sentences show the pattern of the rule. It never says that something is wrong */
-G.add({detect:{pattern:(text,a)=>{const re=new RegExp(a.re,'iu');return{hits:text.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s&&re.test(s)).map(s=>({ok:true,text:s})),notes:[]}}}});
+G.add({detect:{pattern:(text,a)=>{const re=new RegExp(a.re,'iu');return{hits:text.split(/(?<=[.!?؟])\s+|\n+/).map(s=>s.trim()).filter(s=>s&&re.test(K.plain?K.plain(s):s)).map(s=>({ok:true,text:s})),notes:[]}}}});
 };
 })(typeof window!=='undefined'?window:globalThis);

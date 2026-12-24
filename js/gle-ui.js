@@ -9,7 +9,7 @@ const{h,de,norm}=D,{E,G}=D.gle,T=D.gle.text;
 
 /* an arrow between two German words in an Arabic sentence keeps the direction of the sentence */
 const rtlArrow=s=>/[\u0600-\u06FF]|←/.test(s)?s.replace(/←/g,'\u200F←\u200F'):s;
-const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):p)});return el};
+const marked=(el,s)=>{rtlArrow(String(s||'')).split(/\[\[|\]\]/).forEach((p,i)=>{if(p)el.append(i%2?h('span',{class:'gmk',text:p}):D.RTL&&!/(^| )de( |$)/.test(el.className)?h('span',{text:p}):p)});return el};
 const tl=(tag,s,cls='')=>marked(h(tag,{class:('de '+cls).trim(),lang:'de',dir:'ltr'}),s);
 /* explanations are {ar,de,…}; a plain string is a sentence of the language taught */
 const tx=(tag,x,cls='')=>x&&typeof x==='object'?marked(h(tag,{class:cls,'data-noi18n':''}),['p','h3'].includes(tag)?termed(T(x)):T(x)):tl(tag,x,cls);
@@ -28,7 +28,7 @@ const BLOCK={
   p:b=>tx('p',b.p),
   ex:b=>h('div',{class:'examples'},b.ex.map(x=>h('div',{class:'exm'},h('div',{},tl('div',x.de),trans(x.tr)),D.sayBtn?sayOf(plain(x.de)):null))),
   pair:b=>h('div',{class:'gle-pair'},b.pair.map(x=>h('div',{class:'gle-side'},x.icon?h('span',{class:'gle-ic','aria-hidden':'true',text:x.icon}):null,typeof x.title==='string'?tl('small',x.title):tx('small',x.title),tl('b',x.de),trans(x.tr),x.note?tx('small',x.note,'why'):null))),
-  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map(c=>h('th',{'data-noi18n':'',text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.say?h('td',{},h('span',{class:'saycell'},tl('span',c.say),D.sayBtn?sayOf(plain(c.say)):null)):c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
+  table:b=>h('div',{class:'gtable-wrap',dir:'ltr'},h('table',{class:'gtable',dir:'ltr'},b.table.head.some(c=>T(c))?h('thead',{},h('tr',{},b.table.head.map((c,i)=>h('th',{'data-noi18n':'',...(D.RTL&&/[\u0590-\u06FF]/.test(JSON.stringify((b.table.rows[0]||[])[i]||''))?{style:'text-align:right'}:{}),text:T(c)})))):null,h('tbody',{},b.table.rows.map(r=>h('tr',{},r.map(c=>c&&c.say?h('td',{},h('span',{class:'saycell'},tl('span',c.say),D.sayBtn?sayOf(plain(c.say)):null)):c&&c.tr?h('td',{},tl('span',c.de),trans(c.tr)):h('td',{},tx('span',c))))))))
 };
 /* a sentence or word with a studio recording in the course is played from there, everything else by the device voice */
 const sayOf=t=>D.sayBtn(t,undefined,D.startPhrase&&D.startPhrase(t));
@@ -47,7 +47,7 @@ const blockView=b=>{const k=Object.keys(BLOCK).find(k=>k in b);return k?BLOCK[k]
 const field=(tag,x={})=>h(tag,{class:'de',dir:'ltr',lang:'de',autocomplete:'off',autocorrect:'off',autocapitalize:'off',spellcheck:'false','aria-label':'الإجابة',...x});
 const answerForm=(input,send,label='تحقّقي')=>{const b=h('button',{class:'btn',type:'submit',text:label});const f=h('form',{class:'answer gle-answer',onsubmit:e=>{e.preventDefault();e.stopPropagation();if(b.disabled||!input.value.trim())return;send(input.value.trim(),()=>{b.remove();input.disabled=true})}},input,b);return f};
 const situation=a=>a.situation?h('p',{class:'gle-sit'},h('span',{'aria-hidden':'true',text:'💬 '}),tx('span',a.situation)):null;
-const prompt=a=>a.prompt?h('div',{class:'gle-src',dir:'ltr'},String(a.prompt).split('\n').map((l,i,all)=>h('div',{},tl('span',l,'gap1'),a.cue&&i===all.length-1?[' ',tl('span',`(${a.cue})`,'cue')]:null))):null;
+const prompt=a=>a.prompt?h('div',{class:'gle-src',dir:D.RTL?'rtl':'ltr'},String(a.prompt).split('\n').map((l,i,all)=>h('div',{},tl('span',l,'gap1'),a.cue&&i===all.length-1?[' ',tl('span',`(${a.cue})`,'cue')]:null))):null;
 const typedFix=a=>(then,box)=>D.fixTyped(box,v=>[a.correct_answer,...(a.accepted_answers||[])].some(x=>norm(x)===norm(v)),then);
 const choices=(a,send)=>{const order=D.shuffle(a.options.map((_,i)=>i)),bs=new Map(),ob=h('div',{class:'opts2'});
   for(const i of order){const b=h('button',{type:'button',class:'opt'},tx('span',a.options[i]));b.onclick=()=>{if(ob.dataset.done)return;ob.dataset.done='1';send(i,ok=>{b.classList.add(ok?'right':'wrong');if(ok)for(const x of bs.values())x.disabled=true})};bs.set(i,b);ob.append(b)}
@@ -67,7 +67,7 @@ const views=D.gle.views={
   matching:(a,send)=>{const order=D.shuffle(a.pairs.map((_,i)=>i)),v=a.pairs.map(()=>-1),ok=h('button',{class:'btn',type:'button',text:'تحقّقي',disabled:true});
     const rows=a.pairs.map((p,i)=>{const s=h('select',{'aria-label':'اختاري المعنى',onchange:()=>{v[i]=+s.value;ok.disabled=v.includes(-1)}},h('option',{value:'-1',text:'اختاري…'}),order.map(j=>h('option',{value:String(j),'data-noi18n':'',text:T(a.pairs[j][1])})));return h('div',{class:'gle-match'},tx('b',a.pairs[i][0]),s)});
     ok.onclick=()=>send(v.slice(),(good,res)=>{ok.remove();rows.forEach((r,i)=>{r.querySelector('select').disabled=true;const bad=(res.wrong||[]).includes(i);r.classList.add(bad?'wrong':'right');if(bad)r.append(tx('small',a.pairs[i][1]))})});return{el:h('div',{},situation(a),rows,ok)}},
-  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'كلمات قد تفيدكِ: '}),tl('span',a.words.join(', '))):null,answerForm(i,send,'أرسلي'))}}
+  free_production:(a,send)=>{const i=field('textarea',{rows:5});return{el:h('div',{},situation(a),a.words?h('p',{class:'gle-hintwords'},h('span',{class:'why',text:'كلمات قد تفيدكِ: '}),tl('span',a.words.join(D.RTL?'، ':', '))):null,answerForm(i,send,'أرسلي'))}}
 };
 
 /* ---------- feedback: what is seen, what was right, the rule, why, an example. A cause is offered as «perhaps», until a question confirms it ---------- */
