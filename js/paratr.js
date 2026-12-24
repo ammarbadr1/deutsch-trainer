@@ -2,8 +2,8 @@
    Two ways: the small button at the end of a paragraph (away from the dot that moves the video) translates only that one; «ترجمة الكل» shows it under every
    paragraph. It is off until she turns it on in a text, and then on in that text only (Ammar, 2026-12-24). Used by «كتاب يوتيوب», songs, the reader and the lessons from her own content.
    Gemini translates with her key, only what is near the place she is at, and nothing twice (Ammar, 2026-12-24): the result is
-   kept on the device (IndexedDB) until the text is deleted, and the translation of a video, a public page or a lesson its
-   owner shared goes to «مكتبة المجتمع», where the next learner finds it before anything is asked. A text of her own stays with her. A song's words are never kept (lyrics.js): its translation is, line by line,
+   kept on the device (IndexedDB) until the text is deleted, and once a whole text is translated she is asked whether
+   to share the translation: in «مكتبة المجتمع» the next learner finds it before Gemini is asked. A song's words are never kept (lyrics.js): its translation is, line by line,
    under a number made from the line (byHash), so that nothing in the store shows the words.
    The translation stands inside the text's element as .ptr; D.plainText (core.js) reads the text without it. */
 (()=>{
@@ -29,7 +29,7 @@ function box(key){
 }
 const setOn=(key,v)=>{const x=box(key);x.on=v;x.set=true;if(D.srcDb)v?D.srcDb.put(onKey(key),true):D.srcDb.del(onKey(key));window.dispatchEvent(new CustomEvent('dt:paratr',{detail:key}))};
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const drop=key=>{mem.delete(key);if(!D.srcDb)return;D.srcDb.del(onKey(key));for(const l of LANG.uiLangs)D.srcDb.del(dbKey(key,l))};
+const drop=key=>{mem.delete(key);if(!D.srcDb)return;D.srcDb.del(onKey(key));D.srcDb.del('trsh_'+key);D.srcDb.del('trsh_'+key+'_src');for(const l of LANG.uiLangs)D.srcDb.del(dbKey(key,l))};
 
 async function translate(lines,before){
   const r=await D.ask(`Translate a text from ${nameOf(LANG.code)} into ${nameOf(lang())}${lang()==='ar'?' (without vowel signs)':''} for a language learner.
@@ -46,7 +46,7 @@ Answer ONLY with JSON, exactly one entry per line, i = the number of the line: {
 /* ---------- the rows of one text ----------
    rows: [{t: the text, el: where the translation is added, btn: its button}]; root: tells when the text has left the screen;
    moved(): heights have changed. want(i): she is at row i now. */
-function attach(root,rows,{key,byHash=false,pub=null,moved}={}){
+function attach(root,rows,{key,byHash=false,share=null,moved}={}){
   const b=box(key),all=()=>avail()&&b.on,id=t=>byHash?'#'+D.hid(t):t,bad=new Set();let at=-1,timer=0,busy=false;
   rows=rows.map(r=>({...r,open:false,p:null,has:HAS.test(r.t)}));
   const shown=r=>r.has&&(r.open||all())&&(!!S.key||b.m.has(id(r.t))||r.b.fly); // without a key: what is already there
@@ -59,7 +59,7 @@ function attach(root,rows,{key,byHash=false,pub=null,moved}={}){
     if(st==='bad')r.p.replaceChildren(ui('تعذّرت الترجمة.'),' ',h('button',{class:'mini',type:'button',text:ui('أعيدي المحاولة'),onclick:()=>{bad.clear();load(r.b).then(()=>near())}}));
     else r.p.textContent=st==='ok'?tr:'…';
   };
-  const paintAll=()=>{rows.forEach(paint);moved&&moved()};
+  const paintAll=()=>{rows.forEach(paint);moved&&moved();ask()};
   /* fixed blocks of rows, always cut the same way from the start: one request fills a whole block, also when she wants only one
      of its paragraphs, and another learner with the same text looks for exactly the same block */
   const blocks=[];{let c=null,n=0;for(const r of rows){if(!r.has)continue;if(!c||c.ts.length>=20||n+r.t.length>2000){c={ts:[],i:rows.indexOf(r)};n=0;blocks.push(c)}c.ts.push(r.t);n+=r.t.length;r.b=c}}
@@ -73,11 +73,30 @@ function attach(root,rows,{key,byHash=false,pub=null,moved}={}){
       if(!Array.isArray(t)||t.length!==c.ts.length||!t.every(v=>typeof v==='string'&&v.trim()))return false;
       c.ts.forEach((k,i)=>{if(!b.m.has(id(k)))b.m.set(id(k),t[i])});c.pub=true;return true}catch(e){console.warn('shared translation',e);return false}
   }
-  /* pub(): null while the text is hers alone, else {src}: the address it comes from ('' = a lesson she shared herself) */
-  async function publish(c){
-    const p=pub&&pub();if(!p||c.pub||!lib()||missing(c).length)return;
-    const d={t:c.ts.map(t=>b.m.get(id(t)))};if(D.scrubMine&&JSON.stringify(D.scrubMine([c.ts,d.t]))!==JSON.stringify([c.ts,d.t]))return; // her name is in it
-    c.pub=true;try{await D.shared.put('trans',await libKey(c),'',d,{src:p.src||''})}catch(e){c.pub=false;console.warn('share translation',e)}
+  async function publish(){
+    if(!lib())return;
+    for(const c of blocks){if(c.pub||missing(c).length)continue;
+      const d={t:c.ts.map(t=>b.m.get(id(t)))};if(D.scrubMine&&JSON.stringify(D.scrubMine([c.ts,d.t]))!==JSON.stringify([c.ts,d.t]))continue; // her name is in it
+      await D.shared.put('trans',await libKey(c),'',d,{src:share.src||''});c.pub=true}
+  }
+  /* the whole text is translated: may others have the translation? Asked once for each text; nothing is shared before her
+     «نعم» (Ammar, 2026-12-24). share: null for a song, else {src: where it comes from, at: the card stands after this element,
+     id: kept under this name, ok(): she has shared the lesson itself already} */
+  let card=null;
+  async function ask(){
+    if(!share||!all()||card||!lib()||!root.isConnected||!blocks.length||blocks.some(c=>missing(c).length))return;
+    const k='trsh_'+(share.id||key);card=h('div',{class:'task-card ytb-add ptask',role:'group','aria-label':'مشاركة الترجمة'});
+    if(await D.srcDb.get(k)||!root.isConnected)return;
+    if(blocks.every(c=>c.pub)){D.srcDb.put(k,'lib');return} // all of it came from the library
+    if(share.ok&&share.ok()){publish().then(()=>D.srcDb.put(k,'yes')).catch(e=>console.warn('share translation',e));return}
+    const done=t=>card.replaceChildren(h('p',{class:'hint',role:'status',style:'margin:0',text:t}));
+    const yes=h('button',{class:'btn',type:'button',text:'نعم، شاركيها',onclick:async()=>{yes.disabled=true;
+      try{await publish();await D.srcDb.put(k,'yes');done('✓ شاركتِ الترجمة. شكراً!')}catch(e){console.warn('share translation',e);yes.disabled=false;D.toast('تعذّرت المشاركة. حاولي مرة أخرى.')}}});
+    card.replaceChildren(h('h3',{style:'margin:0 0 4px',text:'اكتملت الترجمة. هل تشاركينها؟'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'بعدها يظهر النص مترجماً لكل من يفتحه، دون استهلاك رصيد Gemini.'}),
+      h('p',{class:'why',style:'margin:0 0 6px',text:'ما يُنشر يراه الجميع ولا يمكن حذفه من التطبيق. لا تشاركي ترجمة نص فيه معلومات شخصية.'}),
+      h('div',{class:'acts'},yes,h('button',{class:'btn ghost',type:'button',text:'لا، تبقى عندي',onclick:()=>{D.srcDb.put(k,'no');card.remove()}})));
+    share.at().after(card);D.applyGender&&D.applyGender();
   }
   async function load(c){ // → 'key' when only a key is missing
     await b.ready;if(c.fly||!missing(c).length)return;c.fly=true;paintAll();
@@ -86,7 +105,7 @@ function attach(root,rows,{key,byHash=false,pub=null,moved}={}){
       if(!S.key)return'key';
       const ts=missing(c),got=await translate(ts,rows.slice(Math.max(0,c.i-2),c.i).map(r=>r.t).join(' ').slice(-400));
       for(const[t,v]of got)b.m.set(id(t),v);for(const t of ts)if(!got.has(t))bad.add(t);
-      if(got.size)await save();publish(c)}
+      if(got.size)await save()}
     catch(e){for(const t of missing(c))bad.add(t);if(root.isConnected&&(!e||e.code!=='cancelled'))D.toast(D.failMsg(e))}
     finally{c.fly=false;if(root.isConnected)paintAll()}
   }
@@ -101,10 +120,10 @@ function attach(root,rows,{key,byHash=false,pub=null,moved}={}){
   }
   const want=i=>{if(i===at)return;at=i;clearTimeout(timer);if(all())timer=setTimeout(near,300)};
   rows.forEach(r=>{if(r.btn)r.btn.addEventListener('click',async()=>{r.open=!r.open;bad.delete(r.t);paintAll();if(r.open&&await load(r.b)==='key'){r.open=false;paintAll();D.needKey()}})});
-  const sync=e=>{if(!root.isConnected){window.removeEventListener('dt:paratr',sync);return}if(e.detail!==key)return;bad.clear();if(!all())rows.forEach(r=>{r.open=false});paintAll();near(all())};
+  const sync=e=>{if(!root.isConnected){window.removeEventListener('dt:paratr',sync);return}if(e.detail!==key)return;bad.clear();if(!all()){rows.forEach(r=>{r.open=false});if(card&&card.isConnected)card.remove();card=null}paintAll();near(all())};
   window.addEventListener('dt:paratr',sync);
   /* its lesson was shared just now */
-  const out=e=>{if(!root.isConnected)window.removeEventListener('dt:parapub',out);else if(e.detail===key)blocks.forEach(publish)};
+  const out=e=>{if(!root.isConnected)window.removeEventListener('dt:parapub',out);else if(e.detail===key&&share&&share.ok&&share.ok()){if(card)card.remove();publish().then(()=>D.srcDb.put('trsh_'+(share.id||key),'yes')).catch(e=>console.warn('share translation',e))}};
   window.addEventListener('dt:parapub',out);
   b.ready.then(()=>{paintAll();near()});
   return{want};
@@ -134,12 +153,12 @@ function split(text){
   return out;
 }
 /* el: the element that holds the text; key: where the translations are kept */
-function text(el,{key,pub}){
+function text(el,{key,src='',id,ok}){
   if(!avail())return;
   const rows=split(D.plainText(el)).map(([t,nl])=>{const btn=HAS.test(t)?rowBtn():null,p=h('span',{class:'par'},h('span',{class:'ptx'},t),btn);
     return{t:t.trim(),el:p,btn,nodes:nl?[p,h('span',{hidden:true},nl)]:[p]}});
   el.classList.add('pars');el.replaceChildren(...rows.flatMap(r=>r.nodes));
-  const c=attach(el,rows,{key,pub}),seen=new Set();
+  const c=attach(el,rows,{key,share:{src,id,ok,at:()=>el}}),seen=new Set();
   if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{for(const e of es){const i=rows.findIndex(r=>r.el===e.target);e.isIntersecting?seen.add(i):seen.delete(i)}if(seen.size)c.want(Math.min(...seen))},{rootMargin:'200px 0px'});rows.forEach(r=>io.observe(r.el))}
   else c.want(0);
 }

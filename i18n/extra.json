@@ -8042,5 +8042,37 @@
  "تعذّرت الترجمة.": [
   "The translation did not work.",
   "Die Übersetzung hat nicht geklappt."
+ ],
+ "مشاركة الترجمة": [
+  "Share the translation",
+  "Übersetzung teilen"
+ ],
+ "نعم، شاركيها": [
+  "Yes, share it",
+  "Ja, teilen"
+ ],
+ "✓ شاركتِ الترجمة. شكراً!": [
+  "✓ You shared the translation. Thank you!",
+  "✓ Du hast die Übersetzung geteilt. Danke!"
+ ],
+ "تعذّرت المشاركة. حاولي مرة أخرى.": [
+  "Sharing did not work. Try again.",
+  "Das Teilen hat nicht geklappt. Versuche es noch einmal."
+ ],
+ "اكتملت الترجمة. هل تشاركينها؟": [
+  "The translation is complete. Will you share it?",
+  "Die Übersetzung ist fertig. Möchtest du sie teilen?"
+ ],
+ "بعدها يظهر النص مترجماً لكل من يفتحه، دون استهلاك رصيد Gemini.": [
+  "Anyone who opens the same text finds your translation ready and uses no Gemini quota.",
+  "Wer denselben Text öffnet, findet deine Übersetzung fertig vor und verbraucht kein Gemini-Kontingent."
+ ],
+ "ما يُنشر يراه الجميع ولا يمكن حذفه من التطبيق. لا تشاركي ترجمة نص فيه معلومات شخصية.": [
+  "What is published can be seen by everyone and cannot be deleted in the app. Do not share the translation of a text with personal details.",
+  "Was veröffentlicht wird, sehen alle, und es lässt sich in der App nicht löschen. Teile keine Übersetzung eines Textes mit persönlichen Angaben."
+ ],
+ "لا، تبقى عندي": [
+  "No, it stays with me",
+  "Nein, sie bleibt bei mir"
  ]
 }

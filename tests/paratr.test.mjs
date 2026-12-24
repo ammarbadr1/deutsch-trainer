@@ -81,20 +81,27 @@ test('song: the translation is kept for the next visit, the words are not',async
   await song();await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await shot(p,'s1');await p.waitForTimeout(300);
   const all=JSON.stringify(await store(p));assert.ok(all.includes(AR[LINES[0]]),'translation kept');for(const l of LINES)assert.ok(!all.includes(l),'words not kept: '+l);
   await boot(p);await song();await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===5);
-  assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(trans().length,0,'not in the library');assert.deepEqual(p.errors,[]);
+  assert.equal(await p.locator('.ptr').nth(3).textContent(),AR[LINES[3]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(trans().length,0,'not in the library');assert.equal(await p.locator('.ptask').count(),0,'not asked');assert.deepEqual(p.errors,[]);
 });
-test('nobody pays twice: another learner, even without a key, gets the translation of the same video from the library',async()=>{
-  DB={};let p=await page();await video(p);await p.locator('.yts').nth(1).locator('.ptb').click();await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(500);
-  assert.equal(trans().length,1);assert.ok(!JSON.stringify(trans()).includes(LINES[1]),'only the translation, not the text');
-  p=await page({key:''});await video(p);await p.click('.ptall');await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===20);
-  assert.equal(await p.locator('.ptr').nth(1).textContent(),AR[LINES[1]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(await p.locator('.needkey').count(),0);assert.deepEqual(p.errors,[]);
+const whole=async p=>{await p.click('.ptall');for(const t of[0,100,200]){await p.evaluate(t=>{window.T=t},t);await p.waitForTimeout(700)}await p.waitForFunction(()=>document.querySelectorAll('.ptr[data-tr=ok]').length===60)};
+test('a whole video translated: she is asked, and only after «yes» the next learner has it, even without a key',async()=>{
+  DB={};let p=await page();await video(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(500);assert.equal(await p.locator('.ptask').count(),0,'not in the middle');
+  await p.click('.ptall');await whole(p);await p.waitForSelector('.ptask');await p.locator('.ptask').scrollIntoViewIfNeeded();await shot(p,'q1');assert.match(await p.locator('.ptask').textContent(),/هل تشاركها/);assert.match(await p.locator('.ptask').textContent(),/يظهر النص مترجماً لكل من يفتحه/);assert.equal(trans().length,0,'nothing before her answer');
+  await p.locator('.ptask .btn').first().click();await p.waitForFunction(()=>/✓/.test(document.querySelector('.ptask').textContent));assert.equal(trans().length,3);assert.ok(!JSON.stringify(trans()).includes(LINES[1]),'only the translation, not the text');
+  await p.waitForTimeout(200);await boot(p);await video(p);await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(300);assert.equal(await p.locator('.ptask').count(),0,'asked once');assert.deepEqual(p.errors,[]);
+  p=await page({key:''});await video(p);await whole(p);await p.waitForTimeout(300);
+  assert.equal(await p.locator('.ptr').nth(1).textContent(),AR[LINES[1]]);assert.equal(await p.evaluate(()=>asked.length),0);assert.equal(await p.locator('.needkey,.ptask').count(),0);assert.deepEqual(p.errors,[]);
 });
-test('a private text stays private until its lesson is shared',async()=>{
-  DB={};const p=await page();await read(p);await p.click('.ptall');await p.waitForSelector('.ptr[data-tr=ok]');await p.waitForTimeout(400);assert.equal(trans().length,0,'pasted text');
+test('«no»: it stays with her and she is not asked again',async()=>{
+  DB={};const p=await page();await read(p);await p.click('.ptall');await p.waitForSelector('.ptask');await p.locator('.ptask').scrollIntoViewIfNeeded();await shot(p,'q2');await p.locator('.ptask .ghost').click();assert.equal(await p.locator('.ptask').count(),0);
+  await p.click('.ptall');await p.click('.ptall');await p.waitForTimeout(400);assert.equal(await p.locator('.ptask').count(),0);assert.equal(trans().length,0);assert.deepEqual(p.errors,[]);
+});
+test('a lesson from her file: sharing the lesson shares its translation, not that of the private original',async()=>{
+  DB={};const p=await page();
   await p.evaluate(t=>{const l={id:'x2',type:'pdf',title:'Test',level:'B1',done:{},excerpt:t+' Privat.',partCount:1,part:0,lesson:{title_ar:'يوم',title_de:'Ein Tag',adapted_text_de:t,vocab:[],questions:[],exercises:[]}};localStorage.setItem(DT.SK('dt_lessons_v1'),JSON.stringify([l]));DT.learnOpen('x2')},TEXT);
-  await p.click('.ptall');await p.waitForSelector('.lsec .ptr[data-tr=ok]');await p.waitForTimeout(400);assert.equal(trans().length,0,'lesson from a file');
+  await p.click('.ptall');await p.waitForSelector('.ptask');assert.equal(trans().length,0);
   await p.locator('.sharebox .btn').click();await p.locator('.sharewarn .btn').first().click();await p.waitForFunction(()=>/✓/.test(document.querySelector('.sharebox').textContent));await p.waitForTimeout(400);
-  assert.equal(trans().length,1,'shared with its lesson');assert.deepEqual(p.errors,[]);
+  assert.equal(trans().length,1);assert.equal(await p.locator('.ptask').count(),0,'the question is answered');assert.deepEqual(p.errors,[]);
 });
 test('«all» belongs to one text: another text starts without it, and it is still on in the first',async()=>{
   DB={};const p=await page();await read(p);assert.equal(await p.locator('.ptall').getAttribute('aria-pressed'),'false');
