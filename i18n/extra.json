@@ -8425,5 +8425,9 @@
  "العودة إلى الخريطة خلال {0}…": [
   "Back to the map in {0}…",
   "Zurück zur Karte in {0} …"
- ]
+ ],
+  "استمعي إلى حوار جاهز بمستواكِ": ["Listen to a ready-made dialogue at your level", "Hör dir einen fertigen Dialog auf deinem Niveau an"],
+  "حوارات تأتي مع التطبيق، بمستوى مساركِ، مع أسئلة فهم.": ["Dialogues that come with the app, at your path level, with comprehension questions.", "Dialoge, die in der App enthalten sind, auf dem Niveau deines Lernpfads, mit Verständnisfragen."],
+  "إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ.": ["A one-time setup, about two minutes, and the key stays on your device.", "Einmalige Einrichtung, etwa zwei Minuten, und der Schlüssel bleibt auf deinem Gerät."],
+  "يعمل الآن بلا مفتاح:": ["Works now without a key:", "Funktioniert jetzt ohne Schlüssel:"]
 }

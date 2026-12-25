@@ -33,22 +33,34 @@ const KC_T='هذه الميزة تحتاج مفتاح Gemini المجاني';
 const KEY_SNOOZE='dt_key_snooze';
 const keySnoozed=()=>Date.now()<store.get(KEY_SNOOZE,0);
 D.keySnoozed=keySnoozed;
-function keyMini(){
+/* a way that works now, without the key, on the screens that need it (UX roadmap 1.3, Ammar 2026-12-25):
+   the card does not only ask for the key, it also offers one thing she can do at once. Only shipped content. */
+function listenDialog(){
+  const lv=D.P().level||'A2',x=D.bankPick&&D.bankPick('listen',lv,'dialog');
+  if(!x||!D.skillsOpenShared){D.show('skills');return}
+  D.skillsOpenShared({kind:'listen',level:lv,key:'dialog|',data:x})}
+const ALT={chat:{t:'استمعي إلى حوار جاهز بمستواكِ',s:'حوارات تأتي مع التطبيق، بمستوى مساركِ، مع أسئلة فهم.',go:listenDialog}};
+ALT.live=ALT.exam=ALT.chat;
+const altOf=sec=>sec&&ALT[String(sec.id||'').replace(/^v-/,'')]||null;
+function keyMini(alt){
   return h('div',{class:'needkey nk-mini',role:'group','aria-label':KC_T},
     h('span',{text:'ميزات Gemini متوقفة حتى تضيفي المفتاح.'}),
-    h('button',{class:'linkbtn',type:'button',text:'أضيفي المفتاح',onclick:()=>keySheet()}));
+    h('button',{class:'linkbtn',type:'button',text:'أضيفي المفتاح',onclick:()=>keySheet()}),
+    alt?h('button',{class:'linkbtn',type:'button',text:alt.t,onclick:alt.go}):null);
 }
-function keyCard(){
+function keyCard(alt){
   return h('div',{class:'needkey',role:'group','aria-label':KC_T},
     h('p',{class:'nk-t',text:KC_T}),
-    h('p',{class:'why',text:'إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ. حتى ذلك الحين تعمل بلا مفتاح: الدروس، الاستماع والقراءة، المراجعة، والمعجم.'}),
+    h('p',{class:'why',text:alt?'إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ.':'إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ. حتى ذلك الحين تعمل بلا مفتاح: الدروس، الاستماع والقراءة، المراجعة، والمعجم.'}),
     h('div',{class:'acts'},
       h('button',{class:'btn',type:'button',text:'أضيفي المفتاح الآن',onclick:()=>keySheet()}),
       h('button',{class:'btn ghost',type:'button',text:'لاحقاً',onclick:e=>{
         store.set(KEY_SNOOZE,Date.now()+7*DAY);D.trk('key_later');
         const c=e.currentTarget.closest('.needkey');if(!c)return;
-        const m=keyMini();c.replaceWith(m);D.applyGender&&D.applyGender();
-        const b=m.querySelector('button');if(b)b.focus({preventScroll:true})}})));
+        const m=keyMini(alt);c.replaceWith(m);D.applyGender&&D.applyGender();
+        const b=m.querySelector('button');if(b)b.focus({preventScroll:true})}})),
+    alt?h('div',{class:'nk-alt'},h('p',{class:'nk-alt-h',text:'يعمل الآن بلا مفتاح:'}),
+      h('button',{class:'btn ghost',type:'button',text:alt.t,onclick:alt.go}),h('p',{class:'why',text:alt.s})):null);
 }
 D.keyCard=()=>{const c=keyCard();setTimeout(()=>D.applyGender&&D.applyGender(),0);return c};
 /* where: the screen to put the card in (default: the screen on display). quiet: no scrolling and no focus (when a screen opens) */
@@ -59,7 +71,7 @@ D.needKey=(where,{quiet=false}={})=>{
   const mini=quiet&&keySnoozed();
   if(!c||!quiet)D.trk('blocked',{why:'key',shown:quiet,mini}); // shown: the card came with the screen, nothing was tapped yet; mini: only the one-line reminder
   if(c&&!mini&&c.classList.contains('nk-mini')){c.remove();c=null} // she tapped something that needs the key: the whole card
-  if(!c){c=mini?keyMini():keyCard();sec.prepend(c);D.applyGender&&D.applyGender()}
+  if(!c){const alt=altOf(sec);c=mini?keyMini(alt):keyCard(alt);sec.prepend(c);D.applyGender&&D.applyGender()}
   if(quiet)return;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   c.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
