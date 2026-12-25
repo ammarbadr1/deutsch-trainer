@@ -27,7 +27,7 @@ D.over=(view,title)=>{
   if(cur&&cur.view===view)return true;
   if(!D.inLesson()){D.show(view);return false}
   D.overHome();D.quiet();
-  const parts=[...$('#v-'+view).children].filter(e=>!e.matches('.chatmode,.needkey')),body=h('div',{class:'over-in'},parts);
+  const parts=[...$('#v-'+view).children].filter(e=>!e.matches('.chatmode,.needkey,.tmap,.focus-head')),body=h('div',{class:'over-in'},parts);
   cur={view,parts,sheet:sheet(title,body,D.overHome)};
   return true;
 };
@@ -52,7 +52,7 @@ D.stepIn=(view,{kicker='',title=''}={})=>{
   D.stepHome();D.overHome();D.quiet();if(D.talkHome)D.talkHome();
   /* earlier chats wait outside and return with the log; one still going on stays for its summary */
   const old=view==='chat'&&!D.chatOn()?[...$('#log').children]:null;if(old)for(const e of old)e.remove();
-  const parts=o.parts?o.parts():[...$('#v-'+view).children].filter(e=>!e.matches('.chatmode,.needkey'));
+  const parts=o.parts?o.parts():[...$('#v-'+view).children].filter(e=>!e.matches('.chatmode,.needkey,.tmap,.focus-head'));
   const host=h('div',{class:'stepin','data-step':view},parts);
   area.dataset.busy='1';area.replaceChildren(host);
   const gone=new MutationObserver(()=>{if(st&&!st.host.isConnected)D.stepHome()});gone.observe(area,{childList:true});

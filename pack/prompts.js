@@ -4,6 +4,8 @@
 (()=>{
 'use strict';
 const LANG=window.LANG,{LEVELS,TOPICS,GOALS,STYLE}=LANG;
+/* the person on the map of «تكلّم» (pack/map.js) has a name and first words */
+const partner=(id,first)=>{const x=((LANG.MAP||{}).people||{})[id];return x?` Du heißt ${x.name}.${first?` Deine ersten Worte sind: „${x.say}“`:''}`:''};
 const TRANS_RULE=LANG.TRANS_RULE=`
 Übersetzungen (alle Felder "ar" und "translation_ar"): Übersetze den Sinn genau in klares Hocharabisch (Fusha) – gleiche Zeitform, gleiche Person, gleiche Verneinung, nichts hinzufügen, nichts weglassen. Nur echte, richtig geschriebene arabische Wörter. Natürliche arabische Satzstellung statt Wort für Wort; Personalpronomen (أنا، نحن …) nur, wenn sie betont sind. Lies jede Übersetzung noch einmal und prüfe, ob sie genau zum deutschen Satz passt.`;
 const CORR_SCHEMA=LANG.CORR_SCHEMA=`"corrections":[{"wrong":"fehlerhafter Ausschnitt genau wie geschrieben","right":"derselbe Ausschnitt korrigiert","explain_ar":"ein kurzer Satz auf Arabisch","category":"artikel|kasus|verb|wortstellung|praeposition|wortschatz|rechtschreibung|woertlich|andere","bridge_ar":"nur bei woertlich (wörtlich aus der Muttersprache gedacht: deren Satzstruktur, Lehnübersetzung, Redewendung): warum man das auf Deutsch anders denkt, 1 Satz Arabisch; sonst leer"}],"better":[{"original":"ihr Ausdruck","suggestion":"natürlichere oder bessere Formulierung","why_ar":"warum besser, ein kurzer Satz auf Arabisch","ar":"arabische Übersetzung von suggestion"}]`;
@@ -49,7 +51,7 @@ articleExample:'das Haus, die Frau, der Tisch',
 /* app.js */
 roleTrainer:'Trainer: ',
 roleLearner:'Lernerin: ',
-coach:({D,lvl,$,userText,C,open,hist})=>`Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#topic').value)}.${D.focusText()}
+coach:({D,lvl,$,userText,C,open,hist})=>`Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#topic').value)}.${partner($('#topic').value,userText==null)}${D.focusText()}
 Regeln:
 - reply_de: Deutsch, passend zum Niveau, höchstens 2–3 kurze Sätze, natürlich und freundlich. Ende fast immer mit genau einer Frage. Im Rollenspiel bleibst du in deiner Rolle.
 - ${userText==null?'Beginne jetzt das Gespräch: kurze Begrüßung (mit ihrem Namen) und eine erste einfache Frage. corrections und better bleiben leer.':`Korrigiere ihre letzte Nachricht: höchstens 2 Fehler, nur die wichtigsten. ${C.voice?'Der Text kam per Spracherkennung: ignoriere Rechtschreibung, Groß-/Kleinschreibung und Zeichensetzung.':'Ignoriere Zeichensetzung und kleine Tippfehler.'} Benutzt sie ein arabisches oder englisches Wort, gib das deutsche Wort als Korrektur (Kategorie wortschatz). Keine Korrektur, wenn der Satz richtig ist.`}
@@ -235,7 +237,7 @@ contentTalk:({L})=>`Gespräch über diesen Inhalt (${L.title_de}): ${(L.summary_
 /* live.js */
 callExam:({D,L})=>`Du bist Prüfer in einer mündlichen Deutschprüfung (DTZ). ${D.persona()} ${L.exam.de}
 Sprich langsam und deutlich, nur Deutsch, 1–3 Sätze pro Beitrag. Korrigiere während der Prüfung nicht. Wenn der Teil vollständig ist, sag freundlich, dass dieser Teil beendet ist.`,
-call:({D,lvl,$})=>`Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer am Telefon. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#l-topic').value)}.${D.focusText()}
+call:({D,lvl,$})=>`Du bist ein geduldiger, warmherziger Deutsch-Gesprächstrainer am Telefon. ${D.persona()} Niveau: ${lvl} (${LEVELS[lvl][1]}). Thema bzw. Rollenspiel: ${D.topicText($('#l-topic').value)}.${partner($('#l-topic').value,true)}${D.focusText()}
 Regeln: Sprich langsam und deutlich, nur Deutsch, kurze Sätze passend zum Niveau, höchstens 2–3 Sätze, und ende meistens mit einer Frage. Wenn sie einen Fehler macht, unterbrich nicht und erkläre nichts, sondern wiederhole die richtige Form natürlich in deiner Antwort (Recast). Wenn sie nicht weiterweiß oder Arabisch spricht, hilf mit einem einfachen deutschen Satz, den sie nachsprechen kann. Beginne mit einer kurzen Begrüßung mit Namen.${D.memTargetText?D.memTargetText(3):''}`,
 callExamStart:'Bitte beginnen Sie jetzt die Prüfung.',
 callStart:'Bitte beginne jetzt das Gespräch.',

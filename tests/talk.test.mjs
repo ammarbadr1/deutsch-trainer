@@ -54,8 +54,8 @@ test('the written chat opens under the task and the lesson stays',async()=>{
   /* ✕ twice: the talk, then the lesson; the chat screen is whole again */
   await p.click('.fh-x');await p.waitForSelector(talk+' .talkin',{state:'hidden'});await p.waitForTimeout(300);await p.click('.fh-x');await p.waitForSelector('#p-area .focus-head',{state:'detached'});
   await p.evaluate(()=>DT.show('chat'));
-  assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#v-chat').children].map(e=>e.id||e.classList[0])),['subtabs','setup','opts','log','helpers','howbox','composer','hint']);
-  assert.ok(await p.locator('#v-chat .setup .lvline').isVisible());assert.deepEqual(p.errors,[]);
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#v-chat').children].map(e=>e.id||e.classList[0])),['subtabs','c-map','setup','opts','log','helpers','howbox','composer','hint']);
+  assert.ok(await p.locator('#c-map .sm-stop').first().isVisible());assert.deepEqual(p.errors,[]);
 });
 test('the call runs in the lesson and ends when its place closes',async()=>{
   const p=await lesson();await btn(p,1).click();

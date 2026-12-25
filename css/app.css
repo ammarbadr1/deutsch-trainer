@@ -1532,3 +1532,15 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .lh-tile .lh-pathtag,.lh-tile .lh-key{display:inline-block;white-space:nowrap;margin-top:3px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:0 6px;background:var(--bg)}
 .lh-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;min-height:48px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer}
 .lh-sugg .lh-go-s{margin-inline-start:auto}
+
+/* «تكلّم» as a map of people (js/talkmap.js) */
+.tmap{display:none;max-width:520px;margin-inline:auto}.talkmode>.tmap{display:block;--m-pave:light-dark(#efe3c8,#4b5a78);--m-curb:light-dark(#d3c19a,#63749a)}
+.talkmode:not(.talking)>:not(.chatmode,.needkey,.tmap),.talkmode.talking>:is(.chatmode,.tmap){display:none!important}
+#v-chat.talking>.setup{padding:0;border:0;background:none;display:block;margin-bottom:8px}#v-chat.talking>.setup>:not(.row),#v-live.talking>.setup,.talkmode .tm-how li:first-child{display:none}
+#v-chat.talking .composer{bottom:0}
+.tmap .sm-head{margin-top:0}.tm-lab{display:grid;place-items:center;height:32px}.tm-lab span{background:light-dark(#fff,#0f1a2e);color:light-dark(#151515,#f1efe9);border-radius:99px;padding:3px 13px;font-size:15px;font-weight:600;line-height:21px;white-space:nowrap}
+.tm-who{display:flex;align-items:center;gap:14px}.tm-who svg{flex:none}.tm-who p{margin:0}
+.tm-say{background:light-dark(#eef3fb,#22304a);border-radius:4px 16px 16px 16px;padding:12px 15px;font-size:18px;font-weight:600}
+.btn.sm-go.tm-call{background:#0f9a68;color:#fff;box-shadow:0 6px 0 #0a6646}.btn.tm-alt{width:100%;margin:6px 0}.tm-other{display:block;margin:8px auto 0;min-height:44px}
+.tm-old{border:1px solid var(--line);border-radius:12px;padding:4px 12px}.tm-old>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--mut)}
+@media(max-width:560px){.talkmode>.chatmode{flex-wrap:nowrap;gap:5px}.talkmode>.chatmode .mini{flex:1 1 auto;padding-inline:6px;font-size:13.500px;white-space:nowrap}}

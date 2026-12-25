@@ -70,7 +70,7 @@ test('the unit’s conversation: a new start is still the unit’s, 8 sentences 
   assert.equal(await p.evaluate(()=>DT.CTX.step),'chat');await p.evaluate(()=>{for(let i=0;i<8;i++)DT.onChatSentence(true)});
   assert.equal(await p.evaluate(()=>!!DT.loadPath().units[0].done.chat),true);
   await p.evaluate(()=>DT.show('chat'));await home(p);assert.ok(await p.locator('#v-chat #composer').isVisible());
-  assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#v-chat').children].map(e=>e.id||e.className).filter(x=>!/tour|needkey|lvline/.test(x)).slice(0,3)),['subtabs chatmode','setup','opts']);assert.deepEqual(p.errors,[]);
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelector('#v-chat').children].map(e=>e.id||e.className).filter(x=>!/tour|needkey|lvline|focus-head/.test(x)).slice(0,4)),['subtabs chatmode','c-map','setup','opts']);assert.deepEqual(p.errors,[]);
 });
 test('«مهارات» starts at the level of the path in each skill, whatever the results say; another choice does not stay',async()=>{
   const p=await open({level:'B1',skillLv:{listen:'A2',read:'B2',write:'B1',speak:'B1'}});
