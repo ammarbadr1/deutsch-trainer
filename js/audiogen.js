@@ -463,7 +463,7 @@ async function open(){
   const repo=h('input',{type:'text',dir:'ltr',value:store.get(GH_KEY,{}).repo||repoGuess()});
   const pubBtn=h('button',{class:'btn ghost',type:'button',text:'ارفعي الكل'}),pubOkBtn=h('button',{class:'btn',type:'button',text:'ارفعي المدقَّق'});
   const redoBtn=h('button',{class:'btn ghost',type:'button',hidden:true}),allBtn=h('button',{class:'btn ghost',type:'button',text:'استمعي للكل',hidden:true}),rawBox=h('div'),todoBtn=h('button',{class:'btn ghost',type:'button',hidden:true,onclick:async()=>{lvSel.value='';await draw('todo');list.scrollIntoView({block:'start'})}});
-  const HAND=lv=>lv==='abc'||lv==='start',PAIRED=[...LEVELS,...LEVELS.map(l=>'t-'+l)],pairLv=new Set(['c2']); /* sections made two in one request (Ammar, 2026-12-23) */
+  const HAND=lv=>lv==='abc'||lv==='start',PAIRED=[...LEVELS,...LEVELS.map(l=>'t-'+l),...LEVELS.map(l=>'r-'+l)],pairLv=new Set(['c2']); /* sections made two in one request (Ammar, 2026-12-23) */
   const plan=xs=>{const one=xs.filter(it=>!it.group),{pairs,single}=pairUp(one.filter(it=>pairLv.has(it.lv)));return{batches:abcBatches(xs.filter(it=>it.group)),pairs,single:one.filter(it=>!pairLv.has(it.lv)||single.includes(it))}};
   const requests=xs=>{const p=plan(xs);return p.batches.length+p.pairs.length+p.single.length};
   /* recorded, but the cut waits for a check by ear: not asked for again */
