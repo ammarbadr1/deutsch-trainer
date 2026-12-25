@@ -25,7 +25,23 @@ jobs:
           packages: platform-tools
       - run: npm install --no-audit --no-fund
       - run: npm run android:prepare
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease --no-daemon
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package.json') }}
+          restore-keys: gradle-
+      - name: Build
+        # Maven Central sometimes answers GitHub's machines with 429 (too many requests): wait, then go on with what is still missing
+        run: |
+          cd android && chmod +x gradlew
+          set -o pipefail
+          for wait in 60 180 300 0; do
+            ./gradlew assembleDebug assembleRelease --no-daemon 2>&1 | tee build.log && exit 0
+            grep -q 'status code 429' build.log && [ $wait -gt 0 ] || exit 1
+            sleep $wait
+          done
       - run: mkdir -p out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/
       - name: Allow KVM
         run: |
@@ -43,7 +59,7 @@ jobs:
           disk-size: 4G
           script: node tests/android-smoke.mjs android/app/build/outputs/apk/debug/app-debug.apk out
       - name: Draft release
-        if: always()
+        if: ${{ !cancelled() && steps.try.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "apk-${{ github.run_number }}" --draft --title "APK ${{ github.run_number }}" --notes "Unsigned build and emulator report" out/*
