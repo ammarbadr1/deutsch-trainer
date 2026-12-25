@@ -671,13 +671,13 @@ async function open1(){
   const modelOf=r=>r.rec?r.rec.model||'?':'';
   const need=r=>MISSING.includes(r.st),unchecked=r=>r.st==='local'&&!r.rec.checked;
   /* does a recording belong to a filter */
-  const fits=(r,v)=>!v?true:v==='need'?need(r):v==='todo'?unchecked(r):v==='up'?r.up:v.startsWith('m:')?modelOf(r)===v.slice(2):r.st===v.slice(3);
+  const fits=(r,v)=>!v?true:v==='need'?need(r):v==='todo'?unchecked(r):v==='up'?r.up:v==='st:wait'?r.wait:v.startsWith('m:')?modelOf(r)===v.slice(2):r.st===v.slice(3);
   /* the whole picture: what waits for her, then every section with what is recorded; a tap opens it */
   function drawOverview(info){
     const of=l=>all.filter(it=>it.lv===l),num=v=>all.filter(it=>fits(info[it.id],v)).length,mine=num('st:local'),ok=mine-num('todo');
     const task=(n,t,sub,fn)=>h('button',{class:'studio-task'+(n?'':' zero'),type:'button',disabled:n?null:'',onclick:fn},h('b',{text:String(n)}),h('span',{text:t}),h('small',{text:sub}));
     waits.replaceChildren(task(num('need'),'للتوليد','لا صوت لها بعد',()=>go('','need')),task(num('st:wait'),'تقطيع للمراجعة','وُلّدت، والقصّ غير مؤكّد',()=>go('','st:wait')),
-      task(num('todo'),'للتدقيق','على جهازكِ، لم تُسمع بعد',()=>go('','todo')),task(mine,'جاهزة للرفع',`منها ${ok} مدقَّقة`,()=>setTab('up')));
+      task(num('todo'),'للتدقيق','على جهازكِ، لم تُسمع بعد',()=>go('','todo')),task(mine,'للرفع',`منها ${ok} مدقَّقة`,()=>setTab('up')));
     const tally=xs=>{const m={};for(const it of xs){const k=modelOf(info[it.id]);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>rank(b[0])-rank(a[0]))};
     const cell=l=>{const xs=of(l),k=xs.filter(it=>need(info[it.id])||info[it.id].st==='wait').length;return!xs.length?null:h('button',{class:'studio-cell'+(k?' miss':''),type:'button',dir:'ltr','aria-label':`${secName(l)}: ${xs.length-k}/${xs.length}`,text:k?`${xs.length-k}/${xs.length}`:`${xs.length} ✓`,onclick:()=>go(l,k?'need':'')})};
     overview.replaceChildren(h('table',{},h('thead',{},h('tr',{},['المستوى','الاستماع','النصوص','التعابير','القراءة'].map(t=>h('th',{scope:'col',text:t})))),h('tbody',{},LEVELS.map(l=>h('tr',{},h('th',{scope:'row',text:l.toUpperCase()}),KINDS.map(([k])=>h('td',{},cell(k+l))))))),
@@ -717,7 +717,8 @@ async function open1(){
     for(const x of raws)if(x.pair&&!x.sure&&x.v!==2){const its=x.ids.map(id=>all.find(it=>it.id===id));if(its.some(it=>!it))continue;
       Object.assign(x,cutPair(x.pcm,x.rate,its));if(x.sure){await savePair(await madeBy(its,x),x,x.cuts[0]);for(const id of x.ids)local[id]=await db.get(id)}await db.put(x)}
     const at=anchor();raws.sort((x,y)=>!!x.sure-!!y.sure);const rawsNow=raws.filter(r=>r.ids.some(id=>{const it=all.find(x=>x.id===id);return it&&inSec(it)})&&(!view||(r.sure?['todo','st:local']:['need','st:wait']).includes(view)));drawRaw(rawsNow,local);waiting=new Set(raws.filter(c=>!c.sure).flatMap(c=>c.ids));
-    const info={},st={},oldSet={};recs={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);if(MISSING.includes(r.st)&&waiting.has(it.id))r.st='wait';st[it.id]=r.st;
+    const info={},st={},oldSet={};recs={};for(const it of all){const p=mf[it.id],r=info[it.id]=recorded(it,local[it.id],p);/* a text that has a recording can wait for a cut too: made again, or by a better model */
+      r.wait=waiting.has(it.id);if(MISSING.includes(r.st)&&r.wait)r.st='wait';st[it.id]=r.st;
       r.pub=r.st==='local'&&p&&p.file&&p.text===it.text?p:null;r.up=(r.st==='site'||r.st==='local')&&rank(r.rec.model)<rank(it.model);
       if(r.st==='site'||r.st==='local')recs[it.id]=r.rec;
       oldSet[it.id]=(r.st==='site'||r.st==='local')&&r.rec.key!==await keyFor(it,r.rec.model)}
@@ -738,11 +739,11 @@ async function open1(){
         await new Promise(res=>{ended=player.onended=player.onerror=res;start(src(info[it.id].rec),name(it),textOf(it),here(it)).catch(res)});ended=player.onended=player.onerror=null;if(playing===me)await sleep(350)}
       if(playing===me){playing=0;allBtn.textContent='استمعي للكل'}};
     list.replaceChildren(...(shown.length||rawsNow.length?[]:[D.emptyBox(view==='need'?'كل ما في هذا القسم له صوت.':view==='todo'?'لا شيء للتدقيق هنا.':'لا تسجيلات في هذا العرض.',view?'اعرضي كل تسجيلات القسم':'',()=>go(sec,''))]),...shown.map(it=>h('div',{class:'exm studio-row','data-id':it.id},
-      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries((info[it.id].rec||{}).voices||it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),st[it.id]==='local'&&info[it.id].rec.checked?h('span',{class:'badge m',text:'مدقَّق ✓'}):null,oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
+      h('div',{},it.group?h('b',{class:'de',lang:'de',dir:'ltr',text:it.title_ar}):h('b',{text:`${it.level} · ${it.title_ar}`}),h('div',{class:'why',style:'margin:0',text:it.group?it.unit:`${it.unit} · ${Object.entries((info[it.id].rec||{}).voices||it.voices).map(([s,v])=>`${s}: ${v}`).join('، ')}`}),h('span',{class:'badge'+(st[it.id]==='site'?' m':''),text:LABEL[st[it.id]]}),st[it.id]==='local'&&info[it.id].rec.checked?h('span',{class:'badge m',text:'مدقَّق ✓'}):null,info[it.id].wait&&st[it.id]!=='wait'?h('span',{class:'badge',text:'تسجيل جديد ينتظر مراجعة التقطيع'}):null,oldSet[it.id]?h('span',{class:'badge',text:'بإعدادات أقدم'}):null,
         info[it.id].rec?h('div',{class:'why studio-by',dir:'ltr',text:[modelOf(info[it.id]),(info[it.id].rec.made||'').slice(0,10)].filter(Boolean).join(' · ')}):null,
         h('details',{open:openText.has(it.id)?'':null,ontoggle:e=>openText[e.target.open?'add':'delete'](it.id)},h('summary',{text:'النص'}),h('div',{class:'studio-text'},linesEl(textOf(it))))),
       h('div',{class:'acts',style:'margin:0'},
-        st[it.id]==='wait'?h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:()=>showRaw(it.id)}):null,
+        info[it.id].wait?h('button',{class:'mini',type:'button',text:'راجعي التقطيع',onclick:()=>showRaw(it.id)}):null,
         info[it.id].rec?h('button',{class:'mini spk',type:'button',text:info[it.id].pub?'استمعي للجديد':'استمعي',onclick:()=>hear(src(info[it.id].rec),name(it),textOf(it),here(it))}):null,
         info[it.id].pub?h('button',{class:'mini spk',type:'button',text:'استمعي للمنشور',onclick:()=>hear(info[it.id].pub.file,`${name(it)} (${info[it.id].pub.model||'?'})`,textOf(it),here(it))}):null,
         st[it.id]==='local'?h('button',{class:'mini',type:'button','data-check':'',text:info[it.id].rec.checked?'إلغاء التدقيق':'تم التدقيق',onclick:async()=>{const c=await db.get(it.id);if(!c)return;await db.put({...c,checked:!c.checked});await draw()}}):null,
@@ -1007,7 +1008,7 @@ async function open1(){
   /* says that nothing runs, too: the bar at the top is there only when something does */
   const calm=h('p',{class:'studio-calm',text:'لا يوجد توليد ولا رفع يعمل الآن.'}),calmNow=()=>{calm.hidden=dock.on('gen')||dock.on('up')};dock.seen.add(calmNow);calmNow();
   box.replaceChildren(tabs,calm,
-    pane('over',h('h3',{text:'ما ينتظركِ'}),waits,h('h3',{text:'كل الأقسام'}),overview),
+    pane('over',h('h3',{text:'ما ينتظركِ'}),waits,h('p',{class:'hint',text:'هذه الأعداد من هذا التطبيق على هذا الجهاز فقط. ما وُلّد في المتصفح أو في تطبيق آخر يبقى فيه حتى يُرفع منه.'}),h('h3',{text:'كل الأقسام'}),overview),
     pane('rec',KIND_CHIPS,LV_CHIPS,mark,nav,VIEW_CHIPS,status,h('div',{class:'acts'},runBtn,tryBtn,upBtn,redoBtn,allBtn),upHint,pairRow,pairHint,rawBox,slot,list),
     pane('up',h('p',{class:'hint',text:'«ارفعي المدقَّق» ينشر فقط ما ضُغط بجواره «تم التدقيق». حذف تسجيل من الموقع يعيد صوت الجهاز مكانه حتى يُرفع غيره.'}),
       h('div',{class:'acts'},pubOkBtn,pubBtn),

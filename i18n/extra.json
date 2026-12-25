@@ -8509,7 +8509,7 @@
  "ما ينتظركِ": ["Waiting for you", "Das wartet auf dich"],
  "ينقصها صوت": ["No sound yet", "Ohne Ton"],
  "فلاتر أخرى": ["More filters", "Weitere Filter"],
- "جاهزة للرفع": ["Ready to upload", "Bereit zum Hochladen"],
+ "للرفع": ["Ready to upload", "Bereit zum Hochladen"],
  "أوقفي فوراً": ["Stop at once", "Sofort anhalten"],
  "القسم السابق": ["Previous section", "Voriger Bereich"],
  "اختيار القسم": ["Choose a section", "Bereich wählen"],
@@ -8630,5 +8630,7 @@
  "انقطع الاتصال. ما نُزّل محفوظ، ويُكمَل من حيث توقّف.": ["The connection was lost. What was downloaded is kept, and it continues from there.", "Die Verbindung wurde unterbrochen. Das Geladene bleibt erhalten, es geht von dort weiter."],
  "اكتمل تنزيل التسجيلات. تعمل الآن بلا إنترنت.": ["The recordings are downloaded. They now work without internet.", "Die Aufnahmen sind heruntergeladen. Sie funktionieren jetzt ohne Internet."],
  "لا يوجد اتصال بالإنترنت الآن. ما نُزّل يعمل، والباقي يحتاج إلى الاتصال.": ["There is no internet connection right now. What you downloaded works, the rest needs a connection.", "Gerade keine Internetverbindung. Das Heruntergeladene funktioniert, der Rest braucht eine Verbindung."],
- "لا يوجد اتصال بالإنترنت الآن. افتحي هذه الصفحة عند الاتصال لتنزيل التسجيلات.": ["There is no internet connection right now. Open this page when you are online to download the recordings.", "Gerade keine Internetverbindung. Öffne diese Seite, wenn du online bist, um die Aufnahmen herunterzuladen."]
+ "لا يوجد اتصال بالإنترنت الآن. افتحي هذه الصفحة عند الاتصال لتنزيل التسجيلات.": ["There is no internet connection right now. Open this page when you are online to download the recordings.", "Gerade keine Internetverbindung. Öffne diese Seite, wenn du online bist, um die Aufnahmen herunterzuladen."],
+  "تسجيل جديد ينتظر مراجعة التقطيع": ["New recording, its cut waits for a check", "Neue Aufnahme, der Schnitt muss noch geprüft werden"],
+  "هذه الأعداد من هذا التطبيق على هذا الجهاز فقط. ما وُلّد في المتصفح أو في تطبيق آخر يبقى فيه حتى يُرفع منه.": ["These numbers are from this app on this device only. What was made in the browser or another app stays there until it is uploaded from there.", "Diese Zahlen gelten nur für diese App auf diesem Gerät. Was im Browser oder in einer anderen App erzeugt wurde, bleibt dort, bis es von dort hochgeladen wird."]
 }

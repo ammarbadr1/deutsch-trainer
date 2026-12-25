@@ -153,3 +153,15 @@ test('two keys: every model of the first from the best down, then every model of
   /* a key that Google refuses is passed over */
   ({p,on}=await studio({set}));await reading(p);on.bad='BB';await n();assert.deepEqual(on.routes,['BB 3.8-flash','CC 3.8-flash']);await p.context().close();
 });
+/* what is stored on the device, put there as the studio itself stores it */
+const putClips=(p,xs)=>p.evaluate(async xs=>{const its=await DT.studio.texts(),d=await new Promise((res,rej)=>{const r=indexedDB.open('dt-audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  await new Promise((res,rej)=>{const t=d.transaction('clips','readwrite'),s=t.objectStore('clips');for(const x of xs)s.put(x.ids?{...x,pcm:new Int16Array(x.rate*4)}:{key:'k',voices:{},file:'audio/x.mp3',...x,text:its[x.id],mp3:new Blob([new Uint8Array(500)],{type:'audio/mpeg'})});t.oncomplete=res;t.onerror=()=>rej(t.error)});d.close()},xs);
+test('a recording whose cut waits is counted and found, also when its text has a recording already',async()=>{
+  const{p}=await studio();const ids=await p.evaluate(async()=>{const m=await(await fetch('audio/manifest.json')).json(),t=Object.keys(await DT.studio.texts());return{old:t.filter(id=>/^sb-a[12]-r\d+$/.test(id)&&m[id]&&m[id].file).slice(0,2),none:t.filter(id=>/^sb-a[12]-r\d+$/.test(id)&&!m[id]).slice(0,4)}});
+  assert.equal(ids.old.length,2);assert.equal(ids.none.length,4);const made='2030-01-01T00:00:00.000Z',raw=x=>({id:'raw:'+x[0],pair:true,ids:x,model:'gemini-3.8-flash-tts',voices:{},rate:24000,cuts:[],sure:false,v:2,made});
+  await putClips(p,[raw(ids.old),raw(ids.none.slice(0,2)),{id:ids.none[2],model:'gemini-3.8-flash-tts',made},{id:ids.none[3],model:'gemini-3.8-flash-tts',made,checked:true}]);
+  await p.reload();await p.waitForFunction(()=>window.DT&&DT.settingsOpen&&DT.glossReady&&document.readyState==='complete');await open(p);await tab(p,'نظرة عامة');
+  const n=t=>p.locator('.studio-task',{hasText:t}).locator('b').innerText();assert.equal(await n('تقطيع للمراجعة'),'4');assert.equal(await n('للتدقيق'),'1');assert.equal(await n('للرفع'),'2');await shot(p,'waits');
+  await p.locator('.studio-task',{hasText:'تقطيع للمراجعة'}).click();await p.waitForFunction(()=>document.querySelectorAll('[data-review]').length===2);assert.equal(await p.locator('.studio-row').count(),4);await shot(p,'cuts');
+  assert.deepEqual(p.errors,[]);await p.context().close();
+});
