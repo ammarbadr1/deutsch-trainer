@@ -68,15 +68,17 @@ function wrongList(){
   d.open=open;box.replaceChildren(d);
 }
 const row=([w,g,m])=>h('div',{class:'gn-row gn-'+g},de('b',G.show(w,g)),h('span',{text:m}),D.sayBtn(G.show(w,g)));
-/* the rules, always there under the cards */
+/* the rules, always there under the cards: the four headings stay in view, each opens its rules with one tap
+   (UX roadmap 1.5, Ammar 2026-12-25 «اطوِه»: the page was 4400 px long on a phone) */
+const nRules=n=>n===1?'قاعدة واحدة':n===2?'قاعدتان':n<=10?`${n} قواعد`:`${n} قاعدة`;
 /* examples: words, or one line per case as [case, words …] */
 const examples=ex=>Array.isArray(ex[0])?h('div',{class:'gn-cases'},ex.map(([c,...ws])=>h('div',{class:'gn-case'},h('b',{dir:'auto',text:c}),h('span',{class:'gn-ex'},ws.map(x=>de('span',x)))))):h('span',{class:'gn-ex'},ex.map(x=>de('span',x)));
 const cat=g=>G.cats.find(c=>c.g===g);
 function rules(){
   const box=$('#gn-rules');if(!G.rules||box.firstChild)return;
   box.append(h('h3',{text:'كيف تعرف جنس الكلمة؟'}),h('p',{class:'why',text:G.tip}),
-    ...[...new Set(G.rules.map(r=>r[0]))].map(g=>[g,G.rules.filter(r=>r[0]===g)]).filter(x=>x[1].length).map(([g,rs])=>h('div',{class:'gn-rules'+(g?' gn-'+g:'')},
-      g?h('p',{class:'gn-rh'},de('b',cat(g).de),h('span',{text:cat(g).ar})):null,
+    ...[...new Set(G.rules.map(r=>r[0]))].map(g=>[g,G.rules.filter(r=>r[0]===g)]).filter(x=>x[1].length).map(([g,rs])=>h('details',{class:'gn-rules'+(g?' gn-'+g:'')},
+      h('summary',{class:'gn-rh'},g?de('b',cat(g).de):null,h('span',{text:g?cat(g).ar:'قواعد عامة'}),h('small',{class:'gn-rn',text:nRules(rs.length)})),
       h('ul',{},rs.map(([,t,ex])=>h('li',{},h('span',{text:t}),examples(ex)))))));
 }
 let lvl='',run=0,unit=null,nextUnit=null,nextWrong=false;

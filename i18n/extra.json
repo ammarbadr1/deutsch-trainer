@@ -8488,5 +8488,10 @@
   "تتحدّثين مع شخص من مهنتكِ. اشرحي عملكِ واستخدمي كلمات تخصّصكِ.": ["You are talking to someone from your profession. Explain your work and use its vocabulary.", "Du sprichst mit jemandem aus deinem Beruf. Erkläre deine Arbeit und benutze Fachwörter."],
   "قدّمي موضوعاً من الحياة اليومية، ثم أجيبي عن الأسئلة.": ["Present an everyday topic, then answer the questions.", "Präsentiere ein Alltagsthema und beantworte dann die Fragen."],
   "ناقشي موضوعاً يومياً. قولي رأيكِ واذكري السبب.": ["Discuss an everyday topic. Give your opinion and the reason.", "Diskutiere über ein Alltagsthema. Sag deine Meinung und begründe sie."],
-  "أنتِ في المقهى. تحدّثي عن أي موضوع يهمّكِ.": ["You are in a café. Talk about anything that interests you.", "Du bist im Café. Sprich über alles, was dich interessiert."]
+  "أنتِ في المقهى. تحدّثي عن أي موضوع يهمّكِ.": ["You are in a café. Talk about anything that interests you.", "Du bist im Café. Sprich über alles, was dich interessiert."],
+  "قواعد عامة": ["General rules", "Allgemeine Regeln"],
+  "قاعدة واحدة": ["one rule", "eine Regel"],
+  "قاعدتان": ["two rules", "zwei Regeln"],
+  "{0} قواعد": ["{0} rules", "{0} Regeln"],
+  "{0} قاعدة": ["{0} rules", "{0} Regeln"]
 }
