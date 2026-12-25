@@ -51,8 +51,9 @@ test('a file is read with the key that uploaded it',async()=>{
   await p.evaluate(()=>DT.ask('x',{parts:[{fileData:{fileUri:'files/x',mimeType:'application/pdf'}}]}));assert.equal(order(p),'C');
 });
 test('the call dials again with the next key',async()=>{
-  const p=await open({limit:{[K[0]]:DAY}});await p.evaluate(()=>DT.show('live'));await p.click('#l-call');
-  await p.waitForFunction(()=>document.querySelector('#l-call').classList.contains('on'));assert.equal(p.g.calls.join(''),'AB');assert.deepEqual(p.errors,[]);
+  const p=await open({limit:{[K[0]]:DAY}});await p.evaluate(()=>DT.show('live'));
+  await p.locator('#l-map .sm-stop[data-id=frei]').focus();await p.keyboard.press('Enter');await p.click('.mapsheet .sm-go'); // a call begins at a person on the map (js/talkmap.js)
+  await p.waitForFunction(()=>document.querySelector('#l-call').classList.contains('on'));assert.equal(p.g.calls.join(''),'AB');assert.ok(await p.locator('#l-call').isVisible());assert.deepEqual(p.errors,[]);
 });
 test('settings: add, refuse, delete',async()=>{
   const p=await open({extra:[]});await p.evaluate(()=>DT.show('settings','adv'));const c=p.locator('#keysCard'),saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dt_keys_v1')));
