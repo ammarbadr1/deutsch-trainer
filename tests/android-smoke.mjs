@@ -51,7 +51,8 @@ await check('microphone', async () => page.evaluate(async () => { const s = awai
 await check('speech recognition ends by itself', async () => page.evaluate(() => new Promise((ok, no) => { const r = new webkitSpeechRecognition(), ev = []; r.lang = 'de-DE'; r.onstart = () => ev.push('start'); r.onerror = e => ev.push('error ' + e.error); r.onend = () => ok([...ev, 'end']); r.start(); setTimeout(() => no(new Error('never ended: ' + ev)), 25000); })));
 await check('backup file is saved on the phone', async () => { await page.evaluate(() => DT.exportAll()); await sleep(3000); shot('3-backup'); const l = adb('shell ls -l /sdcard/Documents'); must(/\.json/.test(l), l); return l; });
 for (const v of ['path', 'learnhub', 'grammar', 'skills', 'review', 'progress', 'settings'])
-  await check('screen ' + v, async () => { await page.evaluate(v => DT.show(v), v); await sleep(900); shot('4-' + v); });
+  await check('screen ' + v, async () => { await page.evaluate(v => DT.show(v), v); await sleep(2500); shot('4-' + v);
+    const on = await page.evaluate(() => [...document.querySelectorAll('[id^=v-]')].filter(x => !x.hidden && x.offsetHeight > 100).map(x => x.id).join()); must(on === 'v-' + v, 'shows ' + on); });
 await check('back button goes back, then to the background', async () => {
   await page.evaluate(() => DT.show('today')); await sleep(600); await page.evaluate(() => DT.show('settings')); await sleep(600);
   adb('shell input keyevent 4'); await sleep(1200);
@@ -59,9 +60,12 @@ await check('back button goes back, then to the background', async () => {
   for (let i = 0; i < 3; i++) { adb('shell input keyevent 4'); await sleep(900); }
   const top = adb('shell dumpsys activity activities').match(/topResumedActivity=.*/) || ['']; must(!top[0].includes(PKG), top[0]); must(adb(`shell pidof ${PKG}`), 'was closed');
 });
-await check('dark theme', async () => { adb('shell cmd uimode night yes'); await open(); shot('5-dark'); });
+await check('dark theme', async () => { adb('shell cmd uimode night yes'); await open(); shot('5-dark'); const c = await page.evaluate(() => [matchMedia('(prefers-color-scheme: dark)').matches, getComputedStyle(document.body).backgroundColor]); must(c[0], c.join()); return c; });
 adb('shell cmd uimode night no'); adb('shell cmd connectivity airplane-mode disable'); await sleep(8000);
 await check('online again', async () => { await open(); must(await page.evaluate(() => fetch('https://firestore.googleapis.com/').then(() => true, () => fetch('https://www.youtube.com/', { mode: 'no-cors' }).then(() => true, () => false))), 'offline'); });
+/* with internet the emulator can fetch the German voice, which is not on it at first */
+await check('device voice says a whole sentence', async () => { let r; for (let i = 0; i < 6; i++) { r = await page.evaluate(() => new Promise(ok => { const u = new SpeechSynthesisUtterance('Guten Morgen, wie geht es Ihnen?'), ev = []; u.lang = 'de-DE'; u.onstart = () => ev.push('start'); u.onboundary = e => ev.push(e.charIndex); u.onend = () => ok([...ev, 'end']); u.onerror = e => ok([...ev, 'error ' + e.error]); speechSynthesis.speak(u); setTimeout(() => ok([...ev, 'never ended']), 15000); })); if (r.at(-1) === 'end') return r; await sleep(5000); } throw new Error(r.join()); });
+await check('YouTube player', async () => { const r = await page.evaluate(vid => new Promise(ok => { const d = document.createElement('div'); d.id = 'ytt'; document.body.prepend(d); const ev = []; window.onYouTubeIframeAPIReady = () => new YT.Player('ytt', { videoId: vid, playerVars: { origin: location.origin }, events: { onReady: e => { ev.push('ready'); e.target.mute(); e.target.playVideo(); }, onStateChange: e => ev.push('state ' + e.data), onError: e => ev.push('error ' + e.data) } }); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s); setTimeout(() => ok(ev), 15000); }), '3zpz4Nj6PM8'); await page.evaluate(() => scrollTo(0, 0)); shot('6-youtube'); must(r.includes('ready'), r.join()); return r; });
 writeFileSync(`${out}/logcat.txt`, adb('logcat -d -t 3000').split('\n').filter(l => /Capacitor|chromium|AndroidRuntime|FATAL/.test(l)).join('\n') || '-');
 log(bad ? `${bad} failed` : 'all passed');
 await dev.close().catch(() => {});

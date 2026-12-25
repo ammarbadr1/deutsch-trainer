@@ -16,9 +16,15 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
 const App=P('App');
 if(App)App.addListener('backButton',e=>{if(e&&e.canGoBack)history.back();else App.minimizeApp()});
 
-/* the header is gold in both themes, the bottom bar follows the theme: so do the phone's own buttons below it */
+/* the phone's own signs: the page reaches under the status bar (newer WebView): the gold header is there, so they are dark.
+   In an older WebView a strip in the colour of the theme is there instead. The buttons at the bottom follow the theme */
 const Bars=P('SystemBars'),dark=window.matchMedia('(prefers-color-scheme: dark)');
-if(Bars){const f=()=>Bars.setStyle({style:dark.matches?'DARK':'LIGHT',bar:'NavigationBar'}).catch(()=>{});f();dark.addEventListener('change',f)}
+if(Bars){
+  const f=()=>{const p=document.createElement('i');p.style.cssText='position:fixed;visibility:hidden;height:env(safe-area-inset-top)';document.body.append(p);const under=p.offsetHeight>0;p.remove();
+    const th=dark.matches?'DARK':'LIGHT';
+    for(const[bar,style]of[['StatusBar',under?'LIGHT':th],['NavigationBar',th]])Bars.setStyle({bar,style}).catch(()=>{})};
+  dark.addEventListener('change',f);addEventListener('load',()=>{f();setTimeout(f,1500)});
+}
 
 /* ---------- speech out: speechSynthesis ---------- */
 const T=P('TextToSpeech');

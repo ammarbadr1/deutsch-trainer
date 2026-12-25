@@ -1,7 +1,7 @@
 // Creates/updates the Android project and adds what the app needs:
 // microphone (pronunciation lab, live call, speech input), speech recognition and TTS service visibility.
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const run = c => execSync(c, { stdio: 'inherit' });
 if (!existsSync('android')) run('npx cap add android');
 const mf = 'android/app/src/main/AndroidManifest.xml';
@@ -14,6 +14,10 @@ writeFileSync(mf, x);
 const v = readFileSync('sw.js', 'utf8').match(/const C='[a-z]+-v(\d+)'/)[1];
 const gf = 'android/app/build.gradle';
 writeFileSync(gf, readFileSync(gf, 'utf8').replace(/versionCode \d+/, `versionCode ${v}`).replace(/versionName "[^"]*"/, `versionName "${v}"`));
+// dark theme: a WebView only tells the page about it when the theme of the app says it is not light
+mkdirSync('android/app/src/main/res/values-night-v29', { recursive: true });
+const st = readFileSync('android/app/src/main/res/values/styles.xml', 'utf8').match(/<style name="AppTheme.NoActionBar"[\s\S]*?<\/style>/)[0];
+writeFileSync('android/app/src/main/res/values-night-v29/styles.xml', `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    ${st.replace('</style>', '    <item name="android:isLightTheme">false</item>\n    </style>')}\n</resources>\n`);
 if (existsSync('assets/icon-only.png')) {
   try { run("npx @capacitor/assets generate --android --iconBackgroundColor '#ffcc00' --iconBackgroundColorDark '#151515' --splashBackgroundColor '#ffcc00' --splashBackgroundColorDark '#151515'"); }
   catch { console.warn('icon generation skipped'); }
