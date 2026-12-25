@@ -39,14 +39,19 @@ function listenDialog(){
   const lv=D.P().level||'A2',x=D.bankPick&&D.bankPick('listen',lv,'dialog');
   if(!x||!D.skillsOpenShared){D.show('skills');return}
   D.skillsOpenShared({kind:'listen',level:lv,key:'dialog|',data:x})}
-const ALT={chat:{t:'استمعي إلى حوار جاهز بمستواكِ',s:'حوارات تأتي مع التطبيق، بمستوى مساركِ، مع أسئلة فهم.',go:listenDialog}};
+const ALT={chat:{t:'استمعي إلى حوار جاهز بمستواكِ',s:'حوارات تأتي مع التطبيق، بمستوى مساركِ، مع أسئلة فهم.',go:listenDialog},
+  learn:{t:'اقرئيه كما هو',s:'لروابط YouTube وللنص الملصوق: تقرئينه وتضغطين أي كلمة لترجمتها.',go:()=>D.readAsIs&&D.readAsIs()}};
+/* what the requests send (pack/prompts.js: persona and the text); said once in the card */
+const SENT='يُرسل إلى Google النص الذي تعملين عليه، واسمكِ وأهدافكِ ومستواكِ ليخاطبكِ المدرّب بها. بريدكِ وحسابكِ لا يُرسلان.';
+/* the screens that cannot work without Gemini: the card comes with them, and «؟» says the state there only (Ammar, 2026-12-25) */
+const NEED=['chat','live','exam'];D.keyNeedViews=NEED;
 ALT.live=ALT.exam=ALT.chat;
 const altOf=sec=>sec&&ALT[String(sec.id||'').replace(/^v-/,'')]||null;
 function keyMini(alt){
   return h('div',{class:'needkey nk-mini',role:'group','aria-label':KC_T},
     h('span',{text:'ميزات Gemini متوقفة حتى تضيفي المفتاح.'}),
     h('button',{class:'linkbtn',type:'button',text:'أضيفي المفتاح',onclick:()=>keySheet()}),
-    alt?h('button',{class:'linkbtn',type:'button',text:alt.t,onclick:alt.go}):null);
+    alt?h('button',{class:'linkbtn',type:'button',text:alt.t,onclick:e=>{const c=e.currentTarget.closest('.needkey');alt.go();if(c)c.remove()}}):null);
 }
 function keyCard(alt){
   return h('div',{class:'needkey',role:'group','aria-label':KC_T},
@@ -59,8 +64,9 @@ function keyCard(alt){
         const c=e.currentTarget.closest('.needkey');if(!c)return;
         const m=keyMini(alt);c.replaceWith(m);D.applyGender&&D.applyGender();
         const b=m.querySelector('button');if(b)b.focus({preventScroll:true})}})),
+    h('p',{class:'nk-sent',text:SENT}),
     alt?h('div',{class:'nk-alt'},h('p',{class:'nk-alt-h',text:'يعمل الآن بلا مفتاح:'}),
-      h('button',{class:'btn ghost',type:'button',text:alt.t,onclick:alt.go}),h('p',{class:'why',text:alt.s})):null);
+      h('button',{class:'btn ghost',type:'button',text:alt.t,onclick:e=>{const c=e.currentTarget.closest('.needkey');alt.go();if(c)c.remove()}}),h('p',{class:'why',text:alt.s})):null);
 }
 D.keyCard=()=>{const c=keyCard();setTimeout(()=>D.applyGender&&D.applyGender(),0);return c};
 /* where: the screen to put the card in (default: the screen on display). quiet: no scrolling and no focus (when a screen opens) */

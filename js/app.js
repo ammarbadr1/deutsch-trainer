@@ -62,7 +62,7 @@ function show(v,sub,opt={}){
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
   if(keep){try{history.replaceState(history.state,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
-  if(!S.key&&['chat','live','exam'].includes(v)&&D.needKey)D.needKey($('#v-'+v),{quiet:true});
+  if(!S.key&&(D.keyNeedViews||['chat','live','exam']).includes(v)&&D.needKey)D.needKey($('#v-'+v),{quiet:true});
   if(v==='today')renderToday();
   if(v==='learnhub')learnHub();
   if(v==='review')reviewTab(sub||'cards');

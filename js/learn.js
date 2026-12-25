@@ -113,7 +113,7 @@ function home(){
   const segRow=h('label',{class:'f',style:'max-width:260px',hidden:true},'فيديو طويل؟ اختاري الدقائق (اختياري)',segIn);
   const fileIn=h('input',{type:'file',accept:'.pdf,.epub,.txt,.md,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/*,application/pdf,application/epub+zip,text/plain',hidden:true});
   const isUrl=v=>/^https?:\/\/\S+$/i.test(v.trim());
-  inp.addEventListener('input',()=>{segRow.hidden=!/youtu\.?be/i.test(inp.value)});
+  inp.value=lastIn;inp.addEventListener('input',()=>{segRow.hidden=!/youtu\.?be/i.test(inp.value);lastIn=inp.value});
   const toLesson=()=>{const v=inp.value.trim();if(!v){inp.focus();return}if(isUrl(v)){fromLink(v,segIn.value.trim());return}
     if(v.split(/\s+/).length<20){toast('الصقي نصاً أطول قليلاً');return}fromText({type:'text',title:v.split(/\n/)[0].slice(0,60),text:v})};
   {const all=reads(),bad=new Set(all.filter(r=>r.url&&r.words<15).map(r=>r.id));if(bad.size){saveReads(all.filter(r=>!bad.has(r.id)));for(const id of bad)idb.del('read_'+id)}} // pages that were never read
@@ -219,8 +219,11 @@ async function nextPart(l){
   try{const lesson=await makeLesson({...src,text:src.parts[p]},pub);const nl={...l,id:'l'+Date.now().toString(36),part:p,excerpt:src.parts[p].slice(0,6000),lesson,done:{},created:Date.now()};if(pub)shareLesson(nl);saveLessons([...lessons(),nl]);if(left()){ready();return}cur=nl;renderLesson(nl)}catch(e){fail(e)}
 }
 /* ---------------- reader: a text or an article exactly as it is, every word tappable ---------------- */
+let lastIn=''; // what she pasted stays in the box when a lesson request fails and the screen is drawn again
 const RKEY='dt_reads_v1',reads=()=>store.get(RKEY,[]),saveReads=a=>store.set(RKEY,a.slice(-30));
 const URL_RE=/https?:\/\/[^\s"'<>]+/i;
+/* «اقرئيه كما هو» from the key card (js/ux.js): YouTube and pasted text need no key */
+D.readAsIs=()=>{const i=document.querySelector('#v-learn .reader-in textarea');const v=(i&&i.value.trim())||lastIn.trim();if(v)readerStart(v);else if(i)i.focus()};
 async function readerStart(input,title=''){
   const s=String(input||'').trim();const m=s.match(URL_RE);
   if(m&&s.split(/\s+/).length<=12){ // a link, alone or inside a short shared note

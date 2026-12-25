@@ -954,6 +954,9 @@ body[data-view=path]:has(.ptimer) #backpill{display:none}
 .needkey{margin:0 0 14px;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:light-dark(#fff8d6,#3b3205)}
 .needkey .nk-t{margin:0 0 4px;font-weight:700;font-size:17px}
 .needkey .why{margin:0 0 10px}
+.helpmenu .hm-gem{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px}
+.helpmenu .hm-gem small{font-weight:400;opacity:.75;font-size:13px}
+.needkey .nk-sent{margin:10px 0 0;font-size:13px;color:var(--mut)}
 .nk-alt{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
 .nk-alt-h{margin:0 0 6px;font-weight:700}
 .nk-alt .btn{width:100%}

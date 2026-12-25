@@ -133,6 +133,7 @@ const qBtn=id=>h('button',{class:'tourq',type:'button','aria-label':'جولة ت
 /* the header «؟» is the one help place (re-audit 2026-12-22): a tour of this screen, and «أبلغي عن مشكلة هنا»
    instead of a flag that lay over the content on the edge of every screen */
 const canReport=()=>!!D.feedback&&S.prefs.reportBtn!==false;
+const needGem=c=>!!(c&&D.keyNeedViews&&D.keyNeedViews.includes(c));
 const hq=h('button',{class:'tourq gear',type:'button','aria-haspopup':'menu','aria-expanded':'false','aria-label':'مساعدة',title:'مساعدة'},'؟');
 const hm=h('div',{class:'helpmenu',role:'menu',hidden:true});
 const hmClose=()=>{if(hm.hidden)return;hm.hidden=true;hq.setAttribute('aria-expanded','false')};
@@ -140,9 +141,14 @@ hq.onclick=e=>{
   e.stopPropagation();if(!hm.hidden){hmClose();return}
   const c=ctxNow(),tour=c&&TOURS[c]&&!c.startsWith('#')?c:null;
   const items=[];
+  /* Gemini's state, only on a screen that needs it (UX roadmap 1.3; Ammar 2026-12-25: nowhere else) */
+  const gem=needGem(c);
+  if(gem)items.push(h('button',{type:'button',role:'menuitem',class:'hm-gem',onclick:()=>{hmClose();D.keySheet&&D.keySheet()}},
+    h('b',{text:D.S.key?'Gemini: يعمل':'Gemini: بلا مفتاح'}),
+    h('small',{text:D.S.key?'هذه الشاشة تستعمله، والمفتاح محفوظ في جهازكِ.':'هذه الشاشة تحتاجه. الدروس والمراجعة والمعجم تعمل بدونه.'})));
   if(tour)items.push(h('button',{type:'button',role:'menuitem',text:'جولة في هذه الشاشة',onclick:()=>{hmClose();D.trk('help',{pick:'tour'});if(T)end(false);start(tour,true)}}));
   if(canReport())items.push(h('button',{type:'button',role:'menuitem',text:'أبلغي عن مشكلة هنا',onclick:()=>{hmClose();D.trk('help',{pick:'report'});D.feedback.open()}}));
-  if(items.length===1&&tour){items[0].click();return}
+  if(items.length===1&&tour&&!gem){items[0].click();return}
   if(!items.length)return;
   hm.replaceChildren(...items);D.applyGender&&D.applyGender();
   hm.hidden=false;hq.setAttribute('aria-expanded','true');items[0].focus();
@@ -152,7 +158,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hm.hidden){e.stopP
 {const hb=$('.band .hbtns');if(hb){hb.prepend(hq);hb.append(hm)}}
 D.helpSync=()=>syncQ();
 function syncQ(){
-  const c=ctxNow();hq.hidden=!(c&&TOURS[c]&&!c.startsWith('#'))&&!canReport();if(hq.hidden)hmClose();
+  const c=ctxNow();hq.hidden=!(c&&TOURS[c]&&!c.startsWith('#'))&&!canReport()&&!needGem(c);if(hq.hidden)hmClose();
   for(const id of['dictpop','dictsearch']){const top=document.querySelector('#'+id+' .sheet-top');if(top&&!top.querySelector('.tourq')){const b=qBtn('#'+id);top.querySelector('button')?top.querySelector('button').before(b):top.append(b)}}
 }
 syncQ();

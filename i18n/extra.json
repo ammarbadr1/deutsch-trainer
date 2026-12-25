@@ -8429,5 +8429,11 @@
   "استمعي إلى حوار جاهز بمستواكِ": ["Listen to a ready-made dialogue at your level", "Hör dir einen fertigen Dialog auf deinem Niveau an"],
   "حوارات تأتي مع التطبيق، بمستوى مساركِ، مع أسئلة فهم.": ["Dialogues that come with the app, at your path level, with comprehension questions.", "Dialoge, die in der App enthalten sind, auf dem Niveau deines Lernpfads, mit Verständnisfragen."],
   "إعداد لمرة واحدة، دقيقتان تقريباً، والمفتاح يبقى في جهازكِ.": ["A one-time setup, about two minutes, and the key stays on your device.", "Einmalige Einrichtung, etwa zwei Minuten, und der Schlüssel bleibt auf deinem Gerät."],
-  "يعمل الآن بلا مفتاح:": ["Works now without a key:", "Funktioniert jetzt ohne Schlüssel:"]
+  "يعمل الآن بلا مفتاح:": ["Works now without a key:", "Funktioniert jetzt ohne Schlüssel:"],
+  "Gemini: يعمل": ["Gemini: on", "Gemini: aktiv"],
+  "Gemini: بلا مفتاح": ["Gemini: no key", "Gemini: kein Schlüssel"],
+  "هذه الشاشة تستعمله، والمفتاح محفوظ في جهازكِ.": ["This screen uses it, and the key is stored on your device.", "Dieser Bildschirm nutzt es, und der Schlüssel ist auf deinem Gerät gespeichert."],
+  "هذه الشاشة تحتاجه. الدروس والمراجعة والمعجم تعمل بدونه.": ["This screen needs it. Lessons, review and the dictionary work without it.", "Dieser Bildschirm braucht es. Lektionen, Wiederholung und Wörterbuch funktionieren ohne."],
+  "يُرسل إلى Google النص الذي تعملين عليه، واسمكِ وأهدافكِ ومستواكِ ليخاطبكِ المدرّب بها. بريدكِ وحسابكِ لا يُرسلان.": ["Google receives the text you are working on, plus your name, goals and level so the coach can address you. Your email and account are not sent.", "An Google gehen der Text, an dem du arbeitest, sowie dein Name, deine Ziele und dein Niveau, damit der Coach dich passend anspricht. E-Mail und Konto werden nicht gesendet."],
+  "لروابط YouTube وللنص الملصوق: تقرئينه وتضغطين أي كلمة لترجمتها.": ["For YouTube links and pasted text: read it and tap any word to translate it.", "Für YouTube-Links und eingefügten Text: lies ihn und tippe auf ein Wort, um es zu übersetzen."]
 }
