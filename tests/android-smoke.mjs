@@ -14,13 +14,14 @@ const check = async (name, f) => { try { const r = await f(); log(`ok    ${name}
 const must = (x, why) => { if (!x) throw new Error(why); };
 const shot = n => { try { execSync(`adb exec-out screencap -p > ${out}/${n}.png`); } catch (e) { log('no picture ' + n); } };
 
+adb('shell settings put global hide_error_dialogs 1'); // a slow emulator: «Launcher isn't responding» would take the key presses
 adb(`install -r ${apk}`);
 let dev, page;
 const open = async () => {
   if (dev) await dev.close().catch(() => {});
   adb(`shell am force-stop ${PKG}`); adb(`shell am start -W -n ${PKG}/.MainActivity`);
   [dev] = await _android.devices(); dev.setDefaultTimeout(60000);
-  page = await (await dev.webView({ pkg: PKG })).page(); page.setDefaultTimeout(30000);
+  page = await (await dev.webView({ pkg: PKG })).page(); page.setDefaultTimeout(30000); await page.emulateMedia({ colorScheme: null }); // else Playwright always says «light»
   await page.waitForFunction(() => window.DT && DT.show && document.readyState === 'complete');
   await sleep(2500);
 };
