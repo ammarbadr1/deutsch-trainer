@@ -380,7 +380,7 @@
   </div>
   </details>
   <details class="sgroup" data-sg="lang">
-    <summary><span class="sg-t">اللغة والصوت</span> <span class="hint">لغة التطبيق، المخاطبة، الصوت</span></summary>
+    <summary><span class="sg-t">اللغة والصوت</span> <span class="hint">لغة التطبيق، المخاطبة، الصوت، التنزيل للعمل بلا إنترنت</span></summary>
   <div class="card" id="langCard"></div>
   <div class="card">
     <h3 style="margin:0;font-size:16px">صيغة المخاطبة</h3>
@@ -394,6 +394,11 @@
     </div>
     <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="sounds" checked> <span>أصوات الإجابة: نغمة عند الإجابة الصحيحة وأخرى عند الخطأ، ولحن قصير عند إنهاء مرحلة أو وحدة.</span></label>
     <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="follow" checked> <span>أثناء القراءة بصوت عالٍ تتبع الشاشة السطر المقروء. إذا حرّكتِ الصفحة بيدكِ تتوقف المتابعة حتى تضغطي زر الاستماع مرة أخرى.</span></label>
+  </div>
+  <div class="card" id="offCard">
+    <h2 class="h2" style="margin-top:0">التسجيلات بلا إنترنت</h2>
+    <p class="why">نزّلي تسجيلات مستوى أو أكثر لتسمعيها كما هي من دون اتصال. من دونها يقرأ صوت الجهاز.</p>
+    <div id="off-body"></div>
   </div>
   </details>
   <details class="sgroup" data-sg="ai">
@@ -551,6 +556,7 @@
 <script src="js/audiogen.js"></script>
 <script src="js/ux.js"></script>
 <script src="js/sounds.js"></script>
+<script src="js/offline.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/contact.js"></script>

@@ -41,6 +41,10 @@ A lesson never sends her to «تكلّم»: `D.talkBox({id, topic, labels, prep}
 
 `D.quiet()` runs whenever she leaves a screen (`show()`, «رجوع», the end of a lesson): it stops `D.speak` and `D.playClip`. A module with a player of its own listens to the window event `dt:quiet` and pauses it. A sequence of several sounds takes `const here=D.stillHere()` before the first and plays no further one once `here()` is false. Sound that starts by itself after a wait first checks that its screen is still shown.
 
+## Recordings without internet
+
+`js/offline.js` (Ammar, 2026-12-25): Settings › «اللغة والصوت» downloads the recordings of one level, several or all (levels = the folders of `audio/`, sizes estimated from `seconds` in the manifest). They stand in the cache `<store>-recordings`, which an app update does not delete (`sw.js` removes only `<store>-v…`). `D.playClip` plays a kept copy first; one that was recorded again is replaced when it is next played online, or from the card. An app without recordings does not show the card. Test: `tests/offline.test.mjs`.
+
 ## Before a release
 
 ```

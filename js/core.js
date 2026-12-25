@@ -454,7 +454,7 @@ function speak(text,{rate,voice,pitch,onWord,hl=true,raw=false}={}){ // raw: exa
 }
 /* recorded clips (course listening, made by tools/tts-listening.mjs): played instead of the device voice when one matches the text */
 let clip=null;
-const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip)clip.pause()}catch{}hlClear(hlRun)};
+const stopSpeak=()=>{try{speechSynthesis.cancel()}catch{}try{if(clip){clip.pause();if(clip.drop)clip.drop()}}catch{}hlClear(hlRun)};
 /* she leaves a screen: nothing it played goes on behind the next one (Ammar, 2026-12-22). Called by show() and by «رجوع».
    A player of its own listens to «dt:quiet»; a sequence takes stillHere() at its start and ends when it turns false */
 let left=0;
@@ -464,16 +464,20 @@ const stillHere=()=>{const n=left;return()=>n===left};
 const textKey=lines=>{let x=0x811c9dc5;const s=(lines||[]).map(l=>`${l.speaker}: ${l.de}`).join('\n');for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
 let audioMf=null;
 const courseAudio=async(id,lines)=>{
-  try{audioMf=audioMf||fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  /* without internet: the manifest kept with the downloaded recordings (js/offline.js) */
+  try{audioMf=audioMf||fetch('audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{if(DT.offSite)DT.offSite(m);return m}).catch(async()=>{const m=DT.offManifest&&await DT.offManifest();if(!m)audioMf=null;return m||{}});
     const e=(await audioMf)[id];return e&&e.file&&e.text===textKey(lines)?e.file:null}catch{return null}};
 /* resolves true when the clip ended or was stopped, false when it could not play (then the caller uses the device voice) */
 const playClip=(url,{rate}={})=>new Promise(res=>{
-  stopSpeak();const a=new Audio(url);clip=a;a.playbackRate=rate||speakRate();let started=false;
+  stopSpeak();const kept=window.DT.offClip&&window.DT.offClip(url),a=kept?new Audio():new Audio(url);let own='';clip=a;a.playbackRate=rate||speakRate();let started=false;
   /* dt:clip tells feedback.js which recording is heard, for «تسجيل سيئ؟» */
   const tell=on=>dispatchEvent(new CustomEvent('dt:clip',{detail:{id:a,url,on,done:a.ended,rate:a.playbackRate}}));
-  const end=ok=>{a.onended=a.onpause=a.onerror=a.onplaying=null;if(clip===a)clip=null;if(started)tell(false);res(ok)};
+  const end=ok=>{a.onended=a.onpause=a.onerror=a.onplaying=null;a.drop=null;if(clip===a)clip=null;if(own)URL.revokeObjectURL(own);if(started)tell(false);res(ok)};
   a.onplaying=()=>{if(!started){started=true;tell(true)}};a.onended=()=>end(true);a.onpause=()=>end(true);a.onerror=()=>end(started);
-  a.play().catch(()=>end(false))});
+  const go=()=>a.play().catch(()=>end(false));if(!kept)return go();
+  /* a downloaded recording: stopped while it is being fetched from the device, it must not start afterwards */
+  let gone=false;a.drop=()=>{gone=true;end(true)};
+  kept.then(u=>{if(gone){if(u)URL.revokeObjectURL(u);return}a.drop=null;own=u||'';const r=a.playbackRate;a.src=u||url;a.playbackRate=r;go()})});
 const clipRate=v=>{if(clip)clip.playbackRate=v};
 /* the speaker icon used for every «listen» button (Ammar, 2026-12-21): the icon replaces the word, the label stays for screen readers */
 const SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';

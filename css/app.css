@@ -1622,3 +1622,11 @@ details.sgroup>.card:first-of-type{margin-top:6px}
 .btn.sm-go.tm-call{background:#0f9a68;color:#fff;box-shadow:0 6px 0 #0a6646}.btn.tm-alt{width:100%;margin:6px 0}.tm-other{display:block;margin:8px auto 0;min-height:44px}
 .tm-old{border:1px solid var(--line);border-radius:12px;padding:4px 12px}.tm-old>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--mut)}
 @media(max-width:560px){.talkmode>.chatmode{flex-wrap:nowrap;gap:5px}.talkmode>.chatmode .mini{flex:1 1 auto;padding-inline:6px;font-size:13.500px;white-space:nowrap}}
+
+/* downloaded recordings (js/offline.js) */
+.off-row{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)}
+.off-row label{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;min-height:44px;cursor:pointer}
+.off-row input{width:20px;height:20px;flex:none}
+.off-row .hint{margin:0}.off-st{font-size:14px;color:var(--mut)}.off-st.ok{color:var(--ok);font-weight:600}
+.off-all,.off-all+.off-row{border-top:0}.off-all{border-bottom:1px solid var(--line)}
+#off-go,.off-job{margin-top:12px}.off-job .acts{align-items:center;justify-content:space-between;margin-top:8px}
