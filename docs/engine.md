@@ -110,7 +110,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.SHIPPED` | The bank and the course are complete enough that Gemini writes no exercises (see above). Needs `speak` and `adapt` in every bank. |
 | `LANG.CAT_LESSONS` | For each mistake category the course lessons that practise it: `{kasus:['a1-3',…]}`. Used by the focus lessons (`js/drill.js`). |
 | `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
-| `LANG.MAP` | Optional (`pack/map.js`): the stages of the skills map, `{stages:[{id,de,ar,topics}],houses:{topic:[[shape,sign,colour]]}}`. Without it «مهارات» keeps its menus. |
+| `LANG.MAP` | Optional (`pack/map.js`): the stages of the skills map, `{stages:[{id,de,ar,topics}],houses:{topic:[[shape,sign,colour]]}}`. Without it «مهارات» keeps its menus. `people` (one person per `LANG.TOPICS` id) and `exam` make the map of «تكلّم»; without `people` the chat and the call keep their menus. |
 | `LANG.GRAM` | Grammar map and lessons for the Grammar Learning Engine (`docs/grammar-engine.md`). Without it the units keep their old grammar cards. |
 | `D.COURSE_EXTRA` | In `pack/course-<level>.js`: units on a new subject between the grammar units (`after`), with their reading text in `D.BANK.<LEVEL>.extraRead`; see `docs/course-guide.md`. |
 | `LANG.latinDir` | `'rtl'` when `LANG.latin` writes the sound in Arabic letters. Default `'ltr'`. |
@@ -128,3 +128,13 @@ The engine tells from `LANG.letters` whether the taught language is written in A
 - Progress is `dt_map_v1`, by bank id: `finish()` in `js/skills.js` reports it, so a bank text practised inside a unit lights its stop too. The path stays the main journey: a stop still credits the open unit step of its kind (`D.pathOpenFor`).
 - The map shows whenever `#s-area` is empty; an open exercise has the header of a lesson (`D.mapHead`).
 - House shapes: `gable block shop awning hall post timber tower columns office factory`. The sign is in the language learned, up to about 11 letters.
+
+## The map of «تكلّم»
+`js/talkmap.js` shows the written chat and the voice call as a walk through the same town (`D.mapArt` of `js/skillmap.js`); every topic of `LANG.TOPICS` is a person (`LANG.MAP.people`, fields in `pack/map.js`).
+
+- Everybody is open at every level. The map starts at the level of the path and at the last conversation of that level: unfinished, it is offered again; finished, the next new person along the way. The sign with the level changes it for this visit only, never the profile.
+- `dt_talk_v1` (synced) keeps the finished conversations by way of talking, level and topic. A chat is done with 5 sentences of the learner, a call with 3 replies, also inside a lesson or a unit.
+- The menus `#topic`, `#level`, `#l-topic`, `#l-level` are hidden, but still hold the choice: the prompts, `js/talk.js` and `js/path.js` read and set them.
+- `.talkmode` marks the two screens, `.talking` an open conversation. `js/talk.js` and `js/over.js` move the parts of these screens into lessons, all but `.chatmode, .needkey, .tmap, .focus-head`.
+- «رجوع» leaves a chat that goes on; from a call it first hangs up and stays for the correction.
+- The person's name and first words are in the prompts, and `sex` picks the voice of the call.

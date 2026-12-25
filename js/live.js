@@ -10,6 +10,8 @@ const scrollEnd=()=>{const l=log.lastElementChild;if(l)l.scrollIntoView({block:'
 
 $('#l-level').addEventListener('change',()=>{const p=D.P();D.saveProfile({...p,level:$('#l-level').value})});
 
+/* a person on the map (pack/map.js) speaks with a voice that fits */
+const voice=()=>{const x=!L.exam&&((LANG.MAP||{}).people||{})[$('#l-topic').value];return x?{speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:x.sex==='m'?'Puck':'Kore'}}}}:{}};
 function sysPrompt(){
   const lvl=$('#l-level').value;
   if(L.exam)return LANG.P.callExam({D,L});
@@ -52,6 +54,7 @@ async function start(opts={}){
   if(!navigator.mediaDevices||!window.AudioContext&&!window.webkitAudioContext){toast('هذا المتصفح لا يدعم المكالمة الصوتية. جرّبي Chrome.');return}
   L.exam=opts.exam?{...opts.exam,...opts.exam.make()}:null;
   if(opts.exam){$('#l-topic').value=opts.exam.id}else{const v=$('#l-topic').value;const ex=EXAM.find(x=>x.id===v);if(ex)L.exam={...ex,...ex.make()}}
+  if(D.talkBegin)D.talkBegin('live');
   log.replaceChildren();L.turns=[];L.lastRole=null;L.cur=null;
   if(L.exam){const b=h('div',{class:'note'},h('h3',{text:L.exam.ar}),h('p',{text:L.exam.task_ar,style:'margin:0 0 6px'}));if(L.exam.points.length)b.append(h('div',{class:'words'},L.exam.points.map(p=>h('span',{class:'chip de',text:p}))));log.append(b)}
   const btn=$('#l-call');btn.disabled=true;state('يتّصل…');const my=++L.run;let stream;
@@ -71,7 +74,7 @@ async function start(opts={}){
   if(my!==L.run)return;
   const model=S.liveModel||'gemini-2.5-flash-native-audio-preview-12-2025';
   const dial=()=>{const key=D.keysFor(model)[0],ws=L.ws=new WebSocket(WS+'?key='+encodeURIComponent(key));
-  L.ws.onopen=()=>send({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text:sysPrompt()}]},inputAudioTranscription:{},outputAudioTranscription:{}}});
+  L.ws.onopen=()=>send({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],...voice()},systemInstruction:{parts:[{text:sysPrompt()}]},inputAudioTranscription:{},outputAudioTranscription:{}}});
   L.ws.onmessage=async e=>{
     let msg;try{msg=JSON.parse(typeof e.data==='string'?e.data:await e.data.text())}catch{return}
     if(L.ws!==ws)return;
@@ -116,6 +119,7 @@ async function stop(remote){
   const mine=L.turns.filter(t=>t.role==='me').map(t=>t.text.trim()).filter(Boolean);
   if(dur>0){D.addMinutes(dur);D.act('live');D.act('sent',mine.length);D.gainXP(Math.round(dur*3))}
   if(!mine.length){state('انتهت المكالمة. لم يُسجَّل كلام منكِ هذه المرة.');return}
+  if(D.talkSaid)D.talkSaid('live',L.exam?L.exam.id:$('#l-topic').value,$('#l-level').value,mine.length);
   const hist=L.turns.map(t=>(t.role==='me'?LANG.P.roleLearner:LANG.P.roleTrainer)+t.text.trim()).join('\n');
   /* keep the conversation so the analysis can be repeated if Gemini fails (also after a reload) */
   const call={hist,mine,exam:L.exam,level:$('#l-level').value,t:Date.now()};
@@ -132,7 +136,7 @@ async function analyse(call){
       wait.remove();
       const{card,cs}=D.fixCard({corrections:r.corrections,better:r.better,praise_ar:''});log.append(card);
       for(const c of cs)D.addMistake(c);for(const w of r.new_words||[])D.addWord(w);if(D.memUsage)D.memUsage(mine.join(' '),cs);
-      D.renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{live:true});
+      D.renderSummary(r,log);if(typeof r.score==='number')D.addScore('speak',r.score,{live:true,lvl:call.level});
     }
     state('انتهت المكالمة. التصحيح في الأسفل.');
     try{localStorage.removeItem(D.SK('dt_lastcall_v1'))}catch{}
@@ -149,11 +153,13 @@ async function analyse(call){
 {let p=null;try{p=JSON.parse(localStorage.getItem(D.SK('dt_lastcall_v1'))||'null')}catch{}
  if(p&&p.hist&&Date.now()-(p.t||0)<7*864e5&&!log.children.length){
    const again=h('button',{class:'btn',type:'button',text:'حلّلي المكالمة السابقة'});
-   const box=h('div',{class:'note'},h('h3',{text:'مكالمة سابقة لم تُحلَّل'}),h('p',{text:'تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.',style:'margin:0 0 8px'}),again);
+   const box=h('div',{class:'note lastcall'},h('h3',{text:'مكالمة سابقة لم تُحلَّل'}),h('p',{text:'تعذّر تحليل آخر مكالمة لكِ، وكلامكِ فيها محفوظ.',style:'margin:0 0 8px'}),again);
    again.addEventListener('click',()=>{box.remove();analyse(p)});log.append(box)}}
 
 $('#l-call').addEventListener('click',()=>{if(L.on)stop(false);else start()});
 D.liveStart=start;
+/* 'on' while they talk, 'dial' while it connects */
+D.liveRuns=()=>L.on?'on':$('#l-call').disabled?'dial':'';
 /* the place of the call closes (js/talk.js): hang up, or stop connecting */
 D.liveEnd=()=>{if(L.on)return stop(false);const btn=$('#l-call');if(!btn.disabled)return;
   L.run++;const ws=L.ws;L.ws=null;try{ws&&ws.close()}catch{}cleanup();btn.disabled=false;state('اضغطي زرّ الهاتف لتبدأ المكالمة')};

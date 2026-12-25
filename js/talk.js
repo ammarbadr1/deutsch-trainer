@@ -40,7 +40,7 @@ async function open(o,mode,host,paint){
   }
   const sec=$('#v-'+mode),old=mode!=='chat'?[]:again?last.old:[...logs.chat.children];
   for(const e of old)e.remove(); // earlier chats wait outside, and return with the log
-  const parts=[...sec.children].filter(e=>!e.matches('.chatmode,.needkey'));
+  const parts=[...sec.children].filter(e=>!e.matches('.chatmode,.needkey,.tmap,.focus-head'));
   host.replaceChildren(...parts);host.hidden=false;
   /* a call must not go on where she cannot see it: another card of the lesson ends it. A chat waits for her */
   const box=host.closest('details'),seen=new MutationObserver(()=>{if(cur&&cur.mode==='live'&&(box.hidden||!box.open))D.liveEnd()});

@@ -68,6 +68,7 @@ function show(v,sub,opt={}){
   if(v==='review')reviewTab(sub||'cards');
   if(v==='book')bookTab(bookSub);
   if(v==='settings'){renderSettings();if(sub&&D.settingsOpen)D.settingsOpen(sub)}
+  if((v==='chat'||v==='live')&&D.talkShow)D.talkShow(v,sub);
   if(v==='skills'&&window.DT.skillsShow)window.DT.skillsShow(sub);
   if(v==='path'&&D.pathShow)D.pathShow();
   if(v==='grammar'&&D.grammarShow)D.grammarShow();
@@ -398,7 +399,7 @@ function setBusy(b){C.busy=b;$('#send').disabled=b||!C.active;$('#input').disabl
 async function startChat(){
   if(C.busy)return;
   if(C.active&&C.turns.length>2&&!C.exam)await summary();
-  stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam=null;$('#end').textContent='إنهاء وملخّص';
+  stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam=null;$('#end').textContent='إنهاء وملخّص';if(D.talkBegin)D.talkBegin('chat',true);
   log.append(h('div',{class:'note'},h('h3',{text:'محادثة جديدة: '+$('#topic').selectedOptions[0].textContent+' — المستوى '+$('#level').value})));
   setBusy(true);const t=typing();
   try{const r=await D.ask(coachPrompt(null));t.remove();C.turns.push({role:'coach',de:r.reply_de,ideas:r.ideas});coachMsg(r);$('#start').textContent='محادثة جديدة'}
@@ -410,7 +411,7 @@ $('#start').addEventListener('click',()=>{
   D.CTX.unit=null;D.CTX.step=null;D.CTX.grammar='';if(D.memTargets)D.memTargets(3,true);startChat()});
 D.startChat=startChat;
 /* for js/talk.js: is a chat going on, and end it (with its summary) before another begins */
-D.chatOn=()=>C.active&&!C.exam;
+D.chatOn=()=>C.active&&!C.exam;D.chatRuns=()=>C.active;D.chatExam=()=>C.exam;
 D.chatEnd=async()=>{while(C.busy)await new Promise(r=>setTimeout(r,200));if(C.active&&C.turns.length>2&&!C.exam)await summary()};
 
 async function startExam(id){
@@ -418,7 +419,7 @@ async function startExam(id){
   if($('#exLive').checked&&id!=='place'&&D.liveStart){show('live');D.liveStart({exam:part});return}
   show('chat');
   stopTimer();C.turns=[];C.session=[];C.voice=false;C.active=true;C.exam={...part,...part.make(),t0:Date.now()};
-  $('#end').textContent='إنهاء وتقييم';
+  $('#end').textContent='إنهاء وتقييم';if(D.talkBegin)D.talkBegin('chat',true);
   const box=h('div',{class:'note'},h('h3',{},part.ar,' ',h('span',{class:'timer',id:'exTimer',text:'00:00'})),h('p',{text:C.exam.task_ar,style:'margin:0 0 6px'}));
   if(C.exam.points.length)box.append(h('div',{class:'words'},C.exam.points.map(p=>h('span',{class:'chip de',text:p}))));
   log.append(box);
@@ -448,7 +449,7 @@ $('#composer').addEventListener('submit',async ev=>{
       C.turns.push({role:'me',de:text,ok:!cs.length},{role:'coach',de:r.reply_de,ideas:r.ideas});
       for(const c of cs){const m=D.addMistake(c);if(m)C.session.push(m)}
       if(D.memUsage)D.memUsage(text,cs);
-      D.act('sent');if(!cs.length)D.act('good');D.gainXP(cs.length?1:2);if(D.onChatSentence)D.onChatSentence(!cs.length);
+      D.act('sent');if(!cs.length)D.act('good');D.gainXP(cs.length?1:2);if(D.onChatSentence)D.onChatSentence(!cs.length);if(D.talkSaid)D.talkSaid('chat',$('#topic').value,$('#level').value,C.turns.filter(x=>x.role==='me').length);
       coachMsg(r);
     }
   }catch(e){t.remove();$('#input').value=text;note('لم يصل الردّ',D.failMsg(e))}
@@ -469,14 +470,14 @@ async function summary(){
   const cheer=rate>=.9?'ممتاز! كلامكِ صحيح تقريباً في كل جملة.':rate>=.6?'أحسنتِ، معظم جملكِ صحيحة. ركّزي على النقاط أدناه.':'كل تصحيح خطوة إلى الأمام. تدرّبي على الصيغ الصحيحة أدناه ثم جرّبي محادثة جديدة.';
   const focus=cats.map(([c,ms])=>`${CATS[c]||CATS.andere}: ${ms.length===1?'مرة واحدة':D.n(ms.length,'marra')} (مثلاً «${ms[0].wrong}» ← «${ms[0].right}»)`);
   const seen=new Set(),practice=[];for(const m of C.session){const k=norm(m.right);if(seen.has(k))continue;seen.add(k);practice.push({de:m.right,ar:m.explain||''});if(practice.length>=3)break}
-  renderSummary({summary_ar:head+' '+cheer,focus_ar:focus,practice},log);D.addScore('speak',score,{topic:$('#topic').value,local:true});
+  renderSummary({summary_ar:head+' '+cheer,focus_ar:focus,practice},log);D.addScore('speak',score,{topic:$('#topic').value,local:true,lvl:$('#level').value});
   C.active=false;setBusy(false);
 }
 function renderSummary(r,el){
   const n=h('div',{class:'note'},h('h3',{text:'ملخّص الجلسة'}),h('p',{text:r.summary_ar||'',style:'margin:0 0 6px'}));
   if((r.focus_ar||[]).length)n.append(h('ul',{},r.focus_ar.map(f=>h('li',{text:f}))));
   for(const p of r.practice||[])n.append(h('div',{class:'full'},de('div',p.de),h('div',{class:'why',text:p.ar,style:'margin:2px 0 0'}),h('div',{class:'acts'},D.sayBtn(p.de),h('button',{class:'mini',type:'button',text:'تدرّبي على النطق',onclick:()=>D.pron(p.de)}))));
-  el.append(n);scrollEnd(el);
+  el.append(n);if(D.talkNext)D.talkNext(el);scrollEnd(el);
 }
 D.renderSummary=renderSummary;
 async function evaluateExam(){
@@ -505,7 +506,7 @@ function renderEval(r,x,el){
   if(typeof r.score==='number')D.addScore('speak',r.score,{exam:x.id});
   D.act('exam');
   if(x.id==='place'){const lv=r.level==='unter A2'?'A1':/^(A1|A2|B1|B2)$/.test(r.level)?r.level:null;if(lv)el.append(placeOffer(lv))}
-  scrollEnd(el);
+  if(D.talkNext)D.talkNext(el);scrollEnd(el);
 }
 /* one conversation sets the speaking level only; the path level moves only when she says so */
 function placeOffer(lv){

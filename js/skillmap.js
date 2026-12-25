@@ -83,20 +83,26 @@ function stopSvg(p,x,y,state,target){ // state: done, open, off
   ${target?`<circle class="sm-halo" cx="${x}" cy="${y+4}" r="${R+13}" fill="${c}" opacity=".3"/>`:''}<ellipse cx="${x}" cy="${y+9}" rx="${R}" ry="${R-3}" fill="${on?cd:'var(--m-offb)'}"/><g class="sm-face"><ellipse cx="${x}" cy="${y}" rx="${R}" ry="${R-3}" fill="${on?c:'var(--m-off)'}"/><path d="M${x-R+9} ${y-7}a${R-9} ${R-12} 0 0 1 ${R-9} ${-(R-16)}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="${on?.45:.12}"/><svg x="${x-21}" y="${y-21}" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" style="color:${on?p.k==='star'?'#151515':'#fff':'var(--m-offi)'}">${ic}</svg></g>
   ${state==='done'?`<circle cx="${x+30}" cy="${y+25}" r="14" fill="#fff"/><path d="M${x+23} ${y+25}l5 6 9-11" fill="none" stroke="#0f9a68" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:''}
   ${target?`<g class="sm-bub"><path d="M${x-12} ${y+68}h24l-12-15z" fill="#fff"/><rect x="${bx-54}" y="${y+66}" width="108" height="46" rx="16" fill="#fff"/><text x="${bx}" y="${y+97}" text-anchor="middle" font-size="21" font-weight="700" fill="#151515">ابدئي</text></g>`:''}</g>`}
-function stageSvg(s,si,last,lv,m,aim){
-  const n=s.stops.length,H=TOP+(n-1)*STEP+130,pts=[[195,-10],...s.stops.map((p,j)=>pos(p,j)),[195,H+10]];
-  const road=pts.slice(1).reduce((d,p,i)=>{const a=pts[i],k=(p[1]-a[1])/2;return d+`C${a[0]} ${a[1]+k} ${p[0]} ${p[1]-k} ${p[0]} ${p[1]}`},`M${pts[0]}`);
+const plate=s=>`<g transform="translate(16 72)"><path d="M22 50v40M130 50v40" stroke="#8b95a3" stroke-width="6"/><rect width="152" height="60" rx="9" fill="#ffcc00"/><rect x="4" y="4" width="144" height="52" rx="7" fill="none" stroke="#151515" stroke-width="3"/><text class="sm-de" x="76" y="29" text-anchor="middle" font-size="23" fill="#151515">${esc(s.de)}</text><text x="76" y="47" text-anchor="middle" font-weight="600" font-size="12.500" fill="#151515">${esc(s.ar)}</text></g>`;
+const GLOW='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sm-lg"><stop stop-color="#ffd45e" stop-opacity=".5"/><stop offset="1" stop-color="#ffd45e" stop-opacity="0"/></radialGradient></defs></svg>';
+/* what lies between two stages (a river, every second time a railway), and the sky over the first one */
+function scene(si){
   const sky=si===0,cut=sky?'':si%2?`<path d="M-5 6q100-26 200 0t200 0v52q-100 26-200 0t-200 0z" fill="var(--m-water)"/><path d="M30 28q18-9 36 0M300 38q18-9 36 0M262 16q14-7 28 0M80 48q14-7 28 0" stroke="var(--m-wave)" stroke-width="4" fill="none" stroke-linecap="round"/>`
     :`<path d="M0 22h390M0 42h390" stroke="#8b95a3" stroke-width="4"/><path d="M6 16v32${Array.from({length:19},(_,i)=>`M${26+i*20} 16v32`).join('')}" stroke="var(--m-trunk)" stroke-width="6"/>`;
   const rails=si&&si%2===0;
   const back=sky?`<rect width="390" height="110" fill="var(--m-sky)"/><g class="sm-night">${[[40,24],[90,50],[150,18],[262,30],[214,46],[352,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}</g><circle cx="318" cy="36" r="18" fill="var(--m-sun)"/><path d="M0 74q90-44 190-16t200-18v90H0z" fill="var(--m-gr2)"/>`:'';
+  return{sky,rails,cut,back}}
+function stageSvg(s,si,last,lv,m,aim){
+  const n=s.stops.length,H=TOP+(n-1)*STEP+130,pts=[[195,-10],...s.stops.map((p,j)=>pos(p,j)),[195,H+10]];
+  const road=pts.slice(1).reduce((d,p,i)=>{const a=pts[i],k=(p[1]-a[1])/2;return d+`C${a[0]} ${a[1]+k} ${p[0]} ${p[1]-k} ${p[0]} ${p[1]}`},`M${pts[0]}`);
+  const{sky,rails,cut,back}=scene(si);
   return`<svg class="sm-stage" data-s="${si}" viewBox="0 0 390 ${H}" role="group" aria-label="${esc(s.ar)}"><rect y="${sky?96:0}" width="390" height="${H}" fill="var(--m-gr)"/>${back}
   ${s.stops.map((p,j)=>`<ellipse cx="${j%2?60:335}" cy="${TOP+j*STEP+60}" rx="95" ry="44" fill="var(--m-gr2)"/>`).join('')}${rails?'':cut}
   <path d="${road}" fill="none" stroke="var(--m-edge)" stroke-width="62"/><path class="sm-road" d="${road}" fill="none" stroke="var(--m-road)" stroke-width="50"/><path d="${road}" fill="none" stroke="#fff" stroke-width="3.500" stroke-dasharray="14 16" opacity=".75"/>${rails?cut:''}
   ${s.stops.map((p,j)=>{const[x,y]=pos(p,j);if(!p.house)return tree(40,y+20)+tree(80,y+44,.7)+tree(346,y+10,.9);
     const left=x>195,bx=left?24:240,by=y-40,o=m[p.id]!=null,[shape,t,c]=p.house;
     return(o?`<ellipse class="sm-night" cx="${bx+62}" cy="${by+84}" rx="112" ry="76" fill="url(#sm-lg)"/>`:'')+tree(left?372:14,y-52,.8)+`<g transform="translate(${bx} ${by})"><ellipse cx="62" cy="118" rx="72" ry="9" fill="#0b1a33" opacity=".15"/>${(HOUSE[shape]||HOUSE.timber)(o,t,c)}</g>`}).join('')}
-  <g transform="translate(16 72)"><path d="M22 50v40M130 50v40" stroke="#8b95a3" stroke-width="6"/><rect width="152" height="60" rx="9" fill="#ffcc00"/><rect x="4" y="4" width="144" height="52" rx="7" fill="none" stroke="#151515" stroke-width="3"/><text class="sm-de" x="76" y="29" text-anchor="middle" font-size="23" fill="#151515">${esc(s.de)}</text><text x="76" y="47" text-anchor="middle" font-weight="600" font-size="12.500" fill="#151515">${esc(s.ar)}</text></g>
+  ${plate(s)}
   <g class="sm-busat"></g>${s.stops.map((p,j)=>stopSvg(p,...pos(p,j),m[p.id]!=null?'done':opened(p,lv,m)?'open':'off',p===aim)).join('')}</svg>`}
 
 /* ---------- the bus ---------- */
@@ -126,7 +132,7 @@ D.mapShow=({kind='',reset=false}={})=>{
   if(reset||!lvl){lvl=pathLv();aimK=kind}else if(kind)aimK=kind;
   const m=load(),L=stages(lvl),nx=next(lvl,m),[n,of]=count(lvl,m),from=moved&&(find(moved)||{}).p;moved=null;
   aim=(aimK&&!from&&next(lvl,m,aimK))||nx||null;if(from)aimK='';
-  root.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="sm-lg"><stop stop-color="#ffd45e" stop-opacity=".5"/><stop offset="1" stop-color="#ffd45e" stop-opacity="0"/></radialGradient></defs></svg><div class="sm-town">${L.map((s,i)=>stageSvg(s,i,i===L.length-1,lvl,m,aim)).join('')}</div>`;
+  root.innerHTML=`${GLOW}<div class="sm-town">${L.map((s,i)=>stageSvg(s,i,i===L.length-1,lvl,m,aim)).join('')}</div>`;
   const bar=h('i');bar.style.width=(of?n/of*100:0)+'%';
   root.prepend(h('div',{class:'sm-head'},h('button',{class:'sm-lv',type:'button','aria-label':'غيّري المستوى',onclick:levels},h('span',{class:'sm-de',dir:'ltr',text:lvl}),h('span',{'aria-hidden':'true',text:'▾'})),
     h('div',{},h('p',{},h('b',{text:'خريطة المهارات'}),h('small',{text:`${n} من ${of}`})),h('div',{class:'sm-bar'},bar))));
@@ -143,6 +149,8 @@ function sheet(label,...kids){
   const close=()=>{el.remove();if(back&&back.isConnected)back.focus({preventScroll:true})},back=document.activeElement;
   const el=h('div',{class:'sheet mapsheet',role:'dialog','aria-modal':'true','aria-label':label,onclick:e=>{if(e.target===el)close()}},h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('span',{class:'sm-k',text:label}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),...kids.flat()));
   document.body.append(el);D.applyGender&&D.applyGender();const b=el.querySelector('.sm-go');if(b)b.focus({preventScroll:true});return{el,close}}
+/* the same town for js/talkmap.js */
+D.mapArt={HOUSE,tree,scene,plate,GLOW,LOOK,esc,sheet,still};
 const kindAr=p=>((D.skillKinds()[p.k]||[]).find(k=>k[0]===p.x.kind)||[])[1]||'';
 /* titles and situations of the bank are Arabic or in the language learned: with another interface the topic names the stop */
 const arUi=()=>!D.lang||D.lang()==='ar';

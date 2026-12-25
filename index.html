@@ -136,6 +136,7 @@
     <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
     <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
   </div>
+  <div id="c-map" class="tmap"></div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="topic"></select></label>
@@ -149,7 +150,7 @@
     <label><input type="checkbox" id="showar"> إظهار الترجمة العربية دائماً</label>
   </div>
   <div id="log" class="log" aria-live="polite">
-    <div class="note">
+    <div class="note tm-how">
       <h3>كيف تتدرّبين؟</h3>
       <ul>
         <li>اختاري مستواكِ وموقفاً من حياتكِ، ثم اضغطي «ابدئي محادثة».</li>
@@ -187,6 +188,7 @@
     <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
     <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
   </div>
+  <div id="l-map" class="tmap"></div>
   <div class="setup">
     <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="l-level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="l-topic"></select></label>
@@ -544,7 +546,7 @@
 <script src="js/live.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/over.js"></script>
-<script src="js/skillmap.js"></script>
+<script src="js/skillmap.js"></script><script src="js/talkmap.js"></script>
 <script src="js/audiogen.js"></script>
 <script src="js/ux.js"></script>
 <script src="js/sounds.js"></script>
