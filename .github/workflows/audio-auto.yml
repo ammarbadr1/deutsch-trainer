@@ -1,0 +1,34 @@
+# Automatic recordings (docs/audio-auto.md): looks every hour whether the time chosen in the audio studio has come, then makes missing
+# recordings until the daily free limit is reached. They wait on the branch «audio-pending»; nothing is published. The log is public.
+name: Audio auto
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: audio-auto
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, sparse-checkout: "tools\njs"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - id: gate
+        run: node tools/audio-auto.mjs gate
+      - if: steps.gate.outputs.due == 'true'
+        uses: actions/checkout@v4
+        with: {persist-credentials: false, path: app}
+      - if: steps.gate.outputs.due == 'true'
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.66.1
+      - if: steps.gate.outputs.due == 'true'
+        run: node app/tools/audio-auto.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright-core

@@ -170,13 +170,13 @@ const MISSING=['none','stale','temp'];
 
 /* ---------- what is running now: a bar at the top of the screen, one line for making sounds and one for the upload ----------
    (Ammar, 2026-12-25) It stays while the work goes on, wherever in the app, and afterwards says how it ended until it is closed.
-   A job: {st, title, done, left, bad, what, since, until, reset, acts, stop, stopText}; reset: when the daily limit starts again; st: run · wait · stopping · done · off · err */
+   A job: {st, title, done, left, bad, what, since, until, reset, acts, stop, stopText}; reset: when the daily limit starts again; st: run · wait · stopping · done · off · err · sleep (goes on by itself at «next») */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dock=(()=>{
-  const J={},R={},WORK=['run','wait','stopping'],ICON={done:'✓',off:'■',err:'!'};let root=null,high=0,timer=0,every=0,lock=null,noLock=false;const seen=new Set();
-  const on=k=>!!J[k]&&WORK.includes(J[k].st),any=()=>on('gen')||on('up');
+  const J={},R={},WORK=['run','wait','stopping'],ICON={done:'✓',off:'■',err:'!',sleep:'☾'};let root=null,high=0,timer=0,every=0,lock=null,noLock=false;const seen=new Set();
+  const on=k=>!!J[k]&&WORK.includes(J[k].st),any=()=>Object.keys(J).some(on);
   const secs=t=>Math.max(0,Math.round(t/1000));
-  const stateText=j=>j.st==='wait'?`ينتظر، ويكمل بعد ${secs(j.until-Date.now())} ث`:j.st==='run'?'يعمل الآن':j.st==='stopping'?'يتوقّف بعد المقطع الحالي':j.st==='done'?'انتهى':'متوقّف';
+  const stateText=j=>j.st==='wait'?`ينتظر، ويكمل بعد ${secs(j.until-Date.now())} ث`:j.st==='run'?'يعمل الآن':j.st==='stopping'?'يتوقّف بعد المقطع الحالي':j.st==='done'?'انتهى':j.st==='sleep'?'ينتظر تجديد الرصيد':'متوقّف';
   const put=(e,t)=>{t=t||'';if(e._t!==t){e._t=t;e.textContent=t}e.hidden=!t};
   function row(k){
     if(R[k])return R[k];
@@ -189,17 +189,17 @@ const dock=(()=>{
     x.el=h('div',{class:'jb','data-job':k},x.icon,h('div',{class:'jb-m'},h('div',{class:'jb-t'},x.title,x.state),h('div',{class:'jb-c'},x.done,x.left,x.bad,x.time),x.what,x.reset),h('div',{class:'jb-r'},x.acts,x.stop,x.x),h('div',{class:'jb-p','aria-hidden':'true'},x.bar));
     root.append(x.el);return R[k]=x}
   function paint(){
-    for(const k of['gen','up']){const j=J[k];if(!j){if(R[k])R[k].el.hidden=true;continue}
+    for(const k of['gen','in','up']){const j=J[k];if(!j){if(R[k])R[k].el.hidden=true;continue}
       const x=row(k),work=WORK.includes(j.st),total=j.done+j.left+(j.bad||0);x.el.hidden=false;x.el.dataset.st=j.st;
       put(x.icon,ICON[j.st]||' ');put(x.title,j.title);
       /* the seconds are for the eye only: a screen reader hears each change of state once */
       x.state.setAttribute('aria-live',j.st==='wait'?'off':'polite');put(x.state,stateText(j));
-      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.what,j.what);put(x.reset,!j.reset?'':j.reset>Date.now()?`يتجدّد الرصيد بعد ${D.timeLeft(j.reset)}`:'تجدّد الرصيد، ويمكنكِ المتابعة الآن.');
+      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.what,j.what);put(x.reset,j.next?j.next>Date.now()?`يتابع تلقائياً بعد ${D.timeLeft(j.next)}`:'يبدأ الآن…':!j.reset?'':j.reset>Date.now()?`يتجدّد الرصيد بعد ${D.timeLeft(j.reset)}`:'تجدّد الرصيد، ويمكنكِ المتابعة الآن.');
       x.bar.style.width=(total?Math.round((total-j.left)/total*100):0)+'%';
       put(x.stop,work&&j.stop?j.stopText||'إيقاف':'');x.x.hidden=work;
       if(x.a!==j.acts){x.a=j.acts;x.acts.replaceChildren(...(j.acts||[]).map(([t,fn])=>h('button',{class:'jb-b',type:'button',text:t,onclick:fn})))}}
     if(root){root.hidden=!Object.keys(J).length;for(const f of seen)f()}
-    const wait=any()?500:Object.values(J).some(j=>j.reset)?15e3:0;if(wait!==every){clearInterval(timer);every=wait;timer=wait?setInterval(paint,wait):0}
+    const wait=any()?500:Object.values(J).some(j=>j.reset||j.next)?15e3:0;if(wait!==every){clearInterval(timer);every=wait;timer=wait?setInterval(paint,wait):0}
     awake()}
   /* a phone that turns its screen off stops the page, and the work with it */
   async function awake(){
@@ -207,7 +207,7 @@ const dock=(()=>{
     else if(!any()&&lock&&lock!=='…'){const l=lock;lock=null;l.release().catch(()=>{})}}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){noLock=false;if(any())paint()}});
   window.addEventListener('beforeunload',e=>{if(any()){e.preventDefault();e.returnValue=''}});
-  return{set:(k,x)=>{J[k]={...(J[k]||{done:0,left:0,bad:0}),...x};paint()},new:(k,x)=>{J[k]={done:0,left:0,bad:0,acts:null,...x};paint()},get:k=>J[k],on,seen};
+  return{set:(k,x)=>{J[k]={...(J[k]||{done:0,left:0,bad:0}),...x};paint()},new:(k,x)=>{J[k]={done:0,left:0,bad:0,acts:null,...x};paint()},get:k=>J[k],drop:k=>{delete J[k];paint()},on,seen};
 })();
 /* a wait of the generator, shown with its seconds; a stop ends it at once */
 async function rest(ms,why,stopped){
@@ -468,7 +468,7 @@ async function gh(token,method,url,body){
 async function gh1(token,method,url,body,signal){
   const r=await fetch('https://api.github.com/'+url,{method,signal,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   if(r.status===404&&method==='GET')return null;
-  if(!r.ok){const t=(await r.text()).slice(0,200);throw Object.assign(new Error(r.status===401?'رمز GitHub غير صالح أو انتهت صلاحيته.':r.status===403||r.status===404?'الرمز لا يملك صلاحية الكتابة على هذا الريبو (Contents: Read and write).':`GitHub ${r.status}: ${t}`),{code:r.status>=500?'busy':''})}
+  if(!r.ok){const t=(await r.text()).slice(0,200);throw Object.assign(new Error(r.status===401?'رمز GitHub غير صالح أو انتهت صلاحيته.':r.status===403||r.status===404?'الرمز لا يملك صلاحية الكتابة على هذا الريبو (Contents: Read and write).':`GitHub ${r.status}: ${t}`),{code:r.status>=500?'busy':'',status:r.status})}
   return r.status===204?null:r.json();
 }
 /* one commit on main; edit(manifest) changes the manifest and returns the files as tree entries (sha null: deleted) */
@@ -507,14 +507,47 @@ async function unpublish(token,repo,id){
 }
 const putBack=(token,repo,id,{entry,sha})=>commit(token,repo,`Restore audio: ${id}`,async manifest=>{manifest[id]=entry;return sha?[{path:entry.file,mode:'100644',type:'blob',sha}]:[]});
 
+/* ---------- the branch «audio-pending»: the job on GitHub leaves its recordings there, the studio fetches them (docs/audio-auto.md) ----------
+   This device writes two small files: the plan (auto.json) and what it holds or threw away (device-….json) */
+const Auto=window.DTAuto,AUTO='dt_studio_auto_v1',GOT='dt_studio_got_v1';
+const autoGet=()=>store.get(AUTO,{}),autoSet=x=>store.set(AUTO,{...autoGet(),...x});
+const pendRef=async(token,repo)=>{const r=await gh(token,'GET',`repos/${repo}/git/ref/heads/${Auto.BRANCH}`);return r?r.object.sha:''};
+async function pendRead(repo,sha,path,type='json'){
+  return timed(120e3,ghCtls,async signal=>{const r=await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/${path}`,{signal});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status);return r[type]()});
+}
+/* files: {path: text}. The job may write at the same moment: then once more on top of its commit */
+async function pendWrite(token,repo,files,message){
+  for(let k=1;;k++)try{
+    const head=await pendRef(token,repo),base=head?(await gh(token,'GET',`repos/${repo}/git/commits/${head}`)).tree.sha:null;
+    const tree=await gh(token,'POST',`repos/${repo}/git/trees`,{...(base?{base_tree:base}:{}),tree:Object.entries(files).map(([path,content])=>({path,mode:'100644',type:'blob',content}))});
+    const cm=await gh(token,'POST',`repos/${repo}/git/commits`,{message,tree:tree.sha,parents:head?[head]:[]});
+    if(head)await gh(token,'PATCH',`repos/${repo}/git/refs/heads/${Auto.BRANCH}`,{sha:cm.sha});else await gh(token,'POST',`repos/${repo}/git/refs`,{ref:'refs/heads/'+Auto.BRANCH,sha:cm.sha});
+    return cm.sha;
+  }catch(e){if(k>3||![409,422].includes(e&&e.status))throw e;await sleep(700*k)}
+}
+const access0=()=>{const g=store.get(GH_KEY,{});return g.token?[g.token,g.repo||repoGuess()]:null};
+
 /* ---------- UI ---------- */
 function mount(){
   const card=document.getElementById('audioCard');if(!card)return;
+  /* a time that has come opens the studio by itself, wherever she is in the app; before that nothing is loaded */
+  const wake=()=>{const a=autoGet(),now=Date.now();if(!S.key||!document.body.classList.contains('dev')||opened||window.DT_AUTO_JOB)return;
+    if(a.resume&&now>=a.resume.at||a.app&&Auto.due({...a,runNow:0},a.lastApp,now))open();else if(a.resume&&!dock.get('gen'))sleeping()};
+  setInterval(wake,60e3);setTimeout(wake,4000);
   card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'أصوات تمارين الاستماع'}),
     h('p',{class:'why',text:'تولّد أصواتاً طبيعية لكل تمارين الاستماع في الدروس بمفتاح Gemini الخاص بكِ، ثم ترفعينها إلى الموقع ليسمعها كل المستخدمين. بدونها يقرأ التطبيق النص بصوت الجهاز.'}),
     h('button',{class:'btn',type:'button',text:'افتحي استوديو الأصوات',onclick:open}));
 }
+let opened=false;
+/* the bar while the rest of a list waits for the daily limit */
+function sleeping(){
+  const r=autoGet().resume;if(!r)return;
+  dock.new('gen',{st:'sleep',title:'توليد الأصوات',left:r.ids.length,next:r.at,what:'أبقي التطبيق مفتوحاً، أو افتحيه بعد التجديد فيتابع وحده.',acts:[['إلغاء',()=>{autoSet({resume:null});dock.drop('gen')}]]});
+}
 async function open(){
+  if(opened)return;opened=true;try{await open1()}finally{opened=!!document.querySelector('#audioCard .studio-tabs')}
+}
+async function open1(){
   const card=document.getElementById('audioCard');
   if(!S.key){D.needKey();return}
   const box=h('div',{class:'studio'},h('div',{class:'typing',text:'أجهّز القائمة…'}));card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'استوديو الأصوات'}),box);
@@ -706,7 +739,7 @@ async function open(){
         st[it.id]==='local'?h('button',{class:'mini',type:'button','data-check':'',text:info[it.id].rec.checked?'إلغاء التدقيق':'تم التدقيق',onclick:async()=>{const c=await db.get(it.id);if(!c)return;await db.put({...c,checked:!c.checked});await draw()}}):null,
         info[it.id].pub||st[it.id]==='site'||st[it.id]==='temp'?h('button',{class:'mini',type:'button',text:'احذفي من الموقع',onclick:e=>takeOff(it,st[it.id]!=='local',e.currentTarget)}):null,
         undone.has(it.id)?h('button',{class:'mini',type:'button',text:'تراجع عن الحذف',onclick:e=>bringBack(it,e.currentTarget)}):null,
-        st[it.id]==='local'?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{stopAll();bar.hidden=true;await db.del(it.id);draw()}}):null,
+        st[it.id]==='local'?h('button',{class:'mini',type:'button',text:info[it.id].pub?'احذفي الجديد':'احذفي',onclick:async()=>{stopAll();bar.hidden=true;await db.del(it.id);tellSoon();draw()}}):null,
         it.group||HAND(it.lv)?h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:marked.has(it.id)?'':null,onchange:e=>{marked[e.target.checked?'add':'delete'](it.id);redoText()}}),h('span',{text:'أعيدي'}))
           :st[it.id]==='wait'?null:inRun.has(it.id)?h('button',{class:'mini',type:'button',disabled:'',text:'في طابور التوليد'}):h('button',{class:'mini',type:'button',text:st[it.id]==='none'?'ولّدي':'أعيدي التوليد',onclick:()=>run([it])})))));
     const mine=all.filter(it=>st[it.id]==='local'),ok=mine.filter(it=>info[it.id].rec.checked).length;
@@ -734,7 +767,7 @@ async function open(){
   const checkBtn=(clips,todo,done)=>{clips=clips.filter(c=>c&&c.mp3);if(!clips.length)return null;const all=clips.every(c=>c.checked);
     return h('button',{class:'mini',type:'button','data-check':'','aria-pressed':String(all),text:all?done:todo,onclick:async()=>{for(const{id}of clips){const c=await db.get(id);if(c)await db.put({...c,checked:!all})}await draw()}})};
   /* recordings kept from the last requests: each piece can be heard and given to its letter or word by hand */
-  const dropBtn=r=>r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);draw()}});
+  const dropBtn=r=>r.sure?null:h('button',{class:'mini',type:'button',text:'احذفي التسجيل',onclick:async()=>{await db.del(r.id);tellSoon();draw()}});
   /* saving takes seconds on a phone: the button says so at once */
   const saving=b=>{b.dataset.t=b.textContent;b.textContent='أحفظ التقطيع…';for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=true};
   const notSaved=(b,e)=>{b.textContent=b.dataset.t;for(const x of b.closest('.exm').querySelectorAll('button'))x.disabled=false;toast('تعذّر حفظ التقطيع: '+(e&&e.message||e))};
@@ -795,17 +828,19 @@ async function open(){
   const enqueue=(list0,up)=>{const xs=list0.filter(it=>!inRun.has(it.id));if(!xs.length)return 0;const p=plan(xs);
     for(const b of p.batches)tasks.push({its:b,kind:'many',up});for(const b of p.pairs)tasks.push({its:b,kind:'two',up});for(const it of p.single)tasks.push({its:[it],kind:'one',up});
     for(const it of xs)inRun.add(it.id);return xs.length};
-  async function run(list0,up){
+  let last=null; /* how the last run ended */
+  /* opt.groups: lists made one after the other, in this order; opt.auto: it was not started by a tap */
+  async function run(list0,up,opt={}){
     if(busy){if(stop){toast('التوليد يتوقّف الآن. انتظري لحظة ثم أعيدي المحاولة.');return}
       const n=enqueue(list0||all.filter(it=>inSec(it)&&MISSING.includes(lastSt[it.id])),up===true);
       if(n)dock.set('gen',{left:dock.get('gen').left+n});toast(n?`أُضيف إلى طابور التوليد: ${n}`:'هذا في طابور التوليد من قبل');draw();return}
-    busy=true;stop=false;tasks=[];inRun.clear();outRun.clear();let made=0,failed=0,kept=0,unclear=0,end='',row=0,lastErr='',reset=0;const by={};
+    busy=true;stop=false;tasks=[];inRun.clear();outRun.clear();last=null;autoSet({resume:null});let made=0,failed=0,kept=0,unclear=0,end='',row=0,lastErr='',reset=0;const by={},rest0=[];
     const tally=()=>{const e=Object.entries(by);return e.length>1?`(${e.map(([m,n])=>`${short(m)}: ${n}`).join('، ')})`:''};
     try{
       const st=await draw();if(!st){toast(status.textContent);return}
       const todo=list0||all.filter(it=>inSec(it)&&MISSING.includes(st[it.id]));
-      if(!todo.length){const w=all.find(it=>inSec(it)&&st[it.id]==='wait');toast(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');if(w)showRaw(w.id);return}
-      enqueue(todo,up===true);
+      if(!todo.length){if(opt.auto)return;const w=all.find(it=>inSec(it)&&st[it.id]==='wait');toast(w?'لا شيء لتوليده: ما بقي وُلّد من قبل وينتظر مراجعة التقطيع أدناه.':'كل التمارين المختارة لها صوت. لا شيء لتوليده.');if(w)showRaw(w.id);return}
+      for(const g of opt.groups||[todo])if(g.length)enqueue(g,up===true);
       dock.new('gen',{st:'run',title:'توليد الأصوات',left:inRun.size,since:Date.now(),stopText:'إيقاف',stop:()=>{
         if(stop){for(const c of genCtls)c.abort();return}
         stop=true;if(dock.get('gen').st!=='wait')dock.set('gen',{st:'stopping',stopText:'أوقفي فوراً'})}});
@@ -822,7 +857,7 @@ async function open(){
           const code=e&&e.code;lastErr=e&&e.message||String(e);
           if(code==='lower')kept+=n;
           else if(code==='stopped'||stop){stop=true;for(const y of b)inRun.delete(y.id);break}
-          else{failed+=n;row++;gap=3000;if(STOPPED.slice(0,3).includes(code)||code==='all_out'){end=lastErr;if(code==='quota_day'||code==='all_out'&&dayHit===dayPT())reset=D.nextDayPT()}else if(row>2)end=`ثلاث محاولات متتالية لم تنجح. ${lastErr}`}
+          else{failed+=n;row++;gap=3000;if(STOPPED.slice(0,3).includes(code)||code==='all_out'){end=lastErr;if(code==='quota_day'||code==='all_out'&&dayHit===dayPT())reset=D.nextDayPT()}else if(row>2)end=`ثلاث محاولات متتالية لم تنجح. ${lastErr}`;if(reset)for(const y of b)rest0.push(y.id)}
         }
         for(const y of b)inRun.delete(y.id);
         dock.set('gen',{done:made,bad:failed,left:inRun.size});await draw();
@@ -830,12 +865,68 @@ async function open(){
       }
     }catch(e){console.error(e);end=e&&e.message||String(e)}
     finally{
-      const j=dock.get('gen'),left=inRun.size;busy=false;tasks=[];inRun.clear();
+      const j=dock.get('gen'),left=inRun.size;rest0.push(...inRun);last={made,failed,left,unclear,end:stop?'stopped':end,limit:!!reset};busy=false;tasks=[];inRun.clear();
       if(j&&dock.on('gen')){const acts=[];if(unclear)acts.push(['راجعي التقطيع',()=>{back();go('','st:wait')}]);if(made)acts.push(['دقّقيها',()=>{back();go('','todo')}]);
         dock.set('gen',{st:stop?'off':end||failed&&!made?'err':'done',done:made,bad:failed,left,since:0,acts,reset:stop?0:reset,
           what:[stop?'أوقفتِ التوليد. ما وُلّد محفوظ على جهازكِ.':end||(failed?`آخر مشكلة: ${lastErr}`:made?'محفوظة على جهازكِ. دقّقيها ثم ارفعيها.':''),unclear?`${unclear} تسجيلات تحتاج مراجعة التقطيع، بلا طلب جديد.`:'',tally(),kept?`بقي ${kept} كما هو: النموذج المتاح الآن أدنى من نموذجه.`:''].filter(Boolean).join(' ')})}
-      await draw();
+      await draw();tellSoon();
+      /* the daily limit: what is left goes on by itself after it renews, when she asked for that, here or in the settings */
+      if(reset&&!stop&&rest0.length&&!window.DT_AUTO_JOB){const later=()=>{autoSet({resume:{ids:rest0,up:up===true,at:resumeAt(reset)}});sleeping()};
+        if(autoGet().app)later();else dock.set('gen',{acts:[...(dock.get('gen').acts||[]),['تابعي تلقائياً',later]]})}
     }
+  }
+  /* ---------- by itself ---------- */
+  const kindIs=(it,k)=>k==='start'||k==='abc'?it.lv===k:LEVELS.includes(it.lv.slice(-2))&&it.lv.slice(0,-2)===Auto.PREFIX[k];
+  /* what is missing, one list a kind, in the order of the plan. skip: texts that wait elsewhere already */
+  const missing=async(kinds,skip={})=>{const st=await draw();return st?(kinds||Auto.KINDS).map(k=>all.filter(it=>kindIs(it,k)&&MISSING.includes(st[it.id])&&skip[it.id]!==it.text).sort((a,b)=>SECTIONS.indexOf(a.lv)-SECTIONS.indexOf(b.lv))):[]};
+  const auto=async(kinds,skip)=>{const groups=await missing(kinds,skip);if(!groups.flat().length)return{made:0,failed:0,left:0,unclear:0,end:'',limit:false};await run(groups.flat(),false,{groups,auto:true});return last};
+  /* the job on GitHub comes first, because both use the same daily limit; two hours after its time it is not waited for any more */
+  const jobDone=async slot=>{const a=autoGet();if(!a.git||Date.now()>slot+72e5)return true;const g=access0();if(!g)return true;
+    const sha=await pendRef(...g);if(!sha)return true;const s=await pendRead(g[1],sha,'state.json');jobState=s;return!!s&&!!s.last&&s.last.at>=slot};
+  const resumeAt=t=>{const a=autoGet();if(!a.git)return t;const s=Auto.slotAfter(a,t-1);return s-t<=72e5?s:t};
+  let ticking=false,jobState=null;
+  async function autoTick(){
+    const a=autoGet(),now=Date.now(),r=a.resume&&now>=a.resume.at?a.resume:null,planned=a.app&&Auto.due({...a,runNow:0},a.lastApp,now);
+    if(ticking||busy||window.DT_AUTO_JOB||!r&&!planned||navigator.onLine===false)return;ticking=true;
+    try{
+      if(!await jobDone(planned?Math.max(Auto.slotBefore(a,now),a.saved||0):r.at))return;
+      if(a.git)await pull();if(busy)return;
+      autoSet({resume:null,...(planned?{lastApp:Date.now()}:{})});if(dock.get('gen')&&dock.get('gen').st==='sleep')dock.drop('gen');
+      if(r){const st=await draw();const xs=st?r.ids.map(id=>all.find(it=>it.id===id)).filter(it=>it&&(r.up||MISSING.includes(st[it.id]))):[];if(xs.length)await run(xs,r.up,{auto:true})}
+      if(planned&&!(last&&last.limit&&r))await auto(a.kinds);
+    }catch(e){console.error(e)}finally{ticking=false}
+  }
+  /* fetches what the job has made: into the recordings of this device, not checked yet */
+  let pulling=false;
+  async function pull(loud){
+    const g=access0();if(!g||pulling||window.DT_AUTO_JOB)return 0;pulling=true;let n=0,shown=false,halt=false;
+    try{
+      const[token,r]=g,sha=await pendRef(token,r);if(!sha)return 0;
+      const ix=await pendRead(r,sha,'index.json')||{},got=store.get(GOT,{}),mf=await siteManifest()||{},list=await itemsOf(model,abcModel);jobState=await pendRead(r,sha,'state.json');
+      const has=new Map((await db.all()).map(c=>[c.id,c])),old=(id,made)=>{const c=has.get(id);return!!c&&(c.made||'')>=made},pub=(id,text,made)=>{const p=mf[id];return!!p&&p.text===text&&(p.made||'')>=made};
+      const clips=Object.entries(ix.clips||{}).filter(([id,c])=>got[id]!==c.made&&!old(id,c.made)&&!pub(id,c.text,c.made)&&list.some(it=>it.id===id&&it.text===c.text));
+      const raws=Object.entries(ix.raws||{}).filter(([id,c])=>got[id]!==c.made&&!old(id,c.made)&&c.ids.every((x,i)=>list.some(it=>it.id===x&&it.text===c.texts[i])));
+      const total=clips.length+raws.length;if(!total)return 0;
+      shown=true;dock.new('in',{st:'run',title:'جلب التسجيلات الجديدة',left:total,since:Date.now(),stop:()=>{halt=true;for(const c of ghCtls)c.abort()}});
+      const took=async(id,made)=>{store.set(GOT,{...store.get(GOT,{}),[id]:made});dock.set('in',{done:++n,left:total-n,since:Date.now()})};
+      for(const[id,c]of clips){if(halt)break;const b=await pendRead(r,sha,c.path,'arrayBuffer');if(!b)continue;const{path,...rest}=c;await db.put({...rest,id,mp3:new Blob([b],{type:'audio/mpeg'})});await took(id,c.made)}
+      for(const[id,c]of raws){if(halt)break;const b=await pendRead(r,sha,c.path,'arrayBuffer');if(!b)continue;const{path,texts,...rest}=c;await db.put({...rest,id,pcm:new Int16Array(b)});await took(id,c.made)}
+      dock.set('in',{st:halt?'off':'done',what:halt?'أوقفتِ الجلب. يُجلب الباقي في المرة القادمة.':'وُلّدت تلقائياً. دقّقيها ثم ارفعيها.',acts:[['دقّقيها',()=>{back();go('',raws.length&&!clips.length?'st:wait':'todo')}]]});
+      await draw();tellSoon();return n;
+    }catch(e){const t=halt?'أوقفتِ الجلب. يُجلب الباقي في المرة القادمة.':'تعذّر جلب التسجيلات الجديدة: '+(e&&e.message||e);if(!halt)console.error(e);if(shown){dock.set('in',{st:halt?'off':'err',what:t});await draw()}else if(loud)toast(t);return n}
+    finally{pulling=false;planView()}
+  }
+  /* tells the job what is here, so that it makes nothing twice, and what was thrown away, so that it makes it again */
+  let tellT=0;
+  const tellSoon=()=>{if(window.DT_AUTO_JOB||!autoGet().git)return;clearTimeout(tellT);tellT=setTimeout(()=>tell().catch(e=>console.error(e)),4000)};
+  async function tell(){
+    const g=access0(),a=autoGet();if(!g||!a.git)return;const mf=await siteManifest();if(!mf)return;
+    const list=await itemsOf(model,abcModel),recs=await db.all(),ids=new Map(recs.map(c=>[c.id,c])),have={},gone={};
+    for(const it of list)if(recorded(it,ids.get(it.id),mf[it.id]).st==='local')have[it.id]=it.text;
+    for(const c of recs)if(/^raw:/.test(c.id)&&!c.sure)for(const id of c.ids){const it=list.find(x=>x.id===id);if(it)have[id]=it.text}
+    for(const[id,made]of Object.entries(store.get(GOT,{})))if(!ids.has(id)&&!(mf[id]&&(mf[id].made||'')>=made))gone[id]=made;
+    const sig=JSON.stringify([have,gone]);if(a.sig===sig&&Date.now()-(a.told||0)<3*864e5)return;
+    const dev=a.dev||Math.random().toString(36).slice(2,8);autoSet({dev});await pendWrite(...g,{[`device-${dev}.json`]:JSON.stringify({at:new Date().toISOString(),have,gone})},'Studio: what this device holds');autoSet({sig,told:Date.now()});
   }
   runBtn.onclick=()=>run(null);
   pairBox.onchange=()=>{for(const l of pairScope())pairLv[pairBox.checked?'add':'delete'](l);draw()};
@@ -861,9 +952,43 @@ async function open(){
     }catch(e){const off=halt||e&&e.code==='stopped',t=off?'أوقفتِ الرفع. لم يتغيّر شيء على الموقع، والتسجيلات محفوظة على جهازكِ.':'تعذّر الرفع: '+(e&&e.message||e);if(!off)console.error(e);
       /* nothing is on the site before the last step: all of them are still to be sent */
       if(shown)dock.set('up',{st:off?'off':'err',done:0,left:total,what:t,acts:off?null:[['أعيدي المحاولة',()=>upload(only)]]});else toast(t)}
-    finally{siteBusy=false;await draw()}
+    finally{siteBusy=false;await draw();tellSoon()}
   };
   pubBtn.onclick=()=>upload(false);pubOkBtn.onclick=()=>upload(true);
+  /* the plan: where, when, what */
+  const planBox=h('div',{class:'studio-plan'}),KIND_NAME={start:'درس الضمائر',abc:'الأبجدية',text:'نصوص الدروس',listen:'تمارين الاستماع',read:'نصوص القراءة',phrase:'تعابير الدروس'};
+  let draft=null;
+  function planView(){
+    const a=autoGet(),g=access0(),r=g?g[1]:repoGuess();draft=draft||{git:!!a.git,app:!!a.app,every:a.every||24,at:a.at||'09:15',kinds:a.kinds||Auto.KINDS,order:a.order||[...(a.kinds||[]),...Auto.KINDS.filter(k=>!(a.kinds||[]).includes(k))]};const d=draft,on=a.git||a.app;
+    const order=d.order,tick1=(k,t,sub)=>h('label',{class:'studio-mark studio-where'},h('input',{type:'checkbox',checked:d[k]?'':null,onchange:e=>{d[k]=e.target.checked;planView()}}),h('span',{},h('b',{text:t}),h('small',{text:sub})));
+    const time=h('input',{type:'time',value:d.at,dir:'ltr',onchange:e=>{if(e.target.value)d.at=e.target.value}}),every=h('select',{onchange:e=>{d.every=+e.target.value}},[[24,'كل يوم'],[12,'كل 12 ساعة'],[6,'كل 6 ساعات']].map(([v,t])=>h('option',{value:v,text:t,selected:+d.every===v?'':null})));
+    const save=async(b,x,msg)=>{const t=b.textContent;b.disabled=true;b.textContent='أحفظ…';try{
+        const p={git:d.git,app:d.app,every:+d.every,at:d.at,kinds:d.order.filter(k=>d.kinds.includes(k)),order:d.order,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,saved:Date.now(),runNow:0,...x};
+        if((p.git||p.app)&&!p.kinds.length)throw new Error('اختاري ما يُولَّد.');
+        if(p.git||a.git){const g=access();if(!g)return;
+          if(p.git&&!await gh(g[0],'GET',`repos/${g[1]}/contents/.github/workflows/audio-auto.yml?ref=main`))throw new Error('هذا الريبو بلا مهمة توليد على GitHub.');
+          await pendWrite(...g,{'auto.json':JSON.stringify(p)},p.git?'Studio: plan':'Studio: plan off')}
+        autoSet(p);draft=null;toast(msg||(p.git||p.app?'حُفظ الموعد ✓':'أُوقف التوليد التلقائي.'));if(p.git)tellSoon();
+      }catch(e){toast('تعذّر الحفظ: '+(e&&e.message||e))}finally{b.disabled=false;b.textContent=t;planView()}};
+    const s=jobState&&jobState.last,next=on?Auto.slotAfter(a,Date.now()):0;
+    const secret=h('a',{href:`https://github.com/${r}/settings/secrets/actions/new`,target:'_blank',rel:'noopener',text:'افتحي صفحة الأسرار على GitHub ↗'});
+    planBox.replaceChildren(h('h3',{text:'التوليد التلقائي'}),
+      h('p',{class:'studio-next'+(on?' on':'')},on?`يعمل. الموعد القادم بعد ${D.timeLeft(next)}.`:'متوقّف.'),
+      s?h('p',{class:'why',text:s.end==='no_key'?'آخر محاولة على GitHub: لم أجد مفتاح Gemini في الأسرار.':`آخر تشغيل على GitHub قبل ${D.timeLeft(Date.now()+Date.now()-s.at)}: وُلّد ${s.made}، وتعذّر ${s.failed}، وبقي ${s.left}.`}):null,
+      s&&s.end&&s.end!=='no_key'?h('p',{class:'hint',text:s.end}):null,
+      tick1('git','على GitHub','يعمل والهاتف مطفأ. يبدأ خلال ساعة من الموعد.'),tick1('app','داخل التطبيق','إن كان التطبيق مفتوحاً، يكمل بما بقي من الرصيد بعد مهمة GitHub.'),
+      h('div',{class:'grid2'},h('label',{class:'f'},'التكرار',every),h('label',{class:'f'},'الساعة',time)),
+      h('p',{class:'hint',text:`يتجدّد رصيد اليوم الساعة ${new Date(D.nextDayPT()).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}، وهي أنسب ساعة لبدايته.`}),
+      h('b',{text:'ما يُولَّد، بالترتيب'}),h('div',{class:'studio-order'},order.map((k,i)=>h('div',{},h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:d.kinds.includes(k)?'':null,onchange:e=>{d.kinds=e.target.checked?[...d.kinds,k]:d.kinds.filter(x=>x!==k);planView()}}),h('span',{text:KIND_NAME[k]})),
+        i?h('button',{class:'mini',type:'button',text:'↑','aria-label':'إلى أعلى: '+KIND_NAME[k],onclick:()=>{d.order=d.order.slice();[d.order[i-1],d.order[i]]=[d.order[i],d.order[i-1]];planView()}}):null))),
+      d.git?h('details',{class:'studio-key',open:!a.git||s&&s.end==='no_key'?'':null},h('summary',{},h('span',{text:'المفتاح على GitHub (مرة واحدة)'})),h('ol',{},h('li',{},secret),h('li',{},'في خانة Name اكتبي ',h('code',{dir:'ltr',text:'GEMINI_API_KEY'})),h('li',{text:'في خانة Secret الصقي مفتاح Gemini، ثم اضغطي Add secret.'})),
+        h('button',{class:'mini',type:'button',text:'انسخي الاسم',onclick:()=>navigator.clipboard.writeText('GEMINI_API_KEY').then(()=>toast('نُسخ ✓'),()=>toast('تعذّر النسخ'))}),h('p',{class:'hint',text:'يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر.'})):null,
+      h('p',{class:'hint',text:'لا يُنشر شيء وحده: تجدين التسجيلات في «للتدقيق».'}),
+      h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:on?'احفظي التغيير':'احفظي وشغّلي',disabled:!on&&!d.git&&!d.app?'':null,onclick:e=>save(e.currentTarget,{})}),
+        a.git?h('button',{class:'btn ghost',type:'button',text:'شغّلي مهمة GitHub خلال ساعة',onclick:e=>save(e.currentTarget,{runNow:Date.now()},'ستبدأ المهمة على GitHub خلال ساعة.')}):null,
+        on?h('button',{class:'btn ghost',type:'button',text:'أوقفي التوليد التلقائي',onclick:e=>{draft={...d,git:false,app:false};save(e.currentTarget,{git:false,app:false})}}):null,
+        a.git?h('button',{class:'btn ghost',type:'button',text:'اجلبي الجديد الآن',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const n=await pull(true);if(!n&&!dock.on('in'))toast('لا تسجيلات جديدة.');b.disabled=false}}):null));
+  }
   /* four places: the whole picture, the recordings, the upload, the settings */
   const TAB={},PANE={};
   const setTab=k=>{tab=k;keep();for(const x in PANE){PANE[x].hidden=x!==k;TAB[x].setAttribute('aria-selected',String(x===k));TAB[x].tabIndex=x===k?0:-1}};
@@ -881,16 +1006,20 @@ async function open(){
       h('div',{class:'grid2'},h('label',{class:'f'},'رمز GitHub',tok),h('label',{class:'f'},'الريبو',repo)),
       h('p',{class:'hint',text:'يحتاج رمز GitHub بصلاحية «Contents: Read and write» على ريبو التطبيق فقط. يُحفظ على هذا الجهاز فقط.'}),
       h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener',text:'أنشئي رمزاً على GitHub ↗'})),
-    pane('set',h('label',{class:'f'},'نموذج التوليد الجديد',modelSel),
+    pane('set',planBox,h('h3',{text:'التوليد'}),h('label',{class:'f'},'نموذج التوليد الجديد',modelSel),
       h('p',{class:'hint',text:'يُستعمل للتوليد الجديد فقط. القائمة تعرض كل تسجيل موجود أياً كان النموذج الذي ولّده.'}),
       h('label',{class:'studio-mark'},downBox,h('span',{text:'المتابعة تلقائياً بالنموذج الأدنى عند توقّف نموذج'})),
       h('p',{class:'hint',text:'من الأعلى إلى الأدنى بين النماذج المجانية، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.'}),
       h('label',{class:'f'},'انتظار بين الطلبات (ثوانٍ)',delay),
       h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
       h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'})));
-  setTab(tab);await draw();
+  planView();setTab(tab);await draw();
+  /* the job on GitHub works through this too (tools/audio-auto.mjs) */
+  D.studio={auto,stop:()=>{stop=true},busy:()=>busy,texts:async()=>Object.fromEntries((await itemsOf(model,abcModel)).map(it=>[it.id,it.text])),clips:()=>db.all()};
+  if(window.DT_AUTO_JOB)return;
+  setInterval(autoTick,30e3);if(autoGet().git)pull().then(autoTick);else autoTick();
 }
-D.audioStudioMount=mount;D.audioStudioItems=items;
+D.audioStudioMount=mount;D.audioStudioItems=items;D.audioStudioOpen=open;
 /* one commit of text files to the site (used by «كتاب يوتيوب» to add a video to the ready library).
    files: [{path, content (string) | update(old string|null) → string}] */
 D.ghToken=()=>store.get(GH_KEY,{}).token||'';

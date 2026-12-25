@@ -901,6 +901,14 @@ body:has(.navrow #backbtn:not([hidden])){--stuck:var(--navh)}
 .studio-nav .mini{min-height:44px;flex:none}
 .studio-here{flex:1;min-height:44px;padding:2px 6px;border:0;background:none;line-height:1.3}
 .studio-here b,.studio-here span{display:block;margin:0}.studio-here span{font-size:13px}
+/* the automatic recordings */
+.studio-plan{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.studio-next{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:var(--card);font-weight:700}.studio-next.on{background:var(--okbg);color:var(--ok)}
+.studio-where{display:flex;align-items:flex-start;margin:8px 0}.studio-where small{display:block;font-size:14px;color:var(--mut)}
+.studio-order{margin:4px 0 10px;border:1px solid var(--line);border-radius:12px}
+.studio-order>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 10px;min-height:48px}.studio-order>div+div{border-top:1px solid var(--line)}
+.studio-order .studio-mark{flex:1}.studio-order .mini{min-width:44px;min-height:44px}
+.studio-key{margin:0 0 8px;padding:0 12px 8px;border:1px solid var(--line);border-radius:12px}.studio-key summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.studio-key ol{margin:0 0 8px;padding-inline-start:22px}.studio-key li{margin:0 0 8px;line-height:1.7}
 /* the bar at the top of the screen: what is running now (js/audiogen.js, dock) */
 #jobbar{position:sticky;top:0;z-index:25;box-shadow:0 3px 14px rgb(0 0 0 / .28)}
 body:has(>#jobbar:not([hidden])) :is(.navrow,.focus-head){top:var(--jobh)}
@@ -908,7 +916,7 @@ body:has(>#jobbar[hidden]){--jobh:0px}
 .jb{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:8px max(12px,env(safe-area-inset-right)) 13px max(12px,env(safe-area-inset-left));color:#fff;background:#1d4ed8}
 .jb:first-child{padding-top:max(8px,env(safe-area-inset-top))}
 .jb[hidden]{display:none}
-.jb[data-job=up]{background:#6d28d9}
+.jb[data-job=up]{background:#6d28d9}.jb[data-job=in]{background:#0f766e}.jb[data-st=sleep]{background:#312e81}
 .jb:is([data-st=wait],[data-st=stopping]){background:#92400e}
 .jb[data-st=done]{background:#166534}.jb[data-st=err]{background:#b91c1c}.jb[data-st=off]{background:#374151}
 .jb+.jb{border-top:1px solid rgb(255 255 255 / .5)}

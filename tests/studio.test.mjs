@@ -16,8 +16,8 @@ after(async()=>{await br?.close();srv?.close()});
 /* 16-bit sound: tones of the given lengths (s) with pauses of the given length between them */
 const pcm=(parts,gap=1.5,rate=24000)=>{const out=[];parts.forEach((s,k)=>{if(k)out.push(Buffer.alloc(Math.round(gap*rate)*2));const n=Math.round(s*rate),b=Buffer.alloc(n*2);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(9000*Math.sin(i/12)),i*2);out.push(b)});return Buffer.concat(out).toString('base64')};
 /* the studio, open. on: how Gemini and GitHub behave, may be changed while the test runs; Gemini answers wait for on.gate */
-async function studio({scheme='light'}={}){
-  const c=await br.newContext({viewport:{width:390,height:844},locale:'ar',serviceWorkers:'block',colorScheme:scheme}),on={gem:'ok',git:'ok',gate:null,gitWait:40,calls:0,commits:0,sound:[8]};
+async function studio({scheme='light',set={},pend=null}={}){
+  const c=await br.newContext({viewport:{width:390,height:844},locale:'ar',serviceWorkers:'block',colorScheme:scheme}),on={gem:'ok',git:'ok',gate:null,gitWait:40,calls:0,commits:0,sound:[8],pend:null,wrote:[]};
   await c.route(u=>new URL(u).hostname!=='127.0.0.1',async r=>{const u=r.request().url();try{
     if(/generativelanguage/.test(u)){
       if(/models\?/.test(u))return await r.fulfill({json:{models:['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'].map(n=>({name:'models/'+n}))}});
@@ -26,13 +26,16 @@ async function studio({scheme='light'}={}){
       if(on.gem==='empty')return await r.fulfill({json:{candidates:[]}});
       if(on.gem==='day')return await r.fulfill({status:429,json:{error:{message:'Quota exceeded: requests per day'}}});
       return await r.fulfill({json:{candidates:[{content:{parts:[{inlineData:{mimeType:'audio/L16;rate=24000',data:pcm(on.sound)}}]}}]}})}
+    if(/raw\.githubusercontent/.test(u)){const f=u.split('/').slice(6).join('/'),x=on.pend&&on.pend[f];return x===undefined||x===null?await r.fulfill({status:404,body:''}):await r.fulfill(Buffer.isBuffer(x)?{body:x,contentType:'audio/mpeg',headers:{'Access-Control-Allow-Origin':'*'}}:{json:x,headers:{'Access-Control-Allow-Origin':'*'}})}
+    if(/api\.github/.test(u)&&/audio-pending/.test(u)&&r.request().method()==='GET'&&!on.pend)return await r.fulfill({status:404,json:{}});
+    if(/api\.github.*\/git\/trees/.test(u))for(const t of r.request().postDataJSON().tree)if(t.content){on.wrote.push([t.path,JSON.parse(t.content)]);if(on.pend)on.pend[t.path]=JSON.parse(t.content)}
     if(/api\.github/.test(u)){if(on.git==='hang')return;await new Promise(x=>setTimeout(x,on.gitWait));
       if(on.git==='flaky'){on.git='ok';return await r.abort()}
       if(r.request().method()==='PATCH')on.commits++;
       return await r.fulfill({json:/contents/.test(u)?{content:Buffer.from('{}').toString('base64')}:{sha:'abcdef1234567',object:{sha:'aaa'},tree:{sha:'bbb'}}})}
     await r.abort()}catch{}});
-  await c.addInitScript(()=>{localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_tours_v1',JSON.stringify({today:1,path:1,settings:1}));localStorage.setItem('dt_gh_v1',JSON.stringify({token:'x',repo:'a/b'}));
-    localStorage.setItem('dt_profile_v1',JSON.stringify({name:'سامي',nameLat:'Sami',goals:['dtz'],needs:[],level:'B2',goalMin:10,gender:'m',other:'',prof:'',planSet:true}));localStorage.setItem('dt_key',JSON.stringify('AIza'+'B'.repeat(35)))});
+  on.pend=pend;await c.addInitScript(set=>{if(!localStorage.dt_lang_chosen)for(const k in set)localStorage.setItem(k,JSON.stringify(set[k]));localStorage.setItem('dt_lang_chosen','true');localStorage.setItem('dt_tours_v1',JSON.stringify({today:1,path:1,settings:1}));localStorage.setItem('dt_gh_v1',JSON.stringify({token:'x',repo:'a/b'}));
+    localStorage.setItem('dt_profile_v1',JSON.stringify({name:'سامي',nameLat:'Sami',goals:['dtz'],needs:[],level:'B2',goalMin:10,gender:'m',other:'',prof:'',planSet:true}));localStorage.setItem('dt_key',JSON.stringify('AIza'+'B'.repeat(35)))},set);
   const p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(String(e)));p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto(url);await p.waitForFunction(()=>window.DT&&DT.settingsOpen&&DT.glossReady&&document.readyState==='complete');await open(p);return{p,on};
 }
 async function open(p){await p.evaluate(()=>{DT.show('settings');document.querySelectorAll('.sgroup').forEach(g=>g.open=g.dataset.sg==='adv')});await p.locator('#audioCard .btn').first().click();await p.waitForSelector('.studio-over table',{state:'attached'})}
@@ -111,4 +114,32 @@ test('new recordings neither move the list nor close a cut that is being checked
   on.sound=[8];let go;on.gate=new Promise(r=>go=r);await p.locator('.studio-row button',{hasText:/^ولّد$/}).first().click();await state(p,'run');
   const mid=p.locator('.studio-row').nth(9);await mid.evaluate(e=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-300));await p.waitForTimeout(200);const id=await mid.getAttribute('data-id'),y=()=>p.locator(`.studio-row[data-id="${id}"]`).evaluate(e=>e.getBoundingClientRect().top),y0=await y();
   go();await state(p,'done');await p.waitForTimeout(300);assert.ok(Math.abs(await y()-y0)<30,`${y0} → ${await y()}`);assert.equal(await marks(),1);assert.deepEqual(p.errors,[]);await p.context().close();
+});
+/* ---------- by itself ---------- */
+const PLAN={git:true,app:false,every:24,at:'09:15',tz:'Europe/Berlin',kinds:['read'],saved:1};
+test('the plan: chosen in the settings, written for the job on GitHub, switched off again',async()=>{
+  const{p,on}=await studio();await tab(p,'الإعدادات');const box=p.locator('.studio-plan');assert.match(await box.innerText(),/متوقّف/);assert.ok(await box.getByText('احفظ وشغّل').isDisabled());
+  await box.locator('.studio-where input').first().check();await box.locator('.studio-where input').nth(1).check();await box.locator('input[type=time]').fill('09:40');await box.locator('.studio-order input').nth(1).uncheck();
+  await box.locator('button[aria-label="إلى أعلى: نصوص القراءة"]').click();await shot(p,'plan');on.pend={};
+  await box.getByText('احفظ وشغّل').click();await p.waitForSelector('.studio-next.on');const[f,x]=on.wrote[0];assert.equal(f,'auto.json');assert.equal(x.git&&x.app,true);assert.equal(x.at,'09:40');assert.deepEqual(x.kinds,['start','text','read','listen','phrase']);assert.ok(x.tz);
+  assert.match(await box.innerText(),/الموعد القادم بعد/);await shot(p,'plan-on');
+  await box.getByText('أوقف التوليد التلقائي').click();await p.waitForFunction(()=>!document.querySelector('.studio-next.on'));assert.equal(on.wrote.filter(([f])=>f==='auto.json').pop()[1].git,false);assert.deepEqual(p.errors,[]);await p.context().close();
+});
+test('what the job made arrives once, unchecked; a recording thrown away is reported and does not come back',async()=>{
+  const s0=await studio(),want=await s0.p.evaluate(async()=>(await DT.audioStudioItems('gemini-3.8-flash-tts')).filter(i=>i.lv==='r-a1').slice(0,2).map(i=>({id:i.id,file:i.file,text:i.text,key:i.key,model:i.model,voices:i.voices})));await s0.p.context().close();
+  const made='2026-12-25T08:30:00.000Z',clips=Object.fromEntries(want.map(({id,...x})=>[id,{...x,seconds:5,made,path:`clips/${id}.mp3`}])),pend={'index.json':{clips,raws:{}},'state.json':{last:{at:Date.now()-36e5,made:2,failed:0,left:138,unclear:0,end:''}}};for(const w of want)pend[`clips/${w.id}.mp3`]=Buffer.from('mp3');
+  const{p,on}=await studio({set:{dt_studio_auto_v1:PLAN},pend});await state(p,'done','in');assert.match(await job(p,'in').innerText(),/اكتمل 2/);await shot(p,'fetched');
+  await job(p,'in').locator('button',{hasText:'دقّقها'}).click();await p.waitForFunction(()=>document.querySelectorAll('.studio-row').length===2);
+  const id=await row(p,0).getAttribute('data-id');await row(p,0).locator('button',{hasText:/^احذف$/}).click();await p.waitForFunction(()=>document.querySelectorAll('.studio-row').length===1);
+  for(let i=0;i<60&&!on.wrote.some(([f,x])=>/^device-/.test(f)&&x.gone[id]);i++)await p.waitForTimeout(200);const[,d]=on.wrote.filter(([f])=>/^device-/.test(f)).pop();assert.deepEqual(d.gone,{[id]:made});assert.equal(Object.keys(d.have).length,1);
+  await p.reload();await p.waitForFunction(()=>window.DT&&DT.settingsOpen&&DT.glossReady&&document.readyState==='complete');await open(p);await p.waitForTimeout(1200);assert.equal(await p.locator('.jb[data-job=in]').count(),0);assert.equal(await p.locator('.studio-row').count(),1);
+  await tab(p,'الإعدادات');assert.match(await p.locator('.studio-plan').innerText(),/آخر تشغيل على GitHub قبل .*وُلّد 2/);assert.deepEqual(p.errors,[]);await p.context().close();
+});
+test('after the daily limit the rest waits and goes on by itself, also when the app was closed in between',async()=>{
+  const{p,on}=await studio();await reading(p);on.gem='day';await btn(p,'ولّد الناقص').click();await state(p,'err');await job(p).locator('button',{hasText:'تابع تلقائياً'}).click();await state(p,'sleep');assert.match(await job(p).innerText(),/يتابع تلقائياً بعد/);await shot(p,'sleep');
+  const r=await p.evaluate(()=>JSON.parse(localStorage.dt_studio_auto_v1).resume);assert.equal(r.ids.length,23);
+  await p.evaluate(()=>{const a=JSON.parse(localStorage.dt_studio_auto_v1);a.resume.at=Date.now()-1e3;localStorage.dt_studio_auto_v1=JSON.stringify(a)});on.gem='ok';on.calls=0;
+  /* nobody opens the studio: the app does */
+  await p.reload();await p.waitForSelector('.jb[data-job=gen][data-st=run]',{timeout:15000});await p.waitForFunction(()=>/اكتمل 1/.test(document.querySelector('.jb-c')?.textContent),null,{timeout:15000});await job(p).locator('button',{hasText:'إيقاف'}).click();await state(p,'off');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.dt_studio_auto_v1).resume),null);assert.deepEqual(p.errors,[]);await p.context().close();
 });
