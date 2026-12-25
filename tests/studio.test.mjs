@@ -21,7 +21,7 @@ async function studio({scheme='light',set={},pend=null}={}){
   await c.route(u=>new URL(u).hostname!=='127.0.0.1',async r=>{const u=r.request().url();try{
     if(/generativelanguage/.test(u)){
       if(/models\?/.test(u))return await r.fulfill({json:{models:['gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'].map(n=>({name:'models/'+n}))}});
-      on.calls++;if(on.gem==='hang')return;if(on.gate)await on.gate;
+      on.calls++;const asked=new URL(u),rt=asked.searchParams.get('key').slice(-2)+' '+asked.pathname.match(/models\/([^:]+)/)[1].replace(/^gemini-|-(preview|tts)/g,'');(on.routes=on.routes||[]).push(rt);if(on.gem==='hang')return;if(on.full&&on.full.includes(rt))return await r.fulfill({status:429,json:{error:{message:'Quota exceeded: requests per day'}}});if(on.bad===rt.slice(0,2))return await r.fulfill({status:400,json:{error:{message:'API key not valid. Please pass a valid API key.'}}});if(on.gate)await on.gate;
       if(on.gem==='busy')return await r.fulfill({status:503,json:{error:{message:'overloaded'}}});
       if(on.gem==='empty')return await r.fulfill({json:{candidates:[]}});
       if(on.gem==='day')return await r.fulfill({status:429,json:{error:{message:'Quota exceeded: requests per day'}}});
@@ -142,4 +142,14 @@ test('after the daily limit the rest waits and goes on by itself, also when the 
   /* nobody opens the studio: the app does */
   await p.reload();await p.waitForSelector('.jb[data-job=gen][data-st=run]',{timeout:15000});await p.waitForFunction(()=>/اكتمل 1/.test(document.querySelector('.jb-c')?.textContent),null,{timeout:15000});await job(p).locator('button',{hasText:'إيقاف'}).click();await state(p,'off');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.dt_studio_auto_v1).resume),null);assert.deepEqual(p.errors,[]);await p.context().close();
+});
+test('two keys: every model of the first from the best down, then every model of the second',async()=>{
+  const set={dt_keys_v1:['AIza'+'C'.repeat(35)]};let{p,on}=await studio({set});await reading(p);on.full=['BB 3.8-flash'];const n=async()=>{await one(p,0);await state(p,'done');await p.waitForTimeout(150)};
+  await n();assert.deepEqual(on.routes,['BB 3.8-flash','BB 2.5-flash']);
+  /* what has reached its limit is not asked again */
+  on.routes=[];on.full.push('BB 2.5-flash');await n();assert.deepEqual(on.routes,['BB 2.5-flash','CC 3.8-flash']);
+  on.routes=[];let go;on.gate=new Promise(r=>go=r);await one(p,0);await state(p,'run');await p.waitForFunction(()=>/المفتاح 2 من 2/.test(document.querySelector('.jb-v').textContent));await shot(p,'second-key');go();await state(p,'done');assert.deepEqual(on.routes,['CC 3.8-flash']);
+  on.routes=[];on.full.push('CC 3.8-flash','CC 2.5-flash');await one(p,0);await state(p,'err');assert.deepEqual(on.routes,['CC 3.8-flash','CC 2.5-flash']);assert.match(await p.locator('.jb-z').innerText(),/يتجدّد الرصيد بعد/);assert.deepEqual(p.errors,[]);await p.context().close();
+  /* a key that Google refuses is passed over */
+  ({p,on}=await studio({set}));await reading(p);on.bad='BB';await n();assert.deepEqual(on.routes,['BB 3.8-flash','CC 3.8-flash']);await p.context().close();
 });

@@ -8601,5 +8601,10 @@
   "أوقفي التوليد التلقائي": ["Switch automatic generation off", "Automatisches Erzeugen ausschalten"],
   "اجلبي الجديد الآن": ["Fetch new ones now", "Neue jetzt holen"],
   "لا تسجيلات جديدة.": ["No new recordings.", "Keine neuen Aufnahmen."],
-  "إلى أعلى: {0}": ["Move up: {0}", "Nach oben: {0}"]
+  "إلى أعلى: {0}": ["Move up: {0}", "Nach oben: {0}"],
+  "بالمفتاح الأول من أعلى نموذج مجاني إلى أدناه، ثم بالمفتاح الثاني بالترتيب نفسه، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.": ["With the first key from the best free model down to the lowest, then with the second key the same way, without Pro. A recording is never replaced by one of a lower model.", "Mit dem ersten Schlüssel vom besten kostenlosen Modell bis zum niedrigsten, dann ebenso mit dem zweiten, ohne Pro. Eine Aufnahme wird nie durch die eines niedrigeren Modells ersetzt."],
+  "يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر: يُستعمل الأول حتى تنتهي كل نماذجه، ثم الثاني.": ["The key stays hidden and is never written to the log. With more than one key, put each on its own line: the first is used until all its models are used up, then the second.", "Der Schlüssel bleibt verborgen und steht nie im Protokoll. Bei mehreren Schlüsseln jeden in eine eigene Zeile: Der erste wird genutzt, bis alle seine Modelle erschöpft sind, dann der zweite."],
+  "لم يقبل Google أحد المفاتيح.": ["Google did not accept one of the keys.", "Google hat einen der Schlüssel nicht akzeptiert."],
+  "{0} · المفتاح {1} من {2}": ["{0} · key {1} of {2}", "{0} · Schlüssel {1} von {2}"],
+  "توقّف {0}، المتابعة: {1}": ["{0} stopped, going on with: {1}", "{0} ist gestoppt, weiter mit: {1}"]
 }

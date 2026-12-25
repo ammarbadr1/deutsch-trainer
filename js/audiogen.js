@@ -21,8 +21,9 @@ const GH_KEY='dt_gh_v1';
 /* which model is the better one: the newer version, then pro over flash over flash-lite; 0 for a stand-in or an unknown one */
 const rank=m=>{const v=((m||'').match(/gemini-(\d+(?:\.\d+)?)/)||[])[1];return v?+v*10+(/lite/.test(m)?0:/pro/.test(m)?2:1):0};
 
-/* the model to go on with when m has stopped: the next lower one, never Pro (no free requests), never one that has stopped too */
-const lowerModel=(m,models,out)=>models.filter(x=>rank(x)&&rank(x)<rank(m)&&!/pro/.test(x)&&!out(x)).sort((a,b)=>rank(b)-rank(a))[0]||'';
+/* What may be asked, in order (Ammar, 2026-12-25): the first key with the chosen model and every lower one, best first; then the
+   next key the same way. Never Pro by itself (no free requests). lower: false keeps to the chosen model */
+const routes=(m,models,keys,lower)=>{const ms=[m,...(lower?models.filter(x=>rank(x)&&rank(x)<rank(m)&&!/pro/.test(x)).sort((a,b)=>rank(b)-rank(a)):[])];return keys.flatMap(k=>ms.map(m=>({k,m})))};
 
 /* ---------- same helpers as tools/tts-listening.mjs ---------- */
 const sha1=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -184,9 +185,9 @@ const dock=(()=>{
       if(window.ResizeObserver)new ResizeObserver(()=>{const y=root.offsetHeight,d=y-high;if(!d)return;high=y;document.documentElement.style.setProperty('--jobh',y+'px');
         /* the studio keeps its place itself (no scroll anchoring there): a bar that grows must not push the row she is looking at */
         const s=document.querySelector('.studio');if(s&&s.offsetParent&&scrollY>0)window.scrollBy({top:d,behavior:'instant'})}).observe(root)}
-    const x={icon:h('span',{class:'jb-i','aria-hidden':'true'}),title:h('b',{}),state:h('span',{class:'jb-s',role:'status'}),done:h('span',{class:'jb-n'}),left:h('span',{class:'jb-n'}),bad:h('span',{class:'jb-n'}),time:h('span',{}),what:h('div',{class:'jb-w'}),reset:h('div',{class:'jb-z'}),bar:h('i',{}),
+    const x={icon:h('span',{class:'jb-i','aria-hidden':'true'}),title:h('b',{}),state:h('span',{class:'jb-s',role:'status'}),done:h('span',{class:'jb-n'}),left:h('span',{class:'jb-n'}),bad:h('span',{class:'jb-n'}),via:h('span',{class:'jb-v'}),time:h('span',{}),what:h('div',{class:'jb-w'}),reset:h('div',{class:'jb-z'}),bar:h('i',{}),
       acts:h('span',{class:'jb-a'}),stop:h('button',{class:'jb-b',type:'button',onclick:()=>J[k].stop&&J[k].stop()}),x:h('button',{class:'jb-b jb-x',type:'button',text:'×','aria-label':'إغلاق',onclick:()=>{delete J[k];paint()}})};
-    x.el=h('div',{class:'jb','data-job':k},x.icon,h('div',{class:'jb-m'},h('div',{class:'jb-t'},x.title,x.state),h('div',{class:'jb-c'},x.done,x.left,x.bad,x.time),x.what,x.reset),h('div',{class:'jb-r'},x.acts,x.stop,x.x),h('div',{class:'jb-p','aria-hidden':'true'},x.bar));
+    x.el=h('div',{class:'jb','data-job':k},x.icon,h('div',{class:'jb-m'},h('div',{class:'jb-t'},x.title,x.state),h('div',{class:'jb-c'},x.done,x.left,x.bad,x.time,x.via),x.what,x.reset),h('div',{class:'jb-r'},x.acts,x.stop,x.x),h('div',{class:'jb-p','aria-hidden':'true'},x.bar));
     root.append(x.el);return R[k]=x}
   function paint(){
     for(const k of['gen','in','up']){const j=J[k];if(!j){if(R[k])R[k].el.hidden=true;continue}
@@ -194,7 +195,7 @@ const dock=(()=>{
       put(x.icon,ICON[j.st]||' ');put(x.title,j.title);
       /* the seconds are for the eye only: a screen reader hears each change of state once */
       x.state.setAttribute('aria-live',j.st==='wait'?'off':'polite');put(x.state,stateText(j));
-      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.what,j.what);put(x.reset,j.next?j.next>Date.now()?`يتابع تلقائياً بعد ${D.timeLeft(j.next)}`:'يبدأ الآن…':!j.reset?'':j.reset>Date.now()?`يتجدّد الرصيد بعد ${D.timeLeft(j.reset)}`:'تجدّد الرصيد، ويمكنكِ المتابعة الآن.');
+      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.via,work&&j.via);put(x.what,j.what);put(x.reset,j.next?j.next>Date.now()?`يتابع تلقائياً بعد ${D.timeLeft(j.next)}`:'يبدأ الآن…':!j.reset?'':j.reset>Date.now()?`يتجدّد الرصيد بعد ${D.timeLeft(j.reset)}`:'تجدّد الرصيد، ويمكنكِ المتابعة الآن.');
       x.bar.style.width=(total?Math.round((total-j.left)/total*100):0)+'%';
       put(x.stop,work&&j.stop?j.stopText||'إيقاف':'');x.x.hidden=work;
       if(x.a!==j.acts){x.a=j.acts;x.acts.replaceChildren(...(j.acts||[]).map(([t,fn])=>h('button',{class:'jb-b',type:'button',text:t,onclick:fn})))}}
@@ -243,15 +244,17 @@ function pcmOf(u,rate){
 async function tts(it,stopped){
   let old=false;
   for(let attempt=1;;attempt++){
-    const{r,j,body}=await timed(200e3,genCtls,async signal=>{const r=await D.gfetch('models/'+encodeURIComponent(it.model)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(request(it,old))},{model:it.model});return r.ok?{r,j:await r.json()}:{r,body:await r.text()}});
+    const{r,j,body}=await timed(200e3,genCtls,async signal=>{const r=await D.gfetch('models/'+encodeURIComponent(it.model)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(request(it,old))},{model:it.model,key:it.apiKey});return r.ok?{r,j:await r.json()}:{r,body:await r.text()}});
     if(r.ok){const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=p.find(x=>x.inlineData);
       if(!a)throw new Error('لم يصل صوت في الردّ');
       const rate=+((a.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;
       return pcmOf(Uint8Array.from(atob(a.inlineData.data),c=>c.charCodeAt(0)),rate)}
     if(r.status===400&&newTts(it.model)&&!old&&!/API.?key/i.test(body)){old=true;continue} /* a field this model does not know: ask the older way once */
+    if(r.status===429)D.keyOut(it.apiKey||S.key,it.model,body); /* for the list of keys and the other requests of the app */
     let msg=body.slice(0,300);try{msg=JSON.parse(body).error.message||msg}catch{}
     if(r.status===429&&/limit:\s*0\b|free_tier/i.test(body)&&/limit:\s*0\b/.test(body))throw{code:'quota_model',message:`مفتاحكِ المجاني لا يتيح النموذج ${it.model}. اختاري gemini-2.5-flash-preview-tts من «النموذج» وأعيدي المحاولة.`};
     if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. ما وُلّد محفوظ.'};
+    if([400,401,403].includes(r.status)&&/API.?key|PERMISSION_DENIED|UNAUTHENTICATED/i.test(body))throw{code:'bad_key',message:'لم يقبل Google أحد المفاتيح.'};
     const hint=+((body.match(/"retryDelay":\s*"(\d+)/)||[])[1]||0);
     if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,Math.max(hint+2,15*2**(attempt-1)));await rest(w*1000,`الخادم يطلب الانتظار (${r.status}): ${msg.slice(0,120)}`,stopped);if(stopped())throw{code:'stopped',message:'أُوقف'};continue}
     throw{code:r.status===429?'quota':r.status>=500||r.status===404?'down':'net',message:`HTTP ${r.status}: ${msg}`};
@@ -339,7 +342,7 @@ const saveClip=async(it,pcm,rate,{even=true,voices=it.voices}={})=>db.put({id:it
 /* one request for the list. The recording itself is kept (raw:…), so an unclear cut is put right by ear without a new request */
 async function genAbc(list,stopped){
   const m=list[0],style=m.style+(m.ipa?` Pronunciation in order: ${list.map(it=>`[${it.ipa}]`).join(' ')}.`:'')+(newTts(m.model)?'':' Make a pause of about one second after each one.');
-  const{pcm,rate}=await tts({model:m.model,body:old=>abcRequest(m.model,style,list.map(it=>it.say),old)},stopped);
+  const{pcm,rate}=await tts({model:m.model,apiKey:m.apiKey,body:old=>abcRequest(m.model,style,list.map(it=>it.say),old)},stopped);
   const raw={id:'raw:'+list[0].id,ids:list.map(it=>it.id),model:m.model,pcm,rate,map:null,...cutList(pcm,rate,list.map(it=>it.say)),made:new Date().toISOString()};
   await db.put(raw);
   if(!raw.sure)return 0;
@@ -411,7 +414,7 @@ async function savePair(list,raw,[a,b]){
   for(let i=0;i<2;i++)if(list[i])await saveClip(list[i],piece(raw.pcm,raw.rate,segs,i),raw.rate,{even:false,voices:raw.voices[i]});
 }
 async function genPair(list,stopped){
-  const model=list[0].model,voices=pairVoices(...list),{pcm,rate}=await tts({model,body:old=>pairRequest(model,list,voices,old)},stopped);
+  const model=list[0].model,voices=pairVoices(...list),{pcm,rate}=await tts({model,apiKey:list[0].apiKey,body:old=>pairRequest(model,list,voices,old)},stopped);
   const raw={id:'raw:'+list[0].id,pair:true,ids:list.map(it=>it.id),model,voices,pcm,rate,...cutPair(pcm,rate,list),made:new Date().toISOString()};
   await db.put(raw);if(!raw.sure)return 0;
   await savePair(list,raw,raw.cuts[0]);return 2;
@@ -583,21 +586,27 @@ async function open1(){
   /* a model that has stopped: until midnight Pacific time when its daily limit is reached or the key has no free requests for it,
      else for this run only */
   const downBox=h('input',{type:'checkbox',checked:''}),dayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),outDay=new Map(),outRun=new Set();let dayHit=''; /* the day on which a daily limit was reached */
-  const isOut=m=>outRun.has(m)||outDay.get(m)===dayPT(),short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,'');
+  const routeId=r=>r.k+'|'+r.m,isOut=r=>outRun.has(routeId(r))||outDay.get(routeId(r))===dayPT(),short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,'');
   const STOPPED=['quota_day','quota_model','quota','down'];
   /* one request, with the next lower model when this one stops. job(list): the same clips, set up for the model used.
      A recording that exists is never replaced by one of a lesser model; up: only by a better one */
   let recs={};
   async function withModel(list,up,job){
-    let m=list[0].model,its=list,last=null;const down=downBox.checked,floor=Math.max(0,...list.map(it=>recs[it.id]?rank(recs[it.id].model)+(up?.5:0):0));
+    const keys=D.keyList(),floor=Math.max(0,...list.map(it=>recs[it.id]?rank(recs[it.id].model)+(up?.5:0):0)),plan=routes(list[0].model,models,keys,downBox.checked);
+    const name=r=>short(r.m)+(keys.length>1?` · المفتاح ${keys.indexOf(r.k)+1} من ${keys.length}`:'');let last=null,from=null;
     for(;;){
-      if(!(down&&isOut(m)))try{return{made:await job(its),model:m}}
-        catch(e){if(!down||stop||!e||!STOPPED.includes(e.code))throw e;last=e;if(e.code==='quota_day')dayHit=dayPT();if(e.code==='quota_day'||e.code==='quota_model')outDay.set(m,dayPT());else outRun.add(m)}
-      const next=lowerModel(m,models,isOut);
-      if(!next)throw{code:'all_out',message:outRun.size?'لم يبقَ نموذج مجاني متاح الآن، وبعضها مشغول مؤقتاً: يمكنكِ المحاولة بعد دقائق. ما وُلّد محفوظ.':'لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ.'};
-      if(rank(next)<floor)throw{code:'lower',message:'لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.'};
-      if(last){dock.set('gen',{what:`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}…`});toast(`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}`);last=null}
-      m=next;const xs=await itemsOf(m,m);its=list.map(it=>xs.find(x=>x.id===it.id));
+      const free=plan.filter(r=>!isOut(r)),r=free.find(r=>rank(r.m)>=floor||r.m===list[0].model);
+      if(!r){
+        if(last&&plan.length===1&&!downBox.checked)throw last;
+        if(free.length)throw{code:'lower',message:'لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.'};
+        throw{code:'all_out',message:outRun.size?'لم يبقَ نموذج مجاني متاح الآن، وبعضها مشغول مؤقتاً: يمكنكِ المحاولة بعد دقائق. ما وُلّد محفوظ.':'لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ.'}}
+      if(from)toast(`توقّف ${name(from)}، المتابعة: ${name(r)}`);
+      dock.set('gen',{via:name(r)});
+      const xs=r.m===list[0].model?null:await itemsOf(r.m,r.m),its=(xs?list.map(it=>xs.find(x=>x.id===it.id)):list).map(it=>({...it,apiKey:r.k}));
+      try{return{made:await job(its),model:r.m}}
+      catch(e){if(stop||!e||!STOPPED.includes(e.code)&&e.code!=='bad_key')throw e;last=e;from=r;if(e.code==='quota_day')dayHit=dayPT();
+        if(e.code==='bad_key')for(const x of plan){if(x.k===r.k)outRun.add(routeId(x))}
+        else if(e.code==='quota_day'||e.code==='quota_model')outDay.set(routeId(r),dayPT());else outRun.add(routeId(r))}
     }
   }
   /* the texts never change while the app is open: each list and each fingerprint is made once */
@@ -982,7 +991,7 @@ async function open1(){
       h('b',{text:'ما يُولَّد، بالترتيب'}),h('div',{class:'studio-order'},order.map((k,i)=>h('div',{},h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:d.kinds.includes(k)?'':null,onchange:e=>{d.kinds=e.target.checked?[...d.kinds,k]:d.kinds.filter(x=>x!==k);planView()}}),h('span',{text:KIND_NAME[k]})),
         i?h('button',{class:'mini',type:'button',text:'↑','aria-label':'إلى أعلى: '+KIND_NAME[k],onclick:()=>{d.order=d.order.slice();[d.order[i-1],d.order[i]]=[d.order[i],d.order[i-1]];planView()}}):null))),
       d.git?h('details',{class:'studio-key',open:!a.git||s&&s.end==='no_key'?'':null},h('summary',{},h('span',{text:'المفتاح على GitHub (مرة واحدة)'})),h('ol',{},h('li',{},secret),h('li',{},'في خانة Name اكتبي ',h('code',{dir:'ltr',text:'GEMINI_API_KEY'})),h('li',{text:'في خانة Secret الصقي مفتاح Gemini، ثم اضغطي Add secret.'})),
-        h('button',{class:'mini',type:'button',text:'انسخي الاسم',onclick:()=>navigator.clipboard.writeText('GEMINI_API_KEY').then(()=>toast('نُسخ ✓'),()=>toast('تعذّر النسخ'))}),h('p',{class:'hint',text:'يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر.'})):null,
+        h('button',{class:'mini',type:'button',text:'انسخي الاسم',onclick:()=>navigator.clipboard.writeText('GEMINI_API_KEY').then(()=>toast('نُسخ ✓'),()=>toast('تعذّر النسخ'))}),h('p',{class:'hint',text:'يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر: يُستعمل الأول حتى تنتهي كل نماذجه، ثم الثاني.'})):null,
       h('p',{class:'hint',text:'لا يُنشر شيء وحده: تجدين التسجيلات في «للتدقيق».'}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:on?'احفظي التغيير':'احفظي وشغّلي',disabled:!on&&!d.git&&!d.app?'':null,onclick:e=>save(e.currentTarget,{})}),
         a.git?h('button',{class:'btn ghost',type:'button',text:'شغّلي مهمة GitHub خلال ساعة',onclick:e=>save(e.currentTarget,{runNow:Date.now()},'ستبدأ المهمة على GitHub خلال ساعة.')}):null,
@@ -1009,7 +1018,7 @@ async function open1(){
     pane('set',planBox,h('h3',{text:'التوليد'}),h('label',{class:'f'},'نموذج التوليد الجديد',modelSel),
       h('p',{class:'hint',text:'يُستعمل للتوليد الجديد فقط. القائمة تعرض كل تسجيل موجود أياً كان النموذج الذي ولّده.'}),
       h('label',{class:'studio-mark'},downBox,h('span',{text:'المتابعة تلقائياً بالنموذج الأدنى عند توقّف نموذج'})),
-      h('p',{class:'hint',text:'من الأعلى إلى الأدنى بين النماذج المجانية، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.'}),
+      h('p',{class:'hint',text:'بالمفتاح الأول من أعلى نموذج مجاني إلى أدناه، ثم بالمفتاح الثاني بالترتيب نفسه، بلا Pro. لا يُستبدل تسجيل موجود بآخر من نموذج أدنى.'}),
       h('label',{class:'f'},'انتظار بين الطلبات (ثوانٍ)',delay),
       h('p',{class:'hint',text:'الأبجدية وتعابير الدرس: طلب واحد لعشرات المقاطع معاً.'}),
       h('p',{class:'hint',text:'مع المفتاح المجاني الحدّ اليومي لنماذج الصوت صغير: إن انتهى، توقّفي وتابعي غداً. ما وُلّد يبقى محفوظاً على جهازكِ ويُستعمل فيه فوراً.'})));
