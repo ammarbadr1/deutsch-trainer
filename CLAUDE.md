@@ -4,7 +4,7 @@ PWA for Arabic speakers learning German. Plain JavaScript, no build step. Serve 
 
 ## Rules
 
-- **UX governance**: before a new feature, screen, card, reminder or floating element, answer the questions in `UX_GOVERNANCE.md` and follow its rules (one non-essential element at a time, every «لاحقاً» kept, empty states with `D.emptyBox`, one automatic tour per visit). A new top-level destination needs Ammar's UX review first.
+- **UX governance**: before a new feature, screen, card, reminder or floating element, answer the questions in `UX_GOVERNANCE.md` and follow its rules (one non-essential element at a time, every «لاحقاً» kept, empty states with `D.emptyBox`, one automatic tour per visit). A new top-level destination needs Ammar's UX review first. After a change to «اليوم», «أتعلّم», «أراجع», the key card, the header or «جنس الكلمة», run `node --test tests/ux.test.mjs` (`docs/ux/UX_REGRESSION_TESTS.md`).
 - **Engine and language pack**: `js/` is an engine shared with apps for other languages; everything German lives in `pack/`. Read `docs/engine.md` before changing either, and run `node tools/check-engine.mjs . tools/mini-pack` before committing.
 - **Grammar engine** (`docs/grammar-engine.md`): lessons made of skills, all grammar units A1–C2, `a2-x4` and the pronoun lesson `a1-0`. Logic in `js/gle-*.js`, content in `pack/grammar-*.js`; run `node tools/check-grammar.mjs` and `node --test tests/grammar-engine.test.mjs` after a change.
 - **Course units** (lessons and listening for the learning path): follow `docs/course-guide.md`, and run `node tools/check-course.mjs` before committing. The `course-unit` skill walks through it.
