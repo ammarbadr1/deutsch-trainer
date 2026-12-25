@@ -6577,5 +6577,171 @@
   },
   "seconds": 54.1,
   "made": "2026-12-24T13:45:28.812Z"
+ },
+ "sb-a2-r1": {
+  "file": "audio/a2/sb-a2-r1-read.mp3",
+  "text": "cf53fc2b",
+  "key": "16c87b549662760829ec251521563ecabccf4f9b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 31.4,
+  "made": "2026-12-25T00:05:52.926Z"
+ },
+ "sb-a2-r10": {
+  "file": "audio/a2/sb-a2-r10-read.mp3",
+  "text": "112eb4b9",
+  "key": "40538a26fd5bff699d39c79e226975fdbb1cc71b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 48.8,
+  "made": "2026-12-25T00:11:48.182Z"
+ },
+ "sb-a2-r11": {
+  "file": "audio/a2/sb-a2-r11-read.mp3",
+  "text": "a9e29fd9",
+  "key": "26db14872d5c183d2ecd8ce28fb12be593e93986",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 49.3,
+  "made": "2026-12-25T00:12:28.917Z"
+ },
+ "sb-a2-r12": {
+  "file": "audio/a2/sb-a2-r12-read.mp3",
+  "text": "349d5d2a",
+  "key": "4d700e48f31fb1138ff5dff187da8a31c45ed78a",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 46.7,
+  "made": "2026-12-25T00:13:12.948Z"
+ },
+ "sb-a2-r13": {
+  "file": "audio/a2/sb-a2-r13-read.mp3",
+  "text": "e84a396e",
+  "key": "ec65dd8b4a7b8955d07138a28fe68769be26fc89",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 47.1,
+  "made": "2026-12-25T00:13:55.469Z"
+ },
+ "sb-a2-r14": {
+  "file": "audio/a2/sb-a2-r14-read.mp3",
+  "text": "8e133a6b",
+  "key": "d9df92ffe06b14c307c81527bad7d9e3067722fe",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 54.6,
+  "made": "2026-12-25T00:14:35.844Z"
+ },
+ "sb-a2-r2": {
+  "file": "audio/a2/sb-a2-r2-read.mp3",
+  "text": "ffb616ce",
+  "key": "51e69186878ca6043030522e1d5b5aece8c1f317",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 57.9,
+  "made": "2026-12-25T00:06:34.403Z"
+ },
+ "sb-a2-r3": {
+  "file": "audio/a2/sb-a2-r3-read.mp3",
+  "text": "792e2674",
+  "key": "d77748c3fd46a84e0e95d77aab56d56c4ebe3cdc",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 37.2,
+  "made": "2026-12-25T00:07:15.201Z"
+ },
+ "sb-a2-r4": {
+  "file": "audio/a2/sb-a2-r4-read.mp3",
+  "text": "dc485d66",
+  "key": "a43d5db1251016d9fc357365dced46399d627a0b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 40.7,
+  "made": "2026-12-25T00:07:51.460Z"
+ },
+ "sb-a2-r5": {
+  "file": "audio/a2/sb-a2-r5-read.mp3",
+  "text": "6a0cf5a",
+  "key": "280f85ffe649cb7f79a26da62283dd057d36149d",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 45.3,
+  "made": "2026-12-25T00:08:28.762Z"
+ },
+ "sb-a2-r6": {
+  "file": "audio/a2/sb-a2-r6-read.mp3",
+  "text": "56cd3f2b",
+  "key": "58443e7effc4c64c05f4655f6e3c68829aea2b0f",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 50.2,
+  "made": "2026-12-25T00:09:09.408Z"
+ },
+ "sb-a2-r7": {
+  "file": "audio/a2/sb-a2-r7-read.mp3",
+  "text": "6ab8dcbd",
+  "key": "372edc30e3758237b44f4e5a5d1bb451c5bbb899",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 47,
+  "made": "2026-12-25T00:09:48.263Z"
+ },
+ "sb-a2-r8": {
+  "file": "audio/a2/sb-a2-r8-read.mp3",
+  "text": "66145d8b",
+  "key": "ecee73d432ae7de722e339342cb8413d23aab663",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 40.7,
+  "made": "2026-12-25T00:10:29.813Z"
+ },
+ "sb-a2-r9": {
+  "file": "audio/a2/sb-a2-r9-read.mp3",
+  "text": "9311fa1",
+  "key": "fb77155b435f11736ea4a7e7b4cd6d9a3aae435b",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+   "Erzähler": "Erinome"
+  },
+  "seconds": 46.8,
+  "made": "2026-12-25T00:11:06.832Z"
+ },
+ "sb-c2-l17": {
+  "file": "audio/c2/sb-c2-l17-listen.mp3",
+  "text": "e15552fa",
+  "key": "60dcce4a9cb8094d7af147e3d237e312779e0818",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voices": {
+   "Chefin": "Gacrux",
+   "Herr Lohmann": "Orus"
+  },
+  "seconds": 71.2,
+  "made": "2026-12-24T13:47:16.552Z"
  }
 }
