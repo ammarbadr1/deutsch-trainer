@@ -143,3 +143,17 @@ test('Learn: three groups, both journeys the same size, every tile opens its scr
     await go(p,'learnhub');await p.click(`[data-lh=${v}]`);await p.waitForTimeout(400);assert.equal(await view(p),v)}
   await done(p);
 });
+
+/* ---------- where a mistake happened (docs/ux/MISTAKE_SOURCE_PLAN.md, step 1: saved, nothing shown yet) ---------- */
+test('Mistakes keep their unit while a path step is open, none outside it; old mistakes are untouched', async()=>{
+  const p=await page({seed:true});
+  await p.evaluate(()=>DT.pathNext().go());await p.waitForTimeout(1200);
+  const a=await p.evaluate(()=>{const m=DT.addMistake({wrong:'ich habe gegangen',right:'ich bin gegangen',category:'verb'});return{from:m.from,units:m.units,unit:DT.CTX.unit}});
+  assert.ok(a.unit,'a unit is open');assert.equal(a.from.u,a.unit);assert.deepEqual(a.units,[a.unit]);assert.equal(a.from.v,'path');
+  await go(p,'chat');
+  const b=await p.evaluate(()=>DT.addMistake({wrong:'der Auto',right:'das Auto',category:'artikel'}).from);
+  assert.equal(b.u,null);assert.equal(b.v,'chat');
+  const old=await p.evaluate(()=>JSON.parse(localStorage.getItem(DT.SK?DT.SK('dt_mistakes_v1'):'dt_mistakes_v1')||localStorage.getItem('dt_mistakes_v1')).find(m=>m.id==='m1'));
+  assert.equal('from' in old,false);assert.equal('units' in old,false);
+  await done(p);
+});

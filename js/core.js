@@ -82,6 +82,12 @@ function addMistake(c){
   if(!c||!c.wrong||!c.right||norm(c.wrong)===norm(c.right))return null;
   const id='m'+hid(norm(c.wrong)+'>'+norm(c.right)),now=Date.now(),old=S.mistakes.get(id);
   const m=old?{...old,count:(old.count||1)+1,streak:0,mastered:false,box:0,due:today(),last:now}:{id,wrong:String(c.wrong),right:String(c.right),explain:String(c.explain_ar||''),cat:CATS[c.category]?c.category:'andere',count:1,streak:0,mastered:false,box:0,due:today(),created:now,last:now};
+  /* where it happened (docs/ux/MISTAKE_SOURCE_PLAN.md): the unit and step of the path, the screen; mistakes saved before have none */
+  const v=typeof document!=='undefined'&&document.body?document.body.dataset.view||'':'';
+  /* a unit only while one of its steps is open (on «مساري» or a step brought into it, js/over.js): CTX can outlive the step */
+  const D=window.DT,u=CTX.unit&&(v==='path'||(D&&D.stepView&&D.stepView()))?CTX.unit:null;
+  m.from={u,s:u?CTX.step||null:null,v,t:now};
+  if(u)m.units=[u,...(m.units||[]).filter(x=>x!==u)].slice(0,5);
   S.mistakes.set(id,m);persistM();return m;
 }
 const updateMistake=m=>{const o=S.mistakes.get(m.id);if(m.mastered&&!(o&&o.mastered))m={...m,masteredAt:Date.now()};S.mistakes.set(m.id,m);persistM()};

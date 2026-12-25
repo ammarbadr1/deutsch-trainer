@@ -47,6 +47,17 @@ test('mistakes: latest entry, highest count',()=>{
   const [m]=mergePart('mistakes',null,M(5,4,{mastered:true}),M(9,2,{mastered:false})).dt_mistakes_v1;
   assert.equal(m.last,9);assert.equal(m.count,4);assert.equal(m.mastered,false);
 });
+test('mistakes: where they happened (docs/ux/MISTAKE_SOURCE_PLAN.md) — units from both sides, from with the newer side, old ones untouched',()=>{
+  const M=(last,x)=>({dt_mistakes_v1:[{id:'m',last,count:1,...x}]});
+  let [m]=mergePart('mistakes',null,M(5,{from:{u:'a1-7',s:'write',v:'skills',t:5},units:['a1-7']}),M(9,{from:{u:'a2-3',s:'lesson',v:'path',t:9},units:['a2-3']})).dt_mistakes_v1;
+  assert.equal(m.from.u,'a2-3');assert.deepEqual(m.units,['a2-3','a1-7']);
+  [m]=mergePart('mistakes',null,M(5,{from:{u:'a1-7',v:'skills',t:5},units:['a1-7']}),M(9,{})).dt_mistakes_v1; // the newer side is an older app
+  assert.equal(m.from.u,'a1-7');assert.deepEqual(m.units,['a1-7']);
+  [m]=mergePart('mistakes',null,M(5,{}),M(9,{})).dt_mistakes_v1; // saved before: nothing is added
+  assert.equal('from' in m,false);assert.equal('units' in m,false);
+  [m]=mergePart('mistakes',null,M(5,{units:['a','b','c']}),M(9,{units:['d','e','f']})).dt_mistakes_v1;
+  assert.deepEqual(m.units,['d','e','f','a','b']);
+});
 const U=(i,done,complete=false,scores={})=>({id:'A1-'+i,i,done,scores,complete}),path=(lv,...units)=>({level:lv,order:['lesson','test'],units});
 test('path: finished on either side is finished, the level comes from the account',()=>{
   const l={dt_profile_v1:{name:'x',level:'A2'},dt_path_v1:{...path('A2'),units:[{id:'A2-0',i:0,done:{lesson:true},scores:{},complete:false}]},dt_paths_v1:{A1:path('A1',U(0,{lesson:true},false,{lesson:70}))}};

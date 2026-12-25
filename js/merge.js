@@ -80,7 +80,10 @@ const newerWord=(x,y)=>{const a=[wordTime(x),String(x.due||''),num(x.box)],b=[wo
   const i=a.findIndex((v,j)=>v!==b[j]);const [w,o]=i<0||a[i]>b[i]?[x,y]:[y,x];
   const out={...o,...w};if(x.forms||y.forms)out.forms=[...new Set([...(x.forms||[]),...(y.forms||[])])].slice(0,20);return out};
 const mistakeTime=m=>Math.max(num(m.last),num(m.mem&&m.mem.last));
-const newerMistake=(x,y)=>{const w=mistakeTime(x)>=mistakeTime(y)?x:y,o=w===x?y:x;return{...o,...w,count:Math.max(num(x.count),num(y.count))||1}};
+/* `from` (where it happened last) comes with the newer side; `units` (the path units where it happened, newest first) from both (docs/ux/MISTAKE_SOURCE_PLAN.md) */
+const newerMistake=(x,y)=>{const w=mistakeTime(x)>=mistakeTime(y)?x:y,o=w===x?y:x,out={...o,...w,count:Math.max(num(x.count),num(y.count))||1};
+  if(!w.from&&o.from)out.from=o.from;
+  if(x.units||y.units)out.units=[...new Set([...(w.units||[]),...(o.units||[])])].slice(0,5);return out};
 const evidence=d=>num(d&&d.n)+3*((d&&d.checks)||[]).length;
 const compMerge=(b,l,r)=>pick(b,l,r,(x,y)=>({...x,dims:mapMerge(b&&b.dims,x.dims,y.dims,(p,q,s)=>pick(p,q,s,(u,v)=>evidence(u)>=evidence(v)?u:v))}));
 
