@@ -1,9 +1,9 @@
-# Automatic recordings (docs/audio-auto.md): looks every hour whether the time chosen in the audio studio has come, then makes missing
+# Automatic recordings (docs/audio-auto.md): looks every 15 minutes (GitHub starts only some of these, and late) whether the time chosen in the audio studio has come, then makes missing
 # recordings until the daily free limit is reached. They wait on the branch «audio-pending»; nothing is published. The log is public.
 name: Audio auto
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

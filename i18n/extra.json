@@ -8606,5 +8606,8 @@
   "يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر: يُستعمل الأول حتى تنتهي كل نماذجه، ثم الثاني.": ["The key stays hidden and is never written to the log. With more than one key, put each on its own line: the first is used until all its models are used up, then the second.", "Der Schlüssel bleibt verborgen und steht nie im Protokoll. Bei mehreren Schlüsseln jeden in eine eigene Zeile: Der erste wird genutzt, bis alle seine Modelle erschöpft sind, dann der zweite."],
   "لم يقبل Google أحد المفاتيح.": ["Google did not accept one of the keys.", "Google hat einen der Schlüssel nicht akzeptiert."],
   "{0} · المفتاح {1} من {2}": ["{0} · key {1} of {2}", "{0} · Schlüssel {1} von {2}"],
-  "توقّف {0}، المتابعة: {1}": ["{0} stopped, going on with: {1}", "{0} ist gestoppt, weiter mit: {1}"]
+  "توقّف {0}، المتابعة: {1}": ["{0} stopped, going on with: {1}", "{0} ist gestoppt, weiter mit: {1}"],
+  "يعمل والهاتف مطفأ. قد يتأخر GitHub عن الموعد ساعة أو أكثر.": ["Works with the phone off. GitHub may start an hour or more late.", "Läuft auch bei ausgeschaltetem Handy. GitHub kann eine Stunde oder mehr verspätet starten."],
+  "شغّلي مهمة GitHub في أقرب فرصة": ["Run the GitHub job as soon as possible", "GitHub-Job so bald wie möglich starten"],
+  "ستبدأ المهمة عندما يفحص GitHub الموعد، وقد يتأخر ذلك.": ["The job starts when GitHub next checks the time, which may take a while.", "Der Job startet, wenn GitHub das nächste Mal prüft; das kann dauern."]
 }

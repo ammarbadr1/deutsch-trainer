@@ -985,7 +985,7 @@ async function open1(){
       h('p',{class:'studio-next'+(on?' on':'')},on?`يعمل. الموعد القادم بعد ${D.timeLeft(next)}.`:'متوقّف.'),
       s?h('p',{class:'why',text:s.end==='no_key'?'آخر محاولة على GitHub: لم أجد مفتاح Gemini في الأسرار.':`آخر تشغيل على GitHub قبل ${D.timeLeft(Date.now()+Date.now()-s.at)}: وُلّد ${s.made}، وتعذّر ${s.failed}، وبقي ${s.left}.`}):null,
       s&&s.end&&s.end!=='no_key'?h('p',{class:'hint',text:s.end}):null,
-      tick1('git','على GitHub','يعمل والهاتف مطفأ. يبدأ خلال ساعة من الموعد.'),tick1('app','داخل التطبيق','إن كان التطبيق مفتوحاً، يكمل بما بقي من الرصيد بعد مهمة GitHub.'),
+      tick1('git','على GitHub','يعمل والهاتف مطفأ. قد يتأخر GitHub عن الموعد ساعة أو أكثر.'),tick1('app','داخل التطبيق','إن كان التطبيق مفتوحاً، يكمل بما بقي من الرصيد بعد مهمة GitHub.'),
       h('div',{class:'grid2'},h('label',{class:'f'},'التكرار',every),h('label',{class:'f'},'الساعة',time)),
       h('p',{class:'hint',text:`يتجدّد رصيد اليوم الساعة ${new Date(D.nextDayPT()).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}، وهي أنسب ساعة لبدايته.`}),
       h('b',{text:'ما يُولَّد، بالترتيب'}),h('div',{class:'studio-order'},order.map((k,i)=>h('div',{},h('label',{class:'studio-mark'},h('input',{type:'checkbox',checked:d.kinds.includes(k)?'':null,onchange:e=>{d.kinds=e.target.checked?[...d.kinds,k]:d.kinds.filter(x=>x!==k);planView()}}),h('span',{text:KIND_NAME[k]})),
@@ -994,7 +994,7 @@ async function open1(){
         h('button',{class:'mini',type:'button',text:'انسخي الاسم',onclick:()=>navigator.clipboard.writeText('GEMINI_API_KEY').then(()=>toast('نُسخ ✓'),()=>toast('تعذّر النسخ'))}),h('p',{class:'hint',text:'يبقى المفتاح مخفياً، ولا يُكتب في السجلّ. إن كان عندكِ أكثر من مفتاح، فاكتبي كل واحد في سطر: يُستعمل الأول حتى تنتهي كل نماذجه، ثم الثاني.'})):null,
       h('p',{class:'hint',text:'لا يُنشر شيء وحده: تجدين التسجيلات في «للتدقيق».'}),
       h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:on?'احفظي التغيير':'احفظي وشغّلي',disabled:!on&&!d.git&&!d.app?'':null,onclick:e=>save(e.currentTarget,{})}),
-        a.git?h('button',{class:'btn ghost',type:'button',text:'شغّلي مهمة GitHub خلال ساعة',onclick:e=>save(e.currentTarget,{runNow:Date.now()},'ستبدأ المهمة على GitHub خلال ساعة.')}):null,
+        a.git?h('button',{class:'btn ghost',type:'button',text:'شغّلي مهمة GitHub في أقرب فرصة',onclick:e=>save(e.currentTarget,{runNow:Date.now()},'ستبدأ المهمة عندما يفحص GitHub الموعد، وقد يتأخر ذلك.')}):null,
         on?h('button',{class:'btn ghost',type:'button',text:'أوقفي التوليد التلقائي',onclick:e=>{draft={...d,git:false,app:false};save(e.currentTarget,{git:false,app:false})}}):null,
         a.git?h('button',{class:'btn ghost',type:'button',text:'اجلبي الجديد الآن',onclick:async e=>{const b=e.currentTarget;b.disabled=true;const n=await pull(true);if(!n&&!dock.on('in'))toast('لا تسجيلات جديدة.');b.disabled=false}}):null));
   }
