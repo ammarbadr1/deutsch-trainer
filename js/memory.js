@@ -79,12 +79,21 @@ const gram=()=>D.gle&&D.gle.due?D.gle.due():[];
 const gwrong=()=>D.genusWrong?D.genusWrong():[];
 /* the one number for «أراجع»: its head, the tab, the badge of the bottom bar and the tile of «اليوم» */
 D.reviewTotal=()=>D.memDue().length+gwrong().length+gram().length;
+/* «كلماتي» and «أخطائي» are inside the centre, not tabs beside it (UX roadmap 1.2, Ammar 2026-12-25) */
+function books(){
+  const open=D.openMistakes?D.openMistakes().length:0;
+  const row=(ic,t,sub,go)=>h('button',{type:'button',class:'rs',onclick:go},h('span',{class:'rs-ic','aria-hidden':'true',text:ic}),
+    h('span',{class:'rs-tx'},h('small',{text:'دفتري'}),h('b',{text:t}),sub?h('span',{text:sub}):null),h('em',{text:'افتحي'}));
+  return h('div',{class:'t-cont rv-books'},
+    row('📒','كلماتي',S.words.size?D.n(S.words.size,'kalima'):'لا كلمات بعد',()=>D.show('book','words')),
+    row('✎','أخطائي',open?`${D.n(open,'khata')} قيد التدريب`:'لا أخطاء قيد التدريب',()=>D.show('book','mistakes')));
+}
 function overview(){
-  const all=items();box.replaceChildren();
+  const all=items();box.replaceChildren();if(D.counts)D.counts();
   const due=D.memDue(),weak=D.memWeak(),g=gwrong(),r=gram();
   const dueK=k=>due.filter(it=>kindOf(it)===k);
   const n={all:due.length+g.length+r.length,w:dueK('w').length,p:dueK('p').length,m:dueK('m').length,g:g.length,r:r.length};
-  if(!all.length&&!g.length&&!r.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'review'));return}
+  if(!all.length&&!g.length&&!r.length){box.append(D.emptyBox('لا شيء للمراجعة بعد. كل خطأ وكل كلمة جديدة من الدروس والمحادثات والتمارين تدخل ذاكرتكِ الذكية تلقائياً.','ابدئي درس اليوم',()=>D.goNextLesson(),'review'),books());return}
   if(!KINDS.some(([k])=>k===kind))kind='all';
   /* the one main action: everything due in the memory (words, expressions, mistakes), the weakest first */
   const head=h('div',{class:'card rv-head'},
@@ -94,7 +103,7 @@ function overview(){
       :weak.length?h('button',{class:'btn ghost',type:'button',text:`تدرّبي على الضعيفة (${weak.length})`,onclick:()=>start(weak)}):null));
   const chips=h('div',{class:'filters rv-kinds',role:'group','aria-label':'نوع المراجعة'},KINDS.map(([k,t])=>h('button',{class:'mini',type:'button','aria-pressed':String(kind===k),
     onclick:()=>{kind=k;overview()}},h('span',{text:t}),n[k]?h('span',{class:'badge',text:String(n[k])}):null)));
-  box.append(head,chips,panel(kind,{due,weak,g,r,n}),mastered(all),details(all,due,weak));
+  box.append(head,books(),chips,panel(kind,{due,weak,g,r,n}),mastered(all),details(all,due,weak));
 }
 function rowOf(it){return h('div',{class:'rv-row'},h('div',{class:'rv-main'},de('b',label(it)),h('span',{class:'rv-ar',text:it.k==='m'?it.x.explain||'':it.x.ar||''})),
   h('p',{class:'rv-why',text:whyOf(it)}),srcOf(it)?h('p',{class:'rv-src',text:srcOf(it)}):null)}

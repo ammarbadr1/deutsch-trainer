@@ -767,7 +767,7 @@ body:has(:is(input,textarea,select):focus) #backpill{display:none}
 :root{--navh:57px}
 .navrow{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:7;background:var(--bg);border-bottom:1px solid var(--line);margin-top:6px}
 .navrow .tabs{flex:1;min-width:0;margin:0;border:0}
-body:not([data-hub=review]) .navrow:not(:has(#backbtn:not([hidden]))){display:none}
+.navrow:not(:has(#backbtn:not([hidden]))){display:none}
 #backbtn{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;margin-block:6px;padding:6px 14px 6px 12px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 #backbtn[hidden]{display:none}
 #backbtn svg,.fh-x svg,.ytb-back svg{width:20px;height:20px;flex:none}
@@ -779,6 +779,11 @@ body:not([data-hub=review]) .navrow:not(:has(#backbtn:not([hidden]))){display:no
 body[data-hub=learn] .tabs button:not([data-hub=learn]),body[data-hub=review] .tabs button:not([data-hub=review]){display:none}
 /* «أتعلّم» has many screens: inside one, the strip shows only «كل الأقسام» and the open screen; on the overview no strip */
 body[data-hub=learn] .tabs button[data-hub=learn]:not(.tab-home):not([aria-selected=true]){display:none}
+/* «أراجع» is one centre like «أتعلّم»: inside it only «أراجع › screen» (UX roadmap 1.2, Ammar 2026-12-25) */
+body[data-hub=review] .tabs button[data-hub=review]:not(.tab-home):not([aria-selected=true]){display:none}
+body[data-hub=review] .tabs button[aria-selected=true][data-v]{display:inline-flex}
+.tabs .tab-home{order:-1}
+body[data-hub=review] .navrow .tabs .n{display:none}
 body[data-view=learnhub] .tabs{display:none}
 /* «كل الأقسام» leads to the overview: a plain link beside «رجوع» */
 .tabs .tab-home.tab-home{border-color:transparent;background:none;color:var(--ink);padding-inline:6px}

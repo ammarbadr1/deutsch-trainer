@@ -56,9 +56,10 @@ function show(v,sub,opt={}){
   if(v==='book')bookSub=sub||bookSub||'mistakes';
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',(b.dataset.v===v&&(!b.dataset.sub||b.dataset.sub===bookSub))||(b.dataset.also||'').split(' ').includes(v));
   revealTab();
-  {const hub=hubOf(v);document.body.dataset.hub=hub||'none';
+  /* D.hubOnce: a screen of another hub opened from here keeps this hub (the gender round from «أراجع», UX roadmap 1.2) */
+  {const own=hubOf(v),hub=(D.hubOnce&&HUBS[D.hubOnce]?D.hubOnce:own);D.hubOnce=null;document.body.dataset.hub=hub||'none';
    for(const b of document.querySelectorAll('.bnav [data-hubgo]')){const on=b.dataset.hubgo===hub;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-   if(hub){const last=store.get('dt_hublast_v1',{});last[hub]=v;store.set('dt_hublast_v1',last)}}
+   if(hub&&hub===own){const last=store.get('dt_hublast_v1',{});last[hub]=v;store.set('dt_hublast_v1',last)}}
   for(const s of VIEWS){const el=$('#v-'+s);if(el)el.hidden=s!==v}
   pill();
   if(keep){try{history.replaceState(history.state,'','#'+v)}catch{}const a=ACT[v];if(a&&a.resume)try{a.resume()}catch(e){console.error(e)}if(!opt.restore)window.scrollTo({top:(a&&a.y)||0});return}
@@ -702,6 +703,7 @@ for(const b of document.querySelectorAll('#filters button'))b.addEventListener('
 /* «أخطائي»: the most repeated kinds of mistakes first (was «نقاط ضعفي» in «تقدّمي») */
 function weakTop(){const box=$('#b-weak');if(!box)return;box.replaceChildren();if(!(D.weakCats&&D.weakView)||!D.weakCats().length)return;
   box.append(h('h2',{class:'h2',style:'margin-top:0',text:'الأكثر تكراراً'}));const a=h('div');box.append(a);D.weakView(a)}
+D.counts=()=>counts();
 function counts(){const all=[...S.mistakes.values()],open=all.filter(m=>!m.mastered).length;$('#n-book').textContent=open;{const w=$('#n-words');if(w)w.textContent=S.words.size}{const n=D.reviewTotal?D.reviewTotal():dueCards().length;$('#n-review').textContent=n;const bn=$('#bn-review');if(bn){bn.textContent=n>99?'99+':n;bn.hidden=!n;bn.setAttribute('aria-label',n+' للمراجعة')}}$('#s-open').textContent=open;$('#s-done').textContent=all.length-open;$('#s-all').textContent=all.length}
 function renderBook(){
   const box=$('#book');box.replaceChildren();let list=[...S.mistakes.values()];
@@ -1259,7 +1261,7 @@ async function dictStatus(notify){const el=$('#dictStatus');if(!el)return;el.tex
 /* =================== init =================== */
 applyProfile();
 if(S.key){$('#key').value=S.key;status('متصل',true);refreshModels(true)}else status('أضيفي المفتاح',false);
-counts();
+counts();window.addEventListener('load',()=>counts()); // genus.js and the grammar engine load later: their items count too
 const start=(location.hash||'').slice(1);
 show(VIEWS.includes(start)?start:'today');
 /* a link straight to a screen whose script loads after this one (#path, #progress …): render it again once every script is in */
