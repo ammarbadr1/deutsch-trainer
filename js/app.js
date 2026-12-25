@@ -1240,7 +1240,7 @@ function renderSettings(){
   const p=D.P();$('#goal').value=String(p.goalMin||10);
   const gs=D.profGoals().map(g=>g.t);
   $('#profSum').textContent=`${[D.nameAr(),D.nameLat()].filter(Boolean).join(' / ')||p.name||'بلا اسم'} · المستوى ${p.level||'A2'}${p.prof?' · '+p.prof:''}${gs.length?' · الأهداف: '+gs.join('، '):''}${p.other?'، '+p.other:''}`;
-  langCard();trFixCard();D.glossReady().then(()=>trFixCard());D.track?.settings();
+  langCard();trFixCard();D.glossReady?.().then(()=>trFixCard());D.track?.settings();
   $('#dictUrl').value=S.prefs.koBase||S.prefs.dictUrl||'';dictStatus(false);D.sharedSettings&&D.sharedSettings();
   const cur=p.gender||'';$('#genderSet').hidden=$('#genderSet').previousElementSibling.hidden=!D.needsGender();$('#genderSet').replaceChildren(...[['f','بصيغة المؤنث','«ابدئي، أحسنتِ»'],['m','بصيغة المذكر','«ابدأ، أحسنتَ»']].map(([v,t,d])=>h('button',{type:'button',class:'gopt','aria-pressed':String(cur===v),onclick:()=>{if(D.P().gender===v)return;D.genderPreview=null;D.saveProfile({...D.P(),gender:v});D.applyGender&&D.applyGender();renderSettings();toast(v==='m'?'سأخاطبك بصيغة المذكر':'سأخاطبكِ بصيغة المؤنث')}},h('b',{text:t}),h('span',{text:d,'data-nog':''}))));
 }
