@@ -1184,10 +1184,13 @@ function keyBox({id,type='text',onSaved}={}){
 D.keyBox=keyBox;D.findKey=findKey;
 $('#keyBox').replaceWith(keyBox({id:'key',type:'password'}));
 /* developer tools: more keys, asked in turn when one has reached its limit (gfetch in js/core.js) */
+let keysTick=0;
 function keysCard(){
   const box=$('#keysCard');if(!box||!document.body.classList.contains('dev'))return;
   const all=D.keyList(),tail=k=>'…'+k.slice(-4),msg=h('p',{class:'hint',role:'status'}),inp=h('input',{type:'password',dir:'ltr',placeholder:'AIza… / AQ.…',autocomplete:'off',spellcheck:'false','aria-label':'مفتاح إضافي'});
-  const state=k=>{const t=D.keyOutAny(k);return t?'بلغ الحد حتى '+new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'متاح'};
+  const state=k=>{const t=D.keyOutAny(k);return(k===S.key?'الأساسي · ':'')+(t?'بلغ الحد، ويتجدّد بعد '+D.timeLeft(t):'متاح')};
+  /* the time left goes on counting; only the words change, so a key being typed is not lost */
+  clearInterval(keysTick);keysTick=setInterval(()=>all.forEach((k,i)=>{const e=box.querySelectorAll('.devkeys .hint')[i];if(e&&e._t!==state(k)){e._t=state(k);e.textContent=state(k)}}),15e3);
   const add=async e=>{e.preventDefault();const k=findKey(inp.value);if(!k){msg.textContent=KEY_BAD;return}
     if(D.keyList().includes(k)){msg.textContent='هذا المفتاح مضاف من قبل.';return}
     msg.textContent='جارٍ التحقّق من المفتاح…';let r;try{r=await fetch(D.API+'models?pageSize=1&key='+encodeURIComponent(k))}catch{msg.textContent='تعذّر الوصول إلى Google، ولم يُحفظ المفتاح.';return}
@@ -1195,7 +1198,7 @@ function keysCard(){
     store.set('dt_keys_v1',[...store.get('dt_keys_v1',[]),k]);keysCard();toast('أُضيف المفتاح ✓')};
   box.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مفاتيح Gemini إضافية'}),
     h('p',{class:'why',text:'للتطوير فقط، في هذا الجهاز. عند بلوغ حد مفتاح ينتقل التطبيق إلى التالي، ومنه استوديو الأصوات والمكالمة.'}),
-    h('ul',{class:'devkeys'},all.map((k,i)=>h('li',{},h('span',{text:String(i+1)}),h('bdi',{dir:'ltr',text:tail(k)}),h('span',{class:'hint',text:(k===S.key?'الأساسي · ':'')+state(k)}),
+    h('ul',{class:'devkeys'},all.map((k,i)=>h('li',{},h('span',{text:String(i+1)}),h('bdi',{dir:'ltr',text:tail(k)}),h('span',{class:'hint',text:state(k)}),
       k===S.key?null:h('button',{class:'mini',type:'button',text:'حذف','aria-label':'حذف المفتاح '+tail(k),onclick:()=>{store.set('dt_keys_v1',store.get('dt_keys_v1',[]).filter(x=>x!==k));keysCard()}})))),
     h('form',{class:'keyrow',onsubmit:add},inp,h('button',{class:'btn ghost',type:'submit',text:'إضافة'})),msg,
     h('p',{class:'hint',text:'المفاتيح من مشروع Google واحد تتقاسم الحد نفسه.'}));

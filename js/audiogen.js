@@ -170,10 +170,10 @@ const MISSING=['none','stale','temp'];
 
 /* ---------- what is running now: a bar at the top of the screen, one line for making sounds and one for the upload ----------
    (Ammar, 2026-12-25) It stays while the work goes on, wherever in the app, and afterwards says how it ended until it is closed.
-   A job: {st, title, done, left, bad, what, since, until, acts, stop, stopText}; st: run · wait · stopping · done · off · err */
+   A job: {st, title, done, left, bad, what, since, until, reset, acts, stop, stopText}; reset: when the daily limit starts again; st: run · wait · stopping · done · off · err */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dock=(()=>{
-  const J={},R={},WORK=['run','wait','stopping'],ICON={done:'✓',off:'■',err:'!'};let root=null,high=0,timer=0,lock=null,noLock=false;const seen=new Set();
+  const J={},R={},WORK=['run','wait','stopping'],ICON={done:'✓',off:'■',err:'!'};let root=null,high=0,timer=0,every=0,lock=null,noLock=false;const seen=new Set();
   const on=k=>!!J[k]&&WORK.includes(J[k].st),any=()=>on('gen')||on('up');
   const secs=t=>Math.max(0,Math.round(t/1000));
   const stateText=j=>j.st==='wait'?`ينتظر، ويكمل بعد ${secs(j.until-Date.now())} ث`:j.st==='run'?'يعمل الآن':j.st==='stopping'?'يتوقّف بعد المقطع الحالي':j.st==='done'?'انتهى':'متوقّف';
@@ -184,9 +184,9 @@ const dock=(()=>{
       if(window.ResizeObserver)new ResizeObserver(()=>{const y=root.offsetHeight,d=y-high;if(!d)return;high=y;document.documentElement.style.setProperty('--jobh',y+'px');
         /* the studio keeps its place itself (no scroll anchoring there): a bar that grows must not push the row she is looking at */
         const s=document.querySelector('.studio');if(s&&s.offsetParent&&scrollY>0)window.scrollBy({top:d,behavior:'instant'})}).observe(root)}
-    const x={icon:h('span',{class:'jb-i','aria-hidden':'true'}),title:h('b',{}),state:h('span',{class:'jb-s',role:'status'}),done:h('span',{class:'jb-n'}),left:h('span',{class:'jb-n'}),bad:h('span',{class:'jb-n'}),time:h('span',{}),what:h('div',{class:'jb-w'}),bar:h('i',{}),
+    const x={icon:h('span',{class:'jb-i','aria-hidden':'true'}),title:h('b',{}),state:h('span',{class:'jb-s',role:'status'}),done:h('span',{class:'jb-n'}),left:h('span',{class:'jb-n'}),bad:h('span',{class:'jb-n'}),time:h('span',{}),what:h('div',{class:'jb-w'}),reset:h('div',{class:'jb-z'}),bar:h('i',{}),
       acts:h('span',{class:'jb-a'}),stop:h('button',{class:'jb-b',type:'button',onclick:()=>J[k].stop&&J[k].stop()}),x:h('button',{class:'jb-b jb-x',type:'button',text:'×','aria-label':'إغلاق',onclick:()=>{delete J[k];paint()}})};
-    x.el=h('div',{class:'jb','data-job':k},x.icon,h('div',{class:'jb-m'},h('div',{class:'jb-t'},x.title,x.state),h('div',{class:'jb-c'},x.done,x.left,x.bad,x.time),x.what),h('div',{class:'jb-r'},x.acts,x.stop,x.x),h('div',{class:'jb-p','aria-hidden':'true'},x.bar));
+    x.el=h('div',{class:'jb','data-job':k},x.icon,h('div',{class:'jb-m'},h('div',{class:'jb-t'},x.title,x.state),h('div',{class:'jb-c'},x.done,x.left,x.bad,x.time),x.what,x.reset),h('div',{class:'jb-r'},x.acts,x.stop,x.x),h('div',{class:'jb-p','aria-hidden':'true'},x.bar));
     root.append(x.el);return R[k]=x}
   function paint(){
     for(const k of['gen','up']){const j=J[k];if(!j){if(R[k])R[k].el.hidden=true;continue}
@@ -194,12 +194,12 @@ const dock=(()=>{
       put(x.icon,ICON[j.st]||' ');put(x.title,j.title);
       /* the seconds are for the eye only: a screen reader hears each change of state once */
       x.state.setAttribute('aria-live',j.st==='wait'?'off':'polite');put(x.state,stateText(j));
-      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.what,j.what);
+      put(x.done,`اكتمل ${j.done}`);put(x.left,`بقي ${j.left}`);put(x.bad,j.bad?`تعذّر ${j.bad}`:'');put(x.time,j.st==='run'&&j.since?`منذ ${secs(Date.now()-j.since)} ث`:'');put(x.what,j.what);put(x.reset,!j.reset?'':j.reset>Date.now()?`يتجدّد الرصيد بعد ${D.timeLeft(j.reset)}`:'تجدّد الرصيد، ويمكنكِ المتابعة الآن.');
       x.bar.style.width=(total?Math.round((total-j.left)/total*100):0)+'%';
       put(x.stop,work&&j.stop?j.stopText||'إيقاف':'');x.x.hidden=work;
       if(x.a!==j.acts){x.a=j.acts;x.acts.replaceChildren(...(j.acts||[]).map(([t,fn])=>h('button',{class:'jb-b',type:'button',text:t,onclick:fn})))}}
     if(root){root.hidden=!Object.keys(J).length;for(const f of seen)f()}
-    if(any()&&!timer)timer=setInterval(paint,500);if(!any()&&timer){clearInterval(timer);timer=0}
+    const wait=any()?500:Object.values(J).some(j=>j.reset)?15e3:0;if(wait!==every){clearInterval(timer);every=wait;timer=wait?setInterval(paint,wait):0}
     awake()}
   /* a phone that turns its screen off stops the page, and the work with it */
   async function awake(){
@@ -251,7 +251,7 @@ async function tts(it,stopped){
     if(r.status===400&&newTts(it.model)&&!old&&!/API.?key/i.test(body)){old=true;continue} /* a field this model does not know: ask the older way once */
     let msg=body.slice(0,300);try{msg=JSON.parse(body).error.message||msg}catch{}
     if(r.status===429&&/limit:\s*0\b|free_tier/i.test(body)&&/limit:\s*0\b/.test(body))throw{code:'quota_model',message:`مفتاحكِ المجاني لا يتيح النموذج ${it.model}. اختاري gemini-2.5-flash-preview-tts من «النموذج» وأعيدي المحاولة.`};
-    if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. تابعي غداً، وما وُلّد محفوظ.'};
+    if(r.status===429&&/per.?day|PerDay|daily/i.test(body))throw{code:'quota_day',message:'انتهى حدّ اليوم لهذا النموذج. ما وُلّد محفوظ.'};
     const hint=+((body.match(/"retryDelay":\s*"(\d+)/)||[])[1]||0);
     if((r.status===429||r.status>=500)&&attempt<6&&!stopped()){const w=Math.min(120,Math.max(hint+2,15*2**(attempt-1)));await rest(w*1000,`الخادم يطلب الانتظار (${r.status}): ${msg.slice(0,120)}`,stopped);if(stopped())throw{code:'stopped',message:'أُوقف'};continue}
     throw{code:r.status===429?'quota':r.status>=500||r.status===404?'down':'net',message:`HTTP ${r.status}: ${msg}`};
@@ -549,7 +549,7 @@ async function open(){
   const pairRow=h('label',{class:'studio-mark'},pairBox,h('span',{text:'تمرينان في كل طلب'})),pairHint=h('p',{class:'hint',text:'يُقصّ التسجيل بعد وصوله إلى تمرينين. الفاصل أوضح مع gemini-3.8 وما بعده.'});
   /* a model that has stopped: until midnight Pacific time when its daily limit is reached or the key has no free requests for it,
      else for this run only */
-  const downBox=h('input',{type:'checkbox',checked:''}),dayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),outDay=new Map(),outRun=new Set();
+  const downBox=h('input',{type:'checkbox',checked:''}),dayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),outDay=new Map(),outRun=new Set();let dayHit=''; /* the day on which a daily limit was reached */
   const isOut=m=>outRun.has(m)||outDay.get(m)===dayPT(),short=m=>m.replace(/^gemini-/,'').replace(/-(preview|tts)\b/g,'');
   const STOPPED=['quota_day','quota_model','quota','down'];
   /* one request, with the next lower model when this one stops. job(list): the same clips, set up for the model used.
@@ -559,9 +559,9 @@ async function open(){
     let m=list[0].model,its=list,last=null;const down=downBox.checked,floor=Math.max(0,...list.map(it=>recs[it.id]?rank(recs[it.id].model)+(up?.5:0):0));
     for(;;){
       if(!(down&&isOut(m)))try{return{made:await job(its),model:m}}
-        catch(e){if(!down||stop||!e||!STOPPED.includes(e.code))throw e;last=e;if(e.code==='quota_day'||e.code==='quota_model')outDay.set(m,dayPT());else outRun.add(m)}
+        catch(e){if(!down||stop||!e||!STOPPED.includes(e.code))throw e;last=e;if(e.code==='quota_day')dayHit=dayPT();if(e.code==='quota_day'||e.code==='quota_model')outDay.set(m,dayPT());else outRun.add(m)}
       const next=lowerModel(m,models,isOut);
-      if(!next)throw{code:'all_out',message:'لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ، والحدّ اليومي يتجدّد عند منتصف الليل بتوقيت كاليفورنيا.'};
+      if(!next)throw{code:'all_out',message:outRun.size?'لم يبقَ نموذج مجاني متاح الآن، وبعضها مشغول مؤقتاً: يمكنكِ المحاولة بعد دقائق. ما وُلّد محفوظ.':'لم يبقَ نموذج مجاني متاح الآن. ما وُلّد محفوظ.'};
       if(rank(next)<floor)throw{code:'lower',message:'لم يُستبدل: النموذج المتاح الآن أدنى من نموذج التسجيل الموجود.'};
       if(last){dock.set('gen',{what:`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}…`});toast(`توقّف ${short(m)}، المتابعة بالنموذج ${short(next)}`);last=null}
       m=next;const xs=await itemsOf(m,m);its=list.map(it=>xs.find(x=>x.id===it.id));
@@ -799,7 +799,7 @@ async function open(){
     if(busy){if(stop){toast('التوليد يتوقّف الآن. انتظري لحظة ثم أعيدي المحاولة.');return}
       const n=enqueue(list0||all.filter(it=>inSec(it)&&MISSING.includes(lastSt[it.id])),up===true);
       if(n)dock.set('gen',{left:dock.get('gen').left+n});toast(n?`أُضيف إلى طابور التوليد: ${n}`:'هذا في طابور التوليد من قبل');draw();return}
-    busy=true;stop=false;tasks=[];inRun.clear();outRun.clear();let made=0,failed=0,kept=0,unclear=0,end='',row=0,lastErr='';const by={};
+    busy=true;stop=false;tasks=[];inRun.clear();outRun.clear();let made=0,failed=0,kept=0,unclear=0,end='',row=0,lastErr='',reset=0;const by={};
     const tally=()=>{const e=Object.entries(by);return e.length>1?`(${e.map(([m,n])=>`${short(m)}: ${n}`).join('، ')})`:''};
     try{
       const st=await draw();if(!st){toast(status.textContent);return}
@@ -822,7 +822,7 @@ async function open(){
           const code=e&&e.code;lastErr=e&&e.message||String(e);
           if(code==='lower')kept+=n;
           else if(code==='stopped'||stop){stop=true;for(const y of b)inRun.delete(y.id);break}
-          else{failed+=n;row++;gap=3000;if(STOPPED.slice(0,3).includes(code)||code==='all_out')end=lastErr;else if(row>2)end=`ثلاث محاولات متتالية لم تنجح. ${lastErr}`}
+          else{failed+=n;row++;gap=3000;if(STOPPED.slice(0,3).includes(code)||code==='all_out'){end=lastErr;if(code==='quota_day'||code==='all_out'&&dayHit===dayPT())reset=D.nextDayPT()}else if(row>2)end=`ثلاث محاولات متتالية لم تنجح. ${lastErr}`}
         }
         for(const y of b)inRun.delete(y.id);
         dock.set('gen',{done:made,bad:failed,left:inRun.size});await draw();
@@ -832,7 +832,7 @@ async function open(){
     finally{
       const j=dock.get('gen'),left=inRun.size;busy=false;tasks=[];inRun.clear();
       if(j&&dock.on('gen')){const acts=[];if(unclear)acts.push(['راجعي التقطيع',()=>{back();go('','st:wait')}]);if(made)acts.push(['دقّقيها',()=>{back();go('','todo')}]);
-        dock.set('gen',{st:stop?'off':end||failed&&!made?'err':'done',done:made,bad:failed,left,since:0,acts,
+        dock.set('gen',{st:stop?'off':end||failed&&!made?'err':'done',done:made,bad:failed,left,since:0,acts,reset:stop?0:reset,
           what:[stop?'أوقفتِ التوليد. ما وُلّد محفوظ على جهازكِ.':end||(failed?`آخر مشكلة: ${lastErr}`:made?'محفوظة على جهازكِ. دقّقيها ثم ارفعيها.':''),unclear?`${unclear} تسجيلات تحتاج مراجعة التقطيع، بلا طلب جديد.`:'',tally(),kept?`بقي ${kept} كما هو: النموذج المتاح الآن أدنى من نموذجه.`:''].filter(Boolean).join(' ')})}
       await draw();
     }

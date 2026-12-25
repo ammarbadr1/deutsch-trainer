@@ -921,6 +921,7 @@ body:has(>#jobbar[hidden]){--jobh:0px}
 .jb-c{display:flex;flex-wrap:wrap;gap:0 14px;font-size:15px}.jb-n{font-weight:700}
 .jb-w{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.8em}
 .jb:is([data-st=done],[data-st=err],[data-st=off]) .jb-w{-webkit-line-clamp:5}
+.jb-z{font-weight:700;line-height:1.5}
 .jb-r,.jb-a{display:flex;flex-direction:column;gap:6px}
 .jb-b{min-height:44px;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:#151515;font-weight:700;font-size:15px}
 .jb-x{order:-1;align-self:end;min-width:44px;padding:0;background:rgb(255 255 255 / .2);color:#fff;font-size:22px}

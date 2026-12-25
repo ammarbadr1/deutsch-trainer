@@ -233,6 +233,11 @@ const keyList=()=>store.get('dt_dev_v1',0)?[...new Set([S.key,...store.get('dt_k
 const keyOutTill=(k,model='')=>{const t=keyOutAt.get(k+'|'+model)||0;return t>Date.now()?t:0};
 const keyOutAny=k=>Math.max(0,...[...keyOutAt].filter(([x,t])=>x.startsWith(k+'|')&&t>Date.now()).map(x=>x[1]));
 const nextDayPT=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return Date.now()+(86400-p.hour*3600-p.minute*60-p.second)*1e3}; // daily limits start again at midnight Pacific time
+/* time left until t in hours and minutes, as said after «بعد» (Ammar, 2026-12-25: not «midnight in California») */
+const timeLeft=t=>{const m=Math.max(1,Math.ceil((t-Date.now())/6e4)),H=Math.floor(m/60),M=m%60,L=window.DT&&window.DT.lang?window.DT.lang():'ar';
+  if(L!=='ar')return[H?H+' h':'',M?M+' min':''].filter(Boolean).join(' ');
+  const say=(n,one,two,few,many)=>n===1?one:n===2?two:n+' '+(n<=10?few:many);
+  return[H?say(H,'ساعة','ساعتين','ساعات','ساعة'):'',M?say(M,'دقيقة','دقيقتين','دقائق','دقيقة'):''].filter(Boolean).join(' و')};
 const keyOut=(k,model,body='')=>{const wait=+((String(body).match(/"retryDelay":\s*"(\d+)/)||[])[1]||60);
   keyOutAt.set(k+'|'+(model||''),/per.?day|daily|limit:\s*0\b/i.test(body)?nextDayPT():Date.now()+(wait+1)*1e3);window.dispatchEvent(new CustomEvent('dt-keys'))};
 /* the keys to try for a model, in their order; when all have reached their limit, the one that is free again first */
@@ -561,6 +566,6 @@ function importAll(obj){
 window.DT={fixed:!!LANG.SHIPPED,aiMark,SK,spkIcon,n,$,h,de,store,today,addDays,norm,hid,shuffle,pick,toast,LEVELS,LV,CTX,focusText,onScore,skillLevel,TOPICS,GOALS,CATS,SKILLS,EXAM,S,savePrefs,saveProfile,on,emit,reloadState,
   trk:()=>{}, // js/track.js puts the real one here; without it the app works the same
   addMistake,updateMistake,removeMistake,addWord,updateWord,removeWord,deleteWord,restoreWord,trashedWords:trashed,openMistakes,act,addMinutes,streak,gainXP,rank,addScore,reviseScore,genderOf,gcls,skillAvg,sum,BADGES,
-  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,fileKey,speak,textWalk,plainText,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
+  RTL,ARS,TL,isTL,mostlyLatin,spoken,P,profGoals,goalTopics,topicText,persona,personaFor,nameAr,nameLat,nameUI,needsGender,learnerGender,isLatinName,isArabicName,fillLevel,fillTopics,ask,textRules,targetRule,redoNote,TRANS_RULE,failMsg,askCancel,loadModels,API,gfetch,keyList,keysFor,keyFree,keyOut,keyOutAny,keyUsed,nextDayPT,timeLeft,fileKey,speak,textWalk,plainText,askLive,voiceCast,playDialogue,speakRate,stopSpeak,quiet,stillHere,keepInView,noGermanVoice,NO_DE_VOICE,courseAudio,playClip,clipRate,sayBtn,SR,makeListener,betterBox,fixCard,CORR_SCHEMA,BETTER_RULE,exportAll,importAll,
   pron:()=>{}};
 })();

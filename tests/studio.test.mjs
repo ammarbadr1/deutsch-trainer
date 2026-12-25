@@ -79,7 +79,11 @@ test('what is asked for during the work goes into the queue',async()=>{
 });
 test('it says why it stopped: the daily limit, or three failures one after another',async()=>{
   const{p,on}=await studio();await reading(p);on.gem='empty';await btn(p,'ولّد الناقص').click();await p.waitForSelector('.jb[data-st=err]',{timeout:20000});assert.equal(on.calls,3);assert.match(await job(p).innerText(),/ثلاث محاولات/);
-  on.gem='day';await btn(p,'ولّد الناقص').click();await p.waitForFunction(()=>/لم يبقَ نموذج/.test(document.querySelector('.jb-w').textContent));await state(p,'err');await shot(p,'limit');await p.context().close();
+  on.gem='day';await btn(p,'ولّد الناقص').click();await p.waitForFunction(()=>/لم يبقَ نموذج/.test(document.querySelector('.jb-w').textContent));await state(p,'err');
+  /* the time left, counting down, and what it says once it is over */
+  const z=()=>p.locator('.jb-z').innerText();assert.match(await z(),/يتجدّد الرصيد بعد .*(ساعة|ساعتين|ساعات|دقيقة|دقيقتين|دقائق)/);assert.doesNotMatch(await job(p).innerText(),/كاليفورنيا/);await shot(p,'limit');
+  assert.deepEqual(await p.evaluate(()=>[1,2,5,12,60,61,125,183,492,1439].map(m=>DT.timeLeft(Date.now()+m*6e4-500))),['دقيقة','دقيقتين','5 دقائق','12 دقيقة','ساعة','ساعة ودقيقة','ساعتين و5 دقائق','3 ساعات و3 دقائق','8 ساعات و12 دقيقة','23 ساعة و59 دقيقة']);
+  await p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+864e5});await p.waitForFunction(()=>/تجدّد الرصيد، ويمكنك المتابعة/.test(document.querySelector('.jb-z').textContent),null,{timeout:20000});await p.context().close();
 });
 test('the upload has its own line: progress, a lost connection, stop, and the end',async()=>{
   const{p,on}=await studio();await reading(p);for(const i of[0,0,0]){await one(p,i);await state(p,'done');await p.waitForTimeout(150)}
