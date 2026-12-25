@@ -37,10 +37,3 @@
 
 ## الترخيص
 - بيانات المعجم في `dict/`: CC BY-SA 4.0، الحقوق لمساهمي Wiktionary (انظري `dict/LICENSE`).
-
-## تطبيق الموبايل (فرع `mobile`)
-- واجهة موبايل: شريط سفلي بخمسة أقسام، رجوع يعمل بزر الرجوع، مناطق آمنة، أهداف لمس كبيرة، تحسينات وفق مهارة [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT، موجودة في `.claude/skills/`). التفاصيل في `docs/mobile-ux.md`.
-- تطبيق أندرويد عبر Capacitor 8: كل دفع إلى فرع `mobile` يبني ملف APK في GitHub Actions (تبويب Actions ← آخر تشغيل ← Artifacts ← `deutsch-trainer-apk`).
-- في التطبيق يُستخدم التعرّف على الكلام وتحويل النص إلى كلام من نظام أندرويد (إضافتا Capacitor)، لأن WebView لا يدعم Web Speech API.
-- البناء محلياً: `npm install && npm run android:apk` (يحتاج JDK 21 وAndroid SDK).
-

@@ -1,7 +1,7 @@
 {
-  "appId": "io.github.ammarbadr1.deutschtrainer",
+  "appId": "io.github.ammarbadr1.deutschtrainer.app",
   "appName": "Deutsch-Trainer",
   "webDir": "www",
   "server": { "androidScheme": "https" },
-  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+  "plugins": { "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "LIGHT" } }
 }

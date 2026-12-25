@@ -2,16 +2,25 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- only these places may run code here (docs/accounts.md); no inline scripts -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: https://www.youtube.com https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/; worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- YouTube refuses to play without it (error 153) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مدرّبة المحادثة الألمانية</title>
 <meta name="description" content="مدرّب محادثة بالألمانية بواجهة عربية يعمل بمفتاح Gemini المجاني: محادثة مكتوبة وصوتية حية، تصحيح الأخطاء، بطاقات مراجعة، تدريب على النطق، ومحاكاة امتحان DTZ الشفهي.">
 <meta name="theme-color" content="#ffcc00">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مدرّبتك للألمانية">
+<meta property="og:title" content="مدرّبتك للألمانية: درس ألمانية لك">
+<meta property="og:description" content="دروس ألمانية بواجهة عربية من A1 إلى C2، مجاناً. الرابط يفتح الدرس في التطبيق.">
+<meta property="og:image" content="https://ammarbadr1.github.io/deutsch-trainer/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="css/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -21,75 +30,60 @@
     <div class="hrow">
       <div><p class="tag">Deutsch sprechen</p>
       <h1>مدرّبتك للألمانية</h1></div>
-      <div class="hbtns"><button class="gear" type="button" data-dict aria-label="المعجم" title="المعجم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h7M8 11h5"/></svg></button>
+      <div class="hbtns"><button class="gear dictbtn" type="button" data-dict title="المعجم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="lw">ابحثي في المعجم</span><span class="ln">المعجم</span><svg hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h7M8 11h5"/></svg></button>
       <button class="gear" type="button" data-go="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
   </div>
 </header>
 
-<nav class="wrap tabs" role="tablist">
+<nav class="wrap bnav" aria-label="الأقسام الرئيسية">
+  <button type="button" data-hubgo="today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>اليوم</span></button>
+  <button type="button" data-hubgo="learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg><span>أتعلّم</span></button>
+  <button type="button" data-hubgo="review"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>أراجع</span><b class="bn" id="bn-review" hidden></b></button>
+  <button type="button" data-hubgo="progress"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>تقدّمي</span></button>
+</nav>
+<div class="wrap navrow">
+<button id="backbtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>رجوع</span></button>
+<nav class="tabs" role="tablist" aria-label="أقسام فرعية">
   <button role="tab" data-v="today" data-hub="today" aria-selected="true">اليوم</button>
-  <button role="tab" data-v="grammar" data-hub="learn" aria-selected="false">القواعد</button>
+  <button role="tab" data-v="learnhub" data-hub="learn" class="tab-home" aria-selected="false">أتعلّم</button>
   <button role="tab" data-v="path" data-hub="learn" aria-selected="false">مساري</button>
-  <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">مكتبتي</button>
-  <button role="tab" data-v="chat" data-hub="speak" aria-selected="false">محادثة</button>
-  <button role="tab" data-v="live" data-hub="speak" aria-selected="false">مكالمة صوتية</button>
-  <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
-  <button role="tab" data-v="pron" data-hub="speak" aria-selected="false">النطق</button>
+  <button role="tab" data-v="learn" data-hub="learn" aria-selected="false">من محتواك</button>
   <button role="tab" data-v="stories" data-hub="learn" aria-selected="false">قصص</button>
-  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">جسر اللغات</button>
-  <button role="tab" data-v="graph" data-hub="learn" aria-selected="false">خريطتي</button>
-  <button role="tab" data-v="exam" data-hub="speak" aria-selected="false">امتحان DTZ</button>
+  <button role="tab" data-v="grammar" data-hub="learn" aria-selected="false">القواعد</button>
+  <button role="tab" data-v="bridge" data-hub="learn" aria-selected="false">تعابير</button>
+  <button role="tab" data-v="chat" data-also="live exam" data-hub="learn" aria-selected="false">تكلّم</button>
+  <button role="tab" data-v="skills" data-hub="learn" aria-selected="false">مهارات</button>
+  <button role="tab" data-v="pron" data-hub="learn" aria-selected="false">النطق</button>
+  <button role="tab" data-v="genus" data-hub="learn" aria-selected="false">جنس الكلمة</button>
+  <button role="tab" data-v="verbs" data-hub="learn" aria-selected="false">الأفعال</button>
   <button role="tab" data-v="review" data-hub="review" aria-selected="false">مراجعة<span class="n" id="n-review">0</span></button>
-  <button role="tab" data-v="book" data-hub="review" aria-selected="false">دفتري<span class="n" id="n-book">0</span></button>
+  <button role="tab" data-v="book" data-sub="words" data-also="graph" data-hub="review" aria-selected="false">كلماتي<span class="n" id="n-words">0</span></button>
+  <button role="tab" data-v="book" data-sub="mistakes" data-hub="review" aria-selected="false">أخطائي<span class="n" id="n-book">0</span></button>
   <button role="tab" data-v="progress" data-hub="progress" aria-selected="false">تقدّمي</button>
 </nav>
+</div>
 
 <main class="wrap">
 
 <!-- ================= TODAY ================= -->
 <section id="v-today">
   <p class="hello" id="t-hello"></p>
-  <div class="plan" id="t-plan" hidden></div>
-  <div class="hero">
-    <div class="streak">
-      <b id="t-streak">0</b>
-      <span id="t-streak-l">يوم تدريب متتالٍ</span>
-    </div>
-    <div class="goal">
-      <p class="goal-t" id="t-goal-t">هدف اليوم: 10 جمل</p>
-      <div class="bar"><i id="t-goal-bar" style="width:0"></i></div>
-      <p class="goal-s" id="t-goal-s">0 من 10</p>
-    </div>
-  </div>
-  <p class="tip" id="t-tip"></p>
-  <h2 class="h2">تحديات اليوم</h2>
-  <div class="chal" id="t-chal"></div>
-  <div class="tiles">
-    <button class="tile" data-go="review-cards"><b id="t-due">0</b><span>بطاقات للمراجعة اليوم</span></button>
-    <button class="tile" data-go="review-quiz"><b id="t-open">0</b><span>أخطاء قيد التدريب</span></button>
-    <button class="tile" data-go="book-words"><b id="t-words">0</b><span>كلمات في دفتركِ</span></button>
-    <div class="tile"><b id="t-mins">0</b><span>دقائق تدريب اليوم</span></div>
-  </div>
-  <h2 class="h2">كفاءتي الحقيقية (CEFR)</h2>
-  <div class="skillbars" id="t-skills"></div>
-  <p class="hint">تتغيّر فقط بأدائكِ في التمارين واختبارات الكفاءة، لا بعدد الأيام أو النقاط. <button class="mini" type="button" data-go="progress-comp">الخريطة والاختبارات</button></p>
-  <div class="xp"><div><b id="t-xp">0</b> نقطة · <span id="t-rank">مبتدئة</span></div><div class="bar"><i id="t-xpbar" style="width:0"></i></div><p class="hint" id="t-xpnext"></p></div>
-  <h2 class="h2">أوسمتي</h2>
-  <div class="badges" id="t-badges"></div>
-  <h2 class="h2">آخر 7 أيام</h2>
-  <div class="week" id="t-week"></div>
-  <h2 class="h2">ابدئي من هنا</h2>
-  <div class="starts">
-    <button class="start" data-go="chat"><b>محادثة مكتوبة</b><span>تكتبين أو تتكلّمين، ويُصحَّح كل خطأ فوراً</span></button>
-    <button class="start" data-go="live"><b>مكالمة صوتية</b><span>حديث مباشر كالهاتف، والتصحيح في النهاية</span></button>
-    <button class="start" data-go="learn"><b>تعلّمي من أي شيء</b><span>فيديو، مقالة، كتاب أو بودكاست يتحوّل إلى درس</span></button>
-    <button class="start" data-go="skills"><b>استماع · قراءة · كتابة</b><span>تمارين قصيرة ممتعة بمستواكِ وأهدافكِ</span></button>
-    <button class="start" data-go="exam"><b>امتحان DTZ الشفهي</b><span>محاكاة الأجزاء الثلاثة مع تقييم</span></button>
-  </div>
+  <div class="next2" id="t-next"></div>
+  <div class="t-cont" id="t-cont"></div>
+  <details class="t-more" id="t-more" hidden><summary id="t-more-s">تحديات اليوم</summary>
+    <div class="chal" id="t-chal"></div>
+    <p class="why" id="t-dict" hidden></p>
+    <p class="why" id="t-gram" hidden></p>
+  </details>
+  <details class="plan" id="t-plan" hidden></details>
 </section>
 
 <!-- ================= PATH ================= -->
+<section id="v-learnhub" hidden>
+  <div id="lh-body"></div>
+</section>
+
 <section id="v-path" hidden>
   <div id="p-head"></div>
   <div id="p-area" class="s-area"></div>
@@ -125,20 +119,26 @@
 
 <!-- ================= PROGRESS ================= -->
 <section id="v-progress" hidden>
+  <div id="p-sum" class="psum"></div>
   <div class="subtabs">
-    <button class="mini" data-g="comp" aria-pressed="true">كفاءتي (CEFR)</button>
-    <button class="mini" data-g="weak" aria-pressed="false">نقاط ضعفي</button>
-    <button class="mini" data-g="chal" aria-pressed="false">التحديات</button>
-    <button class="mini" data-g="friends" aria-pressed="false">أصدقائي</button>
-    <button class="mini" data-g="report" aria-pressed="false">تقرير الشهر</button>
+    <button class="mini" data-g="comp" aria-pressed="true">مستواي</button>
+    <button class="mini" data-g="report" aria-pressed="false">ما تعلّمته</button>
+    <button class="mini" data-g="chal" aria-pressed="false">إنجازاتي</button>
   </div>
   <div id="g-area" class="s-area"></div>
 </section>
 
 <!-- ================= CHAT ================= -->
 <section id="v-chat" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="true">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
+  </div>
+  <div id="c-map" class="tmap"></div>
   <div class="setup">
-    <label class="f">المستوى<select id="level" class="lvl"></select></label>
+    <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="topic"></select></label>
     <div class="row">
       <button class="btn" id="start" type="button">ابدئي محادثة</button>
@@ -150,7 +150,7 @@
     <label><input type="checkbox" id="showar"> إظهار الترجمة العربية دائماً</label>
   </div>
   <div id="log" class="log" aria-live="polite">
-    <div class="note">
+    <div class="note tm-how">
       <h3>كيف تتدرّبين؟</h3>
       <ul>
         <li>اختاري مستواكِ وموقفاً من حياتكِ، ثم اضغطي «ابدئي محادثة».</li>
@@ -182,8 +182,15 @@
 
 <!-- ================= LIVE ================= -->
 <section id="v-live" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="true">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
+  </div>
+  <div id="l-map" class="tmap"></div>
   <div class="setup">
-    <label class="f">المستوى<select id="l-level" class="lvl"></select></label>
+    <label class="f">المستوى (يتكيّف تلقائياً مع أدائكِ)<select id="l-level" class="lvl"></select></label>
     <label class="f">الموقف أو الموضوع<select id="l-topic"></select></label>
   </div>
   <div class="call">
@@ -220,10 +227,17 @@
   </div>
   <div class="skillstat" id="s-stat"></div>
   <div id="s-area" class="s-area"></div>
+  <div id="s-map"></div>
 </section>
 
 <!-- ================= PRONUNCIATION LAB ================= -->
 <section id="v-pron" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="false">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="true">النطق</button>
+  </div>
   <div class="subtabs">
     <button class="mini" data-pl="analyze" aria-pressed="true">تحليل نطقي</button>
     <button class="mini" data-pl="sounds" aria-pressed="false">أصواتي</button>
@@ -232,15 +246,41 @@
   <div id="pl-area" class="s-area"></div>
 </section>
 
+<!-- ================= GENDER OF NOUNS ================= -->
+<section id="v-genus" hidden>
+  <div class="subtabs" id="gn-tabs" role="group" aria-label="جنس الكلمة" hidden>
+    <button class="mini" type="button" data-gn="play" aria-pressed="true">تمرين الكلمات</button>
+    <button class="mini" type="button" data-gn="course" aria-pressed="false">القواعد المتقدّمة</button>
+  </div>
+  <div id="gn-play">
+  <h2 class="h2" id="gn-utitle"></h2>
+  <div class="gn-head"><h2 class="h2">ما جنس هذه الكلمة؟</h2><label class="f">المستوى<select id="gn-level"></select></label></div>
+  <div id="gn-area"></div>
+  <div id="gn-wrong"></div>
+  <div id="gn-rules" class="gn-guide"></div>
+  </div>
+  <div id="gn-course" hidden></div>
+</section>
+
+<!-- ================= IRREGULAR AND SEPARABLE VERBS ================= -->
+<section id="v-verbs" hidden>
+  <div class="subtabs" id="vb-tabs" role="group" aria-label="الأفعال"></div>
+  <h2 class="h2" id="vb-title"></h2>
+  <div class="vb-head"><label class="f">المستوى<select id="vb-level"></select></label><label class="f">ماذا تتدرّبين عليه؟<select id="vb-mode"></select></label></div>
+  <div id="vb-area"></div>
+  <div id="vb-more"></div>
+</section>
+
 <!-- ================= KNOWLEDGE GRAPH ================= -->
 <section id="v-graph" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="كلماتي"><button class="mini" type="button" data-go="book-words" aria-pressed="false">القائمة</button><button class="mini" type="button" data-go="graph" aria-pressed="true">خريطة المعاني</button></div>
   <form class="keyrow" id="gr-form">
     <input id="gr-in" class="de" dir="ltr" lang="de" placeholder="Bank, gehen, schön …" aria-label="كلمة ألمانية">
     <button class="btn" type="submit">استكشفي</button>
   </form>
   <div class="acts" style="margin:0 0 8px">
     <button class="btn ghost" id="gr-all" type="button">اربطي كلماتي</button>
-    <button class="btn ghost" id="gr-quiz" type="button">اختبار الشبكة</button>
+    <button class="btn ghost" id="gr-quiz" type="button">تمرين الشبكة</button>
   </div>
   <div class="skillstat" id="gr-stat"></div>
   <div id="gr-map" class="gmap"></div>
@@ -249,6 +289,12 @@
 
 <!-- ================= EXAM ================= -->
 <section id="v-exam" hidden>
+  <div class="subtabs chatmode" role="group" aria-label="تكلّم">
+    <button class="mini" type="button" data-go="chat" aria-pressed="false">محادثة مكتوبة</button>
+    <button class="mini" type="button" data-go="live" aria-pressed="false">مكالمة صوتية</button>
+    <button class="mini" type="button" data-go="exam" aria-pressed="true">امتحان DTZ</button>
+    <button class="mini" type="button" data-go="pron" aria-pressed="false">النطق</button>
+  </div>
   <h2 class="h2" style="margin-top:0">محاكاة امتحان DTZ الشفهي (A2–B1)</h2>
   <p class="why">الامتحان الحقيقي ثلاثة أجزاء مع ممتحِنَين وشريك. هنا يلعب المدرّب دور الممتحِن والشريك. لا تصحيح أثناء الامتحان، والتقييم في النهاية.</p>
   <div class="parts" id="parts"></div>
@@ -257,12 +303,7 @@
 
 <!-- ================= REVIEW ================= -->
 <section id="v-review" hidden>
-  <div class="subtabs">
-    <button class="mini" data-r="cards" aria-pressed="true">الذاكرة الذكية</button>
-    <button class="mini" data-r="quiz" aria-pressed="false">اختبار الأخطاء</button>
-  </div>
   <div id="r-cards"></div>
-  <div id="r-quiz" hidden></div>
 </section>
 
 <!-- ================= BOOK ================= -->
@@ -272,6 +313,8 @@
     <button class="mini" data-b="words" aria-pressed="false">كلماتي</button>
   </div>
   <div id="b-mistakes">
+    <div id="b-weak"></div>
+    <div id="r-quiz"></div>
     <div class="stats">
       <div class="stat hot"><b id="s-open">0</b><span>قيد التدريب</span></div>
       <div class="stat"><b id="s-done">0</b><span>أتقنتِها</span></div>
@@ -285,6 +328,7 @@
     <div id="book"></div>
   </div>
   <div id="b-words" hidden>
+    <div class="subtabs" role="group" aria-label="كلماتي"><button class="mini" type="button" data-go="book-words" aria-pressed="true">القائمة</button><button class="mini" type="button" data-go="graph" aria-pressed="false">خريطة المعاني</button></div>
     <p class="hint">كل كلمة هنا تظهر <mark class="kw">مميّزة هكذا</mark> أينما وردت في نصوص التطبيق، حتى بصيغها المختلفة (ging ← gehen).</p>
     <form class="howbox" id="addWord">
       <input id="aw-de" class="de" dir="ltr" lang="de" placeholder="der Termin" aria-label="الكلمة بالألمانية">
@@ -297,49 +341,17 @@
 
 <!-- ================= SETTINGS ================= -->
 <section id="v-settings" hidden>
-  <div class="card" id="langCard"></div>
-  <div class="card">
-    <h2 class="h2" style="margin-top:0">مفتاح Gemini <span class="status" id="keyStatus"></span></h2>
-    <ol>
-      <li>افتحي <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجّلي الدخول بحساب Google.</li>
-      <li>اضغطي «Create API key» وانسخي المفتاح.</li>
-      <li>الصقيه هنا واضغطي «حفظ». يُحفظ في هذا المتصفح فقط ولا يُرسل إلا إلى Google.</li>
-    </ol>
-    <form class="keyrow" id="keyForm">
-      <input id="key" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="مفتاح Gemini">
-      <button class="btn" type="submit">حفظ</button>
-    </form>
-    <p class="hint">لا تضيفي بطاقة دفع في AI Studio حتى تبقى الخدمة مجانية، ولا تكتبي في المحادثة معلومات شخصية حساسة.</p>
-  </div>
-  <div class="card">
-    <h2 class="h2" style="margin-top:0">النماذج والصوت والهدف</h2>
-    <div class="grid2">
-      <label class="f">نموذج المحادثة المكتوبة<select id="model"><option value="">يُحدَّد بعد حفظ المفتاح</option></select></label>
-      <label class="f">نموذج المكالمة الصوتية<select id="liveModel"><option value="">يُحدَّد بعد حفظ المفتاح</option></select></label>
-      <label class="f">الصوت الألماني للقراءة<select id="voice"><option value="">تلقائي</option></select></label>
-      <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
-      <label class="f">هدف اليوم (عدد الجمل)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
-    </div>
-    <p class="hint">للردّ الأسرع في المحادثة المكتوبة اختاري نموذجاً اسمه Flash-Lite.</p>
-  </div>
-  <div class="card">
-    <h2 class="h2" style="margin-top:0">معجمي <span class="status" id="dictStatus"></span></h2>
-    <p class="why">اضغطي على أي كلمة ألمانية في التطبيق لترين معانيها. المصدر الأساسي معجم DE‑DE‑AR (ألماني–ألماني–عربي: الشرح الألماني، الترجمة العربية المشكولة، الجنس، الجمع، النطق، أمثلة، ويتعرّف على الصيغ مثل ging ← gehen). للكلمات غير الموجودة يُستخدم Gemini.</p>
-    <p class="hint">لاستخدام نسخة أخرى من بيانات المعجم: ضعي رابط مجلد data/web/ (ينتهي بـ /). يمكن أيضاً وضع رابط ملف JSON/CSV أو رابط بحث فيه {w}.</p>
-    <form class="keyrow" id="dictForm">
-      <input id="dictUrl" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/woerterbuch.json  أو  https://…?q={w}" aria-label="رابط المعجم">
-      <button class="btn" type="submit">حفظ</button>
-    </form>
-    <div id="trFix" class="trfix"></div>
-  </div>
+  <h2 class="h2 sgrp">الإعدادات</h2>
+  <input type="search" id="setSearch" class="setsearch" placeholder="ابحثي في الإعدادات" aria-label="ابحثي في الإعدادات" autocomplete="off">
+  <p class="hint" id="setNone" hidden>لا إعداد بهذا الاسم.</p>
+  <details class="sgroup" data-sg="account" open>
+    <summary><span class="sg-t">الحساب والبيانات</span> <span class="hint">حسابي، ملفّي، النسخة الاحتياطية، الخصوصية</span></summary>
+  <div class="card" id="acctCard" hidden></div>
   <div class="card">
     <h2 class="h2" style="margin-top:0">ملفّي وأهدافي</h2>
     <p class="why" id="profSum"></p>
-    <h3 style="margin:12px 0 0;font-size:16px">صيغة المخاطبة</h3>
-    <div class="goals" id="genderSet" role="group" aria-label="صيغة المخاطبة"></div>
     <button class="btn ghost" id="editProf" type="button" style="margin-top:12px">تعديل الاسم والأهداف</button>
   </div>
-  <div class="card" id="sharedCard"></div>
   <div class="card">
     <h2 class="h2" style="margin-top:0">نسخة احتياطية</h2>
     <p class="why">كل التقدّم (الأخطاء، الكلمات، البطاقات، أيام التدريب) محفوظ في هذا المتصفح. انقليه إلى جهاز آخر بملف.</p>
@@ -349,6 +361,82 @@
     </div>
     <p class="hint" id="backupMsg"></p>
   </div>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">الخصوصية</h2>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="ytOk"> <span>عرض فيديوهات YouTube داخل التطبيق (تصل بيانات إلى Google)</span></label>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="shareMine"> <span>نشر الدروس والأمثلة المأخوذة من كلماتي وروابطي في مكتبة المجتمع</span></label>
+  </div>
+  <div class="card" id="trkSet" hidden></div>
+  <div class="acts"><button class="btn ghost" id="contactBtn" type="button">تواصل معنا</button><a class="btn ghost" href="https://ammarbadr1.github.io/deutsch-trainer/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></div>
+  </details>
+  <details class="sgroup" data-sg="learning">
+    <summary><span class="sg-t">تفضيلات التعلّم</span> <span class="hint">هدف اليوم، الانتقال التلقائي</span></summary>
+  <div class="card">
+    <div class="grid2">
+      <label class="f">هدف اليوم (دقائق)<select id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+      <label class="f">كمية النص على أسطوانة «كتاب يوتيوب»<select id="drumSize"><option value="1">أقل</option><option value="1.2">عادية</option><option value="1.45">أكثر</option><option value="1.75">أكثر بكثير</option></select></label>
+    </div>
+    <label class="acts" style="align-items:center;margin:12px 0 0"><input type="checkbox" id="autoNext" checked> <span>الانتقال التلقائي: الإجابة الصحيحة تنقلكِ إلى السؤال التالي، وبعد كل خطوة في المسار تبدأ الخطوة التالية</span></label>
+  </div>
+  </details>
+  <details class="sgroup" data-sg="lang">
+    <summary><span class="sg-t">اللغة والصوت</span> <span class="hint">لغة التطبيق، المخاطبة، الصوت، التنزيل للعمل بلا إنترنت</span></summary>
+  <div class="card" id="langCard"></div>
+  <div class="card">
+    <h3 style="margin:0;font-size:16px">صيغة المخاطبة</h3>
+    <div class="goals" id="genderSet" role="group" aria-label="صيغة المخاطبة"></div>
+  </div>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">الصوت</h2>
+    <div class="grid2">
+      <label class="f">الصوت الألماني للقراءة<select id="voice"><option value="">تلقائي</option></select></label>
+      <label class="f">سرعة التحدث<span class="rate-row"><select id="rate"><option value="0.7">بطيئة جداً</option><option value="0.8">بطيئة</option><option value="1">عادية</option><option value="1.2">سريعة</option><option value="1.4">سريعة جداً</option></select><button class="mini" id="rateTry" type="button">جرّبي</button></span></label>
+    </div>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="sounds" checked> <span>أصوات الإجابة: نغمة عند الإجابة الصحيحة وأخرى عند الخطأ، ولحن قصير عند إنهاء مرحلة أو وحدة.</span></label>
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="follow" checked> <span>أثناء القراءة بصوت عالٍ تتبع الشاشة السطر المقروء. إذا حرّكتِ الصفحة بيدكِ تتوقف المتابعة حتى تضغطي زر الاستماع مرة أخرى.</span></label>
+  </div>
+  <div class="card" id="offCard">
+    <h2 class="h2" style="margin-top:0">التسجيلات بلا إنترنت</h2>
+    <p class="why">نزّلي تسجيلات مستوى أو أكثر لتسمعيها كما هي من دون اتصال. من دونها يقرأ صوت الجهاز.</p>
+    <div id="off-body"></div>
+  </div>
+  </details>
+  <details class="sgroup" data-sg="ai">
+    <summary><span class="sg-t">الذكاء الاصطناعي والتكاملات</span> <span class="hint">مفتاح Gemini، النماذج، المعجم، مكتبة المجتمع</span></summary>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">مفتاح Gemini <span class="status" id="keyStatus"></span></h2>
+    <p class="why">إعداد لمرة واحدة، دقيقتان تقريباً. المفتاح يُحفظ في هذا الجهاز فقط، ولا يُرسل إلا إلى Google.</p>
+    <div id="keyBox"></div>
+    <p class="hint">لا تضيفي بطاقة دفع في AI Studio حتى تبقى الخدمة مجانية، ولا تكتبي في المحادثة معلومات شخصية حساسة.</p>
+  </div>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">نماذج Gemini</h2>
+    <div class="grid2">
+      <label class="f">نموذج المحادثة المكتوبة<select id="model"><option value="">يُحدَّد بعد حفظ المفتاح</option></select></label>
+      <label class="f">نموذج المكالمة الصوتية<select id="liveModel"><option value="">يُحدَّد بعد حفظ المفتاح</option></select></label>
+    </div>
+    <p class="hint">للردّ الأسرع في المحادثة المكتوبة اختاري نموذجاً اسمه Flash-Lite.</p>
+  </div>
+  <div class="card">
+    <h2 class="h2" style="margin-top:0">معجمي <span class="status" id="dictStatus"></span></h2>
+    <p class="why">اضغطي على أي كلمة ألمانية في التطبيق لترين معانيها. المصدر الأساسي معجم DE‑DE‑AR (ألماني–ألماني–عربي: الشرح الألماني، الترجمة العربية المشكولة، الجنس، الجمع، النطق، أمثلة، ويتعرّف على الصيغ مثل ging ← gehen). للكلمات غير الموجودة يُستخدم Gemini.</p>
+    <p class="hint devonly">لاستخدام نسخة أخرى من بيانات المعجم: ضعي رابط مجلد data/web/ (ينتهي بـ /). يمكن أيضاً وضع رابط ملف JSON/CSV أو رابط بحث فيه {w}.</p>
+    <form class="keyrow devonly" id="dictForm">
+      <input id="dictUrl" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://…/woerterbuch.json  أو  https://…?q={w}" aria-label="رابط المعجم">
+      <button class="btn" type="submit">حفظ</button>
+    </form>
+    <div id="trFix" class="trfix"></div>
+  </div>
+  <div class="card" id="sharedCard"></div>
+  </details>
+  <details class="sgroup" data-sg="adv">
+    <summary><span class="sg-t">إعدادات متقدّمة</span> <span class="hint">الإبلاغ عن مشكلة، أدوات التطوير</span></summary>
+  <div class="card">
+    <label class="acts" style="align-items:center;margin:8px 0 0"><input type="checkbox" id="reportBtn" checked> <span>«أبلغي عن مشكلة هنا» في زر المساعدة ؟ أعلى الشاشة (مرحلة التطوير)</span></label>
+  </div>
+  <div class="card devonly" id="keysCard"></div>
+  <div class="card devonly" id="audioCard"></div>
+  </details>
 </section>
 
 </main>
@@ -366,7 +454,7 @@
     <p class="heard de" id="pron-heard"></p>
     <p class="score-s" id="pron-score"></p>
     <p class="hint">تقييم سريع يعتمد على التعرّف على الكلام في المتصفح. لتحليل الأصوات والمقاطع والتنغيم:</p>
-    <button class="btn ghost" id="pron-lab" type="button">افتحي مختبر النطق</button>
+    <button class="btn ghost" id="pron-lab" type="button">افتحي صفحة النطق</button>
   </div>
 </div>
 
@@ -384,39 +472,102 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<nav class="bnav" aria-label="الأقسام الرئيسية">
-  <button type="button" data-hubgo="today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>اليوم</span></button>
-  <button type="button" data-hubgo="learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg><span>تعلّمي</span></button>
-  <button type="button" data-hubgo="speak"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>تكلّمي</span></button>
-  <button type="button" data-hubgo="review"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>راجعي</span><b class="bn" id="bn-review" hidden></b></button>
-  <button type="button" data-hubgo="progress"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>تقدّمي</span></button>
-</nav>
+<script src="pack/lang.js"></script>
+<script src="pack/prompts.js"></script>
+<script src="pack/genus-bank.js"></script>
+<script src="pack/course-genus.js"></script>
+<script src="pack/genus-lesson.js"></script>
+<script src="pack/verbs.js"></script><script src="pack/map.js"></script>
+<script src="pack/grammar-map.js"></script>
+<script src="js/gle-kit.js"></script>
+<script src="pack/grammar-kit.js"></script>
+<script src="pack/grammar-passiv.js"></script>
+<script src="pack/grammar-a1.js"></script>
+<script src="pack/grammar-a2.js"></script>
+<script src="pack/grammar-b1.js"></script>
+<script src="pack/grammar-b2.js"></script>
+<script src="pack/grammar-c1.js"></script>
+<script src="pack/grammar-c2.js"></script>
 <script src="js/core.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/rest.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/gender.js"></script>
 <script src="js/shared.js"></script>
+<script src="js/track.js"></script>
 <script src="js/exercheck.js"></script>
 <script src="js/readaloud.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/paratr.js"></script>
+<script src="js/clearcap.js"></script>
 <script src="js/ytbook.js"></script>
+<script src="js/back.js"></script>
 <script src="js/app.js"></script>
 <script src="js/skills.js"></script>
 <script src="js/path.js"></script>
+<script src="js/course.js"></script>
+<script src="js/gle-graph.js"></script>
+<script src="js/gle-learner.js"></script>
+<script src="js/gle-activity.js"></script>
+<script src="js/gle-engine.js"></script>
+<script src="js/gle-app.js"></script>
+<script src="js/gle-ui.js"></script>
+<script src="pack/course-a1.js"></script>
+<script src="pack/course-a2.js"></script>
+<script src="pack/course-b1.js"></script>
+<script src="pack/course-b2.js"></script>
+<script src="pack/course-c1.js"></script>
+<script src="pack/course-c2.js"></script>
+<script src="pack/placement-bank.js"></script>
+<script src="pack/bank-a1.js"></script>
+<script src="pack/bank-a2.js"></script>
+<script src="pack/bank-b1.js"></script>
+<script src="pack/bank-b2.js"></script>
+<script src="pack/bank-c1.js"></script>
+<script src="pack/bank-c2.js"></script>
+<script src="pack/bridge-bank.js"></script>
+<script src="js/drill.js"></script>
 <script src="js/grammar.js"></script>
 <script src="js/alphabet.js"></script>
+<script src="js/letterforms.js"></script>
 <script src="js/pronlab.js"></script>
+<script src="js/medals.js"></script>
+<script src="js/genus.js"></script>
+<script src="js/genuslesson.js"></script>
+<script src="js/verbs.js"></script>
+<script src="pack/pron-bank.js"></script>
 <script src="js/graph.js"></script>
+<script src="js/gloss.js"></script>
 <script src="js/memory.js"></script>
+<script src="js/session.js"></script>
 <script src="js/dictcards.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/competency.js"></script>
-<script src="js/bridge-data.js"></script>
+<script src="pack/bridge-data.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/stories.js"></script>
 <script src="js/highlight.js"></script>
 <script src="js/live.js"></script>
-<script>
-if('serviceWorker' in navigator && location.protocol==='https:' && !(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-</script>
+<script src="js/talk.js"></script>
+<script src="js/over.js"></script>
+<script src="js/skillmap.js"></script><script src="js/talkmap.js"></script>
+<script src="js/autogen.js"></script>
+<script src="js/audiogen.js"></script>
+<script src="js/ux.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/offline.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/contact.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/share.js"></script>
+<script src="js/merge.js"></script>
+<script src="js/account.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/accountui.js"></script>
+<script src="js/social.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/notify.js"></script>
 </body>
 </html>

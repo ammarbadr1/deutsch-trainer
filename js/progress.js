@@ -4,7 +4,7 @@
    20 s and after 60 s. It disappears with the waiting state; requests themselves time out in core.js. */
 (()=>{
 'use strict';
-const D=window.DT,{h}=D;
+const D=window.DT,{h,toast}=D;
 D.progressClock=1; // tests may speed up time
 const STAGE={send:'أرسل إلى Gemini…',wait:'Gemini يحلّل…',read:'أرتّب النتيجة…'};
 const stageText=x=>{
@@ -19,12 +19,15 @@ function enhance(el){
   if(el.closest('#log')&&!D.askLive.n)return; // the coach's short «يكتب …» bubble: no bar unless Gemini is busy
   const bar=h('i',{style:'width:2%'}),prog=h('span',{class:'prog',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-label':'التقدّم'},bar);
   const meta=h('span',{class:'prog-meta','aria-live':'polite'}),note=h('span',{class:'prog-note'});
-  el.classList.add('has-prog');el.prepend(h('span',{class:'prog-spin','aria-hidden':'true'}));el.append(prog,meta,note);
+  /* «إلغاء» while Gemini works (report mxxxdvng): stops the request and goes one step back, like «رجوع» */
+  const stop=h('button',{class:'mini prog-stop',type:'button',hidden:true,text:'إلغاء',onclick:()=>{D.askCancel&&D.askCancel();toast('أُلغي الطلب.');if(!(D.back&&D.back()))el.remove()}});
+  el.classList.add('has-prog');el.prepend(h('span',{class:'prog-spin','aria-hidden':'true'}));el.append(prog,meta,note,stop);
   const t0=performance.now();let lastNote='';
   const tick=()=>{
     if(!el.isConnected){live.delete(tick);return}
     const s=(performance.now()-t0)/1000/(D.progressClock||1),expect=+el.dataset.expect||(D.askLive.video?45:14);
     const p=Math.min(95,Math.max(6,Math.round(6+(1-Math.exp(-s/expect))*89)));bar.style.width=p+'%';prog.setAttribute('aria-valuenow',String(p));
+    stop.hidden=!D.askLive.n;
     const st=stageText(D.askLive);meta.textContent=[st,s>=2?`منذ ${Math.floor(s)} ث`:''].filter(Boolean).join(' · ');
     const n=s>=60?'يأخذ هذا وقتاً أطول من المعتاد، لكن الطلب ما زال قائماً. سأخبركِ إن توقّف.':s>=20?'ما زلت أعمل؛ الفيديوهات والنصوص الطويلة تحتاج وقتاً.':'';
     if(n!==lastNote){note.textContent=n;lastNote=n}

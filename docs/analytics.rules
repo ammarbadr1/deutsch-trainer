@@ -1,0 +1,31 @@
+rules_version = '2';
+/* Rules of the ANALYTICS project (docs/analytics.md), a Firebase project of its own. Not the rules of the main project: those are docs/firestore.rules.
+   Nobody signs in. The path holds the learner's random 128-bit number, which only her device knows: whoever has it may list and delete, nobody can list the numbers.
+   Batches are written once and never changed; js/track.js sends only names of events and short tokens. The dashboard and the nightly job use a service account, which these rules do not concern. */
+service cloud.firestore {
+  match /databases/{database}/documents {
+    /* the owner of the apps, signed in on stats/ with the one account of this project (its uid is not a secret). Totals hold no identifiers */
+    function owner() { return request.auth != null && request.auth.uid in ['not-set-yet']; }
+    match /totals/{id} { allow read: if owner(); }
+    /* what the nightly job remembers about one identifier: first day, active days, versions */
+    match /u/{aid} { allow get, delete: if aid.matches('^[0-9a-f]{32}$'); }
+    match /u/{aid}/b/{id} {
+      function secret() { return aid.matches('^[0-9a-f]{32}$'); }
+      function token(v, max) { return v is string && v.size() <= max && v.matches('^[A-Za-z0-9_.:|#+-]*$'); }
+      allow create: if secret() && id.matches('^[0-9a-f]{16}_[0-9]{1,5}$')
+        && request.resource.data.keys().hasOnly(['sid','day','n','events','v','app','ver','env','plat','dev','lang','level','created'])
+        && request.resource.data.keys().hasAll(['sid','day','n','events','v','app','env','created'])
+        && request.resource.data.created == request.time
+        && id.split('_')[0] == request.resource.data.sid
+        && request.resource.data.day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.v is int && request.resource.data.v >= 1 && request.resource.data.v < 100
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 60
+        && request.resource.data.events is string && request.resource.data.events.size() <= 20000
+        && token(request.resource.data.app, 20) && token(request.resource.data.get('ver', ''), 30)
+        && request.resource.data.env in ['prod', 'test']
+        && request.resource.data.get('plat', 'web') in ['web', 'android'] && request.resource.data.get('dev', 'phone') in ['phone', 'tablet', 'desktop']
+        && token(request.resource.data.get('lang', ''), 5) && token(request.resource.data.get('level', ''), 4);
+      allow get, list, delete: if secret();
+    }
+  }
+}

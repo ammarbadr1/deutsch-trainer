@@ -7,15 +7,15 @@
 'use strict';
 const D=window.DT,{$,h,de,store,norm,toast,LV,S}=D;
 /* public web config of the project (not secret). Filled in once the Firebase project exists. */
-const BUILTIN={apiKey:'AIzaSyDFPn2SqJlEG-CtxHsMQ4mjQdvkKHXwwE4',authDomain:'deutsch-trainer-61b8e.firebaseapp.com',projectId:'deutsch-trainer-61b8e',appId:'1:996442025215:web:612feb1c0342c39e19f0ca'};
+const BUILTIN={apiKey:'AIzaSyDFPn2SqJlEG-CtxHsMQ4mjQdvkKHXwwE4',authDomain:'deutsch-trainer-61b8e.firebaseapp.com',projectId:'deutsch-trainer-61b8e',authBack:'https://ammarbadr1.github.io/deutsch-trainer/auth.html',privacy:'https://ammarbadr1.github.io/deutsch-trainer/privacy.html',appId:'1:996442025215:web:612feb1c0342c39e19f0ca'};
 const AUTH='dt_fb_auth_v1',SEEN='dt_shared_seen_v1';
 const cfg=()=>{const p=S.prefs.fb;if(p&&p.apiKey&&p.projectId)return p;return BUILTIN};
 const enabled=()=>!!cfg()&&S.prefs.shareOff!==true;
 const base=()=>`https://firestore.googleapis.com/v1/projects/${cfg().projectId}/databases/(default)/documents`;
-const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'جسر اللغات',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء',video:'كتاب يوتيوب'};
+const KINDS={lesson:'درس قواعد',learn:'درس من رابط',bridge:'تعبير',graph:'خريطة كلمة',read:'تمرين قراءة',listen:'تمرين استماع',diktat:'إملاء',video:'كتاب يوتيوب'};
 /* ---------- local library on the device (IndexedDB): everything generated is kept, also without Firebase ---------- */
 let ldb=null;
-const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open('dt-lib',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));
+const lopen=()=>ldb||(ldb=new Promise(res=>{try{const q=indexedDB.open(D.SK('dt-lib'),1);q.onupgradeneeded=()=>q.result.createObjectStore('docs',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}}));
 const ltx=async(mode,fn)=>{const db=await lopen();if(!db)return null;return new Promise(res=>{try{const t=db.transaction('docs',mode),st=t.objectStore('docs');const r=fn(st);t.oncomplete=()=>res(r&&'result'in r?r.result:null);t.onerror=()=>res(null)}catch{res(null)}})};
 const lget=id=>ltx('readonly',st=>st.get(id));
 async function lput(doc){await ltx('readwrite',st=>st.put({...doc,t:doc.t||Date.now()}));
@@ -65,17 +65,40 @@ function decode(doc){const f=doc.fields||{};const o={id:doc.name.split('/').pop(
 
 async function get(kind,key,level){
   const id=await docId(kind,key,level);
-  const r=await fetch(`${base()}/lessons/${id}?key=${cfg().apiKey}`);
+  const r=await fetch(`${base()}/${LANG.app.col}lessons/${id}?key=${cfg().apiKey}`);
   if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);
   const d=decode(await r.json());return d.hidden||!d.data?null:d;
 }
-async function put(kind,key,level,data,{title='',src=''}={}){
+/* What comes from the learner's own words or links is published only after she said yes (pref shareMine; privacy page, section 7):
+   a phrase, a word, a gap sentence for a saved word, a lesson from a web address, a lesson topic with her profession in it.
+   Not asked for here: a pasted text or file, which is shared by a button with its own warning. */
+const fromHer=(kind,key,src)=>['bridge','graph','cloze'].includes(kind)||(kind==='learn'&&!!src&&!/^https:\/\/www\.youtube\.com\//.test(src))
+  ||(kind==='lesson'&&!!(D.P().prof||'').trim()&&String(key).includes(D.P().prof.trim()));
+const mineBox=()=>$('#shareMine');
+const setMine=v=>{D.savePrefs({shareMine:v});if(mineBox())mineBox().checked=v};
+let asked=false;
+function askMine(then){
+  if(asked)return;asked=true;
+  const close=()=>s.remove(),say=v=>{setMine(v);close();if(v)then()};
+  const s=document.body.appendChild(h('div',{id:'minesheet',class:'sheet',role:'dialog','aria-modal':'true','aria-labelledby':'mine-h',onclick:e=>{if(e.target.id==='minesheet')close()}},
+    h('div',{class:'sheet-in'},h('div',{class:'sheet-top'},h('h3',{id:'mine-h',tabindex:'-1',text:'هل ننشر هذا في مكتبة المجتمع؟'}),h('button',{class:'mini',type:'button',text:'إغلاق',onclick:close})),
+      h('p',{class:'why',text:'يستفيد متعلّمون آخرون من الشروح التي تُنشأ من كلماتكِ وعباراتكِ وروابطكِ. ما يُنشر يراه الجميع، ولا يمكن حذفه من التطبيق. لا ننشر اسمكِ.'}),
+      h('p',{class:'why',text:'يسري اختياركِ على المرات القادمة أيضاً، ويمكنكِ تغييره في الإعدادات.'}),
+      h('div',{class:'acts'},h('button',{class:'btn ghost',type:'button',text:'نعم، انشروه',onclick:()=>say(true)}),h('button',{class:'btn ghost',type:'button',text:'لا، يبقى عندي',onclick:()=>say(false)})))));
+  D.applyGender&&D.applyGender();$('#mine-h').focus();
+}
+if(mineBox()){mineBox().checked=S.prefs.shareMine===true;mineBox().addEventListener('change',e=>setMine(e.target.checked))}
+async function put(kind,key,level,data,o={}){
+  const{title='',src=''}=o;
+  if(fromHer(kind,key,src)&&S.prefs.shareMine!==true){
+    if(S.prefs.shareMine===undefined&&kind!=='cloze')askMine(()=>put(kind,key,level,data,o).catch(e=>console.warn('shared put',e))); // not in the middle of a review
+    return null}
   const a=await token();const id=await docId(kind,key,level);const c=cfg();
   const fields={kind:{stringValue:kind},key:{stringValue:String(key).slice(0,400)},level:{stringValue:level&&LV.includes(level)?level:'-'},title:{stringValue:String(title||'').slice(0,200)},data:{stringValue:JSON.stringify(data)},uid:{stringValue:a.uid},v:{integerValue:'1'}};
   if(src)fields.src={stringValue:String(src).slice(0,500)};
   if(fields.data.stringValue.length>300000)return null;
   const r=await fetch(`${base()}:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/lessons/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}lessons/${id}`,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok&&r.status!==409){const t=await r.text().catch(()=>'');if(!/ALREADY_EXISTS/.test(t))throw new Error('put '+r.status)}
   bump('created');return id;
 }
@@ -83,14 +106,14 @@ async function list(kind,{level,src,limit=50}={}){
   const f=[{fieldFilter:{field:{fieldPath:'kind'},op:'EQUAL',value:{stringValue:kind}}}];
   if(level)f.push({fieldFilter:{field:{fieldPath:'level'},op:'EQUAL',value:{stringValue:level}}});
   if(src)f.push({fieldFilter:{field:{fieldPath:'src'},op:'EQUAL',value:{stringValue:src}}}); // equality filters only: no composite index needed
-  const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
+  const r=await fetch(`${base()}:runQuery?key=${cfg().apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LANG.app.col+'lessons'}],where:f.length>1?{compositeFilter:{op:'AND',filters:f}}:f[0],limit:Math.min(60,limit)}})});
   if(!r.ok)throw await fbErr('list',r);
   return(await r.json()).filter(x=>x.document).map(x=>decode(x.document)).filter(x=>!x.hidden&&x.data).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
 }
 async function report(id,reason){
   const a=await token();const c=cfg();
   const r=await fetch(`${base()}:commit?key=${c.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id},
-    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/reports/${id.slice(0,60)}_${a.uid.slice(0,20)}`,fields:{lesson:{stringValue:id},uid:{stringValue:a.uid},reason:{stringValue:String(reason).slice(0,300)}}},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
+    body:JSON.stringify({writes:[{update:{name:`projects/${c.projectId}/databases/(default)/documents/${LANG.app.col}reports/${id.slice(0,60)}_${a.uid.slice(0,20)}`,fields:{lesson:{stringValue:id},uid:{stringValue:a.uid},reason:{stringValue:String(reason).slice(0,300)}}},updateTransforms:[{fieldPath:'created',setToServerValue:'REQUEST_TIME'}]}]})});
   if(!r.ok)throw new Error('report '+r.status);
 }
 const stats=()=>store.get('dt_shared_stats_v1',{reused:0,created:0});
@@ -131,7 +154,7 @@ async function keep(kind,level,pool,data,{title='',personal=false}={}){
 /* next unseen variant for "give me another one" */
 function nextVariant(kind,key){const s=store.get(SEEN,{});const k=kind+'|'+key;s[k]=(s[k]||0)+1;store.set(SEEN,s);return s[k]}
 
-D.shared={enabled,cfg,get,put,list,report,cached,nextVariant,stats,KINDS,pick,keep,history:lhist};
+D.shared={enabled,cfg,builtin:BUILTIN,token,get,put,list,report,cached,nextVariant,stats,KINDS,pick,keep,history:lhist};
 D.sharedBadgeId=id=>D.sharedBadge({_shared:{id,reused:true}});
 D.sharedBadge=data=>{const x=data&&data._shared;if(!x)return null;
   const rep=h('button',{class:'mini',type:'button',text:'إبلاغ',onclick:async()=>{const why=prompt('ما المشكلة في هذا الدرس؟ (خطأ لغوي، محتوى غير مناسب…)');if(!why)return;try{await report(x.id,why);toast('وصل البلاغ، شكراً!');rep.remove()}catch{toast('تعذّر إرسال البلاغ')}}});
@@ -163,13 +186,13 @@ function settingsCard(){
   const ta=h('textarea',{rows:'4',dir:'ltr',spellcheck:'false','aria-label':'إعدادات Firebase',placeholder:'const firebaseConfig = { apiKey: "…", projectId: "…", … }'});
   const st=h('p',{class:'why fbst',text:c?`متصلة بالمشروع ${c.projectId}${S.prefs.shareOff?' (موقوفة)':''}`:'غير مفعّلة'});
   const save=h('button',{class:'btn',type:'button',text:'حفظ',onclick:()=>{const t=ta.value;const k=(t.match(/apiKey["']?\s*:\s*["']([^"']+)/)||[])[1],p=(t.match(/projectId["']?\s*:\s*["']([^"']+)/)||[])[1];
-    if(!k||!p){toast('لم أجد apiKey و projectId في النص');return}D.savePrefs({fb:{apiKey:k,projectId:p}});store.del?store.del(AUTH):localStorage.removeItem(AUTH);settingsCard();toast('تم الحفظ')}});
+    if(!k||!p){toast('لم أجد apiKey و projectId في النص');return}D.savePrefs({fb:{apiKey:k,projectId:p}});store.del?store.del(AUTH):localStorage.removeItem(D.SK(AUTH));settingsCard();toast('تم الحفظ')}});
   const test=h('button',{class:'btn ghost',type:'button',text:'اختبري الاتصال',onclick:async()=>{if(!cfg()){toast('أدخلي الإعدادات أولاً');return}st.textContent='أختبر…';
     try{await token();await list('lesson',{limit:1});st.textContent=`متصلة ✓ (${cfg().projectId})`}catch(e){
       const step=e.stage==='auth'?'تسجيل الدخول':e.stage==='list'?'قراءة المكتبة':'الاتصال';
       st.replaceChildren(h('b',{text:`فشل ${step} (${e.status||''})`}),h('br'),h('span',{text:fbHint(e)}),h('br'),h('code',{dir:'ltr',style:'font-size:12px;word-break:break-all',text:e.fbmsg||e.message}))}}});
   const off=h('label',{class:'acts',style:'align-items:center;margin:6px 0'},h('input',{type:'checkbox',checked:S.prefs.shareOff?null:'',onchange:ev=>{D.savePrefs({shareOff:!ev.target.checked});settingsCard()}}),h('span',{text:'استخدام مكتبة المجتمع والمشاركة فيها'}));
-  card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع (صفر ضياع)'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
+  card.replaceChildren(h('h2',{class:'h2',style:'margin-top:0',text:'مكتبة المجتمع'}),h('p',{class:'hint',text:'الدروس العامة التي يولّدها التطبيق تُحفظ في قاعدة بيانات مشتركة ويُعاد استخدامها. لا تُرسل المحادثات أو الأخطاء أو الملفات أو مفتاح Gemini.'}),st,
     c?off:null,c?h('div',{class:'acts'},test):null,h('p',{class:'why',style:'margin:4px 0 0',text:savedLine()}),
     BUILTIN&&!S.prefs.fb?null:h('details',{},h('summary',{text:'إعدادات Firebase (للمشرف)'}),ta,h('div',{class:'acts'},save)));
 }

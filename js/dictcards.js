@@ -6,7 +6,7 @@
 'use strict';
 const D=window.DT,{store,norm,today,S}=D;
 const K='dt_dictcards_v1',LK='dt_lookups_v1',DOSES=[5,10,15,20];
-const bare=s=>norm(String(s||'').replace(/^(der|die|das)\s+/i,''));
+const bare=s=>norm(String(s||'').replace(LANG.re.articleI,''));
 const state=()=>{const s=store.get(K,null)||{day:today(),n:0,skip:[]};if(s.day!==today()){s.day=today();s.n=0}if(!Array.isArray(s.skip))s.skip=[];return s};
 const dose=()=>DOSES.includes(+S.prefs.dose)?+S.prefs.dose:10;
 const setDose=n=>{if(DOSES.includes(+n))D.savePrefs({dose:+n})};
@@ -16,11 +16,11 @@ function promote(){
   const s=state();const room=Math.max(0,dose()-s.n);const added=[];
   if(room){
     const have=new Set([...S.words.values()].map(w=>bare(w.de))),skip=new Set(s.skip);
-    const cands=Object.entries(store.get(LK,{})).filter(([,x])=>x&&x.de&&String(x.ar||'').trim()&&!have.has(bare(x.de))&&!skip.has(bare(x.de)))
+    const cands=Object.entries(store.get(LK,{})).filter(([,x])=>x&&x.de&&String(x.ar||'').trim()&&D.glossReal(x)&&!have.has(bare(x.de))&&!skip.has(bare(x.de)))
       .sort((a,b)=>(b[1].n||0)-(a[1].n||0)||(b[1].last||0)-(a[1].last||0));
     for(const[k,x]of cands){
       if(added.length>=room)break;if(have.has(bare(x.de)))continue;
-      const w=D.addWord({de:x.de,ar:x.ar,src:x.from||null});if(!w)continue;have.add(bare(x.de));
+      const w=D.addWord({de:x.de,ar:x.ar,genus:x.genus,src:x.from||null});if(!w)continue;have.add(bare(x.de));
       const w2={...w,from:'dict',lk:k};if(x.def)w2.def=x.def;if(x.ex)w2.ex=x.ex;D.updateWord(w2);added.push(w2);
     }
     s.n+=added.length;
@@ -33,7 +33,7 @@ function promote(){
 
 /* dictionary senses of a word: [{de,ar,ex,pl}] in the dictionary's order */
 async function senses(word){
-  const w=String(word).replace(/^(der|die|das)\s+/i,'');
+  const w=String(word).replace(LANG.re.articleI,'');
   const es=await D.dictLookup(w);const e=es[0];if(!e)return[];
   const o=D.dictOrder?D.dictOrder(e,w):e;const out=[];
   for(const p of o.parts||[])for(const s of p.senses||[])if(s.ar||s.de)out.push({de:s.de||'',ar:s.ar||'',ex:s.ex||'',pl:p.plural||''});
@@ -47,17 +47,15 @@ function enrich(words){
     for(const w0 of words.slice(0,20)){
       const ss=await senses(w0.de).catch(()=>[]);const first=ss.find(x=>x.ar)||ss[0]||{};
       const patch={def:w0.def||first.de||'',ex:w0.ex||first.ex||'',pl:first.pl||''};
-      if(S.key&&w0.src&&w0.src.ctx&&Date.now()-failedAt>15*60e3)batch.push({w:w0,ss,patch});
-      else if(S.key&&w0.src&&w0.src.ctx)upd(w0.id,patch);
+      // Gemini only for words the dictionary does not have
+      if(S.key&&!ss.length&&w0.src&&w0.src.ctx&&Date.now()-failedAt>15*60e3)batch.push({w:w0,ss,patch});
+      else if(S.key&&!ss.length&&w0.src&&w0.src.ctx)upd(w0.id,patch);
       else upd(w0.id,{...patch,enriched:1});
     }
     if(!batch.length)return;
-    const lines=batch.map((x,i)=>`${i}: "${x.w.de}" — Satz: "${x.w.src.ctx}" — Bedeutungen: ${x.ss.length?x.ss.slice(0,8).map((s,j)=>`${j}) ${s.de} | ${s.ar}`).join('; '):'(keine im Wörterbuch)'}`).join('\n');
+    const lines=batch.map((x,i)=>`${i}: "${x.w.de}" — Satz: "${x.w.src.ctx}" — Bedeutungen: ${x.ss.length?x.ss.slice(0,8).map((s,j)=>`${j}) ${s.de} | ${s.ar}`).join('; '):LANG.P.notInDictionary}`).join('\n');
     let r;
-    try{r=await D.ask(`Für jedes Wort: Welche Bedeutung ist in diesem Satz gemeint? Wähle aus den Bedeutungen des Wörterbuchs (sense = Index ab 0; -1, wenn keine passt). Gib dazu eine sehr einfache deutsche Erklärung (def_de, passend zum Satz, ohne das Wort selbst zu benutzen) und die kurze arabische Bedeutung (ar)${nat!=='ar'?` und die kurze Bedeutung auf ${D.nativeName?D.nativeName():nat} (native)`:''}.
-Wörter:
-${lines}
-Gib NUR JSON: {"items":[{"i":0,"sense":0,"def_de":"","ar":"","native":""}]}`,{temp:0});}
+    try{r=await D.ask(LANG.P.dictMeaning({nat,D,lines}),{temp:0,neutral:true});}
     catch(e){failedAt=Date.now();for(const x of batch)upd(x.w.id,x.patch);return} // keep the fallback, try again later
     for(const it of(r&&r.items)||[]){
       const x=batch[+it.i];if(!x)continue;const s=x.ss[+it.sense]||{};
@@ -74,5 +72,7 @@ function todayStats(){
   const done=[...S.words.values()].filter(w=>isDict(w)&&today(new Date(w.created||0))===t&&w.mem&&w.mem.reps>0).length;
   return{intro:s.n,done,dose:dose()};
 }
-D.dictCards={dose,setDose,promote,enrich,skip,isDict,today:todayStats,DOSES};
+/* undo a deletion: the word may come back from her lookups again */
+function unskip(de){const s=state();const k=bare(de);s.skip=s.skip.filter(x=>x!==k);store.set(K,s)}
+D.dictCards={dose,setDose,promote,enrich,skip,unskip,isDict,today:todayStats,DOSES};
 })();

@@ -1,11 +1,16 @@
 name: Android APK
+# Builds the app, tries it in an emulator without internet, and puts the result into a draft release (visible to the owner only).
+# The release APK is unsigned: it is signed outside GitHub with the one fixed key, see docs/android.md.
 on:
   push:
     branches: [mobile]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,9 +25,27 @@ jobs:
           packages: platform-tools
       - run: npm install --no-audit --no-fund
       - run: npm run android:prepare
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease --no-daemon
+      - run: mkdir -p out && cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it in an emulator
+        id: try
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: deutsch-trainer-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 4G
+          script: node tests/android-smoke.mjs android/app/build/outputs/apk/debug/app-debug.apk out
+      - name: Draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-${{ github.run_number }}" --draft --title "APK ${{ github.run_number }}" --notes "Unsigned build and emulator report" out/*
+      - if: steps.try.outcome == 'failure'
+        run: exit 1
