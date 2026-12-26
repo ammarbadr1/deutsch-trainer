@@ -21,6 +21,7 @@ const levelOf=unitId=>String(unitId).split('-')[0];
 function getPath(lv){const cur=loadPath();if(cur&&cur.level===lv)return cur;return fit(loadArch()[lv])||makePath(lv)}
 function putPath(p){const cur=loadPath();if(cur&&cur.level===p.level){savePath(p);return}const a=loadArch();a[p.level]=p;saveArch(a);D.emit()}
 let viewLv=null; /* level shown in «مساري»; null = her current level */
+let lvOpen=false; /* the level buttons are folded behind «المستويات الأخرى» until she opens them (report my2oel9f) */
 function buildPath(force){
   const prof=D.P();if(!S.profile)return null;
   const lv=prof.level||'A2';const old=loadPath();
@@ -122,7 +123,8 @@ function pathShow(){
   if(viewLv&&LV.indexOf(viewLv)>=ci)viewLv=null;
   const review=!!viewLv,p=review?getPath(viewLv):curP;const lv=p.level;const doneN=p.units.filter(u=>u.complete).length;
   const started=p.units.some(u=>Object.keys(u.done||{}).length); // after the first step the placement test is a plain link
-  const tabs=ci>0?h('div',{class:'acts lvtabs',role:'group','aria-label':'المستويات',style:'margin-top:10px'},LV.slice(0,ci+1).map(l=>h('button',{type:'button',class:'mini de','aria-pressed':String(l===lv),text:l,onclick:()=>{viewLv=l===curLv?null:l;area.replaceChildren();pathShow()}}))):null;
+  const tabs=ci>0&&!lvOpen&&!review?h('div',{class:'acts lvtabs',style:'margin-top:10px'},h('button',{type:'button',class:'mini','aria-expanded':'false',text:'المستويات الأخرى',onclick:()=>{lvOpen=true;area.replaceChildren();pathShow()}}))
+    :ci>0?h('div',{class:'acts lvtabs',role:'group','aria-label':'المستويات',style:'margin-top:10px'},LV.slice(0,ci+1).map(l=>h('button',{type:'button',class:'mini de','aria-pressed':String(l===lv),text:l,onclick:()=>{viewLv=l===curLv?null:l;area.replaceChildren();pathShow()}}))):null;
   head.replaceChildren(h('div',{class:'lvlhero'},h('div',{class:'lv de',text:lv}),h('div',{style:'flex:1;min-width:200px'},h('p',{style:'font-weight:700;font-size:18px',text:review?`مراجعة المستوى ${lv}`:`مستواكِ الحالي: ${LEVELS[lv][0]}`}),h('p',{style:'opacity:.85',text:CEFR_AR[lv]}),h('div',{class:'cefr'},LV.map(x=>h('i',{class:x===lv?'cur':LV.indexOf(x)<LV.indexOf(lv)?'on':''})))),
     review?null:started?null:h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'اختبار تحديد المستوى',onclick:startPlacement}))),
     tabs,
@@ -240,9 +242,12 @@ function exercisesBlock(items,onScore,opts={}){
         const j=wrong[Math.floor(Math.random()*wrong.length)];if(j!=null&&x._ob){const c=x._ob.children[j];c.disabled=true;c.classList.add('elim')}return'حذفتُ إجابة خاطئة.'}
       return h('span',{},h('span',{text:'أول حرف وعدد الحروف: '}),h('span',{class:'de',dir:'ltr',text:(D.RTL?norm(ans):ans).split(/\s+/).map(w=>[w[0],...Array(Math.max(0,w.length-1)).fill('_')].join(' ')).join('   ')}))});
     const box=h('div',{class:'exhints'});let k=0;
-    const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done||x._st)return;x._hint=true;trk?.hint(live.indexOf(x),k+1);
+    /* after the last hint the button becomes «لا أعرف»: the answer shows and counts as wrong, she then gives it herself (report my29dqbp) */
+    const b=h('button',{class:'mini hintbtn',type:'button',text:'تلميح',onclick:()=>{if(wrap.dataset.done||x._st)return;
+      if(k>=steps.length){if(x._ob)x._sel=-1;else x._in.value='';judge(x);return}
+      x._hint=true;trk?.hint(live.indexOf(x),k+1);
       const v=steps[k++]();box.append(typeof v==='string'?h('p',{class:'exhint',text:v}):h('p',{class:'exhint'},v));
-      if(k>=steps.length)b.remove();else b.textContent='تلميح آخر'}});
+      b.textContent=k>=steps.length?'لا أعرف':'تلميح آخر'}});
     return[b,box];
   };
   const build=(x,i)=>{x._hint=false;
@@ -296,7 +301,7 @@ function exercisesBlock(items,onScore,opts={}){
     const ex=x.explain_ar?h('p',{class:'ex',style:'margin:0',...bankWhy(x.explain_ar),text:x.explain_ar}):null;
     if(right){if(x._ob)[...x._ob.children].forEach(c=>c.disabled=true);if(ex)x._row.append(ex);D.autoNext(x._row,next,{delay:ex?2200:900,label:lbl});return}
     if(!x._ob)x._row.append(h('div',{class:'de',style:'font-weight:700'},'✓ '+String(x.answer_de||'').split('/')[0]));
-    if(ex)x._row.append(ex);x._row.append(dispute(x));
+    if(ex)x._row.append(ex);if(x._ob?x._sel>=0:x._in.value.trim())x._row.append(dispute(x)); // nothing to dispute after «لا أعرف»
     const go=()=>D.autoNext(x._row,next,{delay:700,label:lbl});
     if(x._ob)D.fixChoice(x._ob,x._ob.children[+x.answer],()=>{[...x._ob.children].forEach(c=>c.disabled=true);go()});
     else D.fixTyped(x._row.lastElementChild,v=>String(x.answer_de||'').split('/').some(a=>norm(a)===norm(v)),go);
@@ -747,12 +752,15 @@ function compView(){
 for(const b of document.querySelectorAll('#v-progress .subtabs [data-g]'))b.addEventListener('click',()=>D.progressShow(b.dataset.g));
 
 /* her most frequent open mistake types: [[cat,{n,w,ex}],…] (w counts repeats) */
-function weakCats(){
-  const open=[...S.mistakes.values()].filter(m=>!m.mastered);
+/* grammar:true leaves out the kinds of mistake that are not grammar (LANG.NOT_GRAMMAR: words, spelling …): they belong to «أراجع»,
+   not to «القواعد» (report my29fx81) */
+function weakCats({grammar=false}={}){
+  const no=new Set(grammar?LANG.NOT_GRAMMAR||[]:[]);
+  const open=[...S.mistakes.values()].filter(m=>!m.mastered&&!no.has(m.cat));
   const by={};for(const m of open){const c=by[m.cat]||(by[m.cat]={n:0,w:0,ex:[]});c.n++;c.w+=m.count||1;if(c.ex.length<3)c.ex.push(m)}
   return Object.entries(by).sort((x,y)=>y[1].w-x[1].w).slice(0,3);
 }
-D.weakCats=weakCats;D.weakView=el=>weakView(el);
+D.weakCats=o=>weakCats(o);D.weakView=el=>weakView(el);
 function focusLesson(area,cat,v,back=null){
   lessonView(area,{grammar:CATDE[cat]||cat,level:D.P().level||'A2',topic:D.topicText(D.goalTopics()[0]||'alltag'),title:'درس مركّز: '+(CATS[cat]||cat),cat,extra:LANG.P.focusMistakes({v}),onDone:()=>{},back});
 }

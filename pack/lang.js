@@ -178,6 +178,8 @@ LANG.GOALS=[
  {id:'study',t:'الدراسة أو التدريب المهني',d:'الجامعة أو Ausbildung',topics:['uni','praesentation','meinung'],rel:['cert','work'],de:'studieren oder eine Ausbildung machen'},
  {id:'speak',t:'النطق والطلاقة',d:'نطق أوضح وكلام أكثر انسياباً',topics:['frei','freizeit'],rel:['social','daily'],de:'Aussprache und Sprechfluss verbessern'}
 ];
+/* mistake kinds that are not grammar: «القواعد» does not offer a focused lesson on them (js/path.js weakCats) */
+LANG.NOT_GRAMMAR=['wortschatz','rechtschreibung','woertlich','andere'];
 LANG.CATS={artikel:'الأدوات der / die / das',kasus:'الحالات Akkusativ / Dativ',verb:'الأفعال والأزمنة',wortstellung:'ترتيب الكلمات',praeposition:'حروف الجر',wortschatz:'المفردات',rechtschreibung:'الإملاء',woertlich:'ترجمة حرفية من العربية',andere:'أخطاء أخرى'};
 LANG.EXAM=[
  {id:'dtz1',n:1,ar:'DTZ — الجزء 1: التعريف بالنفس',d:'تتحدّثين عن نفسكِ (الاسم، البلد، السكن، العائلة، العمل، اللغات)، ثم يسألكِ الممتحِن أسئلة إضافية.',mins:3,

@@ -49,7 +49,7 @@ function filter(q){
 }
 const CATS=D.CATS;
 function renderWeak(){
-  const box=$('#gr-weak');if(!box)return;const cats=D.weakCats?D.weakCats():[];
+  const box=$('#gr-weak');if(!box)return;const cats=D.weakCats?D.weakCats({grammar:true}):[];
   if(!cats.length){box.replaceChildren();box.hidden=true;return} // nothing to show: the hint read as the description of the whole page (re-audit 2026-12-22)
   box.hidden=false;
   box.replaceChildren(h('h3',{style:'margin:0 0 8px',text:'قواعد تحتاجينها الآن'}),h('div',{class:'gt-weak'},...cats.map(([cat,v])=>h('div',{class:'wk'},
@@ -58,7 +58,7 @@ function renderWeak(){
     h('div',{class:'acts'},h('button',{class:'btn',type:'button',text:'درس مركّز',onclick:()=>focus(cat,v)}))))));
 }
 function focus(cat,v){D.focusLesson($('#gr-area'),cat,v,{text:'رجوع إلى القواعد',fn:()=>{renderWeak();renderList();window.scrollTo({top:0})}})}
-D.grammarFocus=cat=>{D.show('grammar');const x=(D.weakCats?D.weakCats():[]).find(([c])=>c===cat);if(x)focus(x[0],x[1])};
+D.grammarFocus=cat=>{D.show('grammar');const x=(D.weakCats?D.weakCats({grammar:true}):[]).find(([c])=>c===cat);if(x)focus(x[0],x[1])};
 D.grammarShow=()=>{
   const head=$('#gr-head');if(!head)return;
   if(!$('#gr-q')){

@@ -111,13 +111,15 @@ ins{text-decoration:none;font-weight:700;background:var(--hl);padding:0 4px;bord
 @media(max-width:520px){#addWord{grid-template-columns:1fr 1fr}#addWord .btn{grid-column:1/-1}}
 .howbox input{min-height:48px;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
 .composer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
+.composer .mic,.composer .send{margin-bottom:6px}
 textarea{width:100%;min-height:56px;max-height:180px;resize:vertical;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
 textarea:focus{border-color:var(--ink)}
-.mic{width:56px;height:56px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);display:grid;place-items:center}
-.mic svg{width:24px;height:24px}
+/* smaller icon buttons (report my2nzgc3) */
+.mic{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);display:grid;place-items:center}
+.mic svg{width:20px;height:20px}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px light-dark(#c8102e33,#ff748033)}}
-.send{height:56px}
+.send{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}.send svg{width:20px;height:20px}
 .partial{grid-column:1/-1;font-size:15px;color:var(--mut)}
 .listen{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--red)}
 .timer{display:inline-block;padding:2px 10px;border-radius:10px;background:var(--gold);color:var(--gink);font-weight:700;font-size:14px}

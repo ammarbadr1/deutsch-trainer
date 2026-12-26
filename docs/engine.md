@@ -114,6 +114,7 @@ The Arabic app is in `ammarbadr1/arabic-trainer`. Everything it needs beyond the
 | `LANG.SHIPPED` | The bank and the course are complete enough that Gemini writes no exercises (see above). Needs `speak` and `adapt` in every bank. |
 | `LANG.CAT_LESSONS` | For each mistake category the course lessons that practise it: `{kasus:['a1-3',…]}`. Used by the focus lessons (`js/drill.js`). |
 | `LANG.REPEATS` | Ids of bank exercises whose situation was already used at a lower level: the skills page never shows two of them in a row. |
+| `LANG.NOT_GRAMMAR` | Optional: mistake kinds (keys of `LANG.CATS`) that are not grammar, such as words and spelling. «القواعد» and Today offer no focused grammar lesson on them; they stay in «أراجع». |
 | `LANG.MAP` | Optional (`pack/map.js`): the stages of the skills map, `{stages:[{id,de,ar,topics}],houses:{topic:[[shape,sign,colour]]}}`. Without it «مهارات» keeps its menus. `people` (one person per `LANG.TOPICS` id) and `exam` make the map of «تكلّم»; without `people` the chat and the call keep their menus. |
 | `LANG.GRAM` | Grammar map and lessons for the Grammar Learning Engine (`docs/grammar-engine.md`). Without it the units keep their old grammar cards. |
 | `D.COURSE_EXTRA` | In `pack/course-<level>.js`: units on a new subject between the grammar units (`after`), with their reading text in `D.BANK.<LEVEL>.extraRead`; see `docs/course-guide.md`. |

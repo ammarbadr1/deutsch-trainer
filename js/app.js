@@ -176,7 +176,7 @@ function renderToday(){
   const dl=$('#t-dict'),dt=D.dictCards?D.dictCards.today():{intro:0};dl.replaceChildren();dl.hidden=!dt.intro;
   if(dt.intro)dl.append(`كلمات اليوم: ${dt.done} من ${dt.intro}`,dt.done<dt.intro?tipBtn('بطاقاتي',()=>{show('review','cards');D.memStartDict()}):null);
   // a mistake type that keeps coming back → its focused lesson in «القواعد»
-  const gl=$('#t-gram'),rep=D.weakCats?D.weakCats().find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
+  const gl=$('#t-gram'),rep=D.weakCats?D.weakCats({grammar:true}).find(([,v])=>v.w>=2):null;gl.replaceChildren();gl.hidden=!rep;
   if(rep)gl.append(`خطأ يتكرّر عندكِ: ${CATS[rep[0]]||rep[0]}.`,tipBtn('درس قصير',()=>D.grammarFocus(rep[0])));
   // plan + challenges (folded)
   renderPlan();const ch=$('#t-chal');if(D.renderChallenges)D.renderChallenges(ch,'day');
